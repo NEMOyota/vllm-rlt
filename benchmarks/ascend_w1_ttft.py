@@ -392,9 +392,9 @@ def summarize(root):
         folder = root / arm
         traces = list(folder.rglob("trace_view.json"))
         if not traces:
-            from torch_npu import profiler
+            from torch_npu.profiler.profiler import analyse
 
-            profiler.analyse(str(folder.resolve()), max_process_number=1)
+            analyse(str(folder.resolve()), max_process_number=1)
             traces = list(folder.rglob("trace_view.json"))
         if len(traces) != 1:
             raise RuntimeError(
