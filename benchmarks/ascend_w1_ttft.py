@@ -1,20 +1,18 @@
-"""Ouro W1 OFF/MISS/HIT paired timing and first-token-only Ascend profiling."""
+"""Profile exactly three W1 first-token windows on one Ascend 910B3 (OFF, MISS, HIT)."""
 
 import argparse
 import csv
 import gc
 import hashlib
-import itertools
 import json
 import math
 import os
 import shutil
 import subprocess
 from collections import defaultdict
-from contextlib import ExitStack, nullcontext
+from contextlib import ExitStack
 from dataclasses import replace
 from pathlib import Path
-from statistics import median
 from time import perf_counter
 from unittest.mock import patch
 
@@ -72,6 +70,8 @@ def instrument(stack, obj, name, label):
 
 
 def target_run(engine, tokens, params, capture):
+    from torch_npu import profiler as p
+
     cache = engine.cache_manager
     kernel = cache.attention.kernel
     paged = cache.attention.packed_pool_prefill
@@ -80,33 +80,27 @@ def target_run(engine, tokens, params, capture):
     initial_hits = cache.prefix_hits
     steps = []
     first_id = None
-    completed = None
-    with ExitStack() as stack:
-        if capture is not None:
-            from torch_npu import profiler as p
 
-            for obj, names in (
-                (cache, ("lookup_prefix", "allocate", "publish_prefix")),
-                (kernel, ("_plan", "_batched_prefill", "_forward")),
-            ):
-                for name in names:
-                    instrument(stack, obj, name, "w1." + name)
-            stack.enter_context(
-                p.profile(
-                    activities=[p.ProfilerActivity.CPU, p.ProfilerActivity.NPU],
-                    record_shapes=False,
-                    profile_memory=False,
-                    with_stack=False,
-                    experimental_config=p._ExperimentalConfig(
-                        profiler_level=p.ProfilerLevel.Level1,
-                        aic_metrics=p.AiCMetrics.PipeUtilization,
-                        data_simplification=False,
-                    ),
-                    on_trace_ready=p.tensorboard_trace_handler(str(capture), analyse_flag=False),
-                )
+    with ExitStack() as stack:
+        for obj, names in (
+            (cache, ("lookup_prefix", "allocate", "publish_prefix")),
+            (kernel, ("_plan", "_batched_prefill", "_forward")),
+        ):
+            for name in names:
+                instrument(stack, obj, name, "w1." + name)
+        stack.enter_context(
+            p.profile(
+                activities=[p.ProfilerActivity.CPU, p.ProfilerActivity.NPU],
+                record_shapes=True,
+                profile_memory=False,
+                with_stack=False,
+                experimental_config=p._ExperimentalConfig(
+                    profiler_level=p.ProfilerLevel.Level1, data_simplification=False
+                ),
+                on_trace_ready=p.tensorboard_trace_handler(str(capture), analyse_flag=False),
             )
-        scope = torch.profiler.record_function(ROI) if capture is not None else nullcontext()
-        with scope:
+        )
+        with torch.profiler.record_function(ROI):
             start = perf_counter()
             engine.add_request(rid, tokens, params)
             while first_id is None:
@@ -119,34 +113,29 @@ def target_run(engine, tokens, params, capture):
                     if out.request_id == rid and out.token_ids:
                         first_id = out.token_ids[0]
                         ttft = (visible - start) * 1000
-                        if out.finished:
-                            completed = out
                 schedule = engine.last_schedule
                 if schedule is not None and schedule.phase.value == "prefill":
                     spans = [(r.token_start, r.token_count) for r in schedule.requests]
                     steps.append((spans, kernel.sdpa_calls - before_sdpa, paged.calls - before_fia))
-    # Profiling has stopped. Preserve reservation, generation and teardown semantics.
+    # Sample the full reservation before releasing the request. No decode step follows.
     reserved = cache.allocated_blocks(rid)
-    while engine.has_unfinished_requests():
-        for out in engine.step():
-            if out.request_id == rid and out.finished:
-                completed = out
+    finished = engine.abort_request(rid)
     engine.model_runner.synchronize()
     if (
-        completed is None
-        or completed.finish_reason != "length"
-        or len(completed.token_ids) != W1.outputs
-        or completed.exit_depths != [4] * W1.outputs
-        or completed.token_ids[0] != first_id
+        finished.finish_reason != "abort"
+        or finished.token_ids != [first_id]
+        or finished.exit_depths != [4]
         or cache.num_used_blocks
+        or engine.has_unfinished_requests()
     ):
-        raise RuntimeError("target length, depth, first token or drain mismatch")
+        raise RuntimeError("unexpected first-token result or incomplete release")
     spans = [span for group, _, _ in steps for span in group]
     return dict(
         ttft_ms=ttft,
         first_token=first_id,
-        generated_sha256=digest(completed.token_ids),
-        output_tokens=len(completed.token_ids),
+        output_budget=params.max_tokens,
+        observed_output_tokens=len(finished.token_ids),
+        exit_depth=finished.exit_depths[0],
         hits=cache.prefix_hits - initial_hits,
         spans=spans,
         prefill_rows=sum(n for _, n in spans),
@@ -208,47 +197,40 @@ def run_arm(model, arm, capture):
         engine.close()
 
 
-def paired(rows):
-    rounds = defaultdict(dict)
-    for row in rows:
-        rounds[row["round"]][row["arm"]] = row
-    result = []
-    for a, b in PAIRS:
-        vals = [group[a]["ttft_ms"] - group[b]["ttft_ms"] for group in rounds.values()]
-        result.append(
-            dict(
-                pair=f"{a}-{b}",
-                n=len(vals),
-                median_ms=median(vals),
-                min_ms=min(vals),
-                max_ms=max(vals),
-                by_round_ms=vals,
-            )
-        )
-    return result
-
-
 @torch.inference_mode()
 def run(args):
     import torch_npu
     from torch_npu.utils.collect_env import get_cann_version
 
-    if args.mode == "profile" and not shutil.which("msprof"):
+    if not shutil.which("msprof"):
         raise SystemExit("msprof missing; source the original CANN environment")
     args.output.mkdir(parents=True, exist_ok=False)
     device = resolve_device("npu:0")
     torch.npu.set_device(device)
     torch.npu.matmul.allow_hf32 = False
+    chip = torch.npu.get_device_name(0)
+    if "910B3" not in chip.upper().replace(" ", ""):
+        raise SystemExit(f"This W1 experiment requires a 910B3; selected device reports {chip!r}")
     model = OuroForCausalLM.from_pretrained(
         args.checkpoint, device=device, dtype=torch.bfloat16
     ).eval()
     evidence = dict(
         status="RUNNING",
-        mode=args.mode,
+        experiment="w1-first-token-profile",
         seed=SEED,
         pool_blocks=POOL,
+        config=dict(
+            input_tokens=W1.length,
+            shared_prefix=W1.prefix,
+            output_budget=W1.outputs,
+            concurrency=W1.clients,
+            block_size=16,
+            loops=4,
+            dtype="bfloat16",
+            allow_hf32=bool(torch.npu.matmul.allow_hf32),
+        ),
         checkpoint=str(args.checkpoint.resolve()),
-        device=torch.npu.get_device_name(0),
+        device=chip,
         visible=os.environ.get("ASCEND_RT_VISIBLE_DEVICES"),
         torch=str(torch.__version__),
         torch_npu=str(torch_npu.__version__),
@@ -260,28 +242,20 @@ def run(args):
     )
     path = args.output / "runs.json"
     save(path, evidence)
-    orders = itertools.permutations(ARMS) if args.mode == "timing" else [ARMS]
-    for rnd, order in enumerate(orders, 1):
-        for arm in order:
-            gc.collect()
-            torch.npu.empty_cache()
-            capture = args.output / arm if args.mode == "profile" else None
-            if capture:
-                capture.mkdir()
-            row = run_arm(model, arm, capture)
-            if capture and not any(p.is_dir() for p in capture.rglob("PROF_*")):
-                raise RuntimeError(f"No CANN profile in {capture}; check torch_npu profiler logs")
-            evidence["runs"].append(dict(round=rnd, **row))
-            save(path, evidence)
-            print(rnd, arm, f"{row['ttft_ms']:.2f} ms", flush=True)
-    rows = evidence["runs"]
-    if len({r["target_sha256"] for r in rows}) != 1:
+    for arm in ARMS:
+        gc.collect()
+        torch.npu.empty_cache()
+        capture = args.output / arm
+        capture.mkdir()
+        row = run_arm(model, arm, capture)
+        if not any(p.is_dir() for p in capture.rglob("PROF_*")):
+            raise RuntimeError(f"No CANN profile in {capture}; check torch_npu profiler logs")
+        evidence["runs"].append(row)
+        save(path, evidence)
+        print(arm, f"profiled TTFT {row['ttft_ms']:.2f} ms", flush=True)
+    if len({r["target_sha256"] for r in evidence["runs"]}) != 1:
         raise RuntimeError("target changed across arms")
-    evidence.update(
-        status="COMPLETE",
-        paired=paired(rows),
-        same_generated_outputs=len({r["generated_sha256"] for r in rows}) == 1,
-    )
+    evidence["status"] = "COMPLETE"
     save(path, evidence)
 
 
@@ -323,12 +297,14 @@ def trace_summary(path, arm):
         raise ValueError(f"{path}: expected one target window, got {len(windows)}")
     lo = float(windows[0]["ts"])
     hi = lo + float(windows[0]["dur"])
-    host_pids = {str(windows[0]["pid"])} | {
-        str(e["pid"])
+    host_pid = str(windows[0]["pid"])
+    api_names = ("cann", "ascendcl", "runtime", "node@launch", "model@")
+    cann_pids = {
+        str(e.get("pid"))
         for e in events
         if e.get("ph") == "M"
         and e.get("name") == "process_name"
-        and "cann" in str(e.get("args", {}).get("name", "")).lower()
+        and any(key in str(e.get("args", {}).get("name", "")).lower() for key in api_names)
     }
     by_op = defaultdict(lambda: [0, 0.0])
     intervals = []
@@ -345,10 +321,29 @@ def trace_summary(path, arm):
         device = str(e.get("pid")) in devices or cat in {"kernel", "memcpy", "memset"}
         if device:
             intervals.append((start, end))
-        elif str(e.get("pid")) not in host_pids:
+            side = "device"
+        elif (
+            str(e.get("pid")) in cann_pids
+            or any(k in cat for k in api_names)
+            or name.lower().startswith(("acl", "rtstream", "rtevent", "rtmemcpy", "rtkernel"))
+        ):
+            side = "CANN API"
+        elif str(e.get("pid")) == host_pid:
+            side = "host"
+        else:
             continue
-        side = "device" if device else "host"
-        key = (side, family(name), name)
+        args = e.get("args", {})
+        shape = next(
+            (
+                v
+                for k, v in args.items()
+                if k.lower().replace("_", " ") in {"input shapes", "input shape", "input dims"}
+                and v
+            ),
+            None,
+        )
+        shape = "" if shape is None else (shape if isinstance(shape, str) else json.dumps(shape))
+        key = (side, family(name), name, shape)
         by_op[key][0] += 1
         by_op[key][1] += (end - start) / 1000
     if not intervals:
@@ -357,47 +352,43 @@ def trace_summary(path, arm):
     gaps = []
     for start, end in sorted(intervals):
         if start > cursor:
-            gaps.append(start - cursor)
+            gaps.append((cursor - lo, start - cursor))
         cursor = max(cursor, end)
-    gaps.append(max(0, hi - cursor))
+    if cursor < hi:
+        gaps.append((cursor - lo, hi - cursor))
+    gap_us = sum(duration for _, duration in gaps)
     return (
         [
-            dict(arm=arm, side=s, family=f, op=n, count=c, total_ms=ms)
-            for (s, f, n), (c, ms) in sorted(by_op.items())
+            dict(arm=arm, side=s, family=f, op=n, input_shape=shape, count=c, total_ms=ms)
+            for (s, f, n, shape), (c, ms) in sorted(by_op.items())
         ],
         dict(
             window_ms=(hi - lo) / 1000,
-            visible_task_union_ms=(hi - lo - sum(gaps)) / 1000,
-            no_visible_task_ms=sum(gaps) / 1000,
-            largest_gap_ms=max(gaps) / 1000,
+            visible_task_union_ms=(hi - lo - gap_us) / 1000,
+            no_visible_task_ms=gap_us / 1000,
+            longest_gaps_ms=[
+                dict(start_ms=start / 1000, duration_ms=duration / 1000)
+                for start, duration in sorted(gaps, key=lambda g: -g[1])[:3]
+            ],
+            cann_api_events=sum(
+                count for (side, _, _, _), (count, _) in by_op.items() if side == "CANN API"
+            ),
+            shaped_events=sum(count for (_, _, _, shape), (count, _) in by_op.items() if shape),
         ),
     )
 
 
-def summarize(args):
-    root = args.output
+def summarize(root):
     data = json.loads((root / "runs.json").read_text())
-    timing = json.loads((args.timing / "runs.json").read_text())
-    if (data["mode"], timing["mode"], data["status"], timing["status"]) != (
-        "profile",
-        "timing",
-        "COMPLETE",
-        "COMPLETE",
+    if (
+        data.get("experiment") != "w1-first-token-profile"
+        or data["status"] != "COMPLETE"
+        or [r["arm"] for r in data["runs"]] != list(ARMS)
     ):
-        raise ValueError("expected completed profile and timing runs")
-    for key in ("seed", "sha", "checkpoint", "device", "visible", "torch", "torch_npu", "cann"):
-        if timing[key] != data[key]:
-            raise ValueError(f"timing and profile differ in {key}")
+        raise ValueError("expected one completed OFF, MISS and HIT capture")
     ops = []
-    windows = {}
     for r in data["runs"]:
         arm = r["arm"]
-        candidates = [x for x in timing["runs"] if x["arm"] == arm]
-        if any(
-            x["target_sha256"] != r["target_sha256"] or x["donor_sha256"] != r["donor_sha256"]
-            for x in candidates
-        ):
-            raise ValueError(f"{arm}: inputs differ between modes")
         folder = root / arm
         traces = list(folder.rglob("trace_view.json"))
         if not traces:
@@ -411,75 +402,28 @@ def summarize(args):
             )
         records, window = trace_summary(traces[0], arm)
         ops += records
-        windows[arm] = dict(
-            **window,
-            trace=str(traces[0].relative_to(root)),
-            profile_matches_all_timing_outputs=all(
-                x["generated_sha256"] == r["generated_sha256"] for x in candidates
-            ),
-        )
+        r["window"] = dict(**window, trace=str(traces[0].relative_to(root)))
     write_csv(root / "ops.csv", ops)
-    groups = defaultdict(lambda: defaultdict(lambda: [0, 0.0]))
-    for r in ops:
-        x = groups[r["side"], r["family"]][r["arm"]]
-        x[0] += r["count"]
-        x[1] += r["total_ms"]
-    diffs = []
-    for (side, label), arms in sorted(groups.items()):
-        row = dict(side=side, family=label)
-        for arm in ARMS:
-            row[arm + "_count"], row[arm + "_ms"] = arms[arm]
-        for a, b in PAIRS:
-            row[f"{a}-{b}_ms"] = arms[a][1] - arms[b][1]
-        diffs.append(row)
-    write_csv(root / "op_deltas.csv", diffs)
-    save(
-        root / "summary.json",
-        dict(
-            units="milliseconds; positive pair delta means slower",
-            aggregation=(
-                "Op durations are inclusive and may overlap. Device gaps use the union "
-                "of observed intervals inside the target range."
-            ),
-            timing_pairs=timing["paired"],
-            profile_pairs=data["paired"],
-            timing_outputs_equal=timing["same_generated_outputs"],
-            windows=windows,
-            arms={
-                a: dict(
-                    ttft_ms_median=median(r["ttft_ms"] for r in timing["runs"] if r["arm"] == a),
-                    **{
-                        k: sorted({r[k] for r in timing["runs"] if r["arm"] == a})
-                        for k in (
-                            "hits",
-                            "prefill_rows",
-                            "prefill_sdpa",
-                            "prefill_fia",
-                            "request_blocks_at_first_token",
-                        )
-                    },
-                )
-                for a in ARMS
-            },
-        ),
-    )
+    ttft = {r["arm"]: r["ttft_ms"] for r in data["runs"]}
+    data["profiled_ttft_delta_ms"] = {f"{a}-{b}": ttft[a] - ttft[b] for a, b in PAIRS}
+    save(root / "summary.json", data)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("timing", "profile", "summarize"))
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--output", type=Path, required=True, help="new directory for the three profiles"
+    )
     parser.add_argument("--checkpoint", type=Path)
-    parser.add_argument("--timing", type=Path)
+    parser.add_argument(
+        "--export-only", action="store_true", help="retry offline export of existing profiles"
+    )
     args = parser.parse_args()
-    if args.mode == "summarize":
-        if not args.timing:
-            parser.error("summarize needs --timing DIRECTORY")
-        summarize(args)
-    else:
+    if not args.export_only:
         if not args.checkpoint or not args.checkpoint.is_dir():
             parser.error("supply a local --checkpoint directory")
         run(args)
+    summarize(args.output)
 
 
 if __name__ == "__main__":
