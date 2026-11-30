@@ -60,3 +60,47 @@ allocations must drain, and remaining references must match cache ownership.
 The CPU suite includes the page-boundary matrix, deferred publication after ID
 reuse, missing writes, eviction, and an end-to-end two-arm reduced-size fixture
 using the real scheduler and a reference FIA implementation.
+
+## Primer cost with full publication
+
+Use `--primer-cost` on each server for the supplemental comparison based on
+`0efa443`. Both arms call the production publisher throughout warmup, primer
+and target. The full donor and target come from the same W3 fixture as before.
+Their IDs first differ at position 3073 (one-based). A uses the entire donor as
+its primer. B uses its first 3072 IDs. Both primers generate one token, and
+both targets generate 128 tokens. The warm inputs, seed, 2112-block pool and
+two-card AB/BA launch schedule are shared.
+
+```bash
+export ASCEND_RT_VISIBLE_DEVICES=0,1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+if [ -f /models/config.json ]; then MODEL=/models; else MODEL=/models/Ouro-1.4B; fi
+OUT="$PWD/results/p106-primer-$(hostname -s)-$(date +%Y%m%d-%H%M%S)"
+python -m benchmarks.ascend_full_tail --primer-cost --checkpoint "$MODEL" --out "$OUT"
+```
+
+| Expected structural observation | A full donor | B shared slice |
+|---|---:|---:|
+| Primer hits | 0 | 0 |
+| Primer scheduled rows / prefill chunks | 4096 / 16 | 3072 / 12 |
+| Primer published logical pages | 256 | 192 |
+| Target borrowed logical pages / shared physical blocks | 192 / 768 | 192 / 768 |
+| Target hit tokens / prefill rows / chunks | 3072 / 1024 / 4 | 3072 / 1024 / 4 |
+| Target prefill FIA calls | 384 | 384 |
+
+`summary.csv` has one measured worker per row, with the physical card,
+round, order, observed counts, release check and all six timing metrics (ms).
+`summary.json` compares B with A on the same card and includes both paired
+deltas, percentages and the median paired delta. The target's complete output
+is compared within each pair and across the repeats of each arm. The primer
+output IDs are reported for inspection because their prompts differ.
+
+Read the measured `primer_ms` first. A negative B-minus-A difference on both
+cards with matching target work and outputs supports a lower cache setup cost
+on this fixture. `primer_plus_ttft_ms` and `primer_plus_e2e_ms` add synchronized
+primer wall time to target TTFT or E2E respectively. These sums exclude warmup
+and the between-request audit. A lower setup cost can coexist with a noisy
+128-token E2E measurement. The PASS flag checks mechanism and outputs; timing
+deltas, including regressions, remain visible independently.
+
+Return the manifest, summary JSON and CSV, and the four worker JSON files per
+server. An incomplete worker also has a corresponding log.

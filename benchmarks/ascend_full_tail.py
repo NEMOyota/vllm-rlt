@@ -1,4 +1,4 @@
-"""Two same-card W3 pairs isolating publication of a fully written prompt tail."""
+"""Two same-card W3 pairs comparing tail publication or the cost of priming."""
 
 import argparse
 import json
@@ -8,6 +8,7 @@ import subprocess
 import sys
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
@@ -21,7 +22,7 @@ from benchmarks.ascend_prefix_benefit import WORKLOADS, workload_inputs
 from benchmarks.ascend_prefix_resident_capacity import fingerprint
 from benchmarks.ascend_single_fia_report import first_diff
 from benchmarks.ascend_varlen_prefill import batch_run
-from benchmarks.ascend_w1_ttft import digest, save
+from benchmarks.ascend_w1_ttft import digest, save, write_csv
 from vllm_rlt import CacheConfig, ExecutionConfig, SamplingParams, SchedulerConfig
 from vllm_rlt.device import resolve_device
 from vllm_rlt.engine.stage_engine import StageEngine
@@ -80,15 +81,23 @@ def score_evidence(logits, tokens):
     ]
 
 
-def exercise(engine, arm, seed, cache_config):
+def exercise(engine, arm, seed, cache_config, *, primer_cost=False):
     cache = engine.cache_manager
     if cache.attention.packed_pool_prefill is None or cache.storage_depths != DEPTHS:
         raise RuntimeError("expected four KV planes and paged FIA")
     warm, warm_targets, _ = workload_inputs(WORK, ~seed, engine.model.config.vocab_size)
     donor, targets, _ = workload_inputs(WORK, seed, engine.model.config.vocab_size)
-    primer = donor[: WORK.prefix]
-    if len(targets) != 1 or targets[0][: len(primer)] != primer:
-        raise ValueError("W3 fixture must have one target with the complete primer prefix")
+    shared = donor[: WORK.prefix]
+    if (
+        len(donor) != WORK.length
+        or len(targets) != 1
+        or len(targets[0]) != WORK.length
+        or targets[0][: WORK.prefix] != shared
+        or targets[0][WORK.prefix] == donor[WORK.prefix]
+    ):
+        raise ValueError("W3 donor and target must branch immediately after the shared prefix")
+    primer = donor if primer_cost and arm == "A" else shared
+    legacy_publication = arm == "A" and not primer_cost
     params = SamplingParams(
         temperature=0,
         min_loops=4,
@@ -105,7 +114,7 @@ def exercise(engine, arm, seed, cache_config):
 
     def publish_arm(request_id, tokens, length, event=None):
         # Reproduce 15944c5's donor-side limit. KV coverage, event handling and lookup are shared.
-        extent = min(length, len(tokens) - 1) if arm == "A" else length
+        extent = min(length, len(tokens) - 1) if legacy_publication else length
         return publish(request_id, tokens, extent, event)
 
     def observe_admission(request_id, *args, prefix=(), **kwargs):
@@ -119,7 +128,7 @@ def exercise(engine, arm, seed, cache_config):
         return admitted
 
     with (
-        patch.object(cache, "publish_prefix", publish_arm),
+        nullcontext() if primer_cost else patch.object(cache, "publish_prefix", publish_arm),
         patch.object(cache, "allocate", observe_admission),
     ):
         for tag, prompts, sample in (
@@ -148,20 +157,28 @@ def exercise(engine, arm, seed, cache_config):
 
     for tag, row in (*stages.items(), ("target", target)):
         issues.extend(f"{tag}: {issue}" for issue in row["issues"])
-    expected = WORK.prefix - (PAGE if arm == "A" else 0)
+    expected_published = ((len(primer) - int(legacy_publication)) // PAGE) * PAGE
+    expected = min(WORK.prefix, expected_published)
+    expected_groups = groups[: expected // PAGE]
+    primer_spans = [
+        (start, n) for batch in stages["primer"]["prefill_batches"] for _, start, n in batch
+    ]
     spans = [(start, n) for batch in target["prefill_batches"] for _, start, n in batch]
     expected_spans = [(s, min(CHUNK, WORK.length - s)) for s in range(expected, WORK.length, CHUNK)]
     physical = {b for group in groups for b in group}
     published_tables = tuple(zip(*primer_alloc.block_tables))[: len(groups)]
-    target_tables = tuple(zip(*target_alloc.block_tables))[: len(groups)]
+    target_tables = tuple(zip(*target_alloc.block_tables))[: len(borrowed)]
     checks = dict(
         primer_cold=not primer_hit
         and stages["primer"]["hits"] == [0]
         and not stages["primer"]["hit_tokens"],
         all_planes_written=all(n == len(primer) for plane in coverage for n in plane),
-        published=len(groups) * PAGE == expected and groups == published_tables,
+        primer_chunks=primer_spans
+        == [(s, min(CHUNK, len(primer) - s)) for s in range(0, len(primer), CHUNK)],
+        published=len(groups) * PAGE == expected_published and groups == published_tables,
         cache_holds_pages=cache_only == len(physical) == len(groups) * DEPTHS,
-        target_reuses_pages=borrowed == groups == target_tables and refs == {2: len(physical)},
+        target_reuses_pages=borrowed == expected_groups == target_tables
+        and refs == {2: len(borrowed) * DEPTHS},
         target_hits=target["hits"] == [expected] and target["hit_tokens"] == expected,
         target_chunks=spans == expected_spans,
         attention_route=target["fia_calls"] == len(expected_spans) * cache.num_layers * DEPTHS
@@ -182,7 +199,16 @@ def exercise(engine, arm, seed, cache_config):
         row["selected_logit"] == row["top_logits"][0] for row in scores
     )
     issues.extend(name for name, passed in checks.items() if not passed)
+    primer_ms = 1000 * stages["primer"]["wall_s"]
+    ttft_ms, tpot_ms = target["ttft_p50_ms"], target["tpot_p50_ms"]
+    e2e_ms = ttft_ms + (len(tokens) - 1) * tpot_ms
+    metrics = dict(primer_ms=primer_ms, ttft_ms=ttft_ms, tpot_ms=tpot_ms, e2e_ms=e2e_ms)
+    if primer_cost:
+        metrics.update(
+            primer_plus_ttft_ms=primer_ms + ttft_ms, primer_plus_e2e_ms=primer_ms + e2e_ms
+        )
     return dict(
+        experiment="primer-cost" if primer_cost else "tail-publication",
         config=dict(
             cache=asdict(cache_config),
             scheduler=asdict(engine.scheduler.config),
@@ -197,6 +223,8 @@ def exercise(engine, arm, seed, cache_config):
             primer_tokens=len(primer),
             target_tokens=len(targets[0]),
             primer_sha256=digest(primer),
+            donor_sha256=digest(donor),
+            shared_sha256=digest(shared),
             target_sha256=digest(targets[0]),
             warm_donor_sha256=digest(warm),
             warm_target_sha256=digest(warm_targets[0]),
@@ -207,6 +235,8 @@ def exercise(engine, arm, seed, cache_config):
         checks=checks,
         issues=issues,
         coverage=coverage,
+        primer_prefill_rows=sum(n for _, n in primer_spans),
+        primer_chunks=len(primer_spans),
         published_pages=len(groups),
         published_tokens=len(groups) * PAGE,
         hit_pages=len(borrowed),
@@ -219,12 +249,7 @@ def exercise(engine, arm, seed, cache_config):
         target_prefill_rows=sum(n for _, n in spans),
         decode_sdpa_calls=decode_sdpa,
         scores=scores,
-        metrics=dict(
-            primer_ms=1000 * stages["primer"]["wall_s"],
-            ttft_ms=target["ttft_p50_ms"],
-            tpot_ms=target["tpot_p50_ms"],
-            e2e_ms=target["ttft_p50_ms"] + (len(tokens) - 1) * target["tpot_p50_ms"],
-        ),
+        metrics=metrics,
     )
 
 
@@ -254,7 +279,7 @@ def worker(args):
         ),
     )
     try:
-        record = exercise(engine, args.arm, SEED, cache_config)
+        record = exercise(engine, args.arm, SEED, cache_config, primer_cost=args.primer_cost)
         save(
             args.out,
             dict(
@@ -273,23 +298,32 @@ def worker(args):
         engine.close()
 
 
-def compare(a, b):
+def compare(a, b, *, primer_cost=False):
     diff = first_diff(a["target"]["tokens"][0], b["target"]["tokens"][0])
     primer_diff = first_diff(a["stages"]["primer"]["tokens"][0], b["stages"]["primer"]["tokens"][0])
+    left, right = a["inputs"], b["inputs"]
+    if primer_cost:
+        # A must consume the whole original donor, B its exact shared slice.
+        expected_left = dict(right, primer_tokens=WORK.length, primer_sha256=right["donor_sha256"])
+        same_inputs = (
+            left == expected_left
+            and right["primer_tokens"] == WORK.prefix
+            and right["primer_sha256"] == right["shared_sha256"]
+        )
+    else:
+        same_inputs = left == right
     same_fixture = (
-        a["inputs"] == b["inputs"]
-        and a["config"] == b["config"]
-        and a["physical_card"] == b["physical_card"]
+        same_inputs and a["config"] == b["config"] and a["physical_card"] == b["physical_card"]
     )
     diagnostic = None
     if diff and "a" in diff:
         i = diff["position"] - 1
         diagnostic = {side: row["scores"][i] for side, row in (("A", a), ("B", b))}
-    return dict(
+    pair = dict(
         status="FAIL"
         if not same_fixture or a["issues"] or b["issues"]
         else "DIAGNOSTIC"
-        if diff or primer_diff
+        if diff or (primer_diff and not primer_cost)
         else "PASS",
         same_fixture=same_fixture,
         first_token_difference=diff,
@@ -305,10 +339,33 @@ def compare(a, b):
             for k, v in a["metrics"].items()
         },
     )
+    if primer_cost:
+        pair["primer_outputs_expected_equal"] = False
+        pair["observations"] = {
+            row["arm"]: dict(
+                primer_hits=row["stages"]["primer"]["hit_tokens"],
+                primer_rows=row["primer_prefill_rows"],
+                primer_chunks=row["primer_chunks"],
+                primer_published_pages=row["published_pages"],
+                target_hits=row["hit_tokens"],
+                target_rows=row["target_prefill_rows"],
+                target_chunks=row["target_chunks"],
+                target_fia_calls=row["target"]["fia_calls"],
+                output_tokens=len(row["target"]["tokens"][0]),
+                drained=row["checks"]["drained"],
+            )
+            for row in (a, b)
+        }
+    return pair
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--primer-cost",
+        action="store_true",
+        help="compare full and prefix-only donors with full publication in both arms",
+    )
     parser.add_argument("--checkpoint", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--arm", choices=("A", "B"), help=argparse.SUPPRESS)
@@ -330,6 +387,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=False)
     manifest = dict(
         commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+        experiment="primer-cost" if args.primer_cost else "tail-publication",
         checkpoint=str(args.checkpoint.resolve()),
         weights=fingerprint(args.checkpoint),
         seed=SEED,
@@ -357,6 +415,8 @@ def main():
                 "--out",
                 str(path),
             ]
+            if args.primer_cost:
+                cmd.append("--primer-cost")
             command = dict(
                 round=rnd,
                 arm=arm,
@@ -381,6 +441,8 @@ def main():
                 return rows, name
             try:
                 row = json.loads(path.read_text())
+                if args.primer_cost and row["experiment"] != "primer-cost":
+                    raise ValueError("worker did not run the primer-cost experiment")
                 if (row["physical_card"], row["arm"]) != (card, arm):
                     raise ValueError("worker identity differs from round assignment")
             except (OSError, ValueError, KeyError) as exc:
@@ -407,7 +469,7 @@ def main():
                         round=rnd,
                         order=ORDERS[rnd - 1],
                         physical_card=cards[rnd - 1],
-                        **compare(rows[rnd, "A"], rows[rnd, "B"]),
+                        **compare(rows[rnd, "A"], rows[rnd, "B"], primer_cost=args.primer_cost),
                     )
                 )
     if failures:
@@ -432,12 +494,29 @@ def main():
         dict(
             status=status,
             pairs=pairs,
+            experiment=manifest["experiment"],
             repeat_differences=repeat_differences,
             paired_median_delta_ms={
                 k: median(p["metrics"][k]["delta_ms"] for p in pairs) for k in pairs[0]["metrics"]
             },
         ),
     )
+    if args.primer_cost:
+        rows = [
+            dict(
+                round=pair["round"],
+                card=pair["physical_card"],
+                order=pair["order"],
+                arm=arm,
+                pair_status=pair["status"],
+                run_status=status,
+                **pair["observations"][arm],
+                **runs[pair["round"], arm]["metrics"],
+            )
+            for pair in pairs
+            for arm in pair["order"]
+        ]
+        write_csv(args.out / "summary.csv", rows)
     print(f"{status}: {args.out / 'summary.json'}", flush=True)
     if status != "PASS":
         raise SystemExit(1)

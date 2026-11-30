@@ -436,6 +436,61 @@ def test_tail_publication_ab_runs_the_real_scheduler(monkeypatch, cpu_ouro_engin
     assert pair["logits_at_difference"]["B"] == changed["scores"][0]
 
 
+@torch.inference_mode()
+def test_primer_cost_same_target_and_different_publication_counts(monkeypatch, cpu_ouro_engine):
+    from copy import deepcopy
+
+    from benchmarks import ascend_full_tail as bench
+    from benchmarks.ascend_prefix_benefit import Workload
+
+    model, build = cpu_ouro_engine
+    work = Workload(256, 4, 1, 1, 192, 1)
+    monkeypatch.setattr(bench, "WORK", work)
+    monkeypatch.setattr(bench, "CHUNK", 16)
+    cache_config = bench.CacheConfig(block_size=16, num_blocks=136, enable_prefix_caching=True)
+    runs = []
+    for arm, primer_rows in (("A", 256), ("B", 192)):
+        engine = build(
+            model,
+            cache_config=cache_config,
+            scheduler_config=bench.SchedulerConfig(
+                max_num_seqs=1, prefill_chunk_size=16, max_num_batched_tokens=16
+            ),
+            execution_config=bench.ExecutionConfig(
+                packed_prefill=True, ascend_paged_prefill=True, multi_stream=False, use_uva=False
+            ),
+        )
+        try:
+            row = bench.exercise(engine, arm, bench.SEED, cache_config, primer_cost=True)
+        finally:
+            engine.close()
+        assert row["issues"] == []
+        assert row["stages"]["primer"]["hits"] == [0]
+        assert row["primer_prefill_rows"] == row["published_tokens"] == primer_rows
+        assert row["primer_chunks"] == row["published_pages"] == primer_rows // 16
+        assert (row["hit_tokens"], row["target_prefill_rows"], row["target_chunks"]) == (192, 64, 4)
+        assert row["target"]["fia_calls"] == 16  # one model layer, four loop depths
+        assert row["target"]["prefill_sdpa_calls"] == 0 and row["checks"]["drained"]
+        m = row["metrics"]
+        assert m["primer_plus_ttft_ms"] == m["primer_ms"] + m["ttft_ms"]
+        assert m["primer_plus_e2e_ms"] == m["primer_ms"] + m["e2e_ms"]
+        runs.append(dict(row, physical_card="0"))
+
+    a, b = runs
+    pair = bench.compare(a, b, primer_cost=True)
+    assert pair["same_fixture"] and pair["observations"]["B"]["target_fia_calls"] == 16
+    # Different primers can generate different tokens without invalidating a matching target.
+    changed = deepcopy(b)
+    changed["target"]["tokens"] = a["target"]["tokens"]
+    changed["stages"]["primer"]["tokens"] = [[a["stages"]["primer"]["tokens"][0][0] + 1]]
+    pair = bench.compare(a, changed, primer_cost=True)
+    assert pair["primer_difference"] and pair["status"] == "PASS"
+    changed["target"]["tokens"] = [[t + 1 for t in a["target"]["tokens"][0]]]
+    assert bench.compare(a, changed, primer_cost=True)["status"] == "DIAGNOSTIC"
+    changed["inputs"]["donor_sha256"] = "different donor"
+    assert bench.compare(a, changed, primer_cost=True)["status"] == "FAIL"
+
+
 @pytest.mark.parametrize("state", ["HIT", "OFF", "MISS"])
 @torch.inference_mode()
 def test_single_fia_ab_full_generation(state, monkeypatch, cpu_ouro_engine):
