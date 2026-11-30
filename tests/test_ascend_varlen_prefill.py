@@ -368,13 +368,21 @@ def test_prefix_benefit_same_backend_queued_and_chunked(hot, monkeypatch, cpu_ou
 def test_single_fia_ab_full_generation(state, monkeypatch, cpu_ouro_engine):
     from benchmarks import ascend_single_fia_ab as bench
     from benchmarks.ascend_prefix_benefit import Workload
+    from benchmarks.ascend_w1_eight_cards import measured_stages
 
     model, build = cpu_ouro_engine
     # Exercise multiple nonzero chunks even in the cold controls.
     monkeypatch.setattr(bench, "CHUNK", 16)
     monkeypatch.setattr(bench, "StageEngine", build)
     work = Workload(64, 4, 1, 1, 32, 1)
-    a, b = [bench.run_arm(model, work, 797543261, arm, state) for arm in ("A", "B")]
+    a = bench.run_arm(model, work, 797543261, "A", state)
+    phases = {}
+    b = bench.run_arm(
+        model, work, 797543261, "B", state, run_batch=measured_stages(bench.batch_run, phases, {})
+    )
+    assert list(phases) == ["warm-donor", "warm", "primer", "target"]
+    assert all(p["wall_s"] > 0 and p["end_ns"] > p["start_ns"] for p in phases.values())
+    assert phases["target"]["ttft_p50_ms"] == b["ttft_p50_ms"]
     assert a["issues"] == b["issues"] == []
     assert a["target_sha256"] == b["target_sha256"] and a["donor_sha256"] == b["donor_sha256"]
     assert a["pool_blocks"] == b["pool_blocks"]

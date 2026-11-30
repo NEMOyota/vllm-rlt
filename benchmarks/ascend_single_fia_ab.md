@@ -89,3 +89,29 @@ For a directory containing only `w1-trace.json`, use `--cases w1`. Offline summa
 | `micro-reparsed/` | `profile_windows.csv`, `profile_ops.csv`, `summary.json` | Recovered operator microbenchmark results |
 
 Keep both W1 `trace_view.json` files and their raw CANN captures on the server for follow-up if the audit reports `REVIEW_TRACE`.
+
+## W1 follow-up with eight independent workers
+
+Run once on each eight-card server in the original CANN environment. Select the reviewed commit and set `MODEL` to the local Ouro-1.4B checkpoint. Run from the repository root with all eight NPUs available to the container.
+
+```bash
+MACHINE=910B3     # use 910B4 on the other server
+MODEL=/models/Ouro-1.4B
+OUT="$PWD/results/p003-w1-eight-$MACHINE-$(date +%Y%m%d-%H%M%S)"
+python -m benchmarks.ascend_w1_eight_cards run --machine "$MACHINE" --checkpoint "$MODEL" --out "$OUT"
+```
+
+Cards 0–7 respectively run A_OFF, B_OFF, A_MISS, B_MISS, A_HIT, B_HIT, B_OFF and B_MISS. The launcher hashes the checkpoint once, sets single-card runtime visibility per worker, and pins each worker before importing Torch. It partitions the available CPU cores, keeps SMT siblings together where possible, and records any shared masks or pinning errors. Each child sees local `npu:0`, loads its own model and builds one engine. Workers start setup together after model loading. The existing W1 generator, BF16 with HF32 disabled, seed 797543261, 128-block KV pool with 16-token pages, and four loops are used throughout. Each worker runs one warm donor (one output), one full warm target (128 outputs), one primer (one output) and **one** measured target (128 outputs). The launcher collects no profiler trace.
+
+The launcher produces the per-server summary automatically. Recalculate on the existing files with CPU Python:
+
+```bash
+python -m benchmarks.ascend_w1_eight_report --out "$OUT"
+```
+
+* `cards.csv` gives observed hits/rows, prefill SDPA/FIA, decode SDPA, released KV, setup wall times, target TTFT/TPOT/TPS/wall, and host measurements. For one request, TTFT is submission to first token, TPOT spans the following 127 tokens, and output TPS equals 128 divided by target wall time. Stage JSON files give wall-clock intervals, process CPU time and cgroup counter deltas. Cgroup limits/counters may be shared across workers. Inspect their paths and avoid summing them across cards.
+* `comparisons.csv` shows the raw reference/candidate card readings and signed changes for all four metrics. Positive `improvement_pct` denotes faster execution. Cards 1/6 and 3/7 measure repeatability for B_OFF and B_MISS. The report lists the two OFF/MISS comparisons separately.
+* `summary.json` checks all eight full outputs, input identity, actual dispatch, completion and KV release. It reports the target windows' common overlap and the observed max/min ratios. A ratio of at least 1.8 flags a possible roughly twofold difference in cold TTFT, all-card decode TPOT/TPS/wall, either repeat group, or the within-worker warm versus target TPOT. Warm and measured prompts differ. This threshold is a diagnostic screen. Report smaller spreads from the raw ratios, too. All timings remain available if an output differs or a worker fails.
+* `npu-smi.jsonl` contains timestamped global inventories and available frequency, power and temperature readings with driver labels/units. The launcher resolves the physical boards 0–7 to runtime IDs with `npu-smi info -m` before spawning workers. It records both IDs. If the mapping is unavailable, it falls back to visibility IDs 0–7 and leaves the unverified board/chip fields null. An explicit conflicting mapping is reported before launch. It reads `info -t common` first and tries individual sensors for missing fields. Rated and current frequency keep their original labels. [Ascend frequency query](https://www.hiascend.com/document/detail/zh/mindcluster/60rc1/toolbox/toolboxug/toolboxug_0106.html). Missing mappings, unsupported commands or restricted management access limit telemetry; raw command output is retained. Match timestamps (seconds since epoch) to stage windows (`start_ns`/`end_ns`). CPU and NPU samples collected outside a target window describe a different stage.
+
+Return `manifest.json`, `exit_codes.json`, `summary.json`, `cards.csv`, `comparisons.csv`, `npu-smi.jsonl` and the `card-*/{identity,stages,result}.json` files from each server. Include `card-*/worker.log` for failed workers. Functional status and timing spread are reported independently. This run ends after one cross-card observation per group assignment; a crossover run would require a separate decision. One target per process cannot establish a transition after a fourth target in the same process.

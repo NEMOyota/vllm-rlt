@@ -47,7 +47,7 @@ class LegacySingleGuard(AscendPagedPrefill):
         return super().__call__(q, keys, values, layer, batch)
 
 
-def run_arm(model, work, seed, arm, state, capture=None):
+def run_arm(model, work, seed, arm, state, capture=None, *, run_batch=batch_run):
     blocks = 2 * 4 * math.ceil((work.length + work.outputs - 1) / 16)
     cache_config = CacheConfig(
         block_size=16, num_blocks=blocks, enable_prefix_caching=state != "OFF"
@@ -88,7 +88,7 @@ def run_arm(model, work, seed, arm, state, capture=None):
             (warm_targets, params, "warm"),
             ([donor], replace(params, max_tokens=1), "primer"),
         ):
-            setup = batch_run(engine, prompts, sample, tag=tag)
+            setup = run_batch(engine, prompts, sample, tag=tag)
             if setup["issues"] or (tag == "primer" and setup["hit_tokens"]):
                 raise RuntimeError(f"invalid {tag}: hits={setup['hit_tokens']} {setup['issues']}")
 
@@ -141,7 +141,7 @@ def run_arm(model, work, seed, arm, state, capture=None):
 
         kernel = cache.attention.kernel
         before = kernel.sdpa_calls
-        row = batch_run(engine, targets, params, tag="target")
+        row = run_batch(engine, targets, params, tag="target")
         actual_spans = [(s, n) for batch in row["prefill_batches"] for _, s, n in batch]
         decode_sdpa = kernel.sdpa_calls - before - row["prefill_sdpa_calls"]
         if (
