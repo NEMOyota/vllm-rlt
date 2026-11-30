@@ -308,7 +308,7 @@ def test_warmup_is_removed_and_only_on_runs_full_primer(monkeypatch, enabled):
         warm(engine, model, cfg, 123, params, donor, enabled, record)
         assert set(record["warmup"]) == {"warm_donor", "warm_targets"}
         assert record["primer_s"] > 0 if enabled else record["primer_s"] == 0
-        assert set(cache._prefixes) == (set(cache._prefix_keys(donor[:-1])) if enabled else set())
+        assert set(cache._prefixes) == (set(cache._prefix_keys(donor)) if enabled else set())
         assert not cache._allocations
     finally:
         engine.close()

@@ -148,7 +148,7 @@ class Observer:
         self.keys = {}
         if audit_stream:
             self.keys = {
-                rid: list(self.cache._prefix_keys(prompt[:-1])) for rid, prompt in prompts.items()
+                rid: list(self.cache._prefix_keys(prompt)) for rid, prompt in prompts.items()
             }
         self.requests = {rid: {} for rid in prompts}
         self.waiting = 0

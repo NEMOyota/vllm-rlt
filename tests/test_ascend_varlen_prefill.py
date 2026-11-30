@@ -173,7 +173,7 @@ def test_single_hit_across_chunks_and_decode(device_name, prefix_len, chunks, la
     gen = torch.Generator().manual_seed(797543261)
     k, v = [torch.randn(layers, loops, total, 16, 128, generator=gen).bfloat16() for _ in range(2)]
     q = torch.randn(total, 16, 128, generator=gen).bfloat16()
-    assert cache.allocate("donor", prefix_len + 1)
+    assert cache.allocate("donor", prefix_len)
     for layer in range(layers):
         for depth in range(loops):
             cache.write(
@@ -184,7 +184,7 @@ def test_single_hit_across_chunks_and_decode(device_name, prefix_len, chunks, la
                 k[layer, depth, :prefix_len].to(device),
                 v[layer, depth, :prefix_len].to(device),
             )
-    cache.publish_prefix("donor", list(range(prefix_len + 1)), prefix_len)
+    cache.publish_prefix("donor", list(range(prefix_len)), prefix_len)
     cache.free("donor")
     prefix = cache.lookup_prefix(list(range(total)))
     assert len(prefix) == prefix_len // 16 and cache.allocate("target", total, prefix=prefix)
@@ -343,7 +343,7 @@ def test_invalid_paged_prefill_configuration(changes):
         )
 
 
-@pytest.mark.parametrize("hot", [0, 1, 4])
+@pytest.mark.parametrize("hot", [0, 2, 4])
 @torch.inference_mode()
 def test_prefix_benefit_same_backend_queued_and_chunked(hot, monkeypatch, cpu_ouro_engine):
     from benchmarks import ascend_prefix_benefit as bench
@@ -361,6 +361,79 @@ def test_prefix_benefit_same_backend_queued_and_chunked(hot, monkeypatch, cpu_ou
     both = bench.summary([dict(off=off, on=on, pair=pair)])
     assert both["on_hit_fraction"] == hot * 48 / 256
     assert pair["on_with_primer_vs_off_pct"] < pair["output_tok_s_change_pct"]
+
+
+@torch.inference_mode()
+def test_last_hot_request_after_cold_churn_can_lose_the_donor(monkeypatch, cpu_ouro_engine):
+    from benchmarks import ascend_prefix_benefit as bench
+
+    model, build = cpu_ouro_engine
+    monkeypatch.setattr(bench, "StageEngine", build)
+    work = bench.Workload(64, 2, 4, 2, 48, 1)
+    batch_run = bench.batch_run
+    hits = []
+
+    def observe(engine, prompts, params, *, tag):
+        if tag == "target":
+            cache = engine.cache_manager
+            keys = list(cache._prefix_keys(prompts[-1][:48]))
+            assert all(k in cache._prefixes for k in keys)
+            lookup = cache.lookup_prefix
+
+            def audit_lookup(tokens):
+                pages = lookup(tokens)
+                if list(tokens) == prompts[-1]:
+                    hits.append((keys[0] in cache._prefixes, len(pages)))
+                return pages
+
+            monkeypatch.setattr(cache, "lookup_prefix", audit_lookup)
+        return batch_run(engine, prompts, params, tag=tag)
+
+    monkeypatch.setattr(bench, "batch_run", observe)
+    with pytest.raises(RuntimeError, match=r"observed hits \[0, 0, 0, 0\]"):
+        bench.measure_arm(model, work, 797543261, 32, True)
+    assert hits and hits[-1] == (False, 0)
+
+
+@torch.inference_mode()
+def test_tail_publication_ab_runs_the_real_scheduler(monkeypatch, cpu_ouro_engine):
+    from benchmarks import ascend_full_tail as bench
+    from benchmarks.ascend_prefix_benefit import Workload
+
+    model, build = cpu_ouro_engine
+    monkeypatch.setattr(bench, "WORK", Workload(64, 4, 1, 1, 32, 1))
+    monkeypatch.setattr(bench, "CHUNK", 32)
+    cache_config = bench.CacheConfig(block_size=16, num_blocks=40, enable_prefix_caching=True)
+    runs = []
+    for arm, hits, chunks in [("A", 16, 2), ("B", 32, 1)]:
+        engine = build(
+            model,
+            cache_config=cache_config,
+            scheduler_config=bench.SchedulerConfig(
+                max_num_seqs=1, prefill_chunk_size=32, max_num_batched_tokens=32
+            ),
+            execution_config=bench.ExecutionConfig(
+                packed_prefill=True, ascend_paged_prefill=True, multi_stream=False, use_uva=False
+            ),
+        )
+        try:
+            row = bench.exercise(engine, arm, bench.SEED, cache_config)
+        finally:
+            engine.close()
+        assert row["issues"] == []
+        assert row["published_tokens"] == row["hit_tokens"] == hits
+        assert row["target_chunks"] == chunks
+        assert len(row["scores"]) == 4
+        runs.append(dict(row, physical_card="0"))
+    assert bench.compare(*runs)["same_fixture"]
+    # Exercise the diagnostic report independently of this fixture's greedy margin.
+    from copy import deepcopy
+
+    changed = deepcopy(runs[1])
+    changed["target"]["tokens"][0][0] = runs[0]["target"]["tokens"][0][0] + 1
+    pair = bench.compare(runs[0], changed)
+    assert pair["status"] == "DIAGNOSTIC" and pair["first_token_difference"]["position"] == 1
+    assert pair["logits_at_difference"]["B"] == changed["scores"][0]
 
 
 @pytest.mark.parametrize("state", ["HIT", "OFF", "MISS"])
