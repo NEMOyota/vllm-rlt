@@ -17,21 +17,54 @@ Choose the assigned card before starting. Run the following on each machine insi
 git clone --single-branch --branch experiment/ascend-single-fia-integration \
   https://github.com/NEMOyota/vllm-rlt.git rlt-p003-ab
 cd rlt-p003-ab
-export ASCEND_RT_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1
+# Use the full commit SHA from the review handoff when reproducing its results.
+git switch --detach "${P003_REV:-$(git rev-parse HEAD)}"
+export ASCEND_RT_VISIBLE_DEVICES=0 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 if [ -f /models/config.json ]; then MODEL=/models; else MODEL=/models/Ouro-1.4B; fi
 OUT="$PWD/results/p003-$(hostname -s)-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
-python -m pytest -q --run-npu -m npu tests/test_ascend_varlen_prefill.py
+set -o pipefail
+python -m pytest -q --run-npu -m npu tests/test_ascend_varlen_prefill.py | tee "$OUT/npu-tests.txt"
 python -m benchmarks.ascend_single_fia_ab bench --checkpoint "$MODEL" --out "$OUT/bench"
 python -m benchmarks.ascend_single_fia_ab profile --checkpoint "$MODEL" --bench "$OUT/bench" --out "$OUT/profile"
 python -m benchmarks.ascend_single_fia_ab audit --capture "$OUT/profile" --out "$OUT/audit"
 ```
 
-**Benchmark.** Each case has four HIT pairs in alternating A/B order and two pairs per cold control, one in each order. This measures 32 full target requests across W1 and W3 on one machine. Every run records all 128 output IDs, first-token delivery time, observed logical prefill spans, prefill SDPA/FIA and subsequent decode calls. It checks completion, depth for every generated token, and the active blocks after drain. `pairs.csv` gives raw A/B TTFTs and their within-card difference. Positive `saved_ms` means B delivered its first token earlier. Compare the median and range with the OFF and MISS controls. Two control pairs are a regression screen. Use more control observations before attributing a small timing change to the dispatcher.
+### Read the benchmark results
 
-**Correctness.** The paired result includes input identities, observed hits/spans, route counts, complete output IDs and repeatability. A token flip retains both outputs and the first differing position, and marks the pair `DIAGNOSTIC`. The cache-on comparison against OFF has its own `cache_output_status`. Report both statuses when interpreting timing. The NPU tests also compare attention values to dense FP32 causal attention with explicit tolerances across real published prefix pages, layers and loop depths.
+Each case has four HIT pairs in alternating A/B order and two pairs per cold control, one in each order. That gives 32 full target requests on each machine. The target TTFT starts at submission and ends at first-token delivery. All targets finish 128 tokens. OFF/MISS have two control pairs each for preliminary regression screening.
 
-**Trace.** Only W1 HIT is captured, once per arm, from target submission through first-token delivery. The output budget stays at 128 and the target is aborted after collection. Use the unprofiled runs for TTFT. The audit reuses exported traces or runs torch-npu's offline CANN analysis. Its A-side check expects three host index-selects per attention read (two length-128 K/V indices and one length-32 Q index), plus one output index-copy. It checks for zero such calls in B's 96 read windows and for a named FIA device task. KV writes live outside these windows. Unknown index shapes, missing FIA kernel names or inconsistent captures require trace review. `ops.csv` covers the whole target window and may still include scatter operations used by KV writes.
+| Reference → candidate | Question | Common rounds per case |
+| --- | --- | ---: |
+| A OFF → A HIT, B OFF → B HIT | Overall prefix benefit under each implementation | 2 each |
+| A MISS → A HIT, B MISS → B HIT | Benefit of an actual hit with caching enabled | 2 each |
+| A HIT → B HIT | Gain from single-request FIA | 4 |
+| A MISS → B MISS, A OFF → B OFF | Impact on the two cold paths | 2 each |
+| B OFF → B MISS | Additional latency with caching enabled on a miss | 2 |
+
+`comparisons.csv` contains both absolute TTFTs and signed differences. `delta_ms = candidate − reference`, `change_pct = 100 × delta_ms / reference_ms`; a positive value for B OFF → B MISS measures additional miss latency. Positive `saved_ms` and `reduction_pct` indicate improvement. `summary.csv` gives median, minimum, maximum, number of observations and number improved in each cohort. Percentages are computed for each pair before aggregation. The legacy A OFF → A MISS comparison also appears in the correctness evidence. Each case and round has its own reference. Rounds 3 and 4 supply A/B HIT observations only.
+
+`pair_status` applies to the two observations. `round_status` covers every observed comparison in that case and round. A single numerical mismatch, structural check failure or mismatch against the arm's first output makes the round `DIAGNOSTIC`. All eight performance contrasts have `ALL`, `PASS` and `DIAGNOSTIC` rows. Empty cohorts have a zero denominator and blank statistics. The overall `summary.json.status` retains any diagnostic round and the command returns a nonzero status. The completed output files remain available for the trace steps.
+
+`agreement_totals` and `output_agreement` report complete-token-sequence matches over all comparisons, with denominators, individual contrasts and first differing token positions (1-based). Structural/repeat issues are counted separately. A/B totals include HIT, OFF and MISS. Cache ON/OFF totals compare HIT and MISS with the same arm's OFF. `diagnoses` records whether the legacy A arm already differed, whether the B arm newly differs from OFF, resolves the difference, or changes its signature. A candidate-specific difference assumes matched inputs and controls. A confounded or repeat-unstable comparison remains diagnostic. The baseline provides evidence for this input and stack; attribution to any particular BF16 kernel requires additional evidence.
+
+`runs.json` includes output IDs, exit depths, finish reason, decode SDPA calls, live blocks after drain, actual hit lengths and prefill spans. For these 24-layer, four-loop single-request runs the expected decode count is `127 × 24 × 4 = 12192`. The same file records the effective cache, scheduler, execution, sampling, exit and stage configurations. `environment.json` identifies the checkout and contains SHA-256 for the model config, shard index when present, and each weight shard. Fingerprinting runs outside timing. `invocation.json` records the actual argument vector and working directory.
+
+For an existing completed benchmark (including `af9df52`), recompute the eight contrasts offline. Use the original case/round settings and a new output directory. The report records the original measurement SHA when available, the SHA-256 of the raw runs, and whether detailed completion evidence was captured. Older files retain their original level of evidence.
+
+```bash
+python -m benchmarks.ascend_single_fia_ab report --bench "$OUT/bench" --out "$OUT/reported"
+```
+
+### Read the W1 traces
+
+Only W1 HIT is captured, once per arm, between submission and first-token return with a 128-token budget. The script aborts the request after collection. Use the clean paired runs for formal TTFT.
+
+* `audit.json` records framework FIA/SDPA calls and device tasks named FIA. A expects two K/V gathers (index length 128), one Q gather (length 32) and one output scatter per attention read. B expects zero across all 96 reads. The separate KV write scope counts host ATen operations, including necessary writes.
+* Inside paged dispatch, outside the fused call, the audit counts the table preparation operations and the per-layer `aten::add` offset. Each operation has a host-inclusive duration. The W1 B capture expects 96 layer offsets. Async flow IDs can link a subset of mapping calls to device tasks. The report shows coverage and the duration of linked tasks; a missing link produces an unknown duration. Older captures without the new scope markers can still be audited and will require review for these fields.
+* The host total includes nested profiler scopes. The host ATen subtotal covers operator events. Host and CANN API cumulative times are inclusive and can overlap with each other, nested operations and device execution. The union of visible NPU task intervals and its complement partition the TTFT window. A gap means that no device task was visible in the trace during that interval. `op_deltas.csv` lists counts and cumulative time for A and B with signed B − A differences, sorted by absolute time change within each track type and excluding benchmark annotations. `ops.csv` retains the shapes.
+
+The NPU tests cover 15/17/31/33-token suffixes after real hits, a one-token fallback, W3's 3072-token hit followed by four 256-token chunks, cold continuations, mixed batches, and metadata after the same physical pages and request ID have been reassigned.
 
 ## Reparse the deb103d microbenchmark traces
 
@@ -49,9 +82,10 @@ For a directory containing only `w1-trace.json`, use `--cases w1`. Offline summa
 
 | Directory | Files | Use |
 | --- | --- | --- |
-| `bench/` | `environment.json`, `runs.json`, `pairs.csv`, `summary.csv`, `summary.json` | Recompute paired TTFT and inspect full outputs, route counts and differences |
-| `profile/` | `environment.json`, `captures.json` | Confirm target identity, first token, reservation and route in each capture |
-| `audit/` | `audit.json`, `ops.csv` | Check readback operations, device tasks and window coverage |
+| result root | `npu-tests.txt` | Device checks and stack traces for failing tests |
+| `bench/` | `invocation.json`, `environment.json`, `runs.json`, `pairs.csv`, `comparisons.csv`, `summary.csv`, `summary.json` | Recompute paired TTFT and inspect full outputs, route counts and differences |
+| `profile/` | `invocation.json`, `environment.json`, `captures.json` | Confirm target identity, first token, reservation and route in each capture |
+| `audit/` | `invocation.json`, `audit.json`, `ops.csv`, `op_deltas.csv` | Check readback operations, device tasks and window coverage |
 | `micro-reparsed/` | `profile_windows.csv`, `profile_ops.csv`, `summary.json` | Recovered operator microbenchmark results |
 
 Keep both W1 `trace_view.json` files and their raw CANN captures on the server for follow-up if the audit reports `REVIEW_TRACE`.

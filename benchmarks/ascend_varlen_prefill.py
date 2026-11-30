@@ -57,6 +57,7 @@ def batch_run(engine, prompts, params, *, tag):
     prefill_sdpa = 0
     prefill_batches = []
     submitted, first, finished, starts, outputs, issues = {}, {}, {}, {}, {}, []
+    completions = {}
     start = perf_counter()
     for i, tokens in enumerate(prompts):
         rid = f"{tag}-{i}"
@@ -85,6 +86,11 @@ def batch_run(engine, prompts, params, *, tag):
             if out.finished:
                 finished[out.request_id] = visible
                 outputs[out.request_id] = out.token_ids
+                completions[out.request_id] = dict(
+                    output_length=len(out.token_ids),
+                    exit_depths=out.exit_depths,
+                    finish_reason=out.finish_reason,
+                )
                 if (
                     out.finish_reason != "length"
                     or len(out.token_ids) != params.max_tokens
@@ -117,6 +123,8 @@ def batch_run(engine, prompts, params, *, tag):
         prefill_batches=prefill_batches,
         fia_calls=strategy.calls - calls_before if strategy else 0,
         tokens=[outputs[rid] for rid in submitted],
+        completions=completions,
+        live_blocks_after=cache.num_used_blocks,
         issues=issues,
     )
 
