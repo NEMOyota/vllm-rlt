@@ -7,10 +7,12 @@ import os
 import subprocess
 import sys
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from statistics import median
+from threading import Lock
 from unittest.mock import patch
 
 import torch
@@ -311,11 +313,20 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--arm", choices=("A", "B"), help=argparse.SUPPRESS)
     args = parser.parse_args()
-    if not os.environ.get("ASCEND_RT_VISIBLE_DEVICES", "").isdigit():
-        parser.error("assign exactly one physical card with ASCEND_RT_VISIBLE_DEVICES")
+    devices = os.environ.get("ASCEND_RT_VISIBLE_DEVICES", "")
     if args.arm:
+        if not devices.isdecimal():
+            parser.error("each worker requires exactly one visible NPU")
         worker(args)
         return
+    cards = [card.strip() for card in devices.split(",")]
+    if (
+        len(cards) != 2
+        or not all(card.isdecimal() for card in cards)
+        or int(cards[0]) == int(cards[1])
+    ):
+        parser.error("assign two distinct cards, e.g. ASCEND_RT_VISIBLE_DEVICES=0,1")
+    cards = [str(int(card)) for card in cards]
     args.out.mkdir(parents=True, exist_ok=False)
     manifest = dict(
         commit=subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
@@ -323,11 +334,15 @@ def main():
         weights=fingerprint(args.checkpoint),
         seed=SEED,
         orders=ORDERS,
-        physical_card=os.environ["ASCEND_RT_VISIBLE_DEVICES"],
+        round_cards=cards,
         commands=[],
     )
-    runs, pairs, repeat_differences = {}, [], {}
-    for rnd, order in enumerate(ORDERS, 1):
+    manifest_lock = Lock()
+    save(args.out / "manifest.json", manifest)
+
+    def run_round(rnd, order, card):
+        env = dict(os.environ, ASCEND_RT_VISIBLE_DEVICES=card)
+        rows = {}
         for arm in order:
             name = f"round-{rnd}-{arm}"
             path = args.out / (name + ".json")
@@ -342,24 +357,65 @@ def main():
                 "--out",
                 str(path),
             ]
-            manifest["commands"].append(
-                dict(round=rnd, arm=arm, start_utc=datetime.now(timezone.utc).isoformat(), argv=cmd)
+            command = dict(
+                round=rnd,
+                arm=arm,
+                physical_card=card,
+                argv=cmd,
+                start_utc=datetime.now(timezone.utc).isoformat(),
             )
-            save(args.out / "manifest.json", manifest)
+            with manifest_lock:
+                manifest["commands"].append(command)
+                save(args.out / "manifest.json", manifest)
             with (args.out / (name + ".log")).open("w") as log:
-                proc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT)
-            manifest["commands"][-1].update(
-                exit_code=proc.returncode, end_utc=datetime.now(timezone.utc).isoformat()
-            )
-            save(args.out / "manifest.json", manifest)
-            if proc.returncode:
-                save(
-                    args.out / "summary.json",
-                    dict(status="INCOMPLETE", failed_worker=name, pairs=pairs, log=name + ".log"),
+                try:
+                    proc = subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, env=env)
+                    exit_code = proc.returncode
+                except OSError as exc:
+                    print(exc, file=log)
+                    exit_code = None
+            with manifest_lock:
+                command.update(exit_code=exit_code, end_utc=datetime.now(timezone.utc).isoformat())
+                save(args.out / "manifest.json", manifest)
+            if exit_code != 0:
+                return rows, name
+            try:
+                row = json.loads(path.read_text())
+                if (row["physical_card"], row["arm"]) != (card, arm):
+                    raise ValueError("worker identity differs from round assignment")
+            except (OSError, ValueError, KeyError) as exc:
+                with (args.out / (name + ".log")).open("a") as log:
+                    print(exc, file=log)
+                return rows, name
+            rows[rnd, arm] = row
+        return rows, None
+
+    runs, pairs, failures, repeat_differences = {}, [], [], {}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        rounds = [
+            pool.submit(run_round, rnd, order, card)
+            for rnd, (order, card) in enumerate(zip(ORDERS, cards, strict=True), 1)
+        ]
+        for rnd, future in enumerate(rounds, 1):
+            rows, failure = future.result()
+            runs.update(rows)
+            if failure:
+                failures.append(failure)
+            else:
+                pairs.append(
+                    dict(
+                        round=rnd,
+                        order=ORDERS[rnd - 1],
+                        physical_card=cards[rnd - 1],
+                        **compare(rows[rnd, "A"], rows[rnd, "B"]),
+                    )
                 )
-                raise SystemExit(f"{name} exited {proc.returncode}, see {log.name}")
-            runs[rnd, arm] = json.loads(path.read_text())
-        pairs.append(dict(round=rnd, order=order, **compare(runs[rnd, "A"], runs[rnd, "B"])))
+    if failures:
+        save(
+            args.out / "summary.json",
+            dict(status="INCOMPLETE", failed_workers=failures, pairs=pairs),
+        )
+        raise SystemExit(f"Failed workers: {', '.join(failures)}. See the corresponding logs.")
     for arm in "AB":
         repeat_differences[arm] = first_diff(*(runs[r, arm]["target"]["tokens"][0] for r in (1, 2)))
     status = (
