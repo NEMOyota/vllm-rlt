@@ -309,3 +309,28 @@ def test_prefix_benefit_same_backend_queued_and_chunked(hot, monkeypatch, cpu_ou
     both = bench.summary([dict(off=off, on=on, pair=pair)])
     assert both["on_hit_fraction"] == hot * 48 / 256
     assert pair["on_with_primer_vs_off_pct"] < pair["output_tok_s_change_pct"]
+
+
+@pytest.mark.parametrize("state", ["HIT", "OFF", "MISS"])
+@torch.inference_mode()
+def test_single_fia_ab_full_generation(state, monkeypatch, cpu_ouro_engine):
+    from benchmarks import ascend_single_fia_ab as bench
+    from benchmarks.ascend_prefix_benefit import Workload
+
+    model, build = cpu_ouro_engine
+    # Exercise multiple nonzero chunks even in the cold controls.
+    monkeypatch.setattr(bench, "CHUNK", 16)
+    monkeypatch.setattr(bench, "StageEngine", build)
+    work = Workload(64, 4, 1, 1, 32, 1)
+    a, b = [bench.run_arm(model, work, 797543261, arm, state) for arm in ("A", "B")]
+    assert a["issues"] == b["issues"] == []
+    assert a["target_sha256"] == b["target_sha256"] and a["donor_sha256"] == b["donor_sha256"]
+    assert a["pool_blocks"] == b["pool_blocks"]
+    assert a["hits"] == b["hits"] == ([32] if state == "HIT" else [0])
+    assert a["decode_sdpa_calls"] == b["decode_sdpa_calls"] > 0
+    assert a["fia_calls"] == 0
+    assert len(a["tokens"][0]) == len(b["tokens"][0]) == 4
+    if state == "HIT":
+        assert a["prefill_sdpa_calls"] == b["fia_calls"] == 8
+    else:
+        assert b["fia_calls"] == 0 and a["tokens"] == b["tokens"]

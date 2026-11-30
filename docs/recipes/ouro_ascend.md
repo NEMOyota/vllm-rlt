@@ -211,8 +211,12 @@ Add `--ascend-paged-prefill` to the synchronous prefix-cache serving command abo
 to opt in on Ouro-1.4B. When a packed prefill batch has multiple requests and at
 least one multi-token query, cold requests of different lengths and requests
 with cached prefixes can share one TND fused attention call per model layer and
-loop. Equal-length cold prompts use the existing batched SDPA path. Single
-requests and all-one-token batches also use the existing backend.
+loop. A single request can use the same paged call when it reused prefix pages
+at admission and the current suffix chunk has more than one query token.
+Single cold requests (including later chunks), equal-length cold prompts and
+all-one-token batches keep their existing attention routes. For the paired
+W1/W3 experiment and W1 first-token trace, see the
+[single-request benchmark](../../benchmarks/ascend_single_fia_ab.md).
 
 For example, for one 128-token hit in a batch of four 144-token prompts, TND
 takes 448 query rows with cumulative ends `[16, 160, 304, 448]` and KV lengths
