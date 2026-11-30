@@ -354,7 +354,12 @@ class AscendPagedPrefill:
         ranges = batch.packed_ranges
         if (
             not ranges
-            or len(ranges) < 2
+            # A later cold chunk also has start > 0. Only route a single range
+            # after this allocation actually borrowed a prefix at admission.
+            or (
+                len(ranges) == 1
+                and not 0 < ranges[0].allocation.reused_prefix_tokens <= ranges[0].start
+            )
             or batch.max_seqlen_q <= 1
             or len(q) != len(batch.rows)
             or batch.cu_seqlens_q is None

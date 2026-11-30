@@ -20,7 +20,8 @@ SCENARIOS = [
     ("one_token_suffix", [(16, 1), (32, 17), (0, 31)], True),
     ("long_suffix", [(2048, 16), (64, 16)], True),
     ("cold_uniform", [(0, 32)] * 3, False),
-    ("single_suffix", [(16, 7)], False),
+    ("single_cold_later_chunk", [(16, 7)], False),
+    ("single_cold_initial", [(0, 32)], False),
     ("decode", [(16, 1), (32, 1)], False),
 ]
 
@@ -127,6 +128,84 @@ def test_varlen_pool_attention(device_name, case, spans, fuses):
     with pytest.raises(RuntimeError, match="stale"):
         cache._attend_prepared(0, batch, query.to(device))
     assert strategy.calls == (layers if fuses else 0)
+
+
+@pytest.mark.parametrize("device_name", ["cpu", pytest.param("npu:0", marks=pytest.mark.npu)])
+@torch.inference_mode()
+def test_single_hit_across_chunks_and_decode(device_name):
+    device = resolve_device(device_name)
+    operator = cpu_paged
+    if device.type == "npu":
+        import torch_npu
+
+        torch.npu.set_device(device)
+        operator = torch_npu.npu_fused_infer_attention_score
+
+    strategy = AscendPagedPrefill(operator)
+    backend = AttentionBackend(
+        AscendAttention(),
+        BackendCapabilities(packed_prefill=True),
+        {"selected_backend": "ascend_eager"},
+        strategy,
+    )
+    cache = KVCacheManager(
+        2,
+        16,
+        128,
+        64,
+        16,
+        4,
+        device=device,
+        dtype=torch.bfloat16,
+        attention=backend,
+        enable_prefix_caching=True,
+    )
+    gen = torch.Generator().manual_seed(797543261)
+    k, v = [torch.randn(2, 4, 137, 16, 128, generator=gen).bfloat16() for _ in range(2)]
+    q = torch.randn(137, 16, 128, generator=gen).bfloat16()
+    assert cache.allocate("donor", 97)
+    for layer in range(2):
+        for depth in range(4):
+            cache.write(
+                layer,
+                ["donor"] * 96,
+                [depth] * 96,
+                list(range(96)),
+                k[layer, depth, :96].to(device),
+                v[layer, depth, :96].to(device),
+            )
+    cache.publish_prefix("donor", list(range(97)), 96)
+    cache.free("donor")
+    prefix = cache.lookup_prefix(list(range(137)))
+    assert len(prefix) == 6 and cache.allocate("target", 137, prefix=prefix)
+
+    # Same hit allocation, two prefill chunks, then a single query row.
+    for start, end in ((96, 128), (128, 136), (136, 137)):
+        n = end - start
+        for depth in range(4):
+            ids, depths, pos = ["target"] * n, [depth] * n, list(range(start, end))
+            batch = cache._prepare_batch(ids, depths, pos, for_write=False, packed_prefill=True)
+            before = strategy.calls
+            query = q[start:end].to(device)
+            for layer in range(2):
+                with pytest.raises(RuntimeError, match="uninitialized KV history"):
+                    cache._attend_prepared(layer, batch, query)
+                cache.write(
+                    layer,
+                    ids,
+                    depths,
+                    pos,
+                    k[layer, depth, start:end].to(device),
+                    v[layer, depth, start:end].to(device),
+                )
+                actual = cache._attend_prepared(layer, batch, query)
+                ref = dense(q[start:end], k[layer, depth, :end], v[layer, depth, :end], start)
+                torch.testing.assert_close(actual.cpu().float(), ref, atol=0.016, rtol=0.02)
+            assert strategy.calls - before == (2 if n > 1 else 0)
+    cache.free("target")
+    with pytest.raises(RuntimeError, match="stale"):
+        cache._attend_prepared(0, batch, query)
+    assert cache.num_used_blocks == 0
 
 
 @pytest.fixture

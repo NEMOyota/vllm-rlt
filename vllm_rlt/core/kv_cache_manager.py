@@ -113,6 +113,8 @@ class _Allocation:
     written: list[list[_WrittenPositions]]
     transfer_leases: set[str] = field(default_factory=set)
     release_requested: bool = False
+    # Frontier borrowed at admission; later chunk writes do not change it.
+    reused_prefix_tokens: int = 0
 
 
 @dataclass(frozen=True)
@@ -480,6 +482,7 @@ class KVCacheManager:
                 [_WrittenPositions(prefix=length) for _ in range(self.num_layers)]
                 for _ in range(self.storage_depths)
             ],
+            reused_prefix_tokens=length,
         )
         self._allocation_epoch += 1
         self.prefix_queries += 1

@@ -159,7 +159,7 @@ def run_arm(model, case, seed, arm, params):
         # Target prefill fits one scheduling batch. Decode must contribute no FIA calls.
         calls = (
             engine.cache_manager.num_layers * engine.cache_manager.storage_depths
-            if arm == "paged" and case not in ("cold_uniform", "single")
+            if arm == "paged" and case != "cold_uniform"
             else 0
         )
         if row["fia_calls"] != calls:
