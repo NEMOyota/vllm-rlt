@@ -176,3 +176,22 @@ def test_aligned_donor_tail_on_ascend(ouro_checkpoint):
         finally:
             runtime.close()
     assert results[0] == results[1]
+
+
+@pytest.mark.npu
+@torch.inference_mode()
+def test_generated_pages_follow_three_real_turns_on_ascend(ouro_checkpoint):
+    # Full-page frontiers move 32 -> 48 across turns, although each generates only four tokens.
+    runtime = engine(ouro_checkpoint, cache_config=replace(CACHE, num_blocks=96))
+    prompt = list(range(10, 40))
+    try:
+        for expected in (0, 32, 48):
+            output, hit = generate(runtime, prompt)
+            assert hit == expected
+            prompt = prompt + output + [71] * 12
+        edited = prompt.copy()
+        edited[30] = (edited[30] + 1) % ouro_checkpoint.config.vocab_size
+        _, hit = generate(runtime, edited)
+        assert hit == 16
+    finally:
+        runtime.close()

@@ -404,9 +404,9 @@ class KVCacheManager:
             self.publish_prefix(request_id, tokens, length)
 
     def publish_prefix(self, request_id, tokens, length, event=None):
-        """Index complete prompt pages for reuse without copying their KV.
+        """Index complete pages of processed token history without copying their KV.
 
-        length is the prefilled extent; len(tokens) is the full prompt length.
+        length is the processed extent of the supplied token sequence.
         A supplied event defers publication until the GPU writes complete.
         """
         if not self.enable_prefix_caching:
@@ -428,6 +428,17 @@ class KVCacheManager:
             for b in blocks:
                 self._refs[b] += 1
             self._prefixes[key] = blocks
+
+    def publish_generated_prefix(self, request_id, prompt, generated):
+        """Publish full pages completed by decode before releasing the allocation."""
+        # The final sampled token has never been forwarded. The first extra
+        # page can contain both prompt tokens and generated tokens.
+        processed = len(prompt) + len(generated) - 1
+        if (
+            self.enable_prefix_caching
+            and processed // self.block_size > len(prompt) // self.block_size
+        ):
+            self.publish_prefix(request_id, prompt + generated[:-1], processed)
 
     def lookup_prefix(self, tokens):
         if not self.enable_prefix_caching:

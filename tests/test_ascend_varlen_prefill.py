@@ -527,3 +527,40 @@ def test_single_fia_ab_full_generation(state, monkeypatch, cpu_ouro_engine):
         assert a["prefill_sdpa_calls"] == b["fia_calls"] == 8
     else:
         assert b["fia_calls"] == 0 and a["tokens"] == b["tokens"]
+
+
+@torch.inference_mode()
+def test_generated_dialogue_experiment(monkeypatch, cpu_ouro_engine):
+    from copy import deepcopy
+
+    from benchmarks import ascend_generated_kv as bench
+
+    model, build = cpu_ouro_engine
+    monkeypatch.setattr(bench, "CHUNK", 32)
+    monkeypatch.setattr(bench, "POOL", 96)
+    monkeypatch.setattr(bench, "StageEngine", build)
+    case = bench.Dialogue(32, 33, 8, 4)
+    rows, diagnostics = {}, {}
+    for arm, hit in zip("ABC", (0, 32, 64), strict=True):
+        engine = bench.build_engine(model, arm)
+        engine._publish_generated_kv = arm == "C"
+        try:
+            diagnostics[arm] = {}
+            row = bench.exercise(engine, arm, case, bench.PERF_SEED, diagnostics[arm])
+            assert not row["issues"], row
+            assert row["first_computed_tokens"] == 64 and row["second"]["hit_tokens"] == hit
+            assert row["extra_physical_blocks"] == (8 if arm == "C" else 0)
+            rows[arm] = row
+        finally:
+            engine.close()
+    assert bench.compare(rows["B"], rows["C"])["same_second_input"]
+    evidence = bench.numeric_report(diagnostics["A"], diagnostics["C"], same=True)
+    assert evidence["finite"] and len(evidence["kv"]) == 4
+    different = deepcopy(rows["C"])
+    different["first"]["tokens"][0][0] += 1
+    pair = bench.compare(rows["B"], different)
+    assert pair["status"] == "DIAGNOSTIC" and not pair["metrics"]
+    different = deepcopy(rows["C"])
+    different["second"]["tokens"][0][0] = rows["B"]["second"]["tokens"][0][0] + 1
+    pair = bench.compare(rows["B"], different)
+    assert pair["status"] == "DIAGNOSTIC" and pair["second_difference"]["position"] == 1
