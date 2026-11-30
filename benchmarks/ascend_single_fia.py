@@ -196,6 +196,16 @@ def union_us(intervals):
     return elapsed
 
 
+def timed_events(events):
+    """CANN exports both JSON numbers and decimal strings for trace timestamps."""
+    for e in events:
+        if e.get("ph") != "X":
+            continue
+        ts, dur = float(e["ts"]), float(e.get("dur", 0))
+        if dur > 0:
+            yield dict(e, ts=ts, dur=dur)
+
+
 def summarize_trace(path, labels):
     payload = json.loads(path.read_text())
     events = payload["traceEvents"] if isinstance(payload, dict) else payload
@@ -204,7 +214,7 @@ def summarize_trace(path, labels):
         for e in events
         if e.get("ph") == "M" and e.get("name") == "process_name"
     }
-    spans = [e for e in events if e.get("ph") == "X" and e.get("dur", 0) > 0]
+    spans = list(timed_events(events))
     summary, detail = {}, []
     for label in labels:
         windows = [e for e in spans if e["name"] == label]
@@ -466,11 +476,31 @@ def write_csv(path, rows):
         writer.writerows(rows)
 
 
+def reparse(source, out, cases):
+    windows, ops = [], []
+    for case in cases:
+        labels = [
+            f"p003/{case}/{page}/scattered/{method}" for page in PAGES for method in PROFILE_METHODS
+        ]
+        summaries, details = summarize_trace(source / f"{case}-trace.json", labels)
+        windows.extend(dict(window=k, **v) for k, v in summaries.items())
+        ops.extend(details)
+    write_csv(out / "profile_windows.csv", windows)
+    write_csv(out / "profile_ops.csv", ops)
+    status = "OK" if all(w["status"] == "OK" for w in windows) else "REVIEW_TRACE"
+    probe.write_json(
+        out / "summary.json",
+        dict(status=status, cases=cases, source=str(source.resolve()), matches_unprofiled=None),
+    )
+    return int(status != "OK")
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=["self-test", "bench", "profile"])
+    p.add_argument("action", choices=["self-test", "bench", "profile", "reparse"])
     p.add_argument("--out", type=Path, help="new output directory (optional for self-test)")
     p.add_argument("--cases", nargs="+", choices=SHAPES, help="default: all; profile: w1 w3-4")
+    p.add_argument("--trace-dir", type=Path, help="existing profile directory for reparse")
     p.add_argument("--seed", type=int, default=797543261)
     p.add_argument("--warmup", type=int, default=10)
     p.add_argument("--repeats", type=int, default=24, help="clean timing samples per path")
@@ -481,10 +511,16 @@ def main():
         return 0
     if not args.out or args.warmup < 1 or args.repeats < 1:
         p.error("--out and positive warmup/repeats are required")
-    cases = args.cases or (["w1", "w3-4"] if args.action == "profile" else list(SHAPES))
+    cases = args.cases or (
+        ["w1", "w3-4"] if args.action in ("profile", "reparse") else list(SHAPES)
+    )
     if len(set(cases)) != len(cases):
         p.error("duplicate case names")
     args.out.mkdir(parents=True, exist_ok=False)
+    if args.action == "reparse":
+        if not args.trace_dir:
+            p.error("reparse requires --trace-dir")
+        return reparse(args.trace_dir, args.out, cases)
     import torch_npu
 
     torch.npu.set_device(0)
