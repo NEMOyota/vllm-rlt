@@ -69,8 +69,10 @@ def workload_inputs(w, seed, vocab):
     return donor, targets, hits
 
 
-def measure_arm(model, w, seed, chunk, enabled, *, full_warmup=False):
-    blocks = (w.residents + 1) * 4 * math.ceil((w.length + w.outputs - 1) / 16)
+def measure_arm(model, w, seed, chunk, enabled, *, full_warmup=False, physical_blocks=None):
+    blocks = physical_blocks
+    if blocks is None:
+        blocks = (w.residents + 1) * 4 * math.ceil((w.length + w.outputs - 1) / 16)
     engine = StageEngine(
         model,
         attention_backend="ascend_eager",

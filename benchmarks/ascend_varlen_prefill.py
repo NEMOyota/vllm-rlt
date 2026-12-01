@@ -12,7 +12,7 @@ import sys
 from dataclasses import replace
 from pathlib import Path
 from statistics import median
-from time import perf_counter
+from time import perf_counter, process_time, thread_time
 
 import torch
 
@@ -47,7 +47,7 @@ def inputs(case, seed, vocab):
     return donors, targets
 
 
-def batch_run(engine, prompts, params, *, tag):
+def batch_run(engine, prompts, params, *, tag, timing_details=False):
     engine.model_runner.synchronize()
     cache = engine.cache_manager
     strategy = cache.attention.packed_pool_prefill
@@ -58,6 +58,8 @@ def batch_run(engine, prompts, params, *, tag):
     prefill_batches = []
     submitted, first, finished, starts, outputs, issues = {}, {}, {}, {}, {}, []
     completions = {}
+    cpu_start = process_time() if timing_details else None
+    thread_start = thread_time() if timing_details else None
     start = perf_counter()
     for i, tokens in enumerate(prompts):
         rid = f"{tag}-{i}"
@@ -101,6 +103,11 @@ def batch_run(engine, prompts, params, *, tag):
                     )
     engine.model_runner.synchronize()
     wall = perf_counter() - start
+    details = {}
+    if timing_details:
+        details["process_cpu_s"] = process_time() - cpu_start
+        details["driver_thread_cpu_s"] = thread_time() - thread_start
+        details["e2e_ms"] = [1000 * (finished[rid] - submitted[rid]) for rid in submitted]
     if not (first.keys() == finished.keys() == submitted.keys()):
         raise RuntimeError("missing token delivery or completion")
     if cache.num_used_blocks:
@@ -126,6 +133,7 @@ def batch_run(engine, prompts, params, *, tag):
         completions=completions,
         live_blocks_after=cache.num_used_blocks,
         issues=issues,
+        **details,
     )
 
 

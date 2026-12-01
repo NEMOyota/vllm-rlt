@@ -1,0 +1,26 @@
+{
+  "revision": "0a5914f27f13e300d388f32ef229b0fb6b7bb602",
+  "entries": {
+    "publish_prefix": {
+      "calls": 256,
+      "outer_calls": 128,
+      "hashes": 0
+    },
+    "poll_prefixes": {
+      "calls": 64,
+      "outer_calls": 64,
+      "hashes": 29696
+    },
+    "publish_generated_prefix": {
+      "calls": 32,
+      "outer_calls": 32,
+      "hashes": 0
+    }
+  },
+  "lookup_hashes": 6176,
+  "evictions": 988,
+  "repeated_publication_hashes": 21504,
+  "epoch_invalidations": null,
+  "epoch_rehashes": null,
+  "total_hashes": 29696
+}
