@@ -11,8 +11,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from benchmarks.ascend_phase2.checks import host_checks, run
+from benchmarks.ascend_phase2.checks import host_checks
 from benchmarks.ascend_phase2.plan import BASE, CATEGORIES, FINAL, SECTIONS, UPSTREAM, jobs
+from benchmarks.ascend_phase2.regression import regression_check
 from benchmarks.ascend_phase2.report import generate, status
 from benchmarks.incremental_prefix_hash import git, save
 
@@ -93,13 +94,12 @@ def npu(args, out, m):
             prefix = ["taskset", "-c", affinity]
             if j["kind"] == "npu-tests":
                 env["VLLM_RLT_ASCEND_RESULTS"] = str(out / (name + "-artifacts"))
-                data = run(
+                data = regression_check(
                     repo,
                     out,
                     name,
                     prefix + [sys.executable, "-m", "pytest", "-q", "-m", "npu", "--run-npu"],
                     env,
-                    True,
                     timeout=args.timeout,
                 )
                 save(out / (name + ".json"), dict(job=j, status=data["status"], data=data))

@@ -2,6 +2,7 @@
 
 import csv
 import json
+from collections import Counter, defaultdict
 from statistics import median
 
 from benchmarks.ascend_single_fia_report import first_diff
@@ -263,11 +264,22 @@ def generate(out, threshold=5.0):
             sources=paths,
             pytest_counts={k: list(nodes.values()).count(k) for k in ("PASS", "FAIL", "SKIP")},
         )
+    by_input = defaultdict(list)
+    for r in numbers:
+        by_input[r["seed"], r["case"]].append(r["status"])
+    counts = {
+        "categories": Counter(r["status"] for r in category.values()),
+        "jobs": Counter(r["status"] for r in items),
+        "performance_pairs": Counter(r["status"] for r in pairs),
+        "numerical_pairs": Counter(r["status"] for r in numbers),
+        "numerical_inputs_compared": Counter(status(states) for states in by_input.values()),
+    }
     summary = dict(
         scope_status=status([x["status"] for x in items + pairs + numbers]),
         mode=m["mode"],
         host=m["host"],
         categories=category,
+        status_counts=counts,
         jobs=items,
         performance_pairs=pairs,
         formal_groups=groups,
@@ -348,7 +360,19 @@ def generate(out, threshold=5.0):
         "|---|---|",
         *(f"| {c} | {r['status']} |" for c, r in category.items()),
         "",
-        "| Workload pair | Equal-output output tok/s change | Pairs used |",
+    ]
+    for unit, totals in counts.items():
+        if totals:
+            labels = ", ".join(f"{n} {label}" for label, n in sorted(totals.items()))
+            lines.append(f"- {unit} ({sum(totals.values())}): {labels}")
+    lines += [
+        "",
+        "W-series A = upstream OFF, B = candidate OFF, C = candidate cold cache, "
+        "D = candidate shortened primer. Changes are relative to the left arm.",
+        "Matrix D uses its historical donor. Dialogue A/B/C use the candidate with "
+        "cache off, prompt-only publication and generated-history publication respectively.",
+        "",
+        "| Workload pair | Equal-output target output tok/s change | Pairs used |",
         "|---|---:|---:|",
     ]
     for key, g in groups.items():

@@ -115,3 +115,20 @@ def test_missing_results_and_output_differences(tmp_path):
     assert report.generate(tmp_path)["scope_status"] == "INCOMPLETE"
     outputs = [dict(ids=[7, 8], depths=[4, 4], finish="length")]
     assert report.compare_outputs(outputs, [dict(outputs[0], ids=[7, 9])])["position"] == 2
+
+
+def test_numerical_report_counts_independent_inputs(tmp_path):
+    jobs = [dict(kind="matrix", name=f"seed-1-{arm}", seed=1, arm=arm) for arm in "ABCD"]
+    (tmp_path / "manifest.json").write_text(json.dumps(dict(host="fixture", mode="npu", jobs=jobs)))
+    for j in jobs:
+        output = dict(ids=[7], depths=[4], finish="length")
+        case = dict(fixture_sha="same", outputs=[output], hits=[0], expected_hits=[0])
+        divergent = dict(case, outputs=[dict(output, ids=[9])] if j["arm"] == "D" else [output])
+        data = dict(normal=case, counterexample=divergent)
+        (tmp_path / (j["name"] + ".json")).write_text(json.dumps(dict(status="PASS", data=data)))
+    result = report.generate(tmp_path)
+    counts = result["status_counts"]
+    assert counts["numerical_pairs"] == {"PASS": 6, "DIAGNOSTIC": 2}
+    assert counts["numerical_inputs_compared"] == {"PASS": 1, "DIAGNOSTIC": 1}
+    assert sum(counts["categories"].values()) == 7
+    assert "B = candidate OFF, C = candidate cold cache" in (tmp_path / "REPORT.md").read_text()

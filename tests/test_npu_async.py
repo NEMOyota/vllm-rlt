@@ -100,6 +100,24 @@ def test_npu_delayed_delivery_consumes_device_token_before_host_result():
     torch.npu.set_device(0)
     model = make_npu_model(torch.device("npu:0"))
     engine = make_engine(model, True, False)
+    try:
+        _check_delayed_delivery(engine, "npu")
+    finally:
+        engine.close()
+
+
+@torch.inference_mode()
+def test_delayed_delivery_per_loop_contract_on_cpu():
+    from tests.test_async_pipeline import make_engine as make_cpu_engine
+
+    engine = make_cpu_engine()
+    try:
+        _check_delayed_delivery(engine, "cpu")
+    finally:
+        engine.close()
+
+
+def _check_delayed_delivery(engine, device_type):
     params = SamplingParams(max_tokens=3, min_loops=4, max_loops=4, ignore_eos=True)
 
     class HeldEvent:
@@ -109,28 +127,31 @@ def test_npu_delayed_delivery_consumes_device_token_before_host_result():
         def synchronize(self):
             pytest.fail("host delivery was required before the next device input")
 
+    engine.add_request("a", [3, 7, 11], params)
+    engine.step()
+    engine.step()
+    ticket = engine._pending_coda[0]
+    real_event = ticket.event
+    ticket.event = HeldEvent()
     try:
-        engine.add_request("a", [3, 7, 11], params)
+        request = engine.scheduler.requests["a"]
+        assert request.generated_token_ids == []
         engine.step()
-        engine.step()
-        ticket = engine._pending_coda[0]
-        real_event = ticket.event
-        ticket.event = HeldEvent()
-        try:
-            request = engine.scheduler.requests["a"]
-            assert request.generated_token_ids == []
-            engine.step()
-            assert engine.last_schedule.phase == RequestPhase.PRELUDE
+        assert engine.last_schedule.phase == RequestPhase.PRELUDE
+        assert request.loops_done == 0 and request.generated_token_ids == []
+        for depth in range(1, 5):
             engine.step()
             assert engine.last_schedule.phase == RequestPhase.RECURRENT
-            assert request.loops_done == 4
+            assert engine.last_schedule.loop_count == 1
+            assert request.loops_done == depth
             assert request.generated_token_ids == []
-            assert ticket.device_values.device.type == "npu"
-        finally:
-            ticket.event = real_event
-        assert drain(engine)["a"][1] == [4, 4, 4]
+        assert request.phase == RequestPhase.CODA
+        assert ticket.device_values.device.type == device_type
     finally:
-        engine.close()
+        ticket.event = real_event
+    tokens, depths, reason = drain(engine)["a"]
+    assert len(tokens) == 3 and reason == "length"
+    assert depths == [4, 4, 4]
 
 
 @pytest.mark.npu

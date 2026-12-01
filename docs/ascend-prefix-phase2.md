@@ -89,3 +89,27 @@ python -m benchmarks.ascend_phase2 combine --out /path/to/new-combined \
 ```
 
 Each run includes manifest.json, worker JSON/logs (plus pytest XML where relevant), summary.json, REPORT.md, jobs.csv, arms.csv, numerical.csv and performance.csv. CPU/CUDA regression details are in checks.json. NPU socket service logs are retained in npu-tests-A-artifacts and npu-tests-B-artifacts where produced. A failed or missing arm prevents a complete aggregate. Missing hardware, model dependencies and unexecuted cases remain visible. Do not claim long-duration production stability from three cycles, general BF16 equality from passing samples, or device parity before B3/B4 results arrive. Direct ROCm execution and real Dory checkpoints require separately available hardware/weights. Historical P1-09 short-output throughput is a supplemental result with its own runtime fingerprints.
+
+## Rechecking the B3 delayed-delivery failure
+
+Upstream commit `756f7bf` schedules one recurrent decode depth per submission. At
+`4821d47` and `7bf4733` the original NPU test expected four completed loops after
+one recurrent submission. The revised test holds the host delivery event pending,
+checks depths 1, 2, 3 and 4 in successive submissions, and requires three final
+tokens with exit depths [4, 4, 4]. It exercises asynchronous Ouro with caching off.
+
+On B3 the focused recheck runs the same node once per revision on physical card 7.
+It uses the test's small model and writes new logs, XML and JSON alongside the
+original acceptance run. Run from the updated harness checkout:
+
+```bash
+python -m benchmarks.ascend_phase2.regression \
+  --baseline ../rlt-phase2-upstream --candidate ../rlt-phase2-runtime \
+  --card 7 --out "/workspace/rlt-pr1/b3-delayed-$(date +%Y%m%d-%H%M%S)"
+```
+
+Both the focused recheck and subsequent full NPU suites run from disposable local
+clones of the frozen revisions, with only tests/test_npu_async.py supplied by
+the harness. The result records the runtime revision and tree, the original test
+blob and the revised test digest. Cite a recheck against its own evidence. The
+original run retains its FAIL and numerical DIAGNOSTIC records.
