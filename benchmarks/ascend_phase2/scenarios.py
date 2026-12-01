@@ -2,6 +2,7 @@
 
 import gc
 import math
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 import torch
@@ -24,30 +25,51 @@ from benchmarks.ascend_single_fia_report import first_diff
 
 
 def numerical(model, seed, arm):
-    rows = {}
-    for name, case in FULL.items():
-        donor, miss, targets, fillers = workload(case, model.config.vocab_size, seed=seed)
-        capacity = case.prefix + case.suffix + OUTPUTS - 1
-        blocks = 4 * math.ceil(capacity / 16) * (case.count if case.tight_pool else case.count + 1)
-        e = engine(model, arm, blocks, case.count, case.count * capacity, chunk=capacity)
-        try:
-            cohort(e, [miss if arm == "C" else donor], 1, "donor")
-            for i in range(0, len(fillers), case.count):
-                cohort(e, fillers[i : i + case.count], 1, f"churn-{i}")
+    return {name: numerical_case(model, seed, arm, case) for name, case in FULL.items()}
+
+
+def numerical_case(model, seed, arm, case, *, paged_prefill=True, observe=None):
+    donor, miss, targets, fillers = workload(case, model.config.vocab_size, seed=seed)
+    capacity = case.prefix + case.suffix + OUTPUTS - 1
+    blocks = 4 * math.ceil(capacity / 16) * (case.count if case.tight_pool else case.count + 1)
+    e = engine(
+        model,
+        arm,
+        blocks,
+        case.count,
+        case.count * capacity,
+        chunk=capacity,
+        paged_prefill=paged_prefill,
+    )
+    try:
+        primer = cohort(e, [miss if arm == "C" else donor], 1, "donor")
+        for i in range(0, len(fillers), case.count):
+            cohort(e, fillers[i : i + case.count], 1, f"churn-{i}")
+        with observe(e) if observe else nullcontext() as observation:
             row = cohort(e, list(targets.values()), OUTPUTS, "target")
-            expected = list(case.starts("reuse" if arm == "D" else "off").values())
-            rows[name] = dict(
-                input_sha=row["input_sha"],
-                outputs=row["outputs"],
-                hits=row["hits"],
-                expected_hits=expected,
-                rows=row["rows"],
-                fia=row["fia"],
-                fixture_sha=digest([donor, miss, targets, fillers]),
+        expected = list(case.starts("reuse" if arm == "D" else "off").values())
+        result = dict(
+            input_sha=row["input_sha"],
+            outputs=row["outputs"],
+            hits=row["hits"],
+            expected_hits=expected,
+            rows=row["rows"],
+            fia=row["fia"],
+            fixture_sha=digest([donor, miss, targets, fillers]),
+        )
+        if observation is not None:
+            result.update(
+                observation,
+                primer_input_sha=primer["input_sha"],
+                primer_hits=primer["hits"],
+                sdpa=row["sdpa"],
+                chunks=row["chunks"],
+                spans=row["spans"],
+                drain=row["drain"],
             )
-        finally:
-            e.close()
-    return rows
+        return result
+    finally:
+        e.close()
 
 
 def dialogue(model, seed, long=False):

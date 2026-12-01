@@ -48,6 +48,10 @@ def main():
         cann=str(get_cann_version()),
     )
     kind = job["kind"]
+    if kind == "hit-control":
+        mismatches = [k for k, value in job["expected_identity"].items() if identity[k] != value]
+        if mismatches:
+            raise RuntimeError(f"environment differs from original B3 matrix: {mismatches}")
     ckpt = Path(manifest["checkpoint"])
     with torch.inference_mode():
         if kind == "fia":
@@ -76,6 +80,17 @@ def main():
                 )
             elif kind == "w4-off-no-fia":
                 data = workload.performance(model, "W4", "B", True, paged_prefill=False)
+            elif kind == "hit-control":
+                from benchmarks.ascend_phase2.hit_controls import observe_target
+
+                data = scenarios.numerical_case(
+                    model,
+                    job["seed"],
+                    job["arm"],
+                    scenarios.FULL[job["case"]],
+                    paged_prefill=False,
+                    observe=observe_target,
+                )
             elif kind == "matrix":
                 data = scenarios.numerical(model, job["seed"], job["arm"])
             elif kind == "dialogue":
