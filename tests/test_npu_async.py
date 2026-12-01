@@ -1,5 +1,8 @@
 """NPU event ownership and device-token lookahead preserve eager execution."""
 
+import json
+import os
+
 import pytest
 import torch
 
@@ -45,10 +48,11 @@ def make_engine(model, asynchronous, multi_stream):
     )
 
 
-def drain(engine):
+def drain(engine, step=None):
+    step = engine.step if step is None else step
     got = {}
     for _ in range(300):
-        for output in engine.step():
+        for output in step():
             if output.finished:
                 got[output.request_id] = (
                     output.token_ids,
@@ -120,27 +124,67 @@ def test_delayed_delivery_per_loop_contract_on_cpu():
 def _check_delayed_delivery(engine, device_type):
     params = SamplingParams(max_tokens=3, min_loops=4, max_loops=4, ignore_eos=True)
 
+    trace_path = os.getenv("RLT_PHASE2_DELAYED_TRACE")
+    step_index = 0
+    ticket = None
+
+    def record(action, **details):
+        if not trace_path:
+            return
+        batch = engine.last_schedule
+        pending = engine._pending_coda
+        current_event = ticket.event if ticket is not None else None
+        state = dict(
+            step=step_index,
+            action=action,
+            phase=batch.phase.value if batch is not None and batch.phase is not None else None,
+            loop_count=batch.loop_count if batch is not None else None,
+            loops_done=request.loops_done,
+            generated_token_ids=list(request.generated_token_ids),
+            pending_coda=len(pending),
+            first_ticket_pending=any(t is ticket for t in pending),
+            held_event_installed=current_event is held,
+            event_ready=current_event.query() if current_event is not None else None,
+            held_event_sync_attempts=held.sync_attempts,
+            **details,
+        )
+        with open(trace_path, "a", encoding="utf-8") as stream:
+            stream.write(json.dumps(state) + "\n")
+
     class HeldEvent:
+        sync_attempts = 0
+
         def query(self):
             return False
 
         def synchronize(self):
+            self.sync_attempts += 1
+            record("unexpected_host_wait")
             pytest.fail("host delivery was required before the next device input")
 
+    def step():
+        nonlocal step_index
+        step_index += 1
+        result = engine.step()
+        record("step")
+        return result
+
+    held = HeldEvent()
     engine.add_request("a", [3, 7, 11], params)
-    engine.step()
-    engine.step()
+    request = engine.scheduler.requests["a"]
+    step()
+    step()
     ticket = engine._pending_coda[0]
     real_event = ticket.event
-    ticket.event = HeldEvent()
+    ticket.event = held
     try:
-        request = engine.scheduler.requests["a"]
+        record("hold_host_delivery")
         assert request.generated_token_ids == []
-        engine.step()
+        step()
         assert engine.last_schedule.phase == RequestPhase.PRELUDE
         assert request.loops_done == 0 and request.generated_token_ids == []
         for depth in range(1, 5):
-            engine.step()
+            step()
             assert engine.last_schedule.phase == RequestPhase.RECURRENT
             assert engine.last_schedule.loop_count == 1
             assert request.loops_done == depth
@@ -149,7 +193,9 @@ def _check_delayed_delivery(engine, device_type):
         assert ticket.device_values.device.type == device_type
     finally:
         ticket.event = real_event
-    tokens, depths, reason = drain(engine)["a"]
+        record("restore_host_delivery")
+    tokens, depths, reason = drain(engine, step)["a"]
+    record("finished", exit_depths=depths, finish_reason=reason)
     assert len(tokens) == 3 and reason == "length"
     assert depths == [4, 4, 4]
 

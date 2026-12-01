@@ -100,7 +100,10 @@ tokens with exit depths [4, 4, 4]. It exercises asynchronous Ouro with caching o
 
 On B3 the focused recheck runs the same node once per revision on physical card 7.
 It uses the test's small model and writes new logs, XML and JSON alongside the
-original acceptance run. Run from the updated harness checkout:
+original acceptance run. Each arm produces a delayed-A-steps.jsonl or delayed-B-steps.jsonl
+file with scheduled phase, planned and completed depth, host token IDs, pending CODA,
+first-ticket event readiness, attempted held-event synchronizations and final exit depths.
+Run from the updated harness checkout:
 
 ```bash
 python -m benchmarks.ascend_phase2.regression \

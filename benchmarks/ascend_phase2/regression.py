@@ -67,7 +67,10 @@ def main():
     command = [sys.executable, "-m", "pytest", "-q", "--run-npu", NODE]
     rows = {}
     for arm, repo in (("A", args.baseline), ("B", args.candidate)):
-        row = regression_check(repo, out, f"delayed-{arm}", command, env, timeout=300)
+        trace = out / f"delayed-{arm}-steps.jsonl"
+        arm_env = dict(env, RLT_PHASE2_DELAYED_TRACE=str(trace))
+        row = regression_check(repo, out, f"delayed-{arm}", command, arm_env, timeout=300)
+        row["step_trace"] = trace.name if trace.exists() else None
         rows[arm] = row
         save(out / f"delayed-{arm}.json", row)
         print(arm, row["status"], flush=True)
