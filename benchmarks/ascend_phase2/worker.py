@@ -62,6 +62,18 @@ def main():
                 raise AssertionError("unexpected Ouro geometry")
             if kind in ("time", "audit"):
                 data = workload.performance(model, job["case"], job["arm"], kind == "audit")
+            elif kind == "w4-operator":
+                from benchmarks.ascend_phase2.w4_capture import Capture
+
+                probe = Capture(out / job["mode"], job["mode"], job.get("selected"), identity)
+                data = workload.performance(
+                    model,
+                    "W4",
+                    "B",
+                    True,
+                    paged_prefill=job["mode"] != "B0",
+                    observer=probe.install,
+                )
             elif kind == "w4-off-no-fia":
                 data = workload.performance(model, "W4", "B", True, paged_prefill=False)
             elif kind == "matrix":

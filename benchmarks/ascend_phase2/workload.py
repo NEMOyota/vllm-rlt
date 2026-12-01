@@ -4,7 +4,7 @@ import hashlib
 import json
 import math
 from collections import Counter
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack, contextmanager, nullcontext
 from dataclasses import fields
 from statistics import mean
 from time import perf_counter, process_time
@@ -370,7 +370,7 @@ def cohort(e, prompts, n, tag, audit=False):
     )
 
 
-def performance(model, name, arm, audit, *, paged_prefill=True):
+def performance(model, name, arm, audit, *, paged_prefill=True, observer=None):
     from dataclasses import asdict
 
     import torch
@@ -389,7 +389,8 @@ def performance(model, name, arm, audit, *, paged_prefill=True):
             if primer["hits"] != [0]:
                 raise AssertionError("primer unexpectedly hit")
         torch.npu.reset_peak_memory_stats()
-        row = cohort(e, targets, w.outputs, "target", audit)
+        with observer(e) if observer is not None else nullcontext():
+            row = cohort(e, targets, w.outputs, "target", audit)
         row.update(
             peak_allocated_bytes=torch.npu.max_memory_allocated(),
             pool_bytes=e.cache_manager.bytes_per_block * pool(w),
