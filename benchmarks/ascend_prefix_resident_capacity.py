@@ -227,8 +227,7 @@ def warm(engine, model, cfg, seed, params, donor, enabled, evidence):
     if cache._allocations or cache._pending_prefixes:
         raise RuntimeError("warmup did not drain")
     while cache._prefixes:
-        _, blocks = cache._prefixes.popitem(last=False)
-        cache._drop_refs(blocks)
+        cache._drop_refs(cache._evict_prefix())
     if len(cache._free_blocks) != cfg.num_blocks or any(cache._refs):
         raise RuntimeError("warmup left owned KV pages")
     evidence["primer_s"] = 0.0

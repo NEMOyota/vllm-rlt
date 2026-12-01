@@ -225,7 +225,10 @@ class Observer:
             delta = old_size - len(cache._prefixes)
             self.counts["evicted_entries"] += delta
             if delta and self.audit_stream:
-                self.log("evict", entries=[(k.hex(), blocks) for k, blocks in old[:delta]])
+                self.log(
+                    "evict",
+                    entries=[(k.hex(), blocks) for k, blocks in old if k not in cache._prefixes],
+                )
             return result
 
         def release(request, reason):

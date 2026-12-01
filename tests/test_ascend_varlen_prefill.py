@@ -364,7 +364,7 @@ def test_prefix_benefit_same_backend_queued_and_chunked(hot, monkeypatch, cpu_ou
 
 
 @torch.inference_mode()
-def test_last_hot_request_after_cold_churn_can_lose_the_donor(monkeypatch, cpu_ouro_engine):
+def test_last_hot_request_after_cold_churn_retains_two_donor_pages(monkeypatch, cpu_ouro_engine):
     from benchmarks import ascend_prefix_benefit as bench
 
     model, build = cpu_ouro_engine
@@ -390,9 +390,11 @@ def test_last_hot_request_after_cold_churn_can_lose_the_donor(monkeypatch, cpu_o
         return batch_run(engine, prompts, params, tag=tag)
 
     monkeypatch.setattr(bench, "batch_run", observe)
-    with pytest.raises(RuntimeError, match=r"observed hits \[0, 0, 0, 0\]"):
+    with pytest.raises(
+        RuntimeError, match=r"observed hits \[0, 0, 0, 32\], expected \[0, 0, 0, 48\]"
+    ):
         bench.measure_arm(model, work, 797543261, 32, True)
-    assert hits and hits[-1] == (False, 0)
+    assert hits and hits[-1] == (True, 2)
 
 
 @torch.inference_mode()
@@ -564,3 +566,29 @@ def test_generated_dialogue_experiment(monkeypatch, cpu_ouro_engine):
     different["second"]["tokens"][0][0] = rows["B"]["second"]["tokens"][0][0] + 1
     pair = bench.compare(rows["B"], different)
     assert pair["status"] == "DIAGNOSTIC" and pair["second_difference"]["position"] == 1
+
+
+@torch.inference_mode()
+def test_generated_leaf_under_pressure_uses_existing_paged_dispatch(cpu_ouro_engine):
+    from benchmarks import ascend_leaf_eviction as bench
+
+    model, build = cpu_ouro_engine
+    engine = build(
+        model,
+        cache_config=bench.CacheConfig(block_size=16, num_blocks=40, enable_prefix_caching=True),
+        scheduler_config=bench.SchedulerConfig(
+            max_num_seqs=1, prefill_chunk_size=256, max_num_batched_tokens=256
+        ),
+        execution_config=bench.ExecutionConfig(
+            packed_prefill=True, ascend_paged_prefill=True, multi_stream=False, use_uva=False
+        ),
+    )
+    try:
+        engine._publish_generated_kv = True
+        row = bench.exercise(engine, "leaf", "medium")
+        assert not row["issues"]
+        assert row["revisit"]["fia_calls"] == 4  # one layer, four loop depths
+        assert row["pressure_claims"][0]["index_after_claim"]["entries"] == 4
+        assert row["revisit"]["hits"] == 64 and row["physically_reclaimed"] == 8
+    finally:
+        engine.close()
