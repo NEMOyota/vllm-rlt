@@ -48,7 +48,7 @@ def main():
         cann=str(get_cann_version()),
     )
     kind = job["kind"]
-    if kind == "hit-control":
+    if kind in ("hit-control", "c4-trace"):
         mismatches = [k for k, value in job["expected_identity"].items() if identity[k] != value]
         if mismatches:
             raise RuntimeError(f"environment differs from original B3 matrix: {mismatches}")
@@ -80,16 +80,30 @@ def main():
                 )
             elif kind == "w4-off-no-fia":
                 data = workload.performance(model, "W4", "B", True, paged_prefill=False)
-            elif kind == "hit-control":
+            elif kind in ("hit-control", "c4-trace"):
                 from benchmarks.ascend_phase2.hit_controls import observe_target
 
+                observer = observe_target
+                if kind == "c4-trace":
+                    from functools import partial
+
+                    from benchmarks.ascend_phase2.c4_capture import capture
+
+                    observer = partial(
+                        capture,
+                        folder=out / job["name"],
+                        arm=job["arm"],
+                        start=job["start"],
+                        stop=job["stop"],
+                        selected=job.get("selected"),
+                    )
                 data = scenarios.numerical_case(
                     model,
                     job["seed"],
                     job["arm"],
                     scenarios.FULL[job["case"]],
                     paged_prefill=False,
-                    observe=observe_target,
+                    observe=observer,
                 )
             elif kind == "matrix":
                 data = scenarios.numerical(model, job["seed"], job["arm"])
