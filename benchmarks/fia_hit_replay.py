@@ -18,7 +18,7 @@ def replay(frozen, op, device):
     (seq,) = frozen["seqs"]
     (r,) = spec["ranges"]
     if not (
-        r["request"] == "target-0"
+        r["request"] in ("target-0", "second-0")
         and r["start"] > 0
         and r["end"] == len(seq["k"]) == len(seq["v"])
         and r["end"] - r["start"] == len(seq["q"]) > 1

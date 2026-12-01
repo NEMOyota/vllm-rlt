@@ -59,7 +59,7 @@ def sampling(n):
     )
 
 
-def build_engine(model, arm):
+def build_engine(model, arm, *, paged=True):
     engine = StageEngine(
         model,
         attention_backend="ascend_eager",
@@ -70,7 +70,7 @@ def build_engine(model, arm):
             max_num_seqs=1, prefill_chunk_size=CHUNK, max_num_batched_tokens=CHUNK
         ),
         execution_config=ExecutionConfig(
-            packed_prefill=True, ascend_paged_prefill=True, multi_stream=False, use_uva=False
+            packed_prefill=True, ascend_paged_prefill=paged, multi_stream=False, use_uva=False
         ),
     )
     if arm == "B":
@@ -102,12 +102,12 @@ def capture_kv(cache, tables, start, end):
     return values
 
 
-def exercise(engine, arm, case, seed, diag=None):
+def exercise(engine, arm, case, seed, diag=None, *, paged=True):
     cache = engine.cache_manager
     if (
         cache.enable_prefix_caching != (arm != "A")
         or engine._publish_generated_kv != (arm == "C")
-        or cache.attention.packed_pool_prefill is None
+        or (cache.attention.packed_pool_prefill is not None) != paged
         or cache.storage_depths != DEPTHS
     ):
         raise ValueError("unexpected publication policy, depth or attention backend")
@@ -206,8 +206,8 @@ def exercise(engine, arm, case, seed, diag=None):
         checks[name + "_spans"] = spans == expected_spans
         # Cold chunk continuations still follow the pre-existing cold SDPA route.
         checks[name + "_attention"] = (
-            row["fia_calls"] == (len(spans) * layers_depths if hit else 0)
-            and row["prefill_sdpa_calls"] == (0 if hit else len(spans) * layers_depths)
+            row["fia_calls"] == (len(spans) * layers_depths if hit and paged else 0)
+            and row["prefill_sdpa_calls"] == (0 if hit and paged else len(spans) * layers_depths)
             and row["decode_sdpa_calls"] == (out - 1) * layers_depths
         )
     if diag is not None:

@@ -48,7 +48,7 @@ def main():
         cann=str(get_cann_version()),
     )
     kind = job["kind"]
-    if kind in ("hit-control", "c4-trace", "fia-hit"):
+    if kind in ("hit-control", "c4-trace", "fia-hit", "turn-control"):
         mismatches = [k for k, value in job["expected_identity"].items() if identity[k] != value]
         if mismatches:
             raise RuntimeError(f"environment differs from original B3 matrix: {mismatches}")
@@ -134,6 +134,13 @@ def main():
                     data = dict(status="DIAGNOSTIC", reason=str(exc), proof=probe.proof)
             elif kind == "matrix":
                 data = scenarios.numerical(model, job["seed"], job["arm"])
+            elif kind == "turn-control":
+                from benchmarks.ascend_phase2.turn_capture import control
+
+                try:
+                    data = control(model, job, out / job["name"])
+                except ValueError as exc:
+                    data = dict(status="DIAGNOSTIC", reason=str(exc))
             elif kind == "dialogue":
                 data = scenarios.dialogue(model, job["seed"], job.get("long", False))
             elif kind == "boundary":
