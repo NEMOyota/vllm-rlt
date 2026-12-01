@@ -47,3 +47,42 @@ python -m benchmarks.ascend_leaf_eviction cpu --baseline ../rlt-p108-lru --out "
 ```
 
 Return `manifest.json`, `summary.json`, and the four NPU arm JSONs under `1-medium/` and `2-medium/`. Worker logs are available alongside each JSON. The manifest identifies both source SHAs and hashes the model files. Every arm saves full inputs and outputs, per-stage refcount audits, physical block IDs, index reachability, revisit hits, rows, TTFT, and attention call counts. Structural errors yield FAIL, missing workers yield INCOMPLETE, and output discrepancies yield DIAGNOSTIC with their first token position. Only two structurally valid pairs with identical outputs and repeatable histories contribute to the formal paired median.
+
+## W3-like long-prefix pressure supplement
+
+Use `--w3` to select just this experiment. The seed is 797543261. Donor, pressure and revisit each submit 4096 input tokens; their output budgets are 1, 1 and 128. The first two requests therefore publish exactly 256 complete pages each. Pressure diverges from the donor on its first token. Revisit shares the first 4080 donor tokens and branches on its last page. A read-only check verifies 4080 reusable tokens before pressure. This distinguishes eviction from the input's own common-prefix limit.
+
+The fixed pool is **1792 physical blocks** across four depths. After the donor there are 768 raw free blocks. Pressure needs 1024, so both arms must release 256 blocks (64 logical pages). The 256 new pressure pages and 192 retained donor pages fill the index. LRU leaves P65–P256 inaccessible; the leaf policy leaves P1–P192 reachable.
+
+| Revisit check | A (original LRU) | B (#217) |
+| --- | ---: | ---: |
+| Reachable / unreachable entries immediately after pressure | 256 / 192 | 448 / 0 |
+| Cached tokens | 0 | 3072 |
+| Actual prefill rows / 256-row chunks | 4096 / 16 | 1024 / 4 |
+| Expected paged FIA calls on 24-layer Ouro | 0 | 384 |
+| Additional physical blocks required at revisit admission | 1056 | 288 |
+
+Both engines receive the full 128-token revisit output budget. Warmup covers a 4096-token cold request and a 3072-hit suffix request, then drains the warmup cache. The harness checks actual absolute chunk spans, complete greedy outputs, four-loop exit depths, shared block identities, refcounts and resource release. The formal TTFT is host submission to first output; it includes the real admission and carries no per-victim timer. Inspect each same-card pair along with the median. Any token divergence or inconsistent repeat retains DIAGNOSTIC, with raw timings and the first differing position. PASS requires output agreement; measured TTFT can move in either direction.
+
+### Eviction CPU measurements
+
+- `pressure_eviction_thread_cpu_ms` measures the native pressure claim on the worker thread from the first victim-selection call through the last reference release. Index scans for the audit, admission budget checks, and subsequent allocation are outside the interval. The interval includes the small Python timing wrappers.
+- `revisit_replay_eviction_thread_cpu_ms` measures the same interval on an isolated copy of the host allocator metadata. Capture occurs before submitting the target. Replay occurs after the complete target, uses the actual checkout's lookup and allocation, and must reproduce the full live block tables and drain cleanly. This avoids per-victim probes in formal revisit TTFT. The copy shares the tensor pools and the replay performs no KV reads or writes. Report this number separately from live pressure CPU and from device time.
+- The arm JSONs retain the victim counts and the physical IDs that reached zero. The NPU runs use real Ouro-1.4B BF16 weights; CPU calibration uses a small, fixed-seed BF16 Ouro. CPU TTFT cannot establish a B3/B4 latency gain.
+
+### Running on the two hosts
+
+From the original clean `rlt-p108` worktree, keep it at `0a5914f` and the sibling `rlt-p108-lru` at `e9a7e39`. Use a fresh sibling checkout for the updated harness. The manifest records the harness SHA separately from both runtime SHAs.
+
+```bash
+git fetch https://github.com/NEMOyota/vllm-rlt.git refs/heads/experiment/ascend-prefix-leaf-eviction
+git worktree add --detach ../rlt-p108-w3 FETCH_HEAD
+cd ../rlt-p108-w3
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export MODEL=/absolute/path/to/Ouro-1.4B
+export OUT=/workspace/rlt-pr1/p108-w3-$(hostname)-$(date +%Y%m%d-%H%M%S)
+ASCEND_RT_VISIBLE_DEVICES=0,1 python -m benchmarks.ascend_leaf_eviction npu --w3 \
+  --baseline ../rlt-p108-lru --candidate ../rlt-p108 --checkpoint "$MODEL" --out "$OUT"
+```
+
+Each server runs two independent same-card pairs in parallel (card 0 A then B, card 1 B then A); every arm has a new process and engine. Return `manifest.json`, `summary.json` and both arm JSONs under `1-w3/` and `2-w3/`. To reproduce the CPU calibration, use `cpu --w3` with the same two runtime checkouts, omit `--checkpoint`, and choose a fresh output path.
