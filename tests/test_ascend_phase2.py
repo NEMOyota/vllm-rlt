@@ -132,3 +132,74 @@ def test_numerical_report_counts_independent_inputs(tmp_path):
     assert counts["numerical_inputs_compared"] == {"PASS": 1, "DIAGNOSTIC": 1}
     assert sum(counts["categories"].values()) == 7
     assert "B = candidate OFF, C = candidate cold cache" in (tmp_path / "REPORT.md").read_text()
+
+
+@torch.inference_mode()
+def test_w4_off_fia_switch_on_cold_continuations(tiny):
+    prompts = [[2 + i] * 272 for i in range(2)]
+    for enabled in (False, True):
+        engine = runner.engine(tiny, "B", 144, 2, 512, paged_prefill=enabled)
+        try:
+            row = runner.cohort(engine, prompts, 1, "target", audit=True)
+            assert row["hits"] == [0, 0]
+            assert row["spans"] == {f"target-{i}": [[0, 256], [256, 16]] for i in range(2)}
+            assert row["drain"]["free_blocks"] == 144
+            assert (row["fia"] > 0) == enabled
+        finally:
+            engine.close()
+
+
+def test_w4_off_attribution_requires_candidate_control_and_matching_inputs():
+    from copy import deepcopy
+
+    from benchmarks.ascend_phase2 import w4_off
+
+    spans = {f"target-{i}": [[s, 256] for s in range(0, 4096, 256)] for i in range(32)}
+    cfg = dict(
+        pool=5280,
+        resident_limit=32,
+        budget=1024,
+        block=16,
+        chunk=256,
+        precision="bf16",
+        hf32=False,
+        execution={},
+    )
+    audit = dict(
+        status="PASS",
+        job=dict(case="W4", arm="A"),
+        identity=dict.fromkeys(w4_off.IDENTITY),
+        data=dict(
+            config=cfg,
+            hits=[0] * 32,
+            input_sha="same",
+            rows=131072,
+            chunks=512,
+            prefill_batches=151,
+            spans=spans,
+            primer_s=0,
+            fia=0,
+            sdpa=1,
+            drain=dict(cache_entries=0, issues=[], free_blocks=5280),
+            outputs=[dict(ids=[198] * 128, depths=[4] * 128, finish="length") for _ in range(32)],
+        ),
+    )
+    audit["identity"]["sha"] = plan.BASE
+    b0 = deepcopy(audit)
+    b0["identity"]["sha"] = plan.FINAL
+    b0["job"]["arm"] = "B"
+    b0["data"]["config"]["execution"]["ascend_paged_prefill"] = False
+    b1 = deepcopy(b0)
+    b1["data"]["config"]["execution"]["ascend_paged_prefill"] = True
+    b1["data"]["fia"] = 13152
+    b1["data"]["outputs"][6]["ids"][8] = 447
+    arms = dict(A=audit, B1=b1)
+    assert w4_off.summarize(arms)["finding"] == "fia_observed_missing_same_revision_control"
+    arms["B0"] = b0
+    result = w4_off.summarize(arms)
+    assert result["finding"] == "switch_reproduces_difference_on_candidate"
+    assert result["pairs"]["B0/B1"]["differing_token_counts"] == {6: 1}
+    b0["data"]["outputs"][6]["ids"][8] = 447
+    assert w4_off.summarize(arms)["finding"] == "difference_persists_with_fia_disabled"
+    b0["data"]["input_sha"] = "other"
+    assert w4_off.summarize(arms)["finding"] == "invalid_controls"

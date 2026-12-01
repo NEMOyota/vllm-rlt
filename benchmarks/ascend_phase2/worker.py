@@ -62,6 +62,8 @@ def main():
                 raise AssertionError("unexpected Ouro geometry")
             if kind in ("time", "audit"):
                 data = workload.performance(model, job["case"], job["arm"], kind == "audit")
+            elif kind == "w4-off-no-fia":
+                data = workload.performance(model, "W4", "B", True, paged_prefill=False)
             elif kind == "matrix":
                 data = scenarios.numerical(model, job["seed"], job["arm"])
             elif kind == "dialogue":

@@ -35,10 +35,10 @@ def sample(n):
     )
 
 
-def engine(model, arm, blocks, residents, budget, chunk=256):
+def engine(model, arm, blocks, residents, budget, chunk=256, *, paged_prefill=True):
     config = dict(packed_prefill=True, multi_stream=False, use_uva=False)
     if "ascend_paged_prefill" in {f.name for f in fields(ExecutionConfig)}:
-        config["ascend_paged_prefill"] = True
+        config["ascend_paged_prefill"] = paged_prefill
     elif arm != "A":
         raise RuntimeError("candidate paged FIA unavailable")
     return StageEngine(
@@ -370,13 +370,13 @@ def cohort(e, prompts, n, tag, audit=False):
     )
 
 
-def performance(model, name, arm, audit):
+def performance(model, name, arm, audit, *, paged_prefill=True):
     from dataclasses import asdict
 
     import torch
 
     w = WORKLOADS[name]
-    e = engine(model, arm, pool(w), w.clients, BUDGET[name])
+    e = engine(model, arm, pool(w), w.clients, BUDGET[name], paged_prefill=paged_prefill)
     try:
         wd, wt, _ = workload_inputs(w, ~SEED, model.config.vocab_size)
         donor, targets, expected = workload_inputs(w, SEED, model.config.vocab_size)
