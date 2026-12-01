@@ -28,7 +28,7 @@ def ranges(batch):
     ]
 
 
-def audit_interface(cache, batch, layer, q, k, v, kw, mask_checked):
+def audit_interface(cache, batch, layer, q, k, v, kw, mask_checked, *, target=TARGET):
     rs = ranges(batch)
     lengths = [r["end"] - r["start"] for r in rs]
     ends = list(accumulate(lengths))
@@ -91,7 +91,7 @@ def audit_interface(cache, batch, layer, q, k, v, kw, mask_checked):
             "live pages",
         )
         for j in real:
-            check(j not in owners, "alias of a live logical page in cache-OFF batch")
+            check(j not in owners, "unexpected alias in audited live logical pages")
             owners.add(j)
     for pool, view in ((cache.key_cache, k), (cache.value_cache, v)):
         check(
@@ -113,7 +113,7 @@ def audit_interface(cache, batch, layer, q, k, v, kw, mask_checked):
         )
     return dict(
         ranges=rs,
-        target_index=next(i for i, r in enumerate(rs) if r["request"] == TARGET),
+        target_index=next(i for i, r in enumerate(rs) if r["request"] == target),
         q=descriptor(q),
         view=descriptor(k),
         value_view=descriptor(v),

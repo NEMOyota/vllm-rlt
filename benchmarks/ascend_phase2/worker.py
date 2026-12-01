@@ -48,7 +48,7 @@ def main():
         cann=str(get_cann_version()),
     )
     kind = job["kind"]
-    if kind in ("hit-control", "c4-trace"):
+    if kind in ("hit-control", "c4-trace", "fia-hit"):
         mismatches = [k for k, value in job["expected_identity"].items() if identity[k] != value]
         if mismatches:
             raise RuntimeError(f"environment differs from original B3 matrix: {mismatches}")
@@ -105,6 +105,33 @@ def main():
                     paged_prefill=False,
                     observe=observer,
                 )
+            elif kind == "fia-hit":
+                from benchmarks.ascend_phase2.fia_hit_capture import Probe
+                from benchmarks.ascend_phase2.hit_controls import PROBES
+                from benchmarks.fia_hit_replay import replay
+
+                case = next(p for p in PROBES[1:] if p.case == job["case"])
+                probe = Probe(case, job["paged"], out / job["name"])
+                try:
+                    data = scenarios.numerical_case(
+                        model,
+                        case.seed,
+                        "D",
+                        scenarios.FULL[case.case],
+                        paged_prefill=probe.fia,
+                        observe_donor=probe.donor,
+                        observe=probe.target,
+                    )
+                    if probe.fia:
+                        frozen = torch.load(
+                            probe.out / "call.pt", weights_only=True, map_location="cpu"
+                        )
+                        data["replay"] = replay(
+                            frozen, torch_npu.npu_fused_infer_attention_score, "npu:0"
+                        )
+                        save(probe.out / "replay.json", data["replay"])
+                except ValueError as exc:
+                    data = dict(status="DIAGNOSTIC", reason=str(exc), proof=probe.proof)
             elif kind == "matrix":
                 data = scenarios.numerical(model, job["seed"], job["arm"])
             elif kind == "dialogue":

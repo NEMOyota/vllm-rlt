@@ -28,7 +28,7 @@ def numerical(model, seed, arm):
     return {name: numerical_case(model, seed, arm, case) for name, case in FULL.items()}
 
 
-def numerical_case(model, seed, arm, case, *, paged_prefill=True, observe=None):
+def numerical_case(model, seed, arm, case, *, paged_prefill=True, observe=None, observe_donor=None):
     donor, miss, targets, fillers = workload(case, model.config.vocab_size, seed=seed)
     capacity = case.prefix + case.suffix + OUTPUTS - 1
     blocks = 4 * math.ceil(capacity / 16) * (case.count if case.tight_pool else case.count + 1)
@@ -42,7 +42,8 @@ def numerical_case(model, seed, arm, case, *, paged_prefill=True, observe=None):
         paged_prefill=paged_prefill,
     )
     try:
-        primer = cohort(e, [miss if arm == "C" else donor], 1, "donor")
+        with observe_donor(e) if observe_donor else nullcontext():
+            primer = cohort(e, [miss if arm == "C" else donor], 1, "donor")
         for i in range(0, len(fillers), case.count):
             cohort(e, fillers[i : i + case.count], 1, f"churn-{i}")
         with observe(e) if observe else nullcontext() as observation:
