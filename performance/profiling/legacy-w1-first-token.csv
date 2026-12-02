@@ -1,0 +1,4 @@
+mode,instrumented_ttft_ms,hits,rows,sdpa,fia,reserved_blocks,roi_ms,visible_npu_union_ms,no_visible_task_ms
+OFF,377.15,0,128,96,0,64,377.28,71.94,305.34
+MISS,458.01,0,128,96,0,64,458.18,71.87,386.31
+HIT,357.13,96,32,96,0,64,357.26,65.84,291.42

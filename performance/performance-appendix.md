@@ -2,6 +2,8 @@
 
 Upstream 4821d47, runtime 7bf4733, harness adbb3c3. Results are grouped within each device. All timestamps below are seconds or milliseconds as labeled. Absolute arm figures are medians of round-level metrics. Each percentage is calculated within the pair before summarizing.
 
+[Single-request profiling, phase audits and token delivery timelines](profiling/README.md)
+
 ## 910B3
 
 ### Target timing and memory

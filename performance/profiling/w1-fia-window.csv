@@ -1,0 +1,5 @@
+device,arm,kv_gathers,q_gathers,output_scatters,paged_windows,fused_windows,block_table_linked_device,trace_window_ms,host_inclusive_ms
+910B3,A_HIT,192,96,96,0,0,0,383.4,833.1
+910B3,B_HIT,0,0,0,96,96,112,308.6,592.5
+910B4,A_HIT,192,96,96,0,0,0,461.7,1028.2
+910B4,B_HIT,0,0,0,96,96,112,348.2,667.3

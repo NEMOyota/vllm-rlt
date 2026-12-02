@@ -10,3 +10,5 @@ The final targeted NPU evidence gap is closed. Both devices passed all 29 select
 - **Stability scope:** measured cohort times are available. Whole-job duration, an allocator peak for each stability task and longer soak results are unavailable. The archive retains the finite three-cycle results.
 
 The [Section 8 source inventory](../optimizations/evidence-coverage.md) lists the exact missing server exports. A W3-like leaf eviction CPU run and all ordered W1 FIA timings were recovered. The [earlier 128K CPU series](../optimizations/incremental-hash/128k-run-provenance.csv) at 255c849 yields 40.69×. No identified run supports 51.39×.
+
+The single-request A/B archive contains first-token operator comparisons and complete application token delivery. Paired whole-request Ops-only and Full CPU/CANN/NPU track exports, allocation histories and stacks remain unavailable. [Profiling evidence and requested source files](../performance/profiling/source-index.md)
