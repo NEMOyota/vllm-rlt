@@ -12,6 +12,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 
+CAPTURE_WINDOWS = {"ops-only": "request", "full": "short"}
+
+
 def save(path, data):
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
@@ -47,23 +50,22 @@ def placement(card, cpus):
     return dict(card=card, cpu_list=cpus, affinity=json.loads(effective))
 
 
-def preflight(model, out, repo, layout, ops_card, ops_cpus, full_card, full_cpus):
+def preflight(model, out, repo, ops_card, ops_cpus, full_card, full_cpus):
     ops = placement(ops_card, ops_cpus)
     full = placement(full_card, full_cpus)
-    if layout == "parallel" and (
-        ops["card"] == full["card"]
-        or set(ops["affinity"]).intersection(full["affinity"])
-    ):
-        raise ValueError(
-            "Concurrent modes require distinct physical NPUs and disjoint allowed CPU sets."
-        )
+    if (ops["card"], ops["affinity"]) != ("2", list(range(48, 72))) or (
+        full["card"],
+        full["affinity"],
+    ) != ("3", list(range(72, 96))):
+        raise ValueError("W3 requires NPU 2 / CPUs 48–71 and NPU 3 / CPUs 72–95.")
     weights = json.loads((repo / "manifests/910B3.json").read_text())["weights"]
     if any(digest(model / name) != expected for name, expected in weights.items()):
         raise RuntimeError("Checkpoint fingerprint differs from Phase 2.")
     plan = dict(
         weights=weights,
         tools_sha=git(repo, "rev-parse", "HEAD"),
-        layout=layout,
+        layout="parallel",
+        capture_windows=CAPTURE_WINDOWS,
         placements={"ops-only": ops, "full": full},
         seed=797543261,
     )
@@ -74,6 +76,8 @@ def preflight(model, out, repo, layout, ops_card, ops_cpus, full_card, full_cpus
 
 
 def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
+    if arm not in ("A", "D") or CAPTURE_WINDOWS.get(mode) != window:
+        raise ValueError("Unexpected arm or capture window for the four-target W3 plan")
     sys.path.insert(0, str(runtime))
     import vllm_rlt
 
@@ -209,6 +213,8 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
             initial_calls = getattr(paged, "calls", 0)
             initial_hits = c.prefix_hits
             spans = []
+            profiled_spans = []
+            tokens_at_window_end = None
             ids = []
             result = None
             active = False
@@ -241,6 +247,8 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
                     if sched and sched.phase.value == "prefill":
                         for item in sched.requests:
                             spans.append([item.token_start, item.token_count])
+                            if active:
+                                profiled_spans.append(spans[-1])
                             end_pos = item.token_start + item.token_count
                     for response in outputs:
                         new_ids = response.token_ids
@@ -259,9 +267,11 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
                     if active and window == "short" and len(ids) >= 2:
                         with record("w3.drain.short"):
                             e.model_runner.synchronize()
+                        tokens_at_window_end = len(ids)
                         scope.close()
                         active = False
                 if active:
+                    tokens_at_window_end = len(ids)
                     with record("w3.drain.request"):
                         e.model_runner.synchronize()
                 else:
@@ -274,6 +284,8 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
                 actual_output=result,
                 matches_phase2=matched,
                 spans=spans,
+                profiled_spans=profiled_spans,
+                tokens_at_window_end=tokens_at_window_end,
                 rows=rows,
                 hits=c.prefix_hits - initial_hits,
                 sdpa=sdpa,
@@ -289,6 +301,8 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
             ok = (
                 captured
                 and matched
+                and tokens_at_window_end == (128 if window == "request" else 2)
+                and profiled_spans == (spans if window == "request" else [[3840, 256]])
                 and spans == ref["spans"]["target-0"]
                 and info["hits"] == hit
                 and rows == 4096 - hit
@@ -299,12 +313,35 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
             )
             info["verdict"] = "MATCH" if ok else "DIAGNOSTIC"
             save(dest / "request.json", info)
+            public = out / "public" / dest.name
+            public.mkdir(exist_ok=True)
+            save(public / "request.json", public_request(info))
             if not ok:
                 raise RuntimeError(
                     "Profiled request differs from W3 control. See request.json."
                 )
         finally:
             e.close()
+
+
+def public_request(run):
+    """Keep generation evidence verifiable while the full sequence stays on the server."""
+    record = dict(run)
+    output = record.pop("actual_output")
+    record["output_check"] = None
+    if output is not None:
+        record["output_check"] = {
+            "tokens": len(output["ids"]),
+            "exit_depths": len(output["depths"]),
+            "all_depth_four": all(depth == 4 for depth in output["depths"]),
+            "finish": output["finish"],
+            "ids_and_depths_sha256": hashlib.sha256(
+                json.dumps(
+                    [output["ids"], output["depths"]], separators=(",", ":")
+                ).encode()
+            ).hexdigest(),
+        }
+    return record
 
 
 def export(dest):

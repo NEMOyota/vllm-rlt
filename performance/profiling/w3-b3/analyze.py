@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from html import escape
 from pathlib import Path
 
-from capture import digest, save
+from capture import CAPTURE_WINDOWS, digest, public_request, save
 
 
 def events(path):
@@ -89,6 +89,18 @@ def metadata(path, run):
         raise ValueError("Invalid request markers")
     if window == "request" and not second < one("w3.token.128")[0] <= drain[0]:
         raise ValueError("Last delivery or final sync missing")
+    if window == "short" and (
+        marks["w3.token.128"]
+        or any(
+            end > second
+            for key, spans in marks.items()
+            if key.startswith("w3.submit.")
+            for _, end, _, _ in spans
+        )
+    ):
+        raise ValueError(
+            "Short Full window contains work after the second output token"
+        )
     pre = sorted(marks["w3.submit.prefill"])
     n = 1 if window == "short" else len(run["spans"])
     if len(pre) != n or not lo <= pre[-1][0] < pre[-1][1] <= first:
@@ -428,7 +440,7 @@ def extract(folder, public):
             lanes=lanes,
         ),
     )
-    save(dest / "request.json", run)
+    save(dest / "request.json", public_request(run))
     save(
         summary,
         dict(
@@ -466,7 +478,9 @@ def figure(path, pair, view, mode, window):
         )
 
     titles = dict(
-        overview="Whole captured window",
+        overview="Submission through synchronized drain"
+        if window == "request"
+        else "Final prefill chunk through token 2 and sync",
         prefill="Last 256-token prefill submission",
         decode="First to second visible token",
     )
@@ -532,127 +546,187 @@ def report(public):
     ]
     source = []
     gaps = []
-    for mode in ("ops-only", "full"):
-        for window in ("request", "short"):
-            dirs = [public / f"{mode}-{window}-{arm}" for arm in "AD"]
-            entries = []
-            for d in dirs:
-                if not (d / "summary.json").exists():
-                    continue
-                s = json.loads((d / "summary.json").read_text())
-                entries.append(s)
-                source.append(
-                    (
-                        d.name,
-                        s["arm"],
-                        s["mode"],
-                        s["window"],
-                        s["trace_bytes"],
-                        s["sha256"],
-                        str(Path("private") / d.name / s["trace_index"]),
-                        "",
-                    )
-                )
-                gaps.extend(f"{d.name}: {v}" for v in s["missing"])
-            if len(entries) != 2:
-                if window == "request":
-                    gaps.append(f"{mode}: incomplete whole-request A/D pair")
+    jobs = []
+    plan = None
+    for mode, window in CAPTURE_WINDOWS.items():
+        dirs = [public / f"{mode}-{window}-{arm}" for arm in "AD"]
+        entries = []
+        for d in dirs:
+            arm = d.name.rsplit("-", 1)[1]
+            job = dict(arm=arm, mode=mode, window=window, evidence=None)
+            jobs.append(job)
+            if not (d / "request.json").is_file():
+                gaps.append(f"{d.name}: no validated request record")
                 continue
-            timelines = [json.loads((d / "timeline.json").read_text()) for d in dirs]
-            runs = [json.loads((d / "request.json").read_text()) for d in dirs]
-            for field in ("plan", "inputs", "actual_output", "sampling"):
-                if field == "inputs":
-                    ok = runs[0][field]["target_sha"] == runs[1][field]["target_sha"]
-                else:
-                    ok = runs[0][field] == runs[1][field]
-                if not ok:
-                    raise ValueError(f"Unmatched paired field {field}")
-            identity = runs[0]["identity"]
-            for field in ("card", "affinity"):
-                if identity.get(field) != runs[1]["identity"].get(field):
-                    raise ValueError(f"Unmatched A/D worker {field}")
-            md += [f"## {mode}, {window} window", ""]
-            if runs[0]["plan"].get("layout") == "parallel":
-                placement = runs[0]["plan"]["placements"][mode]
-                md += [
-                    f"Both arms ran on physical 910B3 card {placement['card']} with CPU set "
-                    f"{placement['cpu_list']}. The two profiler modes ran on separate cards "
-                    "with a shared host. Timing comparisons are within each mode.",
-                    "",
-                ]
-            for view in ("overview", "prefill", "decode"):
-                img = f"{mode}-{window}-{view}.svg"
-                figure(public / img, timelines, view, mode, window)
-                md.append(f"[{view.capitalize()} timeline]({img})")
-            md += [
-                "",
-                "| Measured quantity | A | D | D minus A |",
-                "| --- | ---: | ---: | ---: |",
-            ]
-
-            def row(label, vals):
-                if None in vals:
-                    md.append(f"| {label} | {vals[0]} | {vals[1]} | unavailable |")
-                else:
-                    md.append(
-                        f"| {label} | {vals[0]:,.2f} | {vals[1]:,.2f} | {vals[1] - vals[0]:+,.2f} |"
-                    )
-
-            for k in ("hits", "rows", "fia", "sdpa"):
-                row(k + " (complete target)", [r[k] for r in runs])
-            row(
-                "Target allocator high-water mark (MiB)",
-                [r["peak_allocated_bytes"] / 2**20 for r in runs],
+            r = json.loads((d / "request.json").read_text())
+            if plan is None:
+                plan = r["plan"]
+            elif plan != r["plan"]:
+                raise ValueError("Evidence contains different run plans")
+            job.update(
+                request_record=f"{d.name}/request.json",
+                request_verdict=r["verdict"],
+                output_check=r["output_check"],
+                drain=r["drain"],
+                physical_card=r["identity"]["card"],
+                runtime=r["identity"]["runtime"],
+                profiler=r["profiler"],
+                last_profiled_token=r["tokens_at_window_end"],
+                profiled_spans=r["profiled_spans"],
+                affinity=r["identity"]["affinity"],
             )
-            for phase in entries[0]["phases"]:
-                for k in ("wall_ms", "visible_device_union_ms", "no_visible_device_ms"):
-                    row(f"{phase}, {k}", [s["phases"][phase][k] for s in entries])
-            for phase in sorted(
-                set(entries[0]["submissions"]) | set(entries[1]["submissions"])
-            ):
-                row(
-                    phase + " host submit span (ms)",
-                    [s["submissions"].get(phase, {}).get("host_ms") for s in entries],
+            if not (d / "summary.json").exists():
+                gaps.append(
+                    f"{d.name}: exported evidence unavailable (request {r['verdict']})"
                 )
-            # Retain event counts and inclusive durations, with separate sides and phases.
-            groups = []
-            for d in dirs:
-                totals = defaultdict(lambda: [0, 0.0])
-                for r in csv.DictReader((d / "operators.csv").open()):
-                    key = (r["delivery_phase"], r["domain"], r["family"])
-                    totals[key][0] += int(r["starts"])
-                    totals[key][1] += float(r["inclusive_ms"])
-                groups.append(totals)
-            deltas = []
-            for k in sorted(groups[0].keys() | groups[1].keys()):
-                av, dt = groups[0][k], groups[1][k]
-                deltas.append((*k, *av, *dt, dt[0] - av[0], dt[1] - av[1]))
-            csvname = f"{mode}-{window}-operator-deltas.csv"
-            write_csv(
-                public / csvname,
-                [
-                    "delivery_phase",
-                    "domain",
-                    "family",
-                    "A_calls",
-                    "A_ms",
-                    "D_calls",
-                    "D_ms",
-                    "delta_calls",
-                    "delta_ms",
-                ],
-                deltas,
+                continue
+            s = json.loads((d / "summary.json").read_text())
+            if (s["arm"], s["mode"], s["window"]) != (arm, mode, window) or (
+                r["arm"],
+                r["mode"],
+                r["window"],
+                r["verdict"],
+            ) != (arm, mode, window, "MATCH"):
+                raise ValueError(
+                    f"Unexpected capture identity or output verdict: {d.name}"
+                )
+            job.update(evidence=f"{d.name}/summary.json", trace_sha256=s["sha256"])
+            if any(
+                r["profiler"][k] != (mode == "full")
+                for k in ("record_shapes", "profile_memory", "with_stack")
+            ):
+                raise ValueError(f"Profiler flags differ from plan: {d.name}")
+            entries.append(s)
+            source.append(
+                (
+                    d.name,
+                    s["arm"],
+                    s["mode"],
+                    s["window"],
+                    s["trace_bytes"],
+                    s["sha256"],
+                    str(Path("private") / d.name / s["trace_index"]),
+                    "",
+                )
             )
+            gaps.extend(f"{d.name}: {v}" for v in s["missing"])
+        if len(entries) != 2:
+            continue
+        timelines = [json.loads((d / "timeline.json").read_text()) for d in dirs]
+        runs = [json.loads((d / "request.json").read_text()) for d in dirs]
+        for field in ("plan", "inputs", "output_check", "sampling"):
+            if field == "inputs":
+                ok = runs[0][field]["target_sha"] == runs[1][field]["target_sha"]
+            else:
+                ok = runs[0][field] == runs[1][field]
+            if not ok:
+                raise ValueError(f"Unmatched paired field {field}")
+        identity = runs[0]["identity"]
+        for field in ("card", "affinity"):
+            if identity.get(field) != runs[1]["identity"].get(field):
+                raise ValueError(f"Unmatched A/D worker {field}")
+        md += [
+            "## Whole-request Ops-only"
+            if mode == "ops-only"
+            else "## Local Full window",
+            "",
+            "Submission through token 128 and synchronized drain."
+            if window == "request"
+            else "Both Full captures start at input position 3840 and stop after token 2 and synchronization. Tokens 3–128 ran outside the profiler. The first delivery span below starts at the last prefill chunk.",
+            "",
+        ]
+        if runs[0]["plan"].get("layout") == "parallel":
+            placement = runs[0]["plan"]["placements"][mode]
             md += [
-                "",
-                f"[Operator counts and inclusive time differences]({csvname}). "
-                "Device union counts overlapping streams once. Host and CANN durations may overlap each other and device work. "
-                "Synchronization and copy families follow exported operator names. Blank byte counts mean unavailable. "
-                "Memory peaks include resident allocations and profiling effects.",
+                f"Both arms ran on physical 910B3 card {placement['card']} with CPU set "
+                f"{placement['cpu_list']}. The two profiler modes ran on separate cards "
+                "with a shared host. Timing comparisons are within each mode.",
                 "",
             ]
-    if not source:
-        raise ValueError("No validated profile exports found")
+        for view in ("overview", "prefill", "decode"):
+            img = f"{mode}-{window}-{view}.svg"
+            figure(public / img, timelines, view, mode, window)
+            md.append(f"[{view.capitalize()} timeline]({img})")
+        md += [
+            "",
+            "| Measured quantity | A | D | D minus A |",
+            "| --- | ---: | ---: | ---: |",
+        ]
+
+        def row(label, vals):
+            if None in vals:
+                md.append(f"| {label} | {vals[0]} | {vals[1]} | unavailable |")
+            else:
+                md.append(
+                    f"| {label} | {vals[0]:,.2f} | {vals[1]:,.2f} | {vals[1] - vals[0]:+,.2f} |"
+                )
+
+        for k in ("hits", "rows", "fia", "sdpa"):
+            row(k + " (complete target)", [r[k] for r in runs])
+        row(
+            "Target allocator high-water mark (MiB)",
+            [r["peak_allocated_bytes"] / 2**20 for r in runs],
+        )
+        for phase in entries[0]["phases"]:
+            for k in ("wall_ms", "visible_device_union_ms", "no_visible_device_ms"):
+                row(f"{phase}, {k}", [s["phases"][phase][k] for s in entries])
+        for phase in sorted(
+            set(entries[0]["submissions"]) | set(entries[1]["submissions"])
+        ):
+            row(
+                phase + " host submit span (ms)",
+                [s["submissions"].get(phase, {}).get("host_ms") for s in entries],
+            )
+        # Retain event counts and inclusive durations, with separate sides and phases.
+        groups = []
+        for d in dirs:
+            totals = defaultdict(lambda: [0, 0.0])
+            for r in csv.DictReader((d / "operators.csv").open()):
+                key = (r["delivery_phase"], r["domain"], r["family"])
+                totals[key][0] += int(r["starts"])
+                totals[key][1] += float(r["inclusive_ms"])
+            groups.append(totals)
+        deltas = []
+        for k in sorted(groups[0].keys() | groups[1].keys()):
+            av, dt = groups[0][k], groups[1][k]
+            deltas.append((*k, *av, *dt, dt[0] - av[0], dt[1] - av[1]))
+        csvname = f"{mode}-{window}-operator-deltas.csv"
+        write_csv(
+            public / csvname,
+            [
+                "delivery_phase",
+                "domain",
+                "family",
+                "A_calls",
+                "A_ms",
+                "D_calls",
+                "D_ms",
+                "delta_calls",
+                "delta_ms",
+            ],
+            deltas,
+        )
+        md += [
+            "",
+            f"[Operator counts and inclusive time differences]({csvname}). "
+            "Device union counts overlapping streams once. Host and CANN durations may overlap each other and device work. "
+            "Synchronization and copy families follow exported operator names. Blank byte counts mean unavailable. "
+            "Memory peaks include resident allocations and profiling effects.",
+            "",
+        ]
+    status = "PARTIAL" if gaps else "COMPLETE_FOR_PLANNED_WINDOWS"
+    save(
+        public / "manifest.json",
+        dict(
+            status=status,
+            plan=plan,
+            planned_target_requests=4,
+            capture_windows=CAPTURE_WINDOWS,
+            full_request_full_profile=False,
+            jobs=jobs,
+            missing=gaps,
+        ),
+    )
     md += [
         "## Source attribution",
         "",
@@ -665,8 +739,12 @@ def report(public):
         "",
         *(
             ["- " + g for g in gaps]
-            or ["Both whole-request pairs exported with the required evidence."]
+            or [
+                "Both Ops-only whole-request captures and both local Full captures exported with the planned evidence."
+            ]
         ),
+        "",
+        "Full coverage is limited to the final 256-token prefill chunk and the first decode iteration. The complete-request CPU/CANN/NPU timeline comes from Ops-only.",
         "",
         "The trace index identifies the original exports by relative path, size and SHA-256. The public URI is filled after the owner releases a trace.",
     ]
@@ -691,13 +769,14 @@ def report(public):
     (public / "SHA256SUMS").write_text(
         "".join(f"{digest(f)}  {f.relative_to(public)}\n" for f in files)
     )
-    print(f"{public}/report.md · " + ("PARTIAL" if gaps else "COMPLETE"), flush=True)
+    print(f"{public}/report.md · {status}", flush=True)
+    return not gaps
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "extract":
         extract(Path(sys.argv[2]), Path(sys.argv[3]))
     elif sys.argv[1] == "report":
-        report(Path(sys.argv[2]))
+        sys.exit(0 if report(Path(sys.argv[2])) else 1)
     else:
         raise SystemExit("Use extract or report")

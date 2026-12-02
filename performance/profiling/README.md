@@ -47,4 +47,4 @@ A separate B3 trace at `8fed208` kept all three W1 arms on SDPA. OFF and MISS ea
 
 ![Reported host marker, CANN launch and device markers in the legacy OFF/MISS control](legacy-w1-launch-zoom.png)
 
-[Final-PR W3 collector for 910B3](w3-b3/README.md) uses the two community presets on the pinned upstream and final PR commits. Measured results for this supplement are pending.
+[Final-PR W3 collector for 910B3](w3-b3/README.md) pairs two whole-request Ops-only captures with two local Full captures, from the last 256-token prefill chunk through the second visible token, on the pinned upstream and final PR commits. Measured results for this supplement are pending.
