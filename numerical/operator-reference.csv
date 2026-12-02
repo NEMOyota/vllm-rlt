@@ -1,0 +1,9 @@
+device,status,reference,atol,rtol,k_alias,v_alias,request,q_len,bad_elements,first_bad_q_head_channel,max_abs,first_q_max_abs,rms,source
+910B3,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,0,16,0,,0.008357048034667969,0.007574796676635742,0.00047905740211717784,records/910B3/fia.json
+910B3,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,1,144,0,,0.008332490921020508,0.0,0.0005394229665398598,records/910B3/fia.json
+910B3,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,2,144,0,,0.008944272994995117,0.0,0.0005403172690421343,records/910B3/fia.json
+910B3,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,3,144,0,,0.00814199447631836,0.0,0.000541645335033536,records/910B3/fia.json
+910B4,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,0,16,0,,0.008357048034667969,0.007574796676635742,0.00047905740211717784,records/910B4/fia.json
+910B4,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,1,144,0,,0.008332490921020508,0.0,0.0005394229665398598,records/910B4/fia.json
+910B4,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,2,144,0,,0.008944272994995117,0.0,0.0005403172690421343,records/910B4/fia.json
+910B4,PASS,logical BF16 inputs evaluated in FP32,0.016,0.02,True,True,3,144,0,,0.00814199447631836,0.0,0.000541645335033536,records/910B4/fia.json

@@ -1,0 +1,14 @@
+Ruff lint................................................................Passed
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+Ruff format..............................................................Passed
+34 files already formatted
+34 files already formatted
+34 files already formatted
+34 files already formatted
+31 files already formatted
+CPU regression tests.....................................................Passed
+1434 passed, 940 skipped in 115.77s (0:01:55)

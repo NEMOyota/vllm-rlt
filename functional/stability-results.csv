@@ -1,0 +1,7 @@
+device,case,status,cycles,completed_in_cycles,expected_cancellations,measured_cohort_s,job_duration_s,pool,evictions_by_cycle,live_blocks_after,pending_after,reclaimed_after_clear,source
+910B3,S1,PASS,3,96,0,607.8172621198464,unavailable,5280,"[3095, 4208, 4208]",0,0,5280,records/910B3/S1.json
+910B3,S2,PASS,3,15,3,18.038294719997793,unavailable,48,"[0, 5, 8]",0,0,48,records/910B3/S2.json
+910B3,S3,PASS,3,9,0,60.613565630163066,unavailable,40,"[6, 10, 10]",0,0,40,records/910B3/S3.json
+910B4,S1,PASS,3,96,0,1048.4846211404074,unavailable,5280,"[3095, 4208, 4208]",0,0,5280,records/910B4/S1.json
+910B4,S2,PASS,3,15,3,19.482634669635445,unavailable,48,"[0, 5, 8]",0,0,48,records/910B4/S2.json
+910B4,S3,PASS,3,9,0,65.47044605994597,unavailable,40,"[6, 10, 10]",0,0,40,records/910B4/S3.json

@@ -1,0 +1,199 @@
+{
+  "job": {
+    "kind": "npu-tests",
+    "name": "npu-tests-A",
+    "slot": 7,
+    "arm": "A",
+    "card": "7",
+    "affinity": [168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191]
+  },
+  "identity": {},
+  "status": "FAIL",
+  "data": {
+    "exit": 1,
+    "status": "FAIL",
+    "counts": {
+      "PASS": 43,
+      "FAIL": 1,
+      "SKIP": 0
+    },
+    "tests": {
+      "tests.test_ascend::test_torch_attention_on_npu_matches_cpu_prefix_oracle[1]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend::test_torch_attention_on_npu_matches_cpu_prefix_oracle[2]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend::test_torch_attention_on_npu_matches_cpu_prefix_oracle[4]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend::test_npu_chunked_prefill_and_incremental_kv": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend::test_npu_cancel_reuse_and_multiple_requests": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend::test_npu_eos_and_length_handling[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend::test_npu_eos_and_length_handling[True]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_checkpoint::test_checkpoint_incremental_pages_preserve_hidden_logits_and_kv": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_checkpoint::test_checkpoint_greedy_replay_and_request_cleanup[torch]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_checkpoint::test_checkpoint_greedy_replay_and_request_cleanup[ascend_eager]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_decode_scheduling::test_ascend_decode_refills_during_generation[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_decode_scheduling::test_ascend_decode_refills_during_generation[True]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_decode_scheduling::test_ascend_decode_preserves_cancel_reuse_and_eos[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_decode_scheduling::test_ascend_decode_preserves_cancel_reuse_and_eos[True]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_decode_scheduling::test_ascend_prelude_uses_device_sample_before_coda_delivery": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_eager::test_pooled_kv_reads_match_layer_views_across_pages_and_depths": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_eager::test_engine_matches_the_same_manual_prefill_chunks[4096]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_eager::test_engine_matches_the_same_manual_prefill_chunks[128]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_eager::test_cached_continuation_passes_bool_mask_to_sdpa[npu]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_kv::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[torch-1]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_kv::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[torch-3]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_kv::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[ascend_eager-1]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_kv::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[ascend_eager-3]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_metadata::test_unwritten_nan_padding_is_never_consumed[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_metadata::test_unwritten_nan_padding_is_never_consumed[True]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_metadata::test_layout_reuse_does_not_reuse_addresses_or_outputs": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_metadata::test_cached_validation_keeps_layer_holes_truncation_and_reused_id_checks": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_metadata::test_layout_eviction_and_cross_stream_use_keep_returned_outputs": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_packed_prefill::test_packed_prefill_mixes_cached_chunks_and_single_queries[npu:0]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_serving::test_checkpoint_http_completions_stream_and_disconnect[torch-sync]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_serving::test_checkpoint_http_completions_stream_and_disconnect[ascend-sync]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_ascend_serving::test_checkpoint_http_completions_stream_and_disconnect[ascend-async]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_fast_execution_plan::test_failed_traversal_keeps_partial_layer_coverage_visible": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_fast_execution_plan::test_paged_coverage_after_truncation_and_restore": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_async::test_async_npu_matches_sync_without_device_barriers[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_async::test_async_npu_matches_sync_without_device_barriers[True]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_async::test_npu_delayed_delivery_consumes_device_token_before_host_result": {
+        "status": "FAIL",
+        "reason": "AssertionError: assert 1 == 4\n +  where 1 = Request(request_id='a', prompt_token_ids=[3, 7, 11], sampling_params=SamplingParams(max_tokens=3, temperature=0.0, top..., admission_bypasses=0, remaining_probability=1.0, compute_released=False, finish_reason=None, prefill_chunk_size=None).loops_done"
+      },
+      "tests.test_npu_async::test_npu_cancel_reuse_rejects_late_coda_and_eos_stops": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_async::test_npu_batched_greedy_preserves_ties_and_padding": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_async::test_npu_hidden_gather_keeps_cross_stream_sources_alive": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_batch_decode::test_npu_async_decode_matches_sync_when_reusing_request_ids[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_batch_decode::test_npu_async_decode_matches_sync_when_reusing_request_ids[True]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_batch_decode::test_npu_partial_depth_finalize_matches_per_request_path[False]": {
+        "status": "PASS",
+        "reason": ""
+      },
+      "tests.test_npu_batch_decode::test_npu_partial_depth_finalize_matches_per_request_path[True]": {
+        "status": "PASS",
+        "reason": ""
+      }
+    }
+  }
+}

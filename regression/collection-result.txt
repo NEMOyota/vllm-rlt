@@ -1,0 +1,8 @@
+tests/test_transfer_connector.py::test_connector_controls_protect_pending_remote_access
+tests/test_transfer_connector.py::test_import_and_local_prompt_share_priority_admission[0-5-local]
+tests/test_transfer_connector.py::test_import_and_local_prompt_share_priority_admission[5-0-remote]
+tests/test_transfer_connector.py::test_export_holds_compute_admission_until_final_staging_read_finishes
+tests/test_transfer_connector.py::test_export_reservation_obeys_shared_compute_admission[0-5-local]
+tests/test_transfer_connector.py::test_export_reservation_obeys_shared_compute_admission[5-0-remote]
+
+2374 tests collected in 0.61s

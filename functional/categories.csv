@@ -1,0 +1,15 @@
+machine,category,status
+910B3,function,DIAGNOSTIC
+910B3,numeric,DIAGNOSTIC
+910B3,performance,DIAGNOSTIC
+910B3,boundaries,PASS
+910B3,compatibility,PASS
+910B3,regression,FAIL
+910B3,stability,PASS
+910B4,function,DIAGNOSTIC
+910B4,numeric,DIAGNOSTIC
+910B4,performance,DIAGNOSTIC
+910B4,boundaries,PASS
+910B4,compatibility,PASS
+910B4,regression,FAIL
+910B4,stability,PASS

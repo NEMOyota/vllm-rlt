@@ -1,0 +1,264 @@
+{
+  "cold-1024": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 603820,
+        "cpu_ns": 614823,
+        "calls": 4
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 1024
+      },
+      "entries": 64,
+      "signature": "d290e14d3c7b2949219d283848f47b3c3a8d424035d5749d892a546dd32b452b"
+    },
+    "released": {
+      "hits": {
+        "a": 1024
+      },
+      "entries": 64,
+      "signature": "7a78f0978f6657f8de6cdfacee5165a64d0d90c23e7213c8bc3bdb7cbdc80ba8"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "cold-4096": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 3303479,
+        "cpu_ns": 3318163,
+        "calls": 16
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 4096
+      },
+      "entries": 256,
+      "signature": "afba75a84f9b2cdf7be37bb7f38df98d9b905bea559da3a4eb59a8675206021a"
+    },
+    "released": {
+      "hits": {
+        "a": 4096
+      },
+      "entries": 256,
+      "signature": "81cff062f1d3c5021e394f42ba2b483d336255a410efce207ad324e632c8d027"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "cold-8192": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 11282006,
+        "cpu_ns": 11317234,
+        "calls": 32
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 8192
+      },
+      "entries": 512,
+      "signature": "fb5b27738e18984f3d57557968e7445eae09bc8f9a2e7359a9480a3e0c128998"
+    },
+    "released": {
+      "hits": {
+        "a": 8192
+      },
+      "entries": 512,
+      "signature": "281af66aa6de38a5aed5dbf4bcb1b9f2c28182176ee20bb37afa1e0c18c59eb2"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "cold-32768": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 141395054,
+        "cpu_ns": 141522880,
+        "calls": 128
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 32768
+      },
+      "entries": 2048,
+      "signature": "39b8952776494967f87c5a7ecbe4ce32cd6871bac4b65cf1a9d9a71532a3bc95"
+    },
+    "released": {
+      "hits": {
+        "a": 32768
+      },
+      "entries": 2048,
+      "signature": "ca90432971c4fd6617c53e0a72e9a7d19df1a72a2bd73ce912eba26afdf18031"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "cold-131072": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 2206009875,
+        "cpu_ns": 2203774213,
+        "calls": 512
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 131072
+      },
+      "entries": 8192,
+      "signature": "1cd580c70874583ebad652df1e2c0e0fb6f2da0a610f24302cd73019722eb4e7"
+    },
+    "released": {
+      "hits": {
+        "a": 131072
+      },
+      "entries": 8192,
+      "signature": "ed94bb375d80585ff184cdbc4f40e85a85d69012e1296e33e8321d9954e2b003"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "generated-4096": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 3248040,
+        "cpu_ns": 3263854,
+        "calls": 16
+      },
+      "finish": {
+        "wall_ns": 642237,
+        "cpu_ns": 644627,
+        "calls": 1
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 5120
+      },
+      "entries": 320,
+      "signature": "6f02784cf4cf894b8c9507e33f188109efbedf05183df80161c77b5fd1a97787"
+    },
+    "released": {
+      "hits": {
+        "a": 5120
+      },
+      "entries": 320,
+      "signature": "2bba6e4c64099e4900daa1676b59b0c97a9def81e4be6ceacda19f161aa7c942"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "interleaved-4096": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 7153436,
+        "cpu_ns": 7212943,
+        "calls": 32
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 4096,
+        "b": 4096
+      },
+      "entries": 448,
+      "signature": "ad90c2b35a9ff4df041d8bebb9d95466f9437083a425e7bcb6cabacd746b2163"
+    },
+    "released": {
+      "hits": {
+        "a": 4096,
+        "b": 4096
+      },
+      "entries": 448,
+      "signature": "775fdc67cfeb3116aa604f7ae78bb09e93dfa05d7a75ef99bf2c7a0d3e638c8d"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "pressure-4096": {
+    "metrics": {
+      "prefill": {
+        "wall_ns": 6301003,
+        "cpu_ns": 6324054,
+        "calls": 30
+      },
+      "after_eviction": {
+        "wall_ns": 1296713,
+        "cpu_ns": 1300000,
+        "calls": 2
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 4096,
+        "b": 4096
+      },
+      "entries": 576,
+      "signature": "da9e46ac73b0d5614aef3d2b3c6c96c5f05784bcacea6b92f70d9a2e17dc9f14"
+    },
+    "released": {
+      "hits": {
+        "a": 4096,
+        "b": 4096
+      },
+      "entries": 576,
+      "signature": "d9040f9b3672f4376b09e45fa7fa3a1338966c118afaa7c4436b061aa53645e9"
+    },
+    "evicted": 320,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 0
+  },
+  "deferred-4096": {
+    "metrics": {
+      "enqueue": {
+        "wall_ns": 67641,
+        "cpu_ns": 76904,
+        "calls": 16
+      },
+      "poll": {
+        "wall_ns": 3441658,
+        "cpu_ns": 3452824,
+        "calls": 16
+      }
+    },
+    "live": {
+      "hits": {
+        "a": 4096
+      },
+      "entries": 256,
+      "signature": "afba75a84f9b2cdf7be37bb7f38df98d9b905bea559da3a4eb59a8675206021a"
+    },
+    "released": {
+      "hits": {
+        "a": 4096
+      },
+      "entries": 256,
+      "signature": "81cff062f1d3c5021e394f42ba2b483d336255a410efce207ad324e632c8d027"
+    },
+    "evicted": 0,
+    "chain_bytes": 0,
+    "retained_snapshot_bytes": 0,
+    "peak_pending_snapshot_bytes": 32808
+  }
+}

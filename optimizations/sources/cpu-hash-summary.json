@@ -1,0 +1,427 @@
+{
+  "cold-1024": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 1024
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 160,
+            "index_probes": 160,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 4,
+            "wall_ms": 0.565875,
+            "cpu_ms": 0.577027
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 64,
+            "index_probes": 64,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 4,
+            "wall_ms": 0.520087,
+            "cpu_ms": 0.531529
+          }
+        },
+        "chain_bytes": 568,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "cold-4096": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 4096
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 2176,
+            "index_probes": 2176,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 3.303479,
+            "cpu_ms": 3.318163
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 256,
+            "index_probes": 256,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 1.503717,
+            "cpu_ms": 1.514507
+          }
+        },
+        "chain_bytes": 2200,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "cold-8192": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 8192
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 8448,
+            "index_probes": 8448,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 32,
+            "wall_ms": 11.282006,
+            "cpu_ms": 11.317234
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 512,
+            "index_probes": 512,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 32,
+            "wall_ms": 3.283343,
+            "cpu_ms": 3.305573
+          }
+        },
+        "chain_bytes": 4216,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "cold-32768": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 32768
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 132096,
+            "index_probes": 132096,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 128,
+            "wall_ms": 144.164755,
+            "cpu_ms": 144.312374
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 2048,
+            "index_probes": 2048,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 128,
+            "wall_ms": 13.814998,
+            "cpu_ms": 13.891026
+          }
+        },
+        "chain_bytes": 18232,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "cold-131072": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 131072
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 2101248,
+            "index_probes": 2101248,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 512,
+            "wall_ms": 2166.964199,
+            "cpu_ms": 2167.076785
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 8192,
+            "index_probes": 8192,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 512,
+            "wall_ms": 55.843356,
+            "cpu_ms": 56.13126
+          }
+        },
+        "chain_bytes": 67224,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "generated-4096": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 5120
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 2176,
+            "index_probes": 2176,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 3.296222,
+            "cpu_ms": 3.313581
+          },
+          "finish": {
+            "hashes": 320,
+            "index_probes": 320,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 1,
+            "wall_ms": 0.628097,
+            "cpu_ms": 0.630135
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 256,
+            "index_probes": 256,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 1.530706,
+            "cpu_ms": 1.552021
+          },
+          "finish": {
+            "hashes": 64,
+            "index_probes": 64,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 1,
+            "wall_ms": 0.358088,
+            "cpu_ms": 0.360254
+          }
+        },
+        "chain_bytes": 2872,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "interleaved-4096": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 4096,
+      "b": 4096
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 4352,
+            "index_probes": 4352,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 32,
+            "wall_ms": 6.604251,
+            "cpu_ms": 6.658149
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 512,
+            "index_probes": 512,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 32,
+            "wall_ms": 2.730211,
+            "cpu_ms": 2.747939
+          }
+        },
+        "chain_bytes": 8560,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "pressure-4096": {
+    "status": "PASS",
+    "evicted": 320,
+    "hits": {
+      "a": 4096,
+      "b": 4096
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "prefill": {
+            "hashes": 4064,
+            "index_probes": 4064,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 30,
+            "wall_ms": 6.301003,
+            "cpu_ms": 6.324054
+          },
+          "after_eviction": {
+            "hashes": 288,
+            "index_probes": 288,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 2,
+            "wall_ms": 1.297874,
+            "cpu_ms": 1.301291
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      },
+      "B": {
+        "phases": {
+          "prefill": {
+            "hashes": 480,
+            "index_probes": 480,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 30,
+            "wall_ms": 2.535628,
+            "cpu_ms": 2.552846
+          },
+          "after_eviction": {
+            "hashes": 288,
+            "index_probes": 288,
+            "invalidations": 2,
+            "rescanned_pages": 256,
+            "calls": 2,
+            "wall_ms": 1.32866,
+            "cpu_ms": 1.333288
+          }
+        },
+        "chain_bytes": 8560,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 0
+      }
+    }
+  },
+  "deferred-4096": {
+    "status": "PASS",
+    "evicted": 0,
+    "hits": {
+      "a": 4096
+    },
+    "arms": {
+      "A": {
+        "phases": {
+          "enqueue": {
+            "hashes": 0,
+            "index_probes": 0,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 0.067641,
+            "cpu_ms": 0.076904
+          },
+          "poll": {
+            "hashes": 2176,
+            "index_probes": 2176,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 3.300298,
+            "cpu_ms": 3.309822
+          }
+        },
+        "chain_bytes": 0,
+        "retained_snapshot_bytes": 0,
+        "peak_pending_snapshot_bytes": 32808
+      },
+      "B": {
+        "phases": {
+          "enqueue": {
+            "hashes": 0,
+            "index_probes": 0,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 0.051545,
+            "cpu_ms": 0.06019
+          },
+          "poll": {
+            "hashes": 256,
+            "index_probes": 256,
+            "invalidations": 0,
+            "rescanned_pages": 0,
+            "calls": 16,
+            "wall_ms": 1.464329,
+            "cpu_ms": 1.472537
+          }
+        },
+        "chain_bytes": 2200,
+        "retained_snapshot_bytes": 36952,
+        "peak_pending_snapshot_bytes": 36952
+      }
+    }
+  }
+}

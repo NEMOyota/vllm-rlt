@@ -1,0 +1,105 @@
+{
+  "job": {
+    "kind": "fia",
+    "name": "fia",
+    "slot": 5,
+    "arm": "B",
+    "card": "5",
+    "affinity": [120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143]
+  },
+  "identity": {
+    "sha": "7bf47338e50b5eb1a47ef176fb40c9a27d6ef41b",
+    "card": "5",
+    "local": 0,
+    "chip": "Ascend910B3",
+    "affinity": [120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143],
+    "torch": "2.9.0+cpu",
+    "torch_npu": "2.9.0.post2",
+    "cann": "9.0.0",
+    "hf32": false
+  },
+  "status": "PASS",
+  "data": {
+    "environment": {
+      "cann_version": "9.0.0",
+      "torch_npu": "2.9.0.post2",
+      "device_name": "Ascend910B3",
+      "allow_hf32": false
+    },
+    "logical_sha256": "32bafc2c2332447c645b2ecee406130f90734ce8faa2d64df074f089b54f8433",
+    "actual_seq_lengths": [16, 160, 304, 448],
+    "actual_seq_lengths_kv": [144, 144, 144, 144],
+    "scale": 0.08838834764831845,
+    "dtype": "BF16",
+    "heads": 16,
+    "head_dim": 128,
+    "sparse_mode": 3,
+    "inner_precise": 0,
+    "tolerance": {
+      "atol": 0.016,
+      "rtol": 0.02
+    },
+    "page_table": [
+      [13, 31, 27, 59, 33, 5, 41, 1, 67],
+      [21, 25, 69, 43, 23, 61, 47, 3, 45],
+      [53, 9, 57, 65, 11, 55, 39, 17, 73],
+      [7, 37, 29, 71, 19, 15, 51, 63, 35]
+    ],
+    "operator_page_table": [
+      [319, 751, 655, 1423, 799, 127, 991, 31, 1615],
+      [511, 607, 1663, 1039, 559, 1471, 1135, 79, 1087],
+      [1279, 223, 1375, 1567, 271, 1327, 943, 415, 1759],
+      [175, 895, 703, 1711, 463, 367, 1231, 1519, 847]
+    ],
+    "pool_shape": [75, 24, 16, 16, 128],
+    "pool_stride": [786432, 32768, 2048, 128, 1],
+    "operator_kv_shape": [1800, 16, 2048],
+    "kv_view_stride": [32768, 2048, 1],
+    "selected_layer": 7,
+    "k_alias": true,
+    "v_alias": true,
+    "one_full_k_pool_bytes": 117964800,
+    "one_layer_k_bytes": 4915200,
+    "extra_peak_allocated_bytes": 81528320,
+    "requests": [
+      {
+        "request": 0,
+        "q_len": 16,
+        "bad_elements": 0,
+        "first_bad_q_head_channel": null,
+        "max_abs": 0.008357048034667969,
+        "first_q_max_abs": 0.007574796676635742,
+        "rms": 0.00047905740211717784
+      },
+      {
+        "request": 1,
+        "q_len": 144,
+        "bad_elements": 0,
+        "first_bad_q_head_channel": null,
+        "max_abs": 0.008332490921020508,
+        "first_q_max_abs": 0.0,
+        "rms": 0.0005394229665398598
+      },
+      {
+        "request": 2,
+        "q_len": 144,
+        "bad_elements": 0,
+        "first_bad_q_head_channel": null,
+        "max_abs": 0.008944272994995117,
+        "first_q_max_abs": 0.0,
+        "rms": 0.0005403172690421343
+      },
+      {
+        "request": 3,
+        "q_len": 144,
+        "bad_elements": 0,
+        "first_bad_q_head_channel": null,
+        "max_abs": 0.00814199447631836,
+        "first_q_max_abs": 0.0,
+        "rms": 0.000541645335033536
+      }
+    ],
+    "output_sha256": "de14ec3626e44faf1660d1afb06acdee6e6b73bf0d84848a2893151d82dde11f",
+    "status": "PASS"
+  }
+}

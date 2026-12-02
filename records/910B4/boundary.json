@@ -1,0 +1,77 @@
+{
+  "job": {
+    "kind": "boundary",
+    "name": "boundary",
+    "slot": 5,
+    "arm": "B",
+    "card": "5",
+    "affinity": [120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143]
+  },
+  "identity": {
+    "sha": "7bf47338e50b5eb1a47ef176fb40c9a27d6ef41b",
+    "card": "5",
+    "local": 0,
+    "chip": "Ascend910B4",
+    "affinity": [120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143],
+    "torch": "2.9.0+cpu",
+    "torch_npu": "2.9.0.post2",
+    "cann": "9.0.0",
+    "hf32": false
+  },
+  "status": "PASS",
+  "data": {
+    "status": "PASS",
+    "cases": {
+      "1": {
+        "hits": [0, 0, 0],
+        "expected": [0, 0, 0],
+        "passed": true
+      },
+      "15": {
+        "hits": [0, 0, 0],
+        "expected": [0, 0, 0],
+        "passed": true
+      },
+      "16": {
+        "hits": [0, 0, 16],
+        "expected": [0, 0, 16],
+        "passed": true
+      },
+      "17": {
+        "hits": [0, 16, 16],
+        "expected": [0, 16, 16],
+        "passed": true
+      },
+      "31": {
+        "hits": [0, 16, 16],
+        "expected": [0, 16, 16],
+        "passed": true
+      },
+      "32": {
+        "hits": [0, 16, 32],
+        "expected": [0, 16, 32],
+        "passed": true
+      },
+      "33": {
+        "hits": [0, 32, 32],
+        "expected": [0, 32, 32],
+        "passed": true
+      },
+      "255": {
+        "hits": [0, 240, 240],
+        "expected": [0, 240, 240],
+        "passed": true
+      },
+      "256": {
+        "hits": [0, 240, 256],
+        "expected": [0, 240, 256],
+        "passed": true
+      },
+      "257": {
+        "hits": [0, 256, 256],
+        "expected": [0, 256, 256],
+        "passed": true
+      }
+    }
+  }
+}

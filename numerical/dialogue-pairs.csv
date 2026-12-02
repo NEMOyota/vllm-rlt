@@ -1,0 +1,67 @@
+machine,job,seed,pair,status,same_first_history,same_second_input,first_difference,second_difference
+910B3,turn-114281796,114281796,A/B,PASS,True,True,null,null
+910B3,turn-114281796,114281796,B/C,PASS,True,True,null,null
+910B3,turn-114281796,114281796,A/C,PASS,True,True,null,null
+910B3,turn-1179450028,1179450028,A/B,PASS,True,True,null,null
+910B3,turn-1179450028,1179450028,B/C,PASS,True,True,null,null
+910B3,turn-1179450028,1179450028,A/C,PASS,True,True,null,null
+910B3,turn-1560366951,1560366951,A/B,PASS,True,True,null,null
+910B3,turn-1560366951,1560366951,B/C,PASS,True,True,null,null
+910B3,turn-1560366951,1560366951,A/C,PASS,True,True,null,null
+910B3,turn-1727668039,1727668039,A/B,PASS,True,True,null,null
+910B3,turn-1727668039,1727668039,B/C,PASS,True,True,null,null
+910B3,turn-1727668039,1727668039,A/C,PASS,True,True,null,null
+910B3,turn-273728779,273728779,A/B,PASS,True,True,null,null
+910B3,turn-273728779,273728779,B/C,PASS,True,True,null,null
+910B3,turn-273728779,273728779,A/C,PASS,True,True,null,null
+910B3,turn-355234819,355234819,A/B,PASS,True,True,null,null
+910B3,turn-355234819,355234819,B/C,PASS,True,True,null,null
+910B3,turn-355234819,355234819,A/C,PASS,True,True,null,null
+910B3,turn-421559278,421559278,A/B,PASS,True,True,null,null
+910B3,turn-421559278,421559278,B/C,PASS,True,True,null,null
+910B3,turn-421559278,421559278,A/C,PASS,True,True,null,null
+910B3,turn-641794792,641794792,A/B,PASS,True,True,null,null
+910B3,turn-641794792,641794792,B/C,PASS,True,True,null,null
+910B3,turn-641794792,641794792,A/C,PASS,True,True,null,null
+910B3,turn-770929007,770929007,A/B,DIAGNOSTIC,True,True,null,"{""position"": 2, ""a"": 98, ""b"": 4316}"
+910B3,turn-770929007,770929007,B/C,DIAGNOSTIC,True,True,null,"{""position"": 2, ""a"": 4316, ""b"": 98}"
+910B3,turn-770929007,770929007,A/C,PASS,True,True,null,null
+910B3,turn-797543261,797543261,A/B,PASS,True,True,null,null
+910B3,turn-797543261,797543261,B/C,PASS,True,True,null,null
+910B3,turn-797543261,797543261,A/C,PASS,True,True,null,null
+910B3,turn-long,797543261,A/B,DIAGNOSTIC,True,True,null,"{""position"": 33, ""a"": 198, ""b"": 24}"
+910B3,turn-long,797543261,B/C,PASS,True,True,null,null
+910B3,turn-long,797543261,A/C,DIAGNOSTIC,True,True,null,"{""position"": 33, ""a"": 198, ""b"": 24}"
+910B4,turn-114281796,114281796,A/B,PASS,True,True,null,null
+910B4,turn-114281796,114281796,B/C,PASS,True,True,null,null
+910B4,turn-114281796,114281796,A/C,PASS,True,True,null,null
+910B4,turn-1179450028,1179450028,A/B,PASS,True,True,null,null
+910B4,turn-1179450028,1179450028,B/C,PASS,True,True,null,null
+910B4,turn-1179450028,1179450028,A/C,PASS,True,True,null,null
+910B4,turn-1560366951,1560366951,A/B,PASS,True,True,null,null
+910B4,turn-1560366951,1560366951,B/C,PASS,True,True,null,null
+910B4,turn-1560366951,1560366951,A/C,PASS,True,True,null,null
+910B4,turn-1727668039,1727668039,A/B,PASS,True,True,null,null
+910B4,turn-1727668039,1727668039,B/C,PASS,True,True,null,null
+910B4,turn-1727668039,1727668039,A/C,PASS,True,True,null,null
+910B4,turn-273728779,273728779,A/B,PASS,True,True,null,null
+910B4,turn-273728779,273728779,B/C,PASS,True,True,null,null
+910B4,turn-273728779,273728779,A/C,PASS,True,True,null,null
+910B4,turn-355234819,355234819,A/B,PASS,True,True,null,null
+910B4,turn-355234819,355234819,B/C,PASS,True,True,null,null
+910B4,turn-355234819,355234819,A/C,PASS,True,True,null,null
+910B4,turn-421559278,421559278,A/B,PASS,True,True,null,null
+910B4,turn-421559278,421559278,B/C,PASS,True,True,null,null
+910B4,turn-421559278,421559278,A/C,PASS,True,True,null,null
+910B4,turn-641794792,641794792,A/B,PASS,True,True,null,null
+910B4,turn-641794792,641794792,B/C,PASS,True,True,null,null
+910B4,turn-641794792,641794792,A/C,PASS,True,True,null,null
+910B4,turn-770929007,770929007,A/B,DIAGNOSTIC,True,True,null,"{""position"": 2, ""a"": 98, ""b"": 4316}"
+910B4,turn-770929007,770929007,B/C,DIAGNOSTIC,True,True,null,"{""position"": 2, ""a"": 4316, ""b"": 98}"
+910B4,turn-770929007,770929007,A/C,PASS,True,True,null,null
+910B4,turn-797543261,797543261,A/B,PASS,True,True,null,null
+910B4,turn-797543261,797543261,B/C,PASS,True,True,null,null
+910B4,turn-797543261,797543261,A/C,PASS,True,True,null,null
+910B4,turn-long,797543261,A/B,DIAGNOSTIC,True,True,null,"{""position"": 33, ""a"": 198, ""b"": 24}"
+910B4,turn-long,797543261,B/C,PASS,True,True,null,null
+910B4,turn-long,797543261,A/C,DIAGNOSTIC,True,True,null,"{""position"": 33, ""a"": 198, ""b"": 24}"

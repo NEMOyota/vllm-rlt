@@ -1,0 +1,11 @@
+scope,check,checkout,status,source,PASS,FAIL,SKIP
+Phase 2,lint,adbb3c3,PASS,Phase 2 cpu/checks.json,,,
+Phase 2,format,adbb3c3,PASS,Phase 2 cpu/checks.json,,,
+Phase 2,pre-commit,adbb3c3,PASS,Phase 2 cpu/checks.json,,,
+Phase 2,targeted,adbb3c3,PASS,Phase 2 cpu/checks.json,396,0,57
+Phase 2,upstream,4821d47,PASS,Phase 2 cpu/checks.json,1308,0,916
+Phase 2,candidate,adbb3c3,PASS,Phase 2 cpu/checks.json,1486,0,939
+Clean PR tree,full CPU,9eb869d,PASS,regression/final-cpu.log,1434,0,940
+Clean PR tree,Ruff lint,9eb869d,PASS,regression/ruff-lint.log,,,
+Clean PR tree,Ruff format,9eb869d,PASS,regression/ruff-format.log,,,
+Clean PR tree,all-file pre-commit,9eb869d,PASS,regression/pre-commit-final.log,,,

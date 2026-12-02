@@ -1,0 +1,1324 @@
+{
+  "job": {
+    "kind": "stability",
+    "name": "S2",
+    "slot": 6,
+    "arm": "B",
+    "case": "S2",
+    "cycles": 3,
+    "card": "6",
+    "affinity": [144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167]
+  },
+  "identity": {
+    "sha": "7bf47338e50b5eb1a47ef176fb40c9a27d6ef41b",
+    "card": "6",
+    "local": 0,
+    "chip": "Ascend910B3",
+    "affinity": [144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167],
+    "torch": "2.9.0+cpu",
+    "torch_npu": "2.9.0.post2",
+    "cann": "9.0.0",
+    "hf32": false
+  },
+  "status": "PASS",
+  "data": {
+    "status": "PASS",
+    "rows": [
+      {
+        "first": {
+          "input_sha": "82b18755bd586c4f45096852629bbe257c4905ad4d659ebe247b9e4b5a685396",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30],
+              "depths": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+              "finish": "length"
+            },
+            {
+              "ids": [30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30],
+              "depths": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [0, 0],
+          "raw": {
+            "ttft_ms": [953.1095999991521, 952.9893400613219],
+            "itl_ms": [277.6161399669945, 227.1092199953273, 226.48399998433888, 226.05756006669253, 227.52831992693245, 229.58168003242463, 229.03541999403387, 228.96738001145422, 229.07368000596762, 226.9902399275452, 221.62245004437864, 224.7893699677661, 225.15234001912177, 224.84497004188597, 227.3543899646029, 229.10978004802018, 277.6161399669945, 227.1092199953273, 226.48399998433888, 226.05756006669253, 227.52831992693245, 229.58168003242463, 229.03541999403387, 228.96738001145422, 229.07368000596762, 226.9902399275452, 221.62245004437864, 224.7893699677661, 225.15234001912177, 224.84497004188597, 227.3543899646029, 229.10978004802018],
+            "tpot_ms": [230.08230874984292, 230.08230874984292],
+            "e2e_ms": [4634.426539996639, 4634.306280058809]
+          },
+          "spans": {
+            "turn0-0": [
+              [0, 32]
+            ],
+            "turn0-1": [
+              [0, 32]
+            ]
+          },
+          "wall_s": 4.6345264399424195,
+          "process_cpu_s": 8.547748979999998,
+          "rows": 64,
+          "chunks": 2,
+          "prefill_batches": 1,
+          "hit_rate": 0.0,
+          "request_s": 0.43154355162657104,
+          "output_tok_s": 7.336240377651707,
+          "input_output_tok_s": 21.14563402970198,
+          "prefill_tok_s": 13.809393652050273,
+          "latency": {
+            "ttft": {
+              "mean": 953.049470030237,
+              "p50": 953.049470030237,
+              "p95": 953.1035870022606,
+              "p99": 953.1083973997738
+            },
+            "itl": {
+              "mean": 230.08230874984292,
+              "p50": 227.2318049799651,
+              "p95": 251.19718700298105,
+              "p99": 277.6161399669945
+            },
+            "tpot": {
+              "mean": 230.08230874984292,
+              "p50": 230.08230874984292,
+              "p95": 230.08230874984292,
+              "p99": 230.08230874984292
+            },
+            "e2e": {
+              "mean": 4634.366410027724,
+              "p50": 4634.366410027724,
+              "p95": 4634.420526999747,
+              "p99": 4634.425337397261
+            }
+          },
+          "fia": 0,
+          "sdpa": 1632,
+          "audit": {
+            "reclaimed_physical": 0,
+            "model_submit_host_s": 4.57900700008031,
+            "sdpa_calls": 1632,
+            "peak_active_blocks": 24,
+            "peak_occupied_blocks": 24,
+            "peak_resident": 2,
+            "hash_metadata_peak_bytes": 176,
+            "verified_admissions": 2,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 4
+                },
+                "poll_prefixes": {
+                  "calls": 4,
+                  "outer_calls": 4,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 2
+                }
+              },
+              "lookup_hashes": 2,
+              "evictions": 0,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 6
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.01650990452617407,
+              "publish_prefix": 0.2907101297751069,
+              "publish_generated_prefix": 0.13357994612306356
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 915.1373901367188,
+              "coda": 48.938079833984375,
+              "prelude": 17.009079933166504,
+              "recurrent": 3614.9657440185547
+            },
+            "queue_ms": {
+              "mean": 1.6224849387072027,
+              "p50": 1.6224849387072027,
+              "p95": 2.6659404684323817,
+              "p99": 2.75869207107462
+            },
+            "admission_to_finish_ms": {
+              "mean": 4632.743925089017,
+              "p50": 4632.743925089017,
+              "p95": 4633.841497590765,
+              "p99": 4633.939059590921
+            },
+            "resident_mean": 1.9992307672093355,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 6,
+            "cache_only_blocks": 24,
+            "free_blocks": 24,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "second": {
+          "input_sha": "9f7d54ee8a816cf49d08e8b9efde10c1bc7ef10e8e21044715b793b0a2b28ca3",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            },
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [48, 48],
+          "raw": {
+            "ttft_ms": [612.5951800495386, 612.4913400271907],
+            "itl_ms": [225.0645699677989, 219.9964999454096, 219.68314005061984, 225.0645699677989, 219.9964999454096, 219.68314005061984],
+            "tpot_ms": [221.5814033212761, 221.5814033212761],
+            "e2e_ms": [1277.339390013367, 1277.235549991019]
+          },
+          "spans": {
+            "reply0-0": [
+              [48, 3]
+            ],
+            "reply0-1": [
+              [48, 3]
+            ]
+          },
+          "wall_s": 1.2774285599589348,
+          "process_cpu_s": 1.72338405,
+          "rows": 6,
+          "chunks": 2,
+          "prefill_batches": 1,
+          "hit_rate": 0.9411764705882353,
+          "request_s": 1.5656452835720955,
+          "output_tok_s": 6.262581134288382,
+          "input_output_tok_s": 86.11049059646525,
+          "prefill_tok_s": 4.696935850716287,
+          "latency": {
+            "ttft": {
+              "mean": 612.5432600383647,
+              "p50": 612.5432600383647,
+              "p95": 612.5899880484212,
+              "p99": 612.5941416493151
+            },
+            "itl": {
+              "mean": 221.5814033212761,
+              "p50": 219.9964999454096,
+              "p95": 225.0645699677989,
+              "p99": 225.0645699677989
+            },
+            "tpot": {
+              "mean": 221.5814033212761,
+              "p50": 221.5814033212761,
+              "p95": 221.5814033212761,
+              "p99": 221.5814033212761
+            },
+            "e2e": {
+              "mean": 1277.287470002193,
+              "p50": 1277.287470002193,
+              "p95": 1277.3341980122495,
+              "p99": 1277.3383516131435
+            }
+          },
+          "fia": 96,
+          "sdpa": 288,
+          "audit": {
+            "reclaimed_physical": 0,
+            "model_submit_host_s": 1.2679178004618734,
+            "sdpa_calls": 288,
+            "peak_active_blocks": 32,
+            "peak_occupied_blocks": 32,
+            "peak_resident": 2,
+            "hash_metadata_peak_bytes": 176,
+            "verified_admissions": 2,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 6
+                },
+                "poll_prefixes": {
+                  "calls": 4,
+                  "outer_calls": 4,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 0
+                }
+              },
+              "lookup_hashes": 6,
+              "evictions": 0,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 6
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.014610006473958492,
+              "publish_prefix": 0.12734008487313986,
+              "publish_generated_prefix": 0.008390052244067192
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 609.7737426757812,
+              "coda": 3.7273799777030945,
+              "prelude": 3.047179937362671,
+              "recurrent": 652.7150993347168
+            },
+            "queue_ms": {
+              "mean": 0.6188400438986719,
+              "p50": 0.6188400438986719,
+              "p95": 0.7913700479548424,
+              "p99": 0.8067060483153909
+            },
+            "admission_to_finish_ms": {
+              "mean": 1276.6686299582943,
+              "p50": 1276.6686299582943,
+              "p95": 1276.887887972407,
+              "p99": 1276.9073775736615
+            },
+            "resident_mean": 1.9988102191786523,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 6,
+            "cache_only_blocks": 24,
+            "free_blocks": 24,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "retry": {
+          "input_sha": "7343aed698df396d482c8a19046062527078b71d6e9e7218a4e8946dd269b30f",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [48],
+          "raw": {
+            "ttft_ms": [221.14643000531942],
+            "itl_ms": [274.7448500012979, 252.72747001145035, 253.24132991954684],
+            "tpot_ms": [260.237883310765],
+            "e2e_ms": [1001.8600799376145]
+          },
+          "spans": {
+            "reuse0-0": [
+              [48, 3]
+            ]
+          },
+          "wall_s": 1.001971570076421,
+          "process_cpu_s": 1.406783609999998,
+          "rows": 3,
+          "chunks": 1,
+          "prefill_batches": 1,
+          "hit_rate": 0.9411764705882353,
+          "request_s": 0.9980323093635576,
+          "output_tok_s": 3.9921292374542303,
+          "input_output_tok_s": 54.89177701499567,
+          "prefill_tok_s": 2.9940969280906726,
+          "latency": {
+            "ttft": {
+              "mean": 221.14643000531942,
+              "p50": 221.14643000531942,
+              "p95": 221.14643000531942,
+              "p99": 221.14643000531942
+            },
+            "itl": {
+              "mean": 260.237883310765,
+              "p50": 253.24132991954684,
+              "p95": 272.5944979931228,
+              "p99": 274.31477959966287
+            },
+            "tpot": {
+              "mean": 260.237883310765,
+              "p50": 260.237883310765,
+              "p95": 260.237883310765,
+              "p99": 260.237883310765
+            },
+            "e2e": {
+              "mean": 1001.8600799376145,
+              "p50": 1001.8600799376145,
+              "p95": 1001.8600799376145,
+              "p99": 1001.8600799376145
+            }
+          },
+          "fia": 96,
+          "sdpa": 288,
+          "audit": {
+            "reclaimed_physical": 0,
+            "model_submit_host_s": 0.9944104503374547,
+            "sdpa_calls": 288,
+            "peak_active_blocks": 16,
+            "peak_occupied_blocks": 36,
+            "peak_resident": 1,
+            "hash_metadata_peak_bytes": 88,
+            "verified_admissions": 1,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 1,
+                  "outer_calls": 1,
+                  "hashes": 3
+                },
+                "poll_prefixes": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 1,
+                  "outer_calls": 1,
+                  "hashes": 0
+                }
+              },
+              "lookup_hashes": 3,
+              "evictions": 0,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 3
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.007720082066953182,
+              "publish_prefix": 0.07552991155534983,
+              "publish_generated_prefix": 0.005960115231573582
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 218.5200653076172,
+              "coda": 4.355300009250641,
+              "prelude": 2.8589800596237183,
+              "recurrent": 770.0893859863281
+            },
+            "queue_ms": {
+              "mean": 0.325080007314682,
+              "p50": 0.325080007314682,
+              "p95": 0.325080007314682,
+              "p99": 0.325080007314682
+            },
+            "admission_to_finish_ms": {
+              "mean": 1001.5349999302998,
+              "p50": 1001.5349999302998,
+              "p95": 1001.5349999302998,
+              "p99": 1001.5349999302998
+            },
+            "resident_mean": 0.9995642888888676,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 8,
+            "cache_only_blocks": 32,
+            "free_blocks": 16,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "cancelled": "reuse0-0",
+        "cycle": 0,
+        "drain": {
+          "pool_blocks": 48,
+          "cache_entries": 8,
+          "cache_only_blocks": 32,
+          "free_blocks": 16,
+          "issues": [],
+          "live_requests": 0,
+          "live_blocks": 0,
+          "pending_publications": 0,
+          "unfinished": false
+        },
+        "entries": 8,
+        "evictions": 0,
+        "leaf_heap": 11
+      },
+      {
+        "first": {
+          "input_sha": "8dc3974db423fe862b21ff2403e87f9a3ef032fe9e674f215594270853343abe",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 726, 8060, 30, 447, 30, 726, 8060, 30, 447, 30, 726, 8060, 30, 447],
+              "depths": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+              "finish": "length"
+            },
+            {
+              "ids": [30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30],
+              "depths": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [0, 0],
+          "raw": {
+            "ttft_ms": [227.74419002234936, 227.6471999939531],
+            "itl_ms": [219.0593999112025, 219.13013001903892, 219.55213008914143, 219.2345899529755, 218.64116995129734, 218.2482701027766, 218.91192998737097, 219.03580997604877, 218.73145003337413, 219.1342799924314, 217.71562995854765, 214.74663994740695, 214.35392007697374, 213.85931002441794, 215.0689800037071, 213.96898990496993, 219.0593999112025, 219.13013001903892, 219.55213008914143, 219.2345899529755, 218.64116995129734, 218.2482701027766, 218.91192998737097, 219.03580997604877, 218.73145003337413, 219.1342799924314, 217.71562995854765, 214.74663994740695, 214.35392007697374, 213.85931002441794, 215.0689800037071, 213.96898990496993],
+            "tpot_ms": [217.46203937073005, 217.46203937073005],
+            "e2e_ms": [3707.13681995403, 3707.039829925634]
+          },
+          "spans": {
+            "turn1-0": [
+              [0, 32]
+            ],
+            "turn1-1": [
+              [0, 32]
+            ]
+          },
+          "wall_s": 3.7072380400495604,
+          "process_cpu_s": 5.0803524499999995,
+          "rows": 64,
+          "chunks": 2,
+          "prefill_batches": 1,
+          "hit_rate": 0.0,
+          "request_s": 0.5394851850336707,
+          "output_tok_s": 9.171248145572402,
+          "input_output_tok_s": 26.43477406664987,
+          "prefill_tok_s": 17.263525921077463,
+          "latency": {
+            "ttft": {
+              "mean": 227.69569500815123,
+              "p50": 227.69569500815123,
+              "p95": 227.73934052092955,
+              "p99": 227.7432201220654
+            },
+            "itl": {
+              "mean": 217.46203937073005,
+              "p50": 218.68630999233574,
+              "p95": 219.37748301425017,
+              "p99": 219.55213008914143
+            },
+            "tpot": {
+              "mean": 217.46203937073005,
+              "p50": 217.46203937073005,
+              "p95": 217.46203937073005,
+              "p99": 217.46203937073005
+            },
+            "e2e": {
+              "mean": 3707.088324939832,
+              "p50": 3707.088324939832,
+              "p95": 3707.1319704526104,
+              "p99": 3707.1358500537463
+            }
+          },
+          "fia": 0,
+          "sdpa": 1632,
+          "audit": {
+            "reclaimed_physical": 8,
+            "model_submit_host_s": 3.66485371964518,
+            "sdpa_calls": 1632,
+            "peak_active_blocks": 24,
+            "peak_occupied_blocks": 48,
+            "peak_resident": 2,
+            "hash_metadata_peak_bytes": 176,
+            "verified_admissions": 2,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 4
+                },
+                "poll_prefixes": {
+                  "calls": 4,
+                  "outer_calls": 4,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 2
+                }
+              },
+              "lookup_hashes": 2,
+              "evictions": 2,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 6
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.013250159099698067,
+              "publish_prefix": 0.15716999769210815,
+              "publish_generated_prefix": 0.1263099256902933
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 224.91720581054688,
+              "coda": 16.20572006702423,
+              "prelude": 16.453019976615906,
+              "recurrent": 3414.1923828125
+            },
+            "queue_ms": {
+              "mean": 0.6021299632266164,
+              "p50": 0.6021299632266164,
+              "p95": 0.8036939892917871,
+              "p99": 0.8216107916086912
+            },
+            "admission_to_finish_ms": {
+              "mean": 3706.4861949766055,
+              "p50": 3706.4861949766055,
+              "p95": 3706.731404515449,
+              "p99": 3706.7532009189017
+            },
+            "resident_mean": 1.9995943907217002,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 12,
+            "cache_only_blocks": 48,
+            "free_blocks": 0,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "second": {
+          "input_sha": "22da6343a94dcb0647a250da9dc3cc6d7cf7652f2f53b8bcb3f149bb91cf8d48",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 726],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            },
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [48, 48],
+          "raw": {
+            "ttft_ms": [198.80709005519748, 198.7175300018862],
+            "itl_ms": [215.01964994240552, 214.58628005348146, 214.78540997486562, 215.01964994240552, 214.58628005348146, 214.78540997486562],
+            "tpot_ms": [214.7971133235842, 214.7971133235842],
+            "e2e_ms": [843.1984300259501, 843.1088699726388]
+          },
+          "spans": {
+            "reply1-0": [
+              [48, 3]
+            ],
+            "reply1-1": [
+              [48, 3]
+            ]
+          },
+          "wall_s": 0.843289660057053,
+          "process_cpu_s": 1.15023463,
+          "rows": 6,
+          "chunks": 2,
+          "prefill_batches": 1,
+          "hit_rate": 0.9411764705882353,
+          "request_s": 2.3716643221555564,
+          "output_tok_s": 9.486657288622226,
+          "input_output_tok_s": 130.4415377185556,
+          "prefill_tok_s": 7.1149929664666685,
+          "latency": {
+            "ttft": {
+              "mean": 198.76231002854183,
+              "p50": 198.76231002854183,
+              "p95": 198.8026120525319,
+              "p99": 198.80619445466436
+            },
+            "itl": {
+              "mean": 214.7971133235842,
+              "p50": 214.78540997486562,
+              "p95": 215.01964994240552,
+              "p99": 215.01964994240552
+            },
+            "tpot": {
+              "mean": 214.7971133235842,
+              "p50": 214.7971133235842,
+              "p95": 214.7971133235842,
+              "p99": 214.7971133235842
+            },
+            "e2e": {
+              "mean": 843.1536499992944,
+              "p50": 843.1536499992944,
+              "p95": 843.1939520232845,
+              "p99": 843.197534425417
+            }
+          },
+          "fia": 96,
+          "sdpa": 288,
+          "audit": {
+            "reclaimed_physical": 8,
+            "model_submit_host_s": 0.8337646800791845,
+            "sdpa_calls": 288,
+            "peak_active_blocks": 32,
+            "peak_occupied_blocks": 48,
+            "peak_resident": 2,
+            "hash_metadata_peak_bytes": 176,
+            "verified_admissions": 2,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 6
+                },
+                "poll_prefixes": {
+                  "calls": 4,
+                  "outer_calls": 4,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 0
+                }
+              },
+              "lookup_hashes": 6,
+              "evictions": 2,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 6
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.011749914847314358,
+              "publish_prefix": 0.10585004929453135,
+              "publish_generated_prefix": 0.0076998258009552956
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 196.15243530273438,
+              "coda": 3.7845799922943115,
+              "prelude": 3.0197598934173584,
+              "recurrent": 632.192024230957
+            },
+            "queue_ms": {
+              "mean": 0.5615800037048757,
+              "p50": 0.5615800037048757,
+              "p95": 0.6995950068812817,
+              "p99": 0.7118630071636289
+            },
+            "admission_to_finish_ms": {
+              "mean": 842.5920699955896,
+              "p50": 842.5920699955896,
+              "p95": 842.770387022756,
+              "p99": 842.7862374251708
+            },
+            "resident_mean": 1.998345550539737,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 10,
+            "cache_only_blocks": 40,
+            "free_blocks": 8,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "retry": {
+          "input_sha": "603228470066f1865a7273e553012d7819fe2aa26c899a4d84707165942e9c66",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 726],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [48],
+          "raw": {
+            "ttft_ms": [197.46626005508006],
+            "itl_ms": [245.53634005133063, 246.11919990275055, 246.80891004391015],
+            "tpot_ms": [246.15481666599712],
+            "e2e_ms": [935.9307100530714]
+          },
+          "spans": {
+            "reuse1-0": [
+              [48, 3]
+            ]
+          },
+          "wall_s": 0.936032319907099,
+          "process_cpu_s": 1.2969910899999988,
+          "rows": 3,
+          "chunks": 1,
+          "prefill_batches": 1,
+          "hit_rate": 0.9411764705882353,
+          "request_s": 1.0683391788215708,
+          "output_tok_s": 4.273356715286283,
+          "input_output_tok_s": 58.75865483518639,
+          "prefill_tok_s": 3.2050175364647124,
+          "latency": {
+            "ttft": {
+              "mean": 197.46626005508006,
+              "p50": 197.46626005508006,
+              "p95": 197.46626005508006,
+              "p99": 197.46626005508006
+            },
+            "itl": {
+              "mean": 246.15481666599712,
+              "p50": 246.11919990275055,
+              "p95": 246.7399390297942,
+              "p99": 246.79511584108695
+            },
+            "tpot": {
+              "mean": 246.15481666599712,
+              "p50": 246.15481666599712,
+              "p95": 246.15481666599712,
+              "p99": 246.15481666599712
+            },
+            "e2e": {
+              "mean": 935.9307100530714,
+              "p50": 935.9307100530714,
+              "p95": 935.9307100530714,
+              "p99": 935.9307100530714
+            }
+          },
+          "fia": 96,
+          "sdpa": 288,
+          "audit": {
+            "reclaimed_physical": 0,
+            "model_submit_host_s": 0.9285011799074709,
+            "sdpa_calls": 288,
+            "peak_active_blocks": 16,
+            "peak_occupied_blocks": 48,
+            "peak_resident": 1,
+            "hash_metadata_peak_bytes": 88,
+            "verified_admissions": 1,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 1,
+                  "outer_calls": 1,
+                  "hashes": 3
+                },
+                "poll_prefixes": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 1,
+                  "outer_calls": 1,
+                  "hashes": 0
+                }
+              },
+              "lookup_hashes": 3,
+              "evictions": 0,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 3
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.0072498805820941925,
+              "publish_prefix": 0.07021997589617968,
+              "publish_generated_prefix": 0.003320048563182354
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 195.53199768066406,
+              "coda": 3.6856399178504944,
+              "prelude": 2.793060004711151,
+              "recurrent": 727.9200553894043
+            },
+            "queue_ms": {
+              "mean": 0.30860002152621746,
+              "p50": 0.30860002152621746,
+              "p95": 0.30860002152621746,
+              "p99": 0.30860002152621746
+            },
+            "admission_to_finish_ms": {
+              "mean": 935.6221100315452,
+              "p50": 935.6221100315452,
+              "p95": 935.6221100315452,
+              "p99": 935.6221100315452
+            },
+            "resident_mean": 0.9995617567184063,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 11,
+            "cache_only_blocks": 44,
+            "free_blocks": 4,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "cancelled": "reuse1-0",
+        "cycle": 1,
+        "drain": {
+          "pool_blocks": 48,
+          "cache_entries": 11,
+          "cache_only_blocks": 44,
+          "free_blocks": 4,
+          "issues": [],
+          "live_requests": 0,
+          "live_blocks": 0,
+          "pending_publications": 0,
+          "unfinished": false
+        },
+        "entries": 11,
+        "evictions": 5,
+        "leaf_heap": 14
+      },
+      {
+        "first": {
+          "input_sha": "04becc77ec94b3324fad9ecee19653d905dd02ac6feb8108e6051dca9335ca96",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30],
+              "depths": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+              "finish": "length"
+            },
+            {
+              "ids": [30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30, 447, 30],
+              "depths": [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [0, 0],
+          "raw": {
+            "ttft_ms": [226.58032993786037, 226.50093992706388],
+            "itl_ms": [227.98795998096466, 224.99576001428068, 224.2064099991694, 224.0979199996218, 223.51295000407845, 223.6810299800709, 222.5695800734684, 222.32565993908793, 222.1632400760427, 222.81969001051039, 222.61301998514682, 222.4236800102517, 222.70306991413236, 223.3854200458154, 222.73836995009333, 223.00193004775792, 227.98795998096466, 224.99576001428068, 224.2064099991694, 224.0979199996218, 223.51295000407845, 223.6810299800709, 222.5695800734684, 222.32565993908793, 222.1632400760427, 222.81969001051039, 222.61301998514682, 222.4236800102517, 222.70306991413236, 223.3854200458154, 222.73836995009333, 223.00193004775792],
+            "tpot_ms": [223.4516056269058, 223.4516056269058],
+            "e2e_ms": [3801.806019968353, 3801.7266299575567]
+          },
+          "spans": {
+            "turn2-0": [
+              [0, 32]
+            ],
+            "turn2-1": [
+              [0, 32]
+            ]
+          },
+          "wall_s": 3.801908790017478,
+          "process_cpu_s": 5.18209289,
+          "rows": 64,
+          "chunks": 2,
+          "prefill_batches": 1,
+          "hit_rate": 0.0,
+          "request_s": 0.5260515468575472,
+          "output_tok_s": 8.942876296578303,
+          "input_output_tok_s": 25.77652579601981,
+          "prefill_tok_s": 16.83364949944151,
+          "latency": {
+            "ttft": {
+              "mean": 226.54063493246213,
+              "p50": 226.54063493246213,
+              "p95": 226.57636043732055,
+              "p99": 226.5795360377524
+            },
+            "itl": {
+              "mean": 223.4516056269058,
+              "p50": 222.91081002913415,
+              "p95": 226.34224999928847,
+              "p99": 227.98795998096466
+            },
+            "tpot": {
+              "mean": 223.4516056269058,
+              "p50": 223.4516056269058,
+              "p95": 223.4516056269058,
+              "p99": 223.4516056269058
+            },
+            "e2e": {
+              "mean": 3801.766324962955,
+              "p50": 3801.766324962955,
+              "p95": 3801.8020504678134,
+              "p99": 3801.8052260682452
+            }
+          },
+          "fia": 0,
+          "sdpa": 1632,
+          "audit": {
+            "reclaimed_physical": 20,
+            "model_submit_host_s": 3.758962829830125,
+            "sdpa_calls": 1632,
+            "peak_active_blocks": 24,
+            "peak_occupied_blocks": 48,
+            "peak_resident": 2,
+            "hash_metadata_peak_bytes": 176,
+            "verified_admissions": 2,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 4
+                },
+                "poll_prefixes": {
+                  "calls": 4,
+                  "outer_calls": 4,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 2
+                }
+              },
+              "lookup_hashes": 2,
+              "evictions": 5,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 6
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.015220139175653458,
+              "publish_prefix": 0.15584006905555725,
+              "publish_generated_prefix": 0.12066005729138851
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 223.84657287597656,
+              "coda": 16.57489985227585,
+              "prelude": 16.7260400056839,
+              "recurrent": 3508.9715576171875
+            },
+            "queue_ms": {
+              "mean": 0.5757949547842145,
+              "p50": 0.5757949547842145,
+              "p95": 0.7606954430229962,
+              "p99": 0.7771310419775546
+            },
+            "admission_to_finish_ms": {
+              "mean": 3801.1905300081708,
+              "p50": 3801.1905300081708,
+              "p95": 3801.411156001268,
+              "p99": 3801.4307672006544
+            },
+            "resident_mean": 1.9996221582110578,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 12,
+            "cache_only_blocks": 48,
+            "free_blocks": 0,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "second": {
+          "input_sha": "f4087404329fa192da721f3c0cc1794fc877afd255ca88575f79a37bee11513f",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            },
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [48, 48],
+          "raw": {
+            "ttft_ms": [207.31463003903627, 207.21758995205164],
+            "itl_ms": [222.9353099828586, 222.88094006944448, 221.8448999337852, 222.9353099828586, 222.88094006944448, 221.8448999337852],
+            "tpot_ms": [222.55371666202942, 222.55371666202942],
+            "e2e_ms": [874.9757800251245, 874.8787399381399]
+          },
+          "spans": {
+            "reply2-0": [
+              [48, 3]
+            ],
+            "reply2-1": [
+              [48, 3]
+            ]
+          },
+          "wall_s": 0.8750700399978086,
+          "process_cpu_s": 1.1944285099999945,
+          "rows": 6,
+          "chunks": 2,
+          "prefill_batches": 1,
+          "hit_rate": 0.9411764705882353,
+          "request_s": 2.2855313387314786,
+          "output_tok_s": 9.142125354925914,
+          "input_output_tok_s": 125.70422363023131,
+          "prefill_tok_s": 6.856594016194435,
+          "latency": {
+            "ttft": {
+              "mean": 207.26610999554396,
+              "p50": 207.26610999554396,
+              "p95": 207.30977803468704,
+              "p99": 207.31365963816643
+            },
+            "itl": {
+              "mean": 222.55371666202942,
+              "p50": 222.88094006944448,
+              "p95": 222.9353099828586,
+              "p99": 222.9353099828586
+            },
+            "tpot": {
+              "mean": 222.55371666202942,
+              "p50": 222.55371666202942,
+              "p95": 222.55371666202942,
+              "p99": 222.55371666202942
+            },
+            "e2e": {
+              "mean": 874.9272599816322,
+              "p50": 874.9272599816322,
+              "p95": 874.9709280207753,
+              "p99": 874.9748096242547
+            }
+          },
+          "fia": 96,
+          "sdpa": 288,
+          "audit": {
+            "reclaimed_physical": 8,
+            "model_submit_host_s": 0.865466290153563,
+            "sdpa_calls": 288,
+            "peak_active_blocks": 32,
+            "peak_occupied_blocks": 48,
+            "peak_resident": 2,
+            "hash_metadata_peak_bytes": 176,
+            "verified_admissions": 2,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 6
+                },
+                "poll_prefixes": {
+                  "calls": 4,
+                  "outer_calls": 4,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 0
+                }
+              },
+              "lookup_hashes": 6,
+              "evictions": 2,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 6
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.012350035831332207,
+              "publish_prefix": 0.09590992704033852,
+              "publish_generated_prefix": 0.005820067599415779
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 204.67945861816406,
+              "coda": 3.877939999103546,
+              "prelude": 3.156040072441101,
+              "recurrent": 655.1675834655762
+            },
+            "queue_ms": {
+              "mean": 0.5485599976964295,
+              "p50": 0.5485599976964295,
+              "p95": 0.6774219626095146,
+              "p99": 0.6888763594906777
+            },
+            "admission_to_finish_ms": {
+              "mean": 874.3786999839358,
+              "p50": 874.3786999839358,
+              "p95": 874.551229987992,
+              "p99": 874.5665659883525
+            },
+            "resident_mean": 1.9984199207325746,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 10,
+            "cache_only_blocks": 40,
+            "free_blocks": 8,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "retry": {
+          "input_sha": "fc97323a382c75e998a3f20993abbed88450aba1238262925eb407ebe04fe86a",
+          "outputs": [
+            {
+              "ids": [30, 447, 30, 447],
+              "depths": [4, 4, 4, 4],
+              "finish": "length"
+            }
+          ],
+          "hits": [48],
+          "raw": {
+            "ttft_ms": [204.54553002491593],
+            "itl_ms": [252.4117799475789, 251.64994003716856, 252.1222699433565],
+            "tpot_ms": [252.06132997603467],
+            "e2e_ms": [960.7295199530199]
+          },
+          "spans": {
+            "reuse2-0": [
+              [48, 3]
+            ]
+          },
+          "wall_s": 0.9608292999910191,
+          "process_cpu_s": 1.3297937899999965,
+          "rows": 3,
+          "chunks": 1,
+          "prefill_batches": 1,
+          "hit_rate": 0.9411764705882353,
+          "request_s": 1.0407675952527125,
+          "output_tok_s": 4.16307038101085,
+          "input_output_tok_s": 57.242217738899186,
+          "prefill_tok_s": 3.1223027857581376,
+          "latency": {
+            "ttft": {
+              "mean": 204.54553002491593,
+              "p50": 204.54553002491593,
+              "p95": 204.54553002491593,
+              "p99": 204.54553002491593
+            },
+            "itl": {
+              "mean": 252.06132997603467,
+              "p50": 252.1222699433565,
+              "p95": 252.38282894715667,
+              "p99": 252.40598974749446
+            },
+            "tpot": {
+              "mean": 252.06132997603467,
+              "p50": 252.06132997603467,
+              "p95": 252.06132997603467,
+              "p99": 252.06132997603467
+            },
+            "e2e": {
+              "mean": 960.7295199530199,
+              "p50": 960.7295199530199,
+              "p95": 960.7295199530199,
+              "p99": 960.7295199530199
+            }
+          },
+          "fia": 96,
+          "sdpa": 288,
+          "audit": {
+            "reclaimed_physical": 0,
+            "model_submit_host_s": 0.9532671698834747,
+            "sdpa_calls": 288,
+            "peak_active_blocks": 16,
+            "peak_occupied_blocks": 48,
+            "peak_resident": 1,
+            "hash_metadata_peak_bytes": 88,
+            "verified_admissions": 1,
+            "publication": {
+              "entries": {
+                "publish_prefix": {
+                  "calls": 1,
+                  "outer_calls": 1,
+                  "hashes": 3
+                },
+                "poll_prefixes": {
+                  "calls": 2,
+                  "outer_calls": 2,
+                  "hashes": 0
+                },
+                "publish_generated_prefix": {
+                  "calls": 1,
+                  "outer_calls": 1,
+                  "hashes": 0
+                }
+              },
+              "lookup_hashes": 3,
+              "evictions": 0,
+              "repeated_publication_hashes": 0,
+              "epoch_invalidations": 0,
+              "epoch_rehashes": 0,
+              "total_hashes": 3
+            },
+            "publication_ms": {
+              "poll_prefixes": 0.007350114174187183,
+              "publish_prefix": 0.06181991193443537,
+              "publish_generated_prefix": 0.0037100398913025856
+            },
+            "model_submit_stream_ms_by_phase": {
+              "prefill": 202.5709991455078,
+              "coda": 3.8282999992370605,
+              "prelude": 2.8506200313568115,
+              "recurrent": 745.4433555603027
+            },
+            "queue_ms": {
+              "mean": 0.3045499324798584,
+              "p50": 0.3045499324798584,
+              "p95": 0.3045499324798584,
+              "p99": 0.3045499324798584
+            },
+            "admission_to_finish_ms": {
+              "mean": 960.4249700205401,
+              "p50": 960.4249700205401,
+              "p95": 960.4249700205401,
+              "p99": 960.4249700205401
+            },
+            "resident_mean": 0.999579186468936,
+            "unreachable": 0
+          },
+          "drain": {
+            "pool_blocks": 48,
+            "cache_entries": 11,
+            "cache_only_blocks": 44,
+            "free_blocks": 4,
+            "issues": [],
+            "live_requests": 0,
+            "live_blocks": 0,
+            "pending_publications": 0,
+            "unfinished": false
+          }
+        },
+        "cancelled": "reuse2-0",
+        "cycle": 2,
+        "drain": {
+          "pool_blocks": 48,
+          "cache_entries": 11,
+          "cache_only_blocks": 44,
+          "free_blocks": 4,
+          "issues": [],
+          "live_requests": 0,
+          "live_blocks": 0,
+          "pending_publications": 0,
+          "unfinished": false
+        },
+        "entries": 11,
+        "evictions": 8,
+        "leaf_heap": 14
+      }
+    ],
+    "differences": [],
+    "active_owner_probe": null,
+    "final": {
+      "pool_blocks": 48,
+      "cache_entries": 11,
+      "cache_only_blocks": 44,
+      "free_blocks": 4,
+      "issues": [],
+      "live_requests": 0,
+      "live_blocks": 0,
+      "pending_publications": 0,
+      "unfinished": false,
+      "reclaimed_pool": 48
+    }
+  }
+}
