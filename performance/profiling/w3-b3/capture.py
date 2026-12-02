@@ -30,15 +30,41 @@ def git(repo, *args):
     return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
 
 
-def preflight(model, out, repo):
+def placement(card, cpus):
+    if not card.isascii() or not card.isdecimal() or str(int(card)) != card:
+        raise ValueError(f"Expected one physical NPU ID, got {card!r}")
+    effective = subprocess.check_output(
+        [
+            "taskset",
+            "-c",
+            cpus,
+            sys.executable,
+            "-c",
+            "import os,json;print(json.dumps(sorted(os.sched_getaffinity(0))))",
+        ],
+        text=True,
+    )
+    return dict(card=card, cpu_list=cpus, affinity=json.loads(effective))
+
+
+def preflight(model, out, repo, layout, ops_card, ops_cpus, full_card, full_cpus):
+    ops = placement(ops_card, ops_cpus)
+    full = placement(full_card, full_cpus)
+    if layout == "parallel" and (
+        ops["card"] == full["card"]
+        or set(ops["affinity"]).intersection(full["affinity"])
+    ):
+        raise ValueError(
+            "Concurrent modes require distinct physical NPUs and disjoint allowed CPU sets."
+        )
     weights = json.loads((repo / "manifests/910B3.json").read_text())["weights"]
     if any(digest(model / name) != expected for name, expected in weights.items()):
         raise RuntimeError("Checkpoint fingerprint differs from Phase 2.")
     plan = dict(
         weights=weights,
         tools_sha=git(repo, "rev-parse", "HEAD"),
-        physical_card=os.environ["ASCEND_RT_VISIBLE_DEVICES"],
-        cpus=os.environ.get("CPUS", "48-71"),
+        layout=layout,
+        placements={"ops-only": ops, "full": full},
         seed=797543261,
     )
     path = out / "private/plan.json"
@@ -88,6 +114,10 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
         runtime=git(runtime, "rev-parse", "HEAD"),
         harness=git(harness, "rev-parse", "HEAD"),
     )
+    plan = json.loads((out / "private/plan.json").read_text())
+    assigned = plan["placements"][mode]
+    if any(identity[k] != assigned[k] for k in ("card", "affinity")):
+        raise RuntimeError("Worker does not match its assigned NPU and CPU set")
     config = dict(
         activities=["CPU", "NPU"],
         record_shapes=mode == "full",
@@ -103,7 +133,7 @@ def collect(model_dir, out, repo, runtime, harness, dest, arm, mode, window):
         window=window,
         identity=identity,
         profiler=config,
-        plan=json.loads((out / "private/plan.json").read_text()),
+        plan=plan,
     )
     save(dest / "config.json", info)
     raw = dest / "raw"
@@ -303,7 +333,7 @@ def export(dest):
 if __name__ == "__main__":
     cmd, *args = sys.argv[1:]
     if cmd == "preflight":
-        preflight(*map(Path, args))
+        preflight(*map(Path, args[:3]), *args[3:])
     elif cmd == "collect":
         collect(*map(Path, args[:6]), *args[6:])
     elif cmd == "export":

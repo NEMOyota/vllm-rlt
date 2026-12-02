@@ -567,9 +567,19 @@ def report(public):
                     ok = runs[0][field] == runs[1][field]
                 if not ok:
                     raise ValueError(f"Unmatched paired field {field}")
-            if runs[0]["identity"]["affinity"] != runs[1]["identity"]["affinity"]:
-                raise ValueError("Unmatched CPU placement")
+            identity = runs[0]["identity"]
+            for field in ("card", "affinity"):
+                if identity.get(field) != runs[1]["identity"].get(field):
+                    raise ValueError(f"Unmatched A/D worker {field}")
             md += [f"## {mode}, {window} window", ""]
+            if runs[0]["plan"].get("layout") == "parallel":
+                placement = runs[0]["plan"]["placements"][mode]
+                md += [
+                    f"Both arms ran on physical 910B3 card {placement['card']} with CPU set "
+                    f"{placement['cpu_list']}. The two profiler modes ran on separate cards "
+                    "with a shared host. Timing comparisons are within each mode.",
+                    "",
+                ]
             for view in ("overview", "prefill", "decode"):
                 img = f"{mode}-{window}-{view}.svg"
                 figure(public / img, timelines, view, mode, window)
