@@ -46,3 +46,5 @@ W3 cut scheduled rows from 4,096 to 1,024 and prefill chunks from 16 to four. Ta
 A separate B3 trace at `8fed208` kept all three W1 arms on SDPA. OFF and MISS each made 96 prefill calls. Within the first-token region, the visible NPU task union was 71.94 and 71.87 ms respectively. Time without a visible NPU task grew from 305.34 to 386.31 ms. Five selected inter-layer gaps accounted for 7.36 ms of the reported 61.89 ms increase across gaps. The zoom shows the largest selected change using the reported relative timestamps. At marker 13, the next CANN launch followed the preceding visible device work by 229 µs on OFF and 525 µs on MISS. These observations locate a delay. They do not establish CPU contention, frequency changes or a per-request cache-management penalty. [Window totals](legacy-w1-first-token.csv) · [Ten sets of timestamp markers](legacy-w1-launch-markers.csv)
 
 ![Reported host marker, CANN launch and device markers in the legacy OFF/MISS control](legacy-w1-launch-zoom.png)
+
+[Final-PR W3 collector for 910B3](w3-b3/README.md) uses the two community presets on the pinned upstream and final PR commits. Measured results for this supplement are pending.
