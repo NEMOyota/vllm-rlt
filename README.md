@@ -5,7 +5,7 @@ This archive accompanies the Ouro-1.4B prefix cache PR. It contains the Phase 2 
 | PR section | Start here |
 | --- | --- |
 | 6. Test plan | [Hardware, weights and W1–W5 configurations](manifests/environment.md) · [Pinned code and runtime tree identities](manifests/revisions.md) |
-| 7. Test results | [Seven category verdicts](functional/categories.csv) · [Performance tables](performance/performance-appendix.md) · [Numerical results](numerical/numerical-summary.md) · [Regression and pending hardware checks](regression/regression-summary.md) |
+| 7. Test results | [Seven category verdicts](functional/categories.csv) · [Performance tables](performance/performance-appendix.md) · [Numerical results](numerical/numerical-summary.md) · [Regression and final NPU runs](regression/regression-summary.md) |
 | 8. Independent optimizations | [Per-study revisions, workloads, outcomes and missing records](optimizations/incremental-optimization-results.md) |
 | 9. Known numerical limits | [Control experiments, replays and unresolved cases](diagnostics/investigation-summary.md) |
 | Audit a number | [Field and file index](manifests/evidence-index.md) · [Individual worker records](manifests/worker-index.csv) · [Checksums](manifests/SHA256SUMS) |
@@ -21,7 +21,7 @@ This archive accompanies the Ouro-1.4B prefix cache PR. It contains the Phase 2 
 | Supplementary B/D equal-output pairs | 10/12 | 10/12 |
 | Numerical matrix, complete case/seed pairs equal | 1184/1200 | 1182/1200 |
 | Two-turn dialogues, all three arms equal | 9/11 | 9/11 |
-| Final PR tree, targeted NPU regressions | 29 selected, pending | 29 selected, pending |
+| Final PR tree, targeted NPU regressions | [29/29 passed](regression/final-npu/910B3/summary.json) | [29/29 passed](regression/final-npu/910B4/summary.json) |
 
 A is upstream with cache off. B is the candidate with cache off. C starts cold with caching enabled. D starts with a prepared prefix. On W4 the same 5280 blocks held five requests with the cache off and fifteen with it on. Supplementary B/D matched every output in four rounds per machine. Including the primer, throughput increased 67.94% on B3 and 79.90% on B4, while target TPOT P50 rose 55.69% and 54.62%. W1 inclusive throughput fell 3.80% and 1.04%. All W2 B/D rounds diverged. All original B4 W4 pairs remain diagnostic. [All ranges including regressions](performance/performance-ranges.md)
 

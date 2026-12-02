@@ -1,0 +1,46 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0 -- <PYTHON>
+cachedir: .pytest_cache
+rootdir: <CHECKOUT>
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.8
+collecting ... collected 29 items
+
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[c4_h1-npu:0] PASSED [  3%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[all_suffix-npu:0] PASSED [  6%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[cold_ragged-npu:0] PASSED [ 10%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[mixed_q_and_kv-npu:0] PASSED [ 13%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[one_token_suffix-npu:0] PASSED [ 17%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[long_suffix-npu:0] PASSED [ 20%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[cold_uniform-npu:0] PASSED [ 24%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[single_cold_later_chunk-npu:0] PASSED [ 27%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[single_cold_initial-npu:0] PASSED [ 31%]
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[decode-npu:0] PASSED [ 34%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[four_depths-npu:0] PASSED [ 37%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[q1-npu:0] PASSED [ 41%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[q15-npu:0] PASSED [ 44%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[q17-npu:0] PASSED [ 48%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[q31-npu:0] PASSED [ 51%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[q33-npu:0] PASSED [ 55%]
+tests/test_ascend_varlen_prefill.py::test_single_hit_across_chunks_and_decode[w3_chunks-npu:0] PASSED [ 58%]
+tests/test_ascend_prefix_cache_contract.py::test_released_donor_reuses_one_full_page[packed] PASSED [ 62%]
+tests/test_ascend_prefix_cache_contract.py::test_released_donor_reuses_one_full_page[per-row] PASSED [ 65%]
+tests/test_ascend_prefix_cache_contract.py::test_invalid_sampling_does_not_admit_cached_request PASSED [ 68%]
+tests/test_ascend_prefix_cache_contract.py::test_aligned_donor_tail_on_ascend PASSED [ 72%]
+tests/test_ascend_prefix_cache_contract.py::test_generated_pages_follow_three_real_turns_on_ascend PASSED [ 75%]
+tests/test_ascend_prefix_cache_contract.py::test_paged_prefill_is_used_only_for_the_single_borrowed_suffix PASSED [ 79%]
+tests/test_ascend_kv.py::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[torch-1] PASSED [ 82%]
+tests/test_ascend_kv.py::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[torch-3] PASSED [ 86%]
+tests/test_ascend_kv.py::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[ascend_eager-1] PASSED [ 89%]
+tests/test_ascend_kv.py::test_paged_kv_writes_preserve_inputs_layers_and_reused_ids[ascend_eager-3] PASSED [ 93%]
+tests/test_ascend_serving.py::test_checkpoint_http_completions_stream_and_disconnect[ascend-sync] PASSED [ 96%]
+tests/test_ascend_serving.py::test_checkpoint_http_completions_stream_and_disconnect[ascend-prefix] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_ascend_varlen_prefill.py::test_varlen_pool_attention[c4_h1-npu:0]
+  <CHECKOUT>/vllm_rlt/core/kv_cache_manager.py:306: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+    self.value_cache = torch.empty_like(self.key_cache)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+----- generated xml file: <RESULT_DIR>/junit.xml ------
+================== 29 passed, 1 warning in 100.56s (0:01:40) ===================

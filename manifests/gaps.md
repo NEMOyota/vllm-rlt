@@ -1,6 +1,7 @@
 # Coverage and outstanding records
 
-- **Final PR hardware verification:** the selected 29 cases per device have collection evidence. Final B3 and B4 JUnit files have not been supplied. Provide one XML per server along with the tested SHA, chip and weight fingerprint to update Pending.
+The final targeted NPU evidence gap is closed. Both devices passed all 29 selected cases at `145e71f`. [Device manifests, JUnit and timing records](../regression/final-npu/README.md)
+
 - **Long-prefix cold-leaf pressure:** the historical W3-like summary quotes TTFT reductions of 80.27% / 78.79%. The raw paired server outputs were unavailable. For raw-level verification, provide each server’s manifest, summary and the two LRU/leaf round pairs at e9a7e39/0a5914f (0c8a3fa harness). The medium-pressure experiment has independent report tables.
 - **Short-output incremental hash:** host counters are available. No NPU results for the 4096/4 dense supplement at 72bb113 were identified. If already run, provide per-device timing and count JSON (both arms and rounds), manifest and summary to report end-to-end rates.
 - **Other historical NPU optimization studies:** the archive includes the supplied six-round capacity reconciliation and server report tables for FIA, full-tail publication, primer, generated KV, eviction and hash. Original per-arm server JSON for these earlier isolated studies is unavailable locally. The full Phase 2 worker measurements are present.

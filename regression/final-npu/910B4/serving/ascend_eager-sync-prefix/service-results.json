@@ -1,0 +1,136 @@
+{
+  "normal": [
+    {
+      "id": "cmpl-example-07",
+      "object": "text_completion",
+      "created": 1796210722,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " Who is covered?",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 46,
+        "completion_tokens": 4,
+        "total_tokens": 50
+      }
+    },
+    {
+      "id": "cmpl-example-08",
+      "object": "text_completion",
+      "created": 1796210722,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " How long is the",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 48,
+        "completion_tokens": 4,
+        "total_tokens": 52
+      }
+    }
+  ],
+  "stream": [
+    {
+      "id": "cmpl-example-09",
+      "object": "text_completion",
+      "created": 1796210724,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " Who",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": null
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-09",
+      "object": "text_completion",
+      "created": 1796210724,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " is",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": null
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-09",
+      "object": "text_completion",
+      "created": 1796210724,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " covered",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": null
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-09",
+      "object": "text_completion",
+      "created": 1796210724,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": "?",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "length"
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-09",
+      "object": "text_completion",
+      "created": 1796210724,
+      "model": "ouro-ascend",
+      "choices": [],
+      "usage": {
+        "prompt_tokens": 46,
+        "completion_tokens": 4,
+        "total_tokens": 50
+      }
+    },
+    "[DONE]"
+  ],
+  "after_disconnect": {
+    "id": "cmpl-example-11",
+    "object": "text_completion",
+    "created": 1796210725,
+    "model": "ouro-ascend",
+    "choices": [
+      {
+        "text": " How long is the",
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "length"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 48,
+      "completion_tokens": 4,
+      "total_tokens": 52
+    }
+  }
+}

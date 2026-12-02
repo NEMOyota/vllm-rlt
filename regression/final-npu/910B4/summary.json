@@ -1,0 +1,21 @@
+{
+  "device": "910B4",
+  "planned": 29,
+  "collected": 29,
+  "passed": 29,
+  "failed": 0,
+  "errors": 0,
+  "skipped": 0,
+  "verdict": "PASS",
+  "failed_skipped_details": [],
+  "collection_matches": true,
+  "pytest_duration_s": 121.1660411900375,
+  "pytest_exit_code": 0,
+  "junit_cases": 29,
+  "reported_selected": 29,
+  "missing": [],
+  "unexpected": [],
+  "duplicate": [],
+  "junit_matches_selection": true,
+  "duration_s": 535.1373514600564
+}

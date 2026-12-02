@@ -1,0 +1,11 @@
+{
+  "python": "3.11.15",
+  "torch": "2.9.0+cpu",
+  "torch_npu": "2.9.0.post2",
+  "cann": "9.0.0",
+  "runtime_module": "<CHECKOUT>/vllm_rlt/__init__.py",
+  "visible_count": 1,
+  "process_device": 0,
+  "chip": "Ascend910B3",
+  "matmul_allow_hf32": false
+}

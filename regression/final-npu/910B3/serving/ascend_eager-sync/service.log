@@ -1,0 +1,66 @@
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:09 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:09 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:09 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:10 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:10 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:10 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:10 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+[transformers] You are using a model of type `ouro` to instantiate a model of type ``. This may be expected if you are loading a checkpoint that shares a subset of the architecture (e.g., loading a `sam2_video` checkpoint into `Sam2Model`), but is otherwise not supported and can yield errors. Please verify that the checkpoint is compatible with the model you are instantiating.
+<PYTHON_PREFIX>/lib/python3.11/site-packages/transformers/configuration_utils.py:726: FutureWarning: `rope_scaling` is deprecated and will be removed in a future version. Set `rope_parameters` instead, with `rope_type` and `rope_theta` included.
+  warnings.warn(
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:11 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+======== Running on <SERVICE_ENDPOINT> ========
+(Press CTRL+C to quit)
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:11 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:11 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:11 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:12 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:12 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:12 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:12 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:13 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:13 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:13 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:13 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:14 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:14 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:14 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:14 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:15 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:15 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:15 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:15 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:16 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:16 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:16 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:16 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:17 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:17 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:17 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:17 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:18 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:18 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:18 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:18 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:19 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:19 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:19 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:19 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:20 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:20 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:20 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:20 +0000] "GET /health HTTP/1.1" 503 201 "-" "Python/3.11 aiohttp/3.14.5"
+<CHECKOUT>/vllm_rlt/core/kv_cache_manager.py:306: UserWarning: Cannot create tensor with interal format while allow_internel_format=False, tensor will be created with base format. (Triggered internally at ../torch_npu/csrc/aten/common/TensorFactories.cpp:340.)
+  self.value_cache = torch.empty_like(self.key_cache)
+INFO:vllm_rlt.serving.worker:model, tokenizer and engine ready
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:21 +0000] "GET /health HTTP/1.1" 200 178 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:vllm_rlt.serving.server:generation cmpl-example-01: prompt_tokens=5 completion_tokens=4 finish_reason=length
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:21 +0000] "POST /v1/completions HTTP/1.1" 200 452 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:vllm_rlt.serving.server:generation cmpl-example-02: prompt_tokens=4 completion_tokens=4 finish_reason=length
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:21 +0000] "POST /v1/completions HTTP/1.1" 200 450 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:vllm_rlt.serving.server:generation cmpl-example-03: prompt_tokens=5 completion_tokens=4 finish_reason=length
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:23 +0000] "POST /v1/completions HTTP/1.1" 200 1394 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:vllm_rlt.serving.server:request cmpl-example-04 terminated: CancelledError
+INFO:vllm_rlt.serving.server:generation cmpl-example-05: prompt_tokens=4 completion_tokens=4 finish_reason=length
+INFO:aiohttp.access:<LOOPBACK> [02/Dec/2026:16:22:24 +0000] "POST /v1/completions HTTP/1.1" 200 450 "-" "Python/3.11 aiohttp/3.14.5"
+INFO:vllm_rlt.serving.worker:engine cleanup: {'requests': 0, 'used_blocks': 0}

@@ -5,6 +5,6 @@ device,scope,revision,status,passed,failed,skipped,selected,source
 910B4,Phase 2 pytest suite,7bf47338e50b5eb1a47ef176fb40c9a27d6ef41b,FAIL,66,1,0,67,records/910B4/npu-tests-B.json
 910B3,corrected delayed-delivery test,4821d47,PASS,1,0,0,1,diagnostics/regression-assertion.md
 910B3,corrected delayed-delivery test,7bf4733,PASS,1,0,0,1,diagnostics/regression-assertion.md
-910B3,final targeted pytest,145e71f,Pending,,,,29,regression/selected-npu-tests.txt
+910B3,final targeted pytest,145e71fdae0d156712cbac1233d0b6feceec83fa,PASS,29,0,0,29,regression/final-npu/910B3/summary.json
 910B4,corrected delayed-delivery follow-up,4821d47 / 7bf4733,Not tested,,,,,diagnostics/regression-assertion.md
-910B4,final targeted pytest,145e71f,Pending,,,,29,regression/selected-npu-tests.txt
+910B4,final targeted pytest,145e71fdae0d156712cbac1233d0b6feceec83fa,PASS,29,0,0,29,regression/final-npu/910B4/summary.json

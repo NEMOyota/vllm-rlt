@@ -1,0 +1,136 @@
+{
+  "normal": [
+    {
+      "id": "cmpl-example-01",
+      "object": "text_completion",
+      "created": 1796228541,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " Paris.\n\n",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 5,
+        "completion_tokens": 4,
+        "total_tokens": 9
+      }
+    },
+    {
+      "id": "cmpl-example-02",
+      "object": "text_completion",
+      "created": 1796228541,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " two.\n\n",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "length"
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 4,
+        "completion_tokens": 4,
+        "total_tokens": 8
+      }
+    }
+  ],
+  "stream": [
+    {
+      "id": "cmpl-example-03",
+      "object": "text_completion",
+      "created": 1796228543,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": " Paris",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": null
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-03",
+      "object": "text_completion",
+      "created": 1796228543,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": ".",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": null
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-03",
+      "object": "text_completion",
+      "created": 1796228543,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": "\n",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": null
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-03",
+      "object": "text_completion",
+      "created": 1796228543,
+      "model": "ouro-ascend",
+      "choices": [
+        {
+          "text": "\n",
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "length"
+        }
+      ],
+      "usage": null
+    },
+    {
+      "id": "cmpl-example-03",
+      "object": "text_completion",
+      "created": 1796228543,
+      "model": "ouro-ascend",
+      "choices": [],
+      "usage": {
+        "prompt_tokens": 5,
+        "completion_tokens": 4,
+        "total_tokens": 9
+      }
+    },
+    "[DONE]"
+  ],
+  "after_disconnect": {
+    "id": "cmpl-example-05",
+    "object": "text_completion",
+    "created": 1796228544,
+    "model": "ouro-ascend",
+    "choices": [
+      {
+        "text": " two.\n\n",
+        "index": 0,
+        "logprobs": null,
+        "finish_reason": "length"
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 4,
+      "completion_tokens": 4,
+      "total_tokens": 8
+    }
+  }
+}
