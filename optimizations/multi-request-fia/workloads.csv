@@ -1,0 +1,3 @@
+workload,hit_tokens,q_lengths,kv_lengths,legacy_prefill_sdpa,paged_fia,legacy_prefill_fia,paged_prefill_sdpa
+c4_h1,128/0/0/0,16/144/144/144,144/144/144/144,384,96,0,0
+mixed,128/0/160,16/96/32,144/96/192,288,96,0,0

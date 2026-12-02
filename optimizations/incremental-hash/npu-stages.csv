@@ -1,0 +1,5 @@
+workload,source_device_attribution,arm,poll_hashes,generated_hashes,poll_outer_wall_ms,generated_outer_wall_ms,lookup_hashes,epoch_invalidations,epoch_rehashes
+W3,not separated in historical stage table,A,928,263,4.55,1.16,,,
+W3,not separated in historical stage table,B,,7,0.02,0.26,,,
+W4,not separated in historical stage table,A,29696,8416,120.87,30.84,,,
+W4,not separated in historical stage table,B,8192,224,53.91,4.43,,,

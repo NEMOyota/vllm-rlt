@@ -1,0 +1,7 @@
+workload,device,metric,unit,legacy,paged,change_pct,statistic
+c4_h1,910B3,ttft_p50,ms,438,210.6,-51.91781,change of reported arm medians
+c4_h1,910B3,output_rate,tok/s,16.93,18.83,11.22268,change of reported arm medians
+c4_h1,910B4,ttft_p50,ms,477.8,225.5,-52.80452,change of reported arm medians
+c4_h1,910B4,output_rate,tok/s,15.53,16.97,9.27238,change of reported arm medians
+c4_h1,910B3,output_rate,tok/s,,,6.45,reported median of per-round changes
+c4_h1,910B4,output_rate,tok/s,,,7.31,reported median of per-round changes

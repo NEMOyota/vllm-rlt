@@ -1,0 +1,5 @@
+device,workload,block,layout,metric,unit,gather_sdpa,fia_with_layer_mapping,fia_prepared_inputs,evidence_level
+910B3,W1,16,contiguous,operator path,us,810.5,271.2,192.6,Historical report
+910B4,W1,16,contiguous,operator path,us,812.4,277.3,193.3,Historical report
+910B3,W3-4,16,contiguous,operator path,us,844,508.8,317.1,Historical report
+910B4,W3-4,16,contiguous,operator path,us,858.8,567.3,330,Historical report

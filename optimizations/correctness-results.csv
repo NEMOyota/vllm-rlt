@@ -1,0 +1,37 @@
+study,device,workload,scope,reported_n,output_or_state_equality,original_verdict,detail,evidence_level,source
+resident-capacity,910B3,hot W4,original timing arms,24,see original group verdict,OK,Six same-card four-arm rounds. All four arms agreed in the reported comparisons.,Historical report,sources/resident-reconciliation.txt
+resident-capacity,910B4,hot W4,original timing arms,24,see original group verdict,DIAGNOSTIC,"Six same-card four-arm rounds. 24 reported differences across limit settings. Target-6, token 9, 198/447. Per-pair token files unavailable.",Historical report,sources/resident-reconciliation.txt
+multi-request-fia,910B3,c4_h1,three full-model rounds,3,3/3,equal,Combined report FAIL on both devices. Hits 128/0/0/0,Historical report,sources/multi-request.md
+multi-request-fia,910B4,c4_h1,three full-model rounds,3,3/3,equal,Combined report FAIL on both devices. Hits 128/0/0/0,Historical report,sources/multi-request.md
+multi-request-fia,910B3,mixed,three full-model rounds,3,0/3,FAIL,"Combined report FAIL on both devices. target 1, token 1, 120 to 126.",Historical report,sources/multi-request.md
+multi-request-fia,910B4,mixed,three full-model rounds,3,0/3,FAIL,"Combined report FAIL on both devices. target 1, token 1, 120 to 126.",Historical report,sources/multi-request.md
+single-request-fia,910B3,W1,HIT A/B,4,4/4,PASS,"Complete generation equality reported. W1 and W3, both machines, total 16 HIT pairs.",Historical report,sources/single-fia.md
+single-request-fia,910B4,W1,HIT A/B,4,4/4,PASS,"Complete generation equality reported. W1 and W3, both machines, total 16 HIT pairs.",Historical report,sources/single-fia.md
+single-request-fia,910B3,W3,HIT A/B,4,4/4,PASS,"Complete generation equality reported. W1 and W3, both machines, total 16 HIT pairs.",Historical report,sources/single-fia.md
+single-request-fia,910B4,W3,HIT A/B,4,4/4,PASS,"Complete generation equality reported. W1 and W3, both machines, total 16 HIT pairs.",Historical report,sources/single-fia.md
+full-tail,910B3,W3,same-card AB/BA pairs,2,2/2,PASS,"Fixture, primer and complete target outputs matched. Post-request drain and mechanism checks passed.",Historical report,sources/full-tail.md
+full-tail,910B4,W3,same-card AB/BA pairs,2,2/2,PASS,"Fixture, primer and complete target outputs matched. Post-request drain and mechanism checks passed.",Historical report,sources/full-tail.md
+minimal-primer,910B3,W3,same-card AB/BA pairs,2,2/2,PASS,"Fixture, primer and complete target outputs matched. Post-request drain and mechanism checks passed.",Historical report,sources/primer.md
+minimal-primer,910B4,W3,same-card AB/BA pairs,2,2/2,PASS,"Fixture, primer and complete target outputs matched. Post-request drain and mechanism checks passed.",Historical report,sources/primer.md
+generated-kv,910B3,short,three-arm generation,10,9/10 seeds,DIAGNOSTIC,"All first turns agreed. Seed 770929007, turn two position 2.",Historical report,sources/generated.md
+generated-kv,910B4,short,three-arm generation,10,9/10 seeds,DIAGNOSTIC,"All first turns agreed. Seed 770929007, turn two position 2.",Historical report,sources/generated.md
+generated-kv,910B3,long,three-arm generation,1 diagnostic seed,B/C equal; A/B and A/C differ,DIAGNOSTIC,"All first turns agreed. Seed 797543261, turn two position 33.",Historical report,sources/generated.md
+generated-kv,910B4,long,three-arm generation,1 diagnostic seed,B/C equal; A/B and A/C differ,DIAGNOSTIC,"All first turns agreed. Seed 797543261, turn two position 33.",Historical report,sources/generated.md
+leaf-eviction,910B3,short,LRU/leaf,2,2/2,PASS,All three request histories compared.,Historical report,sources/leaf.md
+leaf-eviction,910B4,short,LRU/leaf,2,2/2,PASS,All three request histories compared.,Historical report,sources/leaf.md
+leaf-eviction,910B3,W3-like,LRU/leaf,,unavailable,reported PASS,NPU worker verdicts unavailable.,Historical report,sources/long-leaf.md
+leaf-eviction,910B4,W3-like,LRU/leaf,,unavailable,reported PASS,NPU worker verdicts unavailable.,Historical report,sources/long-leaf.md
+leaf-eviction,CPU,W3-like,raw host pair,1,1/1,PASS,"Both worker histories, exit depths, finish reasons, all 16 checks per arm and drain verified.",Host-only evidence,leaf-eviction/w3-host-control.json
+incremental-hash,910B3,W3,full outputs,1,equal,PASS,"Hits, rows and FIA calls matched.",Historical report,sources/hash.md
+incremental-hash,910B4,W3,full outputs,1,equal,PASS,"Hits, rows and FIA calls matched.",Historical report,sources/hash.md
+incremental-hash,910B3,W4,full outputs,1,equal,PASS,"Hits, rows and FIA calls matched.",Historical report,sources/hash.md
+incremental-hash,910B4,W4,full outputs,1,equal,PASS,"Hits, rows and FIA calls matched.",Historical report,sources/hash.md
+incremental-hash,CPU,cold-1024,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,cold-4096,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,cold-8192,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,cold-32768,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,cold-131072,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,generated-4096,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,interleaved-4096,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,pressure-4096,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json
+incremental-hash,CPU,deferred-4096,one count and three timing runs per arm,4,live/released signatures equal,PASS,"Equal indexed keys, references, free list, lookup hits and evicted count. No model output in CPU benchmark.",Raw-data verified,sources/cpu-hash-summary.json

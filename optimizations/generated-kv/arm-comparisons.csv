@@ -1,0 +1,17 @@
+workload,device,before_arm,after_arm,metric,unit,before_arm_median,after_arm_median,ratio_of_medians_change_pct,reported_median_paired_change_pct
+short,910B3,B,C,ttft,ms,253.13,227.9,-9.96721,
+short,910B3,B,C,cumulative_e2e,ms,52515,49847.9,-5.07874,
+short,910B4,B,C,ttft,ms,265.68,249.04,-6.26317,
+short,910B4,B,C,cumulative_e2e,ms,55601.1,54102.1,-2.69599,
+long,910B3,B,C,ttft,ms,905.58,482.25,-46.74684,-47.07
+long,910B3,B,C,cumulative_e2e,ms,190848.9,193869.3,1.58261,
+long,910B3,A,C,ttft,ms,2173.89,482.25,-77.81626,-77.81
+long,910B3,A,C,cumulative_e2e,ms,187993.4,193869.3,3.12559,
+long,910B3,A,B,ttft,ms,2173.89,905.58,-58.34288,
+long,910B3,A,B,cumulative_e2e,ms,187993.4,190848.9,1.51894,
+long,910B4,B,C,ttft,ms,962.85,493.03,-48.79472,-48.7
+long,910B4,B,C,cumulative_e2e,ms,207366.2,201374.3,-2.88953,
+long,910B4,A,C,ttft,ms,2302.63,493.03,-78.5884,-78.68
+long,910B4,A,C,cumulative_e2e,ms,202116.2,201374.3,-0.36707,
+long,910B4,A,B,ttft,ms,2302.63,962.85,-58.18477,
+long,910B4,A,B,cumulative_e2e,ms,202116.2,207366.2,2.59752,
