@@ -1,0 +1,109 @@
+{
+  "arm": "A",
+  "mode": "full",
+  "window": "short",
+  "sha256": "13887e80386178d6a5d5b451a586f7c3d30d79318585cbe8f0381785672a0c9c",
+  "trace_bytes": 283362855,
+  "trace_index": "trace.json.index",
+  "phases": {
+    "through-first-token": {
+      "wall_ms": 2928.922,
+      "visible_device_union_ms": 183.54125,
+      "no_visible_device_ms": 2745.38075
+    },
+    "after-first-token": {
+      "wall_ms": 2636.9185,
+      "visible_device_union_ms": 133.30575,
+      "no_visible_device_ms": 2503.61275
+    },
+    "drain": {
+      "wall_ms": 0.36275,
+      "visible_device_union_ms": 0.0,
+      "no_visible_device_ms": 0.36275
+    }
+  },
+  "submissions": {
+    "prefill": {
+      "count": 1,
+      "host_ms": 2921.739
+    },
+    "coda": {
+      "count": 2,
+      "host_ms": 10.5175
+    },
+    "prelude": {
+      "count": 1,
+      "host_ms": 4.115
+    },
+    "recurrent": {
+      "count": 4,
+      "host_ms": 2622.5575
+    }
+  },
+  "tracks_present": {
+    "CPU": 187528,
+    "NPU": 15832,
+    "CANN": 115934
+  },
+  "full_evidence": {
+    "shapes_observed": true,
+    "stacks_observed": true,
+    "memory_observed": true,
+    "memory_events": 0,
+    "sidecars": [
+      {
+        "name": "memory_record.csv",
+        "bytes": 8184977,
+        "sha256": "e7250ddf55bfbf3124448d5f59016b69125a07b311af9c9a568761e46d759055"
+      },
+      {
+        "name": "npu_module_mem.csv",
+        "bytes": 900661,
+        "sha256": "75c14257b153eb7df9a746406552e81d6bce041d1d9330b8f5d453e470a2fcaf"
+      },
+      {
+        "name": "operator_details.csv",
+        "bytes": 178490804,
+        "sha256": "1cebc8524670ae3b00c79a476ff9b0397d9f950843d201c813305b062ba0039b"
+      },
+      {
+        "name": "operator_memory.csv",
+        "bytes": 3395251,
+        "sha256": "a6d27acced420a4c641af96367cf2d46d800547027d4741147e4f3781c43d726"
+      }
+    ],
+    "memory_record_peaks": [
+      {
+        "component": "APP",
+        "device": "unspecified",
+        "exported_column": "Total Reserved(MB)",
+        "maximum": 9810.28515625
+      },
+      {
+        "component": "PTA",
+        "device": "unspecified",
+        "exported_column": "Total Allocated(MB)",
+        "maximum": 9217.0673828125
+      },
+      {
+        "component": "PTA",
+        "device": "unspecified",
+        "exported_column": "Total Reserved(MB)",
+        "maximum": 9576.0
+      },
+      {
+        "component": "PTA+GE",
+        "device": "unspecified",
+        "exported_column": "Total Allocated(MB)",
+        "maximum": 9217.0673828125
+      },
+      {
+        "component": "PTA+GE",
+        "device": "unspecified",
+        "exported_column": "Total Reserved(MB)",
+        "maximum": 9576.0
+      }
+    ]
+  },
+  "missing": []
+}

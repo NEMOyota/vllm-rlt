@@ -1,0 +1,63 @@
+{
+  "arm": "A",
+  "mode": "ops-only",
+  "window": "request",
+  "sha256": "ba62749cbdb051993679ac6a1d1e9251c921f7218b639eba1b3d4535630b4bb4",
+  "trace_bytes": 4180536311,
+  "trace_index": "trace.json.index",
+  "phases": {
+    "through-first-token": {
+      "wall_ms": 5524.397,
+      "visible_device_union_ms": 2778.03675,
+      "no_visible_device_ms": 2746.36025
+    },
+    "after-first-token": {
+      "wall_ms": 43238.7375,
+      "visible_device_union_ms": 16957.5735,
+      "no_visible_device_ms": 26281.164
+    },
+    "drain": {
+      "wall_ms": 0.19875,
+      "visible_device_union_ms": 0.0,
+      "no_visible_device_ms": 0.19875
+    }
+  },
+  "submissions": {
+    "prefill": {
+      "count": 16,
+      "host_ms": 5518.10175
+    },
+    "coda": {
+      "count": 128,
+      "host_ms": 209.715
+    },
+    "prelude": {
+      "count": 127,
+      "host_ms": 191.679
+    },
+    "recurrent": {
+      "count": 508,
+      "host_ms": 42587.91525
+    }
+  },
+  "tracks_present": {
+    "CPU": 7317292,
+    "NPU": 1141018,
+    "CANN": 4420515
+  },
+  "full_evidence": {
+    "shapes_observed": false,
+    "stacks_observed": false,
+    "memory_observed": false,
+    "memory_events": 0,
+    "sidecars": [
+      {
+        "name": "operator_details.csv",
+        "bytes": 206226101,
+        "sha256": "b6669dffe59f51438157de16b617764f4cad0316056b80e97d6254f33e6f2701"
+      }
+    ],
+    "memory_record_peaks": []
+  },
+  "missing": []
+}

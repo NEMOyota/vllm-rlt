@@ -1,0 +1,177 @@
+{
+  "bins": 960,
+  "windows_ms": {
+    "overview": [
+      0.0,
+      5566.20325
+    ],
+    "prefill": [
+      0.514,
+      2922.253
+    ],
+    "decode": [
+      2928.922,
+      5565.66925
+    ]
+  },
+  "first_ms": 2928.922,
+  "drain_ms": 5565.8405,
+  "lanes": [
+    {
+      "domain": "CPU",
+      "label": "main",
+      "views": {
+        "overview": [
+          [
+            0,
+            960
+          ]
+        ],
+        "prefill": [
+          [
+            0,
+            960
+          ]
+        ],
+        "decode": [
+          [
+            0,
+            960
+          ]
+        ]
+      }
+    },
+    {
+      "domain": "CPU",
+      "label": "Thread thread",
+      "views": {
+        "overview": [
+          [
+            1,
+            960
+          ]
+        ],
+        "prefill": [
+          [
+            2,
+            248
+          ],
+          [
+            249,
+            960
+          ]
+        ],
+        "decode": [
+          [
+            0,
+            238
+          ],
+          [
+            239,
+            960
+          ]
+        ]
+      }
+    },
+    {
+      "domain": "NPU",
+      "label": "Stream 44",
+      "views": {
+        "overview": [
+          [
+            1,
+            960
+          ]
+        ],
+        "prefill": [
+          [
+            2,
+            960
+          ]
+        ],
+        "decode": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            238
+          ],
+          [
+            239,
+            477
+          ],
+          [
+            478,
+            717
+          ],
+          [
+            718,
+            960
+          ]
+        ]
+      }
+    },
+    {
+      "domain": "CANN",
+      "label": "Thread thread",
+      "views": {
+        "overview": [
+          [
+            0,
+            960
+          ]
+        ],
+        "prefill": [
+          [
+            0,
+            1
+          ],
+          [
+            2,
+            960
+          ]
+        ],
+        "decode": [
+          [
+            0,
+            960
+          ]
+        ]
+      }
+    },
+    {
+      "domain": "CANN",
+      "label": "Thread thread",
+      "views": {
+        "overview": [
+          [
+            1,
+            960
+          ]
+        ],
+        "prefill": [
+          [
+            2,
+            248
+          ],
+          [
+            249,
+            960
+          ]
+        ],
+        "decode": [
+          [
+            0,
+            238
+          ],
+          [
+            239,
+            960
+          ]
+        ]
+      }
+    }
+  ]
+}

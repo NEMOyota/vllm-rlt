@@ -2,7 +2,7 @@
 
 The W1 prefix-hit comparison isolates an attention change. Both arms reused 96 tokens and processed the same 32-token suffix. Switching from Gather + SDPA to paged FIA removed the explicit attention-read gathers and scatters. In four unprofiled, same-card pairs per device, median paired TTFT fell **19.11% on 910B3 and 20.26% on 910B4**. The submitted run report records matching complete 128-token outputs for these pairs. [Ordered timings](../../optimizations/single-request-fia/w1-ordered-arms.csv) · [Run report excerpt](../../optimizations/sources/single-fia.md)
 
-**Community profiling evidence is partial.** We recovered token delivery for complete requests, separate phase audits, and first-token operator results. The archived material does not contain a comparable before/after CPU, CANN and NPU-stream timeline through the last token, or a verified pair of strict Ops-only and Full exports. [Capture settings](capture-settings.md) · [Raw evidence and missing exports](source-index.md)
+**W3 on 910B3 has matched before/after CPU, CANN and NPU timelines.** Ops-only covers target submission through token 128 and synchronized drain. Full covers the last 256 input tokens through output token 2, with shapes, memory and stacks enabled. All four runs produced identical token IDs and exit depths. [Measured W3 report and six timelines](w3-b3/results/report.md) · [Capture settings](capture-settings.md) · [Trace index](w3-b3/results/trace-index.csv)
 
 ## What changed on a cache hit
 
@@ -47,4 +47,4 @@ A separate B3 trace at `8fed208` kept all three W1 arms on SDPA. OFF and MISS ea
 
 ![Reported host marker, CANN launch and device markers in the legacy OFF/MISS control](legacy-w1-launch-zoom.png)
 
-[Final-PR W3 collector for 910B3](w3-b3/README.md) pairs two whole-request Ops-only captures with two local Full captures, from the last 256-token prefill chunk through the second visible token, on the pinned upstream and final PR commits. Measured results for this supplement are pending.
+[Final-PR W3 collector for 910B3](w3-b3/README.md) pairs two whole-request Ops-only captures with two local Full captures, from the last 256-token prefill chunk through the second visible token, on the pinned upstream and final PR commits. The [archived measurements](w3-b3/results/report.md) show the largest change before the first token. Prefill used 1,536 SDPA calls upstream and 384 FIA calls on the primed final PR. The 127 subsequent decode iterations used 12,192 SDPA calls in each arm.

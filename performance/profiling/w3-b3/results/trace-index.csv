@@ -1,0 +1,5 @@
+run,arm,mode,window,bytes,sha256,server_path,approved_public_uri
+ops-only-request-A,A,ops-only,request,4180536311,ba62749cbdb051993679ac6a1d1e9251c921f7218b639eba1b3d4535630b4bb4,private/ops-only-request-A/trace.json.index,
+ops-only-request-D,D,ops-only,request,3801482724,930e312559942a41eb3de33927404f77688f343e7a7b8a07abd0ee0351273e96,private/ops-only-request-D/trace.json.index,
+full-short-A,A,full,short,283362855,13887e80386178d6a5d5b451a586f7c3d30d79318585cbe8f0381785672a0c9c,private/full-short-A/trace.json.index,
+full-short-D,D,full,short,245641050,904576b39e969b162f1c0010bacf72d9c9decf558af448ec6d782a6c896dc820,private/full-short-D/trace.json.index,

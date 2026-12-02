@@ -1,0 +1,2346 @@
+delivery_phase,domain,family,event,starts,inclusive_ms,reported_copy_bytes,copies_with_byte_count
+after-first-token,CANN,other,Node@launch,7865,49.64175,,0
+after-first-token,CANN,other,AscendCL@aclrtLaunchKernelWithHostArgs,7865,39.54125,,0
+after-first-token,CANN,other,AscendCL@aclrtStreamGetId,26255,14.997,,0
+after-first-token,CANN,other,AscendCL@aclnnMul,1260,11.7955,,0
+after-first-token,CANN,copy/layout,AscendCL@aclnnInplaceCopy,1085,10.92475,,0
+after-first-token,CANN,matmul,AscendCL@aclnnMatmul,673,6.8385,,0
+after-first-token,CANN,copy/layout,AscendCL@aclnnInplaceIndexCopy,96,5.833,,0
+after-first-token,CANN,other,AscendCL@aclnnMean,388,5.12225,,0
+after-first-token,CANN,other,AscendCL@aclnnIndexPutImpl,192,5.1015,,0
+after-first-token,CANN,other,AscendCL@aclnnAdd,480,4.571,,0
+after-first-token,CANN,other,AscendCL@aclnnAdds,388,3.72675,,0
+after-first-token,CANN,other,AscendCL@aclnnPowTensorScalar,388,3.689,,0
+after-first-token,CANN,other,AscendCL@aclnnRsqrt,388,3.628,,0
+after-first-token,CANN,gather/scatter,AscendCL@aclnnIndexSelect,288,3.119,,0
+after-first-token,CANN,copy/layout,AscendCL@aclnnInplaceIndexCopyGetWorkspaceSize,96,2.86375,,0
+after-first-token,CANN,other,AscendCL@aclnnCat,196,2.7875,,0
+after-first-token,CANN,other,AscendCL@aclnnNeg,192,2.7525,,0
+after-first-token,CANN,other,AscendCL@aclrtGetStreamAttribute,6809,2.5875,,0
+after-first-token,CANN,other,AscendCL@aclrtRecordEvent,124,1.7375,,0
+after-first-token,CANN,attention,AscendCL@aclnnFlashAttentionScore,96,1.61425,,0
+after-first-token,CANN,gather/scatter,AscendCL@ScatterUpdate_Tiling,96,1.53575,,0
+after-first-token,CANN,other,AscendCL@aclnnRemainderTensorScalar,96,1.45825,,0
+after-first-token,CANN,other,AscendCL@aclnnIndex,96,1.10925,,0
+after-first-token,CANN,other,AscendCL@aclnnInplaceZero,96,1.0295,,0
+after-first-token,CANN,sync,AscendCL@aclrtStreamWaitEvent,109,0.99275,,0
+after-first-token,CANN,other,AscendCL@aclnnClamp,96,0.9745,,0
+after-first-token,CANN,other,AscendCL@aclnnFloorDivides,96,0.97,,0
+after-first-token,CANN,other,AscendCL@aclnnMuls,96,0.93425,,0
+after-first-token,CANN,other,AscendCL@aclnnSilu,96,0.93425,,0
+after-first-token,CANN,other,AscendCL@aclrtCreateEventExWithFlag,114,0.62375,,0
+after-first-token,CANN,copy/layout,AscendCL@aclrtMemcpy,9,0.53975,,0
+after-first-token,CANN,other,AscendCL@aclrtGetHardwareSyncAddr,484,0.42225,,0
+after-first-token,CANN,other,AscendCL@aclrtGetResInCurrentThread,202,0.23825,,0
+after-first-token,CANN,copy/layout,AscendCL@aclrtMemcpyAsync,18,0.21125,,0
+after-first-token,CANN,sync,AscendCL@aclrtSynchronizeStream,9,0.15575,,0
+after-first-token,CANN,other,AscendCL@aclrtDestroyEvent,114,0.1555,,0
+after-first-token,CANN,other,AscendCL@aclrtQueryEventStatus,21,0.11925,,0
+after-first-token,CANN,copy/layout,AscendCL@aclnnInplaceCopyGetWorkspaceSize,5,0.107,,0
+after-first-token,CANN,other,AscendCL@aclmdlRICaptureGetInfo,96,0.103,,0
+after-first-token,CANN,other,AscendCL@aclnnStack,5,0.09375,,0
+after-first-token,CANN,sync,AscendCL@aclrtSynchronizeEvent,5,0.087,,0
+after-first-token,CANN,matmul,AscendCL@aclnnAddmm,4,0.07225,,0
+after-first-token,CANN,other,AscendCL@aclnnSigmoid,4,0.049,,0
+after-first-token,CANN,other,AscendCL@aclnnArange,4,0.048,,0
+after-first-token,CANN,other,AscendCL@aclnnCos,4,0.04125,,0
+after-first-token,CANN,other,AscendCL@aclnnSin,4,0.03975,,0
+after-first-token,CANN,other,AscendCL@aclrtSetCurrentContext,20,0.03375,,0
+after-first-token,CANN,other,AscendCL@aclrtGetCurrentContext,10,0.01975,,0
+after-first-token,CANN,other,AscendCL@aclnnEmbedding,1,0.0185,,0
+after-first-token,CANN,other,AscendCL@aclnnArgMax,1,0.017,,0
+after-first-token,CPU,other,path-labelled event,16160,38992.616,,0
+after-first-token,CPU,other,capture.py(244): collect,0,2590.778,,0
+after-first-token,CPU,other,capture.py(375): <module>,0,2590.778,,0
+after-first-token,CPU,other,capture.py(205): marked,6,2585.85375,,0
+after-first-token,CPU,attention,path-labelled event,624,2310.688,,0
+after-first-token,CPU,other,empty_tensor,7106,426.8095,,0
+after-first-token,CPU,matmul,path-labelled event,677,295.43225,,0
+after-first-token,CPU,other,aten::to,909,289.08775,,0
+after-first-token,CPU,matmul,<built-in function linear>,677,288.0445,,0
+after-first-token,CPU,matmul,aten::linear,677,281.82675,,0
+after-first-token,CPU,other,aten::mul,1356,250.01125,,0
+after-first-token,CPU,copy/layout,aten::_to_copy,897,239.89025,,0
+after-first-token,CPU,other,capture.py(200): counted,96,197.212,,0
+after-first-token,CPU,other,aten::add,868,185.0745,,0
+after-first-token,CPU,other,aten::as_strided,2996,173.13575,,0
+after-first-token,CPU,copy/layout,aten::copy_,1115,135.4295,,0
+after-first-token,CPU,matmul,aten::matmul,673,131.75325,,0
+after-first-token,CPU,attention,<built-in function scaled_dot_product_attention>,96,120.86825,,0
+after-first-token,CPU,attention,aten::scaled_dot_product_attention,96,119.39625,,0
+after-first-token,CPU,copy/layout,aten::transpose,1061,118.12875,,0
+after-first-token,CPU,other,aten::empty,1186,115.57125,,0
+after-first-token,CPU,gather/scatter,aten::index_put_,192,113.734,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_0,4,113.45425,,0
+after-first-token,CPU,attention,npu::npu_fusion_attention_v3,96,110.1325,,0
+after-first-token,CPU,other,aten::t,677,107.10175,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_2,4,105.2155,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_3,4,105.20525,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_20,4,105.0495,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_15,4,105.01125,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_1,4,104.98075,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_18,4,104.88125,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_10,4,104.842,,0
+after-first-token,CPU,other,aten::square,388,104.8405,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_9,4,104.82725,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_14,4,104.815,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_7,4,104.798,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_8,4,104.78675,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_23,4,104.77975,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_16,4,104.76675,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_5,4,104.741,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_19,4,104.70875,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_17,4,104.6825,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_21,4,104.664,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_4,4,104.6385,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_22,4,104.55925,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_13,4,104.5365,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_12,4,104.38375,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_11,4,104.369,,0
+after-first-token,CPU,other,nn.Module: OuroDecoderLayer_6,4,104.361,,0
+after-first-token,CPU,gather/scatter,aten::_index_put_impl_,192,102.06175,,0
+after-first-token,CPU,other,aten::chunk,192,88.35575,,0
+after-first-token,CPU,other,aten::pow,388,86.19,,0
+after-first-token,CPU,other,aten::split,192,76.16025,,0
+after-first-token,CPU,other,aten::slice,646,74.35825,,0
+after-first-token,CPU,other,aten::mean,388,71.43325,,0
+after-first-token,CPU,copy/layout,aten::contiguous,192,69.627,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_0,4,68.012,,0
+after-first-token,CPU,other,aclnnMul,1260,67.9945,,0
+after-first-token,CPU,other,<built-in method rsqrt of type object at 0xffff876abb50>,388,65.65175,,0
+after-first-token,CPU,other,aten::select,485,65.332,,0
+after-first-token,CPU,other,aten::narrow,384,65.165,,0
+after-first-token,CPU,gather/scatter,aten::index_select,288,64.63775,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_18,4,63.25325,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_20,4,63.244,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_16,4,63.17275,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_17,4,63.1555,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_23,4,63.0845,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_19,4,63.0375,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_21,4,63.0185,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_15,4,62.90875,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_22,4,62.8885,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_14,4,62.56875,,0
+after-first-token,CPU,other,aten::rsqrt,388,62.4635,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_13,4,62.36175,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_12,4,62.08375,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_10,4,61.8505,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_11,4,61.71225,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_9,4,61.70725,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_8,4,61.4945,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_7,4,61.2995,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_3,4,61.07,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_4,4,60.9495,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_5,4,60.9115,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_2,4,60.91075,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_6,4,60.80275,,0
+after-first-token,CPU,attention,nn.Module: OuroAttention_1,4,60.65325,,0
+after-first-token,CPU,copy/layout,aclnnInplaceCopy,1085,59.23025,,0
+after-first-token,CPU,other,aten::clone,197,58.58525,,0
+after-first-token,CPU,other,aten::item,580,56.74025,,0
+after-first-token,CPU,other,aten::view,986,55.552,,0
+after-first-token,CPU,other,aten::reshape,485,53.84275,,0
+after-first-token,CPU,other,<built-in method cat of type object at 0xffff876abb50>,196,48.99525,,0
+after-first-token,CPU,other,<built-in method silu_and_mul of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffd970d76d0>,96,47.72325,,0
+after-first-token,CPU,other,vllm_rlt::silu_and_mul,96,46.26375,,0
+after-first-token,CPU,other,aten::cat,196,45.172,,0
+after-first-token,CPU,other,aten::neg,192,43.6275,,0
+after-first-token,CPU,matmul,aclnnMatmul,673,41.50475,,0
+after-first-token,CPU,other,<built-in method floor_divide of type object at 0xffff876abb50>,96,38.84375,,0
+after-first-token,CPU,other,<built-in method zeros_like of type object at 0xffff876abb50>,96,38.66875,,0
+after-first-token,CPU,other,aten::zeros_like,96,37.634,,0
+after-first-token,CPU,other,aten::floor_divide,96,36.46975,,0
+after-first-token,CPU,other,aten::unsqueeze,300,33.43825,,0
+after-first-token,CPU,other,npu::npu_format_cast,288,28.00425,,0
+after-first-token,CPU,other,aten::index,96,27.08375,,0
+after-first-token,CPU,other,aten::_local_scalar_dense,580,26.869,,0
+after-first-token,CPU,other,aclnnAdd,480,26.42575,,0
+after-first-token,CPU,other,aten::remainder,96,22.6555,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06990>,68,21.866,,0
+after-first-token,CPU,other,aclnnPowTensorScalar,388,20.1185,,0
+after-first-token,CPU,other,aten::clamp,96,20.058,,0
+after-first-token,CPU,other,aclnnMean,388,20.0045,,0
+after-first-token,CPU,other,aclnnRsqrt,388,19.6015,,0
+after-first-token,CPU,other,aclnnAdds,388,19.07425,,0
+after-first-token,CPU,other,<built-in function silu>,96,18.69675,,0
+after-first-token,CPU,gather/scatter,aclnnIndexSelect,288,18.58875,,0
+after-first-token,CPU,copy/layout,aten::index_copy_,96,18.13025,,0
+after-first-token,CPU,other,aten::silu,96,17.9995,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06990>,64,17.504,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06990>,36,16.51425,,0
+after-first-token,CPU,other,aten::result_type,388,16.21175,,0
+after-first-token,CPU,other,Dequeue@aclnnMul,1260,14.8845,,0
+after-first-token,CPU,other,aten::empty_like,96,14.5,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07890>,44,14.39825,,0
+after-first-token,CPU,other,aten::zero_,96,14.19075,,0
+after-first-token,CPU,copy/layout,Dequeue@aclnnInplaceCopy,1085,13.81875,,0
+after-first-token,CPU,other,aclnnIndexPutImpl,192,13.35075,,0
+after-first-token,CPU,other,aclnnNeg,192,12.71125,,0
+after-first-token,CPU,other,aclnnCat,196,12.575,,0
+after-first-token,CPU,other,aten::squeeze,100,12.466,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06150>,38,12.4525,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f06210>,92,11.15925,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07890>,39,10.9385,,0
+after-first-token,CPU,other,npu::_npu_format_cast,192,10.915,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07890>,33,10.78125,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06990>,32,10.3265,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07890>,21,10.0405,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_1,4,10.0255,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07530>,32,9.94625,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f07110>,36,9.7725,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f05e50>,28,9.744,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f05670>,23,9.4285,,0
+after-first-token,CPU,copy/layout,Enqueue@aclnnInplaceCopy,1085,9.10475,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07110>,23,9.08375,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07650>,28,8.93075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_5,4,8.89825,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07530>,33,8.8715,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_9,4,8.82725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_6,4,8.79275,,0
+after-first-token,CPU,other,Enqueue@aclnnMul,1260,8.77825,,0
+after-first-token,CPU,other,nn.Module: RotaryEmbedding_0,4,8.7685,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_10,4,8.71525,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_15,4,8.701,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_14,4,8.69725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_2,4,8.6915,,0
+after-first-token,CPU,matmul,Dequeue@aclnnMatmul,673,8.666,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_18,4,8.6305,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_56,4,8.5885,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_27,4,8.56325,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_48,4,8.54625,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_19,4,8.5405,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_13,4,8.5215,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_28,4,8.51575,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_32,4,8.51575,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_24,4,8.513,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_40,4,8.50375,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_43,4,8.502,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_22,4,8.49825,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_36,4,8.49575,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_35,4,8.4915,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_23,4,8.488,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_31,4,8.484,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_11,4,8.481,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_52,4,8.4785,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_20,4,8.45625,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_44,4,8.441,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_39,4,8.43525,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f05e50>,26,8.43075,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f06c90>,35,8.41975,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_81,4,8.41775,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_7,4,8.405,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_47,4,8.38575,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_60,4,8.38175,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_3,4,8.34625,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_17,4,8.3355,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f05eb0>,35,8.322,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_26,4,8.31725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_41,4,8.30475,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_45,4,8.304,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_29,4,8.30275,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07770>,35,8.29775,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_85,4,8.28975,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_94,4,8.289,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_37,4,8.27925,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f05670>,32,8.277,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_89,4,8.25725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_61,4,8.25,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07650>,26,8.24525,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_8,4,8.23825,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_25,4,8.235,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_93,4,8.23475,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_65,4,8.22725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_30,4,8.22075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_21,4,8.21775,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_57,4,8.2165,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_0,4,8.21525,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_34,4,8.20725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_12,4,8.20525,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_4,4,8.20125,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_16,4,8.1985,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_82,4,8.183,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f05eb0>,29,8.179,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_77,4,8.1785,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_0,4,8.17825,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_74,4,8.1715,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_86,4,8.17125,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_42,4,8.16875,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_51,4,8.1685,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_33,4,8.16075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_66,4,8.1545,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_73,4,8.15225,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_70,4,8.14675,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_69,4,8.14075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_62,4,8.13425,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_5,4,8.134,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_53,4,8.1305,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_90,4,8.11725,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_50,4,8.11575,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_46,4,8.103,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_49,4,8.08225,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_38,4,8.08075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_92,4,8.0745,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_54,4,8.06725,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_1,4,8.05025,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_78,4,8.0485,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_58,4,8.02925,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_7,4,8.02025,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_76,4,8.001,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_4,4,7.9985,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_2,4,7.99675,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_72,4,7.99075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_68,4,7.98025,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_3,4,7.9795,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_88,4,7.97775,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_6,4,7.9505,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_8,4,7.94775,,0
+after-first-token,CPU,other,record_event,124,7.9465,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_67,4,7.93875,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_79,4,7.93075,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_64,4,7.92425,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_71,4,7.92,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_83,4,7.91775,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_63,4,7.90675,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_87,4,7.90675,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_55,4,7.895,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_84,4,7.89275,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_80,4,7.87525,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_75,4,7.869,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_9,4,7.866,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_59,4,7.83025,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_95,4,7.8185,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_91,4,7.8105,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06150>,38,7.735,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06150>,24,7.6815,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06c90>,29,7.6635,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_13,4,7.65425,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_14,4,7.5735,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_22,4,7.57225,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_18,4,7.5525,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_10,4,7.54075,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_19,4,7.53125,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_15,4,7.49325,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_20,4,7.492,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_11,4,7.467,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_12,4,7.45225,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_16,4,7.45075,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_21,4,7.4415,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_17,4,7.4375,,0
+after-first-token,CPU,other,nn.Module: OuroMLP_23,4,7.38675,,0
+after-first-token,CPU,other,nn.Module: RMSNorm_96,4,7.32225,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07530>,15,7.0745,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06330>,21,6.886,,0
+after-first-token,CPU,other,aclnnFloorDivides,96,6.775,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06b10>,20,6.7185,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f05e50>,14,6.7025,,0
+after-first-token,CPU,copy/layout,aclnnInplaceIndexCopy,96,6.68725,,0
+after-first-token,CPU,attention,aclnnFlashAttentionScore,96,6.60875,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f074d0>,19,6.57825,,0
+after-first-token,CPU,other,aclnnInplaceZero,96,6.56975,,0
+after-first-token,CPU,other,aclnnIndex,96,6.547,,0
+after-first-token,CPU,sync,wait_event,109,6.53125,,0
+after-first-token,CPU,copy/layout,Dequeue@aclnnInplaceIndexCopy,96,6.51525,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07650>,14,6.5035,,0
+after-first-token,CPU,other,aclnnRemainderTensorScalar,96,6.482,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f07890>,33,6.436,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07710>,20,6.4115,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f05e50>,22,6.3855,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06990>,32,6.36775,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f076b0>,19,6.36475,,0
+after-first-token,CPU,other,destroy_event,114,6.36075,,0
+after-first-token,CPU,other,aclnnClamp,96,6.234,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06a50>,19,6.19125,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07590>,18,6.18225,,0
+after-first-token,CPU,other,Dequeue@aclnnMean,388,6.119,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f054f0>,19,6.06925,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06390>,23,6.04,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07650>,22,6.0285,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f05b50>,19,5.98,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06e70>,19,5.9765,,0
+after-first-token,CPU,other,aclnnMuls,96,5.94075,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06ed0>,18,5.92575,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06810>,32,5.90425,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f067b0>,24,5.89225,,0
+after-first-token,CPU,other,Dequeue@aclnnAdd,480,5.83125,,0
+after-first-token,CPU,matmul,Enqueue@aclnnMatmul,673,5.74125,,0
+after-first-token,CPU,other,Dequeue@aclnnIndexPutImpl,192,5.69325,,0
+after-first-token,CPU,other,aclnnSilu,96,5.656,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f05670>,23,5.603,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06150>,12,5.5725,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f077d0>,23,5.43225,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f077d0>,24,5.405,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07830>,23,5.364,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f07a70>,14,5.36325,,0
+after-first-token,CPU,other,<built-in method tensor of type object at 0xffff876abb50>,9,5.356,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07530>,24,5.33825,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f05e50>,26,5.3085,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f07ad0>,21,5.26375,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f074d0>,18,5.18125,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07830>,12,5.0935,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f076b0>,18,5.0705,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f077d0>,12,5.05575,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f067b0>,23,5.03875,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f05eb0>,16,5.02325,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f07650>,26,4.9765,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f07a70>,42,4.94925,,0
+after-first-token,CPU,other,Event::record,18,4.9415,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06c90>,16,4.92225,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06810>,11,4.86825,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06ed0>,18,4.863,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f07ad0>,42,4.8385,,0
+after-first-token,CPU,other,Dequeue@aclnnAdds,388,4.7795,,0
+after-first-token,CPU,other,Dequeue@aclnnPowTensorScalar,388,4.721,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f06810>,37,4.6395,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06090>,19,4.623,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07530>,15,4.6225,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f067b0>,11,4.616,,0
+after-first-token,CPU,other,Dequeue@aclnnRsqrt,388,4.614,,0
+after-first-token,CPU,other,<built-in method _get_tracing_state of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffdeaeead,1656,4.575,,0
+after-first-token,CPU,other,<built-in method _record_function_enter_new of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xff,55,4.568,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f05b50>,14,4.447,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06390>,39,4.42725,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06330>,13,4.31425,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06a50>,13,4.26775,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07710>,13,4.23425,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06b10>,13,4.23325,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07590>,13,4.1485,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f07830>,33,4.11575,,0
+after-first-token,CPU,other,<built-in function len>,768,4.073,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f07830>,28,4.017,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f07710>,20,4.0125,,0
+after-first-token,CPU,gather/scatter,Dequeue@aclnnIndexSelect,288,3.93,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06b10>,19,3.91875,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06330>,20,3.918,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f054f0>,12,3.9025,,0
+after-first-token,CPU,other,<built-in function any>,103,3.8095,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f06390>,31,3.79,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f054f0>,19,3.75,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f074d0>,18,3.715,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f07ad0>,30,3.6725,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f07590>,18,3.63425,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f05b50>,18,3.61375,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f074d0>,30,3.61325,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f074d0>,11,3.59275,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06ed0>,11,3.58,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06e70>,11,3.5645,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f076b0>,11,3.563,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06ed0>,18,3.52225,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f076b0>,18,3.49875,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06a50>,18,3.48475,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06e70>,18,3.48,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f074d0>,9,3.41,,0
+after-first-token,CPU,other,Enqueue@aclnnAdd,480,3.39475,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06a50>,7,3.39175,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06c90>,7,3.3895,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f05eb0>,7,3.386,,0
+after-first-token,CPU,other,Dequeue@aclnnCat,196,3.32175,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f05b50>,7,3.3195,,0
+after-first-token,CPU,sync,path-labelled event,18,3.29975,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06150>,12,3.28775,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06990>,44,3.28675,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f054f0>,7,3.2775,,0
+after-first-token,CPU,other,<built-in function isinstance>,3463,3.26375,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07a70>,11,3.242,,0
+after-first-token,CPU,other,Dequeue@aclnnNeg,192,3.22325,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f074d0>,13,3.207,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06090>,12,3.17625,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07770>,12,3.1615,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f076b0>,13,3.16,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f06ed0>,13,3.112,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f06390>,14,3.075,,0
+after-first-token,CPU,other,Enqueue@aclnnPowTensorScalar,388,3.062,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f06090>,25,3.03875,,0
+after-first-token,CPU,other,Enqueue@aclnnAdds,388,3.01625,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f076b0>,6,2.998,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f07a70>,13,2.9955,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06ed0>,6,2.9695,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f07110>,23,2.944,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06e70>,6,2.93075,,0
+after-first-token,CPU,other,Enqueue@aclnnMean,388,2.92925,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f077d0>,23,2.9245,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f07530>,15,2.909,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f07ad0>,13,2.87875,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07a70>,13,2.87325,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f07770>,14,2.8605,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07590>,6,2.82525,,0
+after-first-token,CPU,other,Enqueue@aclnnRsqrt,388,2.82425,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06090>,24,2.79225,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f074d0>,6,2.7585,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06150>,39,2.71375,,0
+after-first-token,CPU,other,Event::wait,13,2.68775,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06c90>,7,2.6545,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f06150>,13,2.554,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f06090>,11,2.5255,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f067b0>,20,2.51,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06330>,5,2.4825,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f07770>,21,2.46725,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07710>,5,2.43375,,0
+after-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06b10>,5,2.37375,,0
+after-first-token,CPU,other,Event::query,11,2.23975,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f067b0>,18,2.21475,,0
+after-first-token,CPU,gather/scatter,Enqueue@aclnnIndexSelect,288,2.20775,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06c90>,7,2.197,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06810>,18,2.1955,,0
+after-first-token,CPU,matmul,nn.Module: Linear_10,4,2.1805,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f05eb0>,7,2.17425,,0
+after-first-token,CPU,matmul,nn.Module: Linear_100,4,2.147,,0
+after-first-token,CPU,matmul,nn.Module: Linear_113,4,2.13975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_92,4,2.09575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_99,4,2.092,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f07110>,18,2.08125,,0
+after-first-token,CPU,matmul,nn.Module: Linear_121,4,2.0705,,0
+after-first-token,CPU,matmul,nn.Module: Linear_107,4,2.0685,,0
+after-first-token,CPU,matmul,nn.Module: Linear_93,4,2.0585,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f05670>,16,2.05725,,0
+after-first-token,CPU,other,Dequeue@record_event,124,2.05425,,0
+after-first-token,CPU,matmul,nn.Module: Linear_156,4,2.04825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_86,4,2.04275,,0
+after-first-token,CPU,matmul,nn.Module: Linear_106,4,2.03925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_114,4,2.0365,,0
+after-first-token,CPU,matmul,nn.Module: Linear_65,4,2.0295,,0
+after-first-token,CPU,matmul,nn.Module: Linear_142,4,2.028,,0
+after-first-token,CPU,matmul,nn.Module: Linear_162,4,2.0255,,0
+after-first-token,CPU,matmul,nn.Module: Linear_163,4,2.013,,0
+after-first-token,CPU,matmul,nn.Module: Linear_105,4,2.00875,,0
+after-first-token,CPU,matmul,nn.Module: Linear_3,4,2.00675,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f074d0>,9,2.0035,,0
+after-first-token,CPU,matmul,nn.Module: Linear_135,4,2.00225,,0
+after-first-token,CPU,matmul,nn.Module: Linear_71,4,1.99775,,0
+after-first-token,CPU,matmul,nn.Module: Linear_72,4,1.98975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_78,4,1.98875,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06e70>,7,1.987,,0
+after-first-token,CPU,matmul,nn.Module: Linear_41,4,1.98425,,0
+after-first-token,CPU,matmul,nn.Module: Linear_128,4,1.975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_120,4,1.9675,,0
+after-first-token,CPU,matmul,nn.Module: Linear_112,4,1.96725,,0
+after-first-token,CPU,matmul,nn.Module: Linear_149,4,1.967,,0
+after-first-token,CPU,matmul,nn.Module: Linear_85,4,1.9595,,0
+after-first-token,CPU,matmul,nn.Module: Linear_154,4,1.95925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_127,4,1.95275,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f07a70>,14,1.95275,,0
+after-first-token,CPU,matmul,nn.Module: Linear_155,4,1.94725,,0
+after-first-token,CPU,matmul,nn.Module: Linear_79,4,1.943,,0
+after-first-token,CPU,matmul,nn.Module: Linear_84,4,1.9405,,0
+after-first-token,CPU,matmul,nn.Module: Linear_98,4,1.93225,,0
+after-first-token,CPU,matmul,nn.Module: Linear_134,4,1.92225,,0
+after-first-token,CPU,attention,Dequeue@aclnnFlashAttentionScore,96,1.922,,0
+after-first-token,CPU,matmul,nn.Module: Linear_66,4,1.9125,,0
+after-first-token,CPU,matmul,nn.Module: Linear_91,4,1.90925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_6,4,1.9045,,0
+after-first-token,CPU,matmul,nn.Module: Linear_101,4,1.904,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f07ad0>,14,1.903,,0
+after-first-token,CPU,matmul,nn.Module: Linear_129,4,1.89825,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f06090>,9,1.8865,,0
+after-first-token,CPU,matmul,nn.Module: Linear_31,4,1.88575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_64,4,1.8805,,0
+after-first-token,CPU,matmul,nn.Module: Linear_55,4,1.87775,,0
+after-first-token,CPU,matmul,nn.Module: Linear_13,4,1.87325,,0
+after-first-token,CPU,matmul,nn.Module: Linear_161,4,1.871,,0
+after-first-token,CPU,matmul,nn.Module: Linear_70,4,1.87,,0
+after-first-token,CPU,matmul,nn.Module: Linear_20,4,1.8575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_62,4,1.8565,,0
+after-first-token,CPU,matmul,nn.Module: Linear_27,4,1.8505,,0
+after-first-token,CPU,matmul,nn.Module: Linear_157,4,1.848,,0
+after-first-token,CPU,matmul,nn.Module: Linear_38,4,1.84575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_87,4,1.84425,,0
+after-first-token,CPU,matmul,nn.Module: Linear_126,4,1.84175,,0
+after-first-token,CPU,matmul,nn.Module: Linear_48,4,1.84025,,0
+after-first-token,CPU,matmul,nn.Module: Linear_34,4,1.83975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_136,4,1.8395,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07710>,6,1.83775,,0
+after-first-token,CPU,matmul,nn.Module: Linear_45,4,1.8375,,0
+after-first-token,CPU,matmul,nn.Module: Linear_122,4,1.837,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f07890>,24,1.836,,0
+after-first-token,CPU,matmul,nn.Module: Linear_97,4,1.83325,,0
+after-first-token,CPU,matmul,nn.Module: Linear_5,4,1.833,,0
+after-first-token,CPU,matmul,nn.Module: Linear_32,4,1.83275,,0
+after-first-token,CPU,matmul,nn.Module: Linear_25,4,1.8325,,0
+after-first-token,CPU,matmul,nn.Module: Linear_28,4,1.832,,0
+after-first-token,CPU,matmul,nn.Module: Linear_4,4,1.83175,,0
+after-first-token,CPU,matmul,nn.Module: Linear_46,4,1.82925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_59,4,1.829,,0
+after-first-token,CPU,matmul,nn.Module: Linear_77,4,1.82875,,0
+after-first-token,CPU,matmul,nn.Module: Linear_11,4,1.8285,,0
+after-first-token,CPU,matmul,nn.Module: Linear_69,4,1.828,,0
+after-first-token,CPU,matmul,nn.Module: Linear_33,4,1.82575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_119,4,1.823,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f076b0>,15,1.8215,,0
+after-first-token,CPU,matmul,nn.Module: Linear_53,4,1.81925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_19,4,1.81875,,0
+after-first-token,CPU,matmul,nn.Module: Linear_60,4,1.81825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_137,4,1.81525,,0
+after-first-token,CPU,matmul,nn.Module: Linear_63,4,1.814,,0
+after-first-token,CPU,matmul,nn.Module: Linear_18,4,1.8125,,0
+after-first-token,CPU,matmul,nn.Module: Linear_2,4,1.80975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_76,4,1.807,,0
+after-first-token,CPU,matmul,nn.Module: Linear_150,4,1.80475,,0
+after-first-token,CPU,matmul,nn.Module: Linear_12,4,1.804,,0
+after-first-token,CPU,matmul,nn.Module: Linear_7,4,1.80375,,0
+after-first-token,CPU,matmul,nn.Module: Linear_148,4,1.80175,,0
+after-first-token,CPU,matmul,nn.Module: Linear_56,4,1.8015,,0
+after-first-token,CPU,matmul,nn.Module: Linear_39,4,1.797,,0
+after-first-token,CPU,matmul,nn.Module: Linear_61,4,1.796,,0
+after-first-token,CPU,matmul,nn.Module: Linear_164,4,1.79525,,0
+after-first-token,CPU,matmul,nn.Module: Linear_47,4,1.795,,0
+after-first-token,CPU,matmul,nn.Module: Linear_26,4,1.7905,,0
+after-first-token,CPU,matmul,nn.Module: Linear_40,4,1.7885,,0
+after-first-token,CPU,matmul,nn.Module: Linear_132,4,1.78825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_54,4,1.78725,,0
+after-first-token,CPU,matmul,nn.Module: Linear_15,4,1.7835,,0
+after-first-token,CPU,matmul,nn.Module: Linear_24,4,1.78125,,0
+after-first-token,CPU,matmul,nn.Module: Linear_158,4,1.7805,,0
+after-first-token,CPU,matmul,nn.Module: Linear_67,4,1.7745,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f06390>,13,1.77175,,0
+after-first-token,CPU,matmul,nn.Module: Linear_108,4,1.77075,,0
+after-first-token,CPU,matmul,nn.Module: Linear_51,4,1.7705,,0
+after-first-token,CPU,matmul,nn.Module: Linear_143,4,1.7685,,0
+after-first-token,CPU,matmul,nn.Module: Linear_73,4,1.7655,,0
+after-first-token,CPU,matmul,nn.Module: Linear_94,4,1.765,,0
+after-first-token,CPU,matmul,nn.Module: Linear_80,4,1.76375,,0
+after-first-token,CPU,matmul,nn.Module: Linear_141,4,1.75975,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06b10>,6,1.75675,,0
+after-first-token,CPU,matmul,nn.Module: Linear_0,4,1.754,,0
+after-first-token,CPU,matmul,nn.Module: Linear_52,4,1.7515,,0
+after-first-token,CPU,matmul,nn.Module: Linear_115,4,1.7505,,0
+after-first-token,CPU,matmul,nn.Module: Linear_23,4,1.74825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_95,4,1.74825,,0
+after-first-token,CPU,other,Dequeue@aclnnRemainderTensorScalar,96,1.748,,0
+after-first-token,CPU,matmul,nn.Module: Linear_58,4,1.74,,0
+after-first-token,CPU,matmul,nn.Module: Linear_17,4,1.73825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_21,4,1.735,,0
+after-first-token,CPU,matmul,nn.Module: Linear_68,4,1.72725,,0
+after-first-token,CPU,matmul,nn.Module: Linear_104,4,1.72725,,0
+after-first-token,CPU,matmul,nn.Module: Linear_118,4,1.72725,,0
+after-first-token,CPU,matmul,nn.Module: Linear_153,4,1.7265,,0
+after-first-token,CPU,matmul,nn.Module: Linear_14,4,1.72425,,0
+after-first-token,CPU,matmul,nn.Module: Linear_90,4,1.72025,,0
+after-first-token,CPU,matmul,nn.Module: Linear_160,4,1.71875,,0
+after-first-token,CPU,matmul,nn.Module: Linear_109,4,1.71825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_111,4,1.71775,,0
+after-first-token,CPU,matmul,nn.Module: Linear_146,4,1.716,,0
+after-first-token,CPU,matmul,nn.Module: Linear_1,4,1.7135,,0
+after-first-token,CPU,matmul,nn.Module: Linear_159,4,1.71225,,0
+after-first-token,CPU,matmul,nn.Module: Linear_133,4,1.712,,0
+after-first-token,CPU,matmul,nn.Module: Linear_125,4,1.71025,,0
+after-first-token,CPU,matmul,nn.Module: Linear_83,4,1.70925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_102,4,1.70925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_49,4,1.70775,,0
+after-first-token,CPU,matmul,nn.Module: Linear_82,4,1.706,,0
+after-first-token,CPU,matmul,nn.Module: Linear_139,4,1.703,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06a50>,6,1.70225,,0
+after-first-token,CPU,matmul,nn.Module: Linear_167,4,1.701,,0
+after-first-token,CPU,matmul,nn.Module: Linear_8,4,1.70075,,0
+after-first-token,CPU,matmul,nn.Module: Linear_147,4,1.6985,,0
+after-first-token,CPU,matmul,nn.Module: Linear_35,4,1.69825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_130,4,1.69625,,0
+after-first-token,CPU,matmul,nn.Module: Linear_116,4,1.6955,,0
+after-first-token,CPU,matmul,nn.Module: Linear_144,4,1.6955,,0
+after-first-token,CPU,matmul,nn.Module: Linear_103,4,1.69425,,0
+after-first-token,CPU,matmul,nn.Module: Linear_145,4,1.6925,,0
+after-first-token,CPU,matmul,nn.Module: Linear_74,4,1.6915,,0
+after-first-token,CPU,matmul,nn.Module: Linear_22,4,1.68975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_96,4,1.686,,0
+after-first-token,CPU,matmul,nn.Module: Linear_9,4,1.68575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_138,4,1.684,,0
+after-first-token,CPU,matmul,nn.Module: Linear_88,4,1.68325,,0
+after-first-token,CPU,matmul,nn.Module: Linear_75,4,1.6815,,0
+after-first-token,CPU,matmul,nn.Module: Linear_123,4,1.6815,,0
+after-first-token,CPU,matmul,nn.Module: Linear_29,4,1.68125,,0
+after-first-token,CPU,matmul,nn.Module: Linear_151,4,1.681,,0
+after-first-token,CPU,matmul,nn.Module: Linear_165,4,1.68025,,0
+after-first-token,CPU,matmul,nn.Module: Linear_89,4,1.67975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_110,4,1.67975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_140,4,1.6795,,0
+after-first-token,CPU,matmul,nn.Module: Linear_81,4,1.67875,,0
+after-first-token,CPU,matmul,nn.Module: Linear_131,4,1.67825,,0
+after-first-token,CPU,matmul,nn.Module: Linear_42,4,1.67625,,0
+after-first-token,CPU,matmul,nn.Module: Linear_124,4,1.6755,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f077d0>,15,1.67475,,0
+after-first-token,CPU,matmul,nn.Module: Linear_57,4,1.67375,,0
+after-first-token,CPU,matmul,nn.Module: Linear_152,4,1.67275,,0
+after-first-token,CPU,matmul,nn.Module: Linear_117,4,1.67075,,0
+after-first-token,CPU,matmul,nn.Module: Linear_36,4,1.66975,,0
+after-first-token,CPU,matmul,nn.Module: Linear_16,4,1.669,,0
+after-first-token,CPU,matmul,nn.Module: Linear_166,4,1.66775,,0
+after-first-token,CPU,other,<frozen abc>(117): __instancecheck__,208,1.66175,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f07a70>,14,1.6615,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f05b50>,6,1.65475,,0
+after-first-token,CPU,matmul,nn.Module: Linear_37,4,1.6525,,0
+after-first-token,CPU,matmul,nn.Module: Linear_50,4,1.652,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f054f0>,6,1.65,,0
+after-first-token,CPU,matmul,nn.Module: Linear_30,4,1.649,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06330>,6,1.64825,,0
+after-first-token,CPU,copy/layout,path-labelled event,8,1.64325,,0
+after-first-token,CPU,matmul,nn.Module: Linear_43,4,1.6415,,0
+after-first-token,CPU,matmul,nn.Module: Linear_44,4,1.633,,0
+after-first-token,CPU,other,Enqueue@aclnnIndexPutImpl,192,1.62175,,0
+after-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07590>,6,1.61525,,0
+after-first-token,CPU,matmul,nn.Module: Linear_169,4,1.59525,,0
+after-first-token,CPU,other,Enqueue@aclnnNeg,192,1.53525,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f07110>,6,1.50875,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06150>,13,1.49775,,0
+after-first-token,CPU,other,dataclasses.py(1455): replace,38,1.474,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f07770>,12,1.46625,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f076b0>,4,1.44275,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f06b10>,7,1.43875,,0
+after-first-token,CPU,other,Enqueue@aclnnCat,196,1.4375,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f07710>,7,1.428,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f05b50>,21,1.41,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f06330>,7,1.4095,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07710>,21,1.40275,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f07530>,18,1.39575,,0
+after-first-token,CPU,other,Dequeue@aclnnIndex,96,1.3885,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f06810>,6,1.3795,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06330>,21,1.375,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f054f0>,21,1.34775,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06c90>,12,1.3445,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f05eb0>,7,1.339,,0
+after-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06c90>,7,1.32175,,0
+after-first-token,CPU,other,Dequeue@aclnnInplaceZero,96,1.32025,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f07650>,17,1.31575,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06a50>,19,1.3125,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06ed0>,18,1.28725,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f077d0>,6,1.27825,,0
+after-first-token,CPU,other,Dequeue@aclnnClamp,96,1.2735,,0
+after-first-token,CPU,other,<built-in function _abc_instancecheck>,208,1.2665,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06e70>,18,1.26625,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f074d0>,18,1.26375,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f074d0>,9,1.257,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f05e50>,17,1.256,,0
+after-first-token,CPU,other,Dequeue@aclnnFloorDivides,96,1.245,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06b10>,18,1.245,,0
+after-first-token,CPU,other,<built-in function hasattr>,626,1.236,,0
+after-first-token,CPU,sync,Dequeue@wait_event,109,1.23575,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f076b0>,18,1.235,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f05e50>,6,1.2085,,0
+after-first-token,CPU,other,Dequeue@aclnnSilu,96,1.20425,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f074d0>,10,1.20025,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f06090>,9,1.19425,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f07890>,6,1.186,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f07650>,6,1.17975,,0
+after-first-token,CPU,other,Dequeue@aclnnMuls,96,1.17875,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f07590>,6,1.16375,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f054f0>,6,1.1555,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f05b50>,6,1.1545,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07590>,17,1.14325,,0
+after-first-token,CPU,other,Enqueue@record_event,124,1.1405,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f06a50>,6,1.13575,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f067b0>,5,1.12875,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f07770>,5,1.1275,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07890>,16,1.109,,0
+after-first-token,CPU,other,aten::empty_strided,9,1.10125,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07650>,16,1.09875,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f05e50>,16,1.035,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f06c90>,5,1.02325,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f06e70>,5,1.00875,,0
+after-first-token,CPU,other,weakref.py(451): get,192,1.00775,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f06ed0>,5,0.96525,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f076b0>,5,0.96375,,0
+after-first-token,CPU,copy/layout,<built-in method index_copy_ of Tensor object at 0xfffd77f074d0>,5,0.936,,0
+after-first-token,CPU,copy/layout,Enqueue@aclnnInplaceIndexCopy,96,0.92725,,0
+after-first-token,CPU,other,<built-in method arange of type object at 0xffff876abb50>,4,0.921,,0
+after-first-token,CPU,gather/scatter,path-labelled event,5,0.92075,,0
+after-first-token,CPU,attention,Enqueue@aclnnFlashAttentionScore,96,0.902,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f07710>,7,0.8865,,0
+after-first-token,CPU,other,<built-in method stack of type object at 0xffff876abb50>,5,0.88625,,0
+after-first-token,CPU,other,<built-in function getattr>,1075,0.8655,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06330>,7,0.86225,,0
+after-first-token,CPU,sync,Event::synchronize,5,0.86175,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f076b0>,4,0.86,,0
+after-first-token,CPU,other,Enqueue@aclnnInplaceZero,96,0.858,,0
+after-first-token,CPU,other,<built-in function _set_grad_enabled>,386,0.84375,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06150>,12,0.83825,,0
+after-first-token,CPU,other,<built-in method  of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde7774170>,55,0.83175,,0
+after-first-token,CPU,other,Enqueue@aclnnSilu,96,0.8255,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f077d0>,6,0.8245,,0
+after-first-token,CPU,other,aten::arange,4,0.81875,,0
+after-first-token,CPU,other,Enqueue@aclnnFloorDivides,96,0.813,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f067b0>,6,0.81175,,0
+after-first-token,CPU,other,aten::stack,5,0.81125,,0
+after-first-token,CPU,other,Enqueue@aclnnIndex,96,0.79525,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06b10>,7,0.781,,0
+after-first-token,CPU,other,<frozen abc>(121): __subclasscheck__,202,0.778,,0
+after-first-token,CPU,other,Enqueue@aclnnMuls,96,0.77725,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f05e50>,6,0.77025,,0
+after-first-token,CPU,other,Enqueue@aclnnRemainderTensorScalar,96,0.76125,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f07890>,6,0.75875,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f05b50>,7,0.75675,,0
+after-first-token,CPU,other,Enqueue@aclnnClamp,96,0.7555,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f07650>,6,0.75225,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06a50>,7,0.74675,,0
+after-first-token,CPU,other,aten::unbind,5,0.73925,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f07590>,6,0.736,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f054f0>,6,0.73,,0
+after-first-token,CPU,matmul,aten::addmm,4,0.71725,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f076b0>,5,0.70575,,0
+after-first-token,CPU,other,<string>(2): __init__,141,0.684,,0
+after-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f06990>,4,0.67825,,0
+after-first-token,CPU,sync,Enqueue@wait_event,109,0.6715,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f07110>,5,0.67,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f06810>,5,0.668,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f076b0>,5,0.63275,,0
+after-first-token,CPU,other,aten::cos,4,0.6205,,0
+after-first-token,CPU,other,<built-in function is_grad_enabled>,579,0.61575,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06c90>,7,0.61325,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f05eb0>,7,0.606,,0
+after-first-token,CPU,other,aten::sin,4,0.5945,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06ed0>,5,0.5755,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06d50>,2,0.57225,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f06c90>,5,0.57125,,0
+after-first-token,CPU,other,<built-in function _abc_subclasscheck>,202,0.5685,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f056d0>,2,0.5685,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06e70>,5,0.56275,,0
+after-first-token,CPU,other,<built-in method __new__ of type object at 0xfffde60db148>,121,0.55775,,0
+after-first-token,CPU,other,aten::sigmoid,4,0.55575,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f074d0>,5,0.553,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f07770>,4,0.54975,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06a50>,7,0.535,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f06c90>,4,0.5305,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f05b50>,7,0.521,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f054f0>,7,0.511,,0
+after-first-token,CPU,other,aten::lift_fresh,9,0.49725,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06e70>,6,0.4695,,0
+after-first-token,CPU,other,aten::argmax,2,0.469,,0
+after-first-token,CPU,other,Enqueue@destroy_event,114,0.4675,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f05670>,3,0.462,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f076b0>,6,0.45375,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06ed0>,6,0.44625,,0
+after-first-token,CPU,copy/layout,<built-in method transpose of Tensor object at 0xfffd77f076b0>,4,0.4455,,0
+after-first-token,CPU,other,Dequeue@destroy_event,114,0.445,,0
+after-first-token,CPU,other,aten::record_stream,11,0.435,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f07710>,5,0.4155,,0
+after-first-token,CPU,other,aten::detach_,9,0.4145,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06330>,5,0.398,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f074d0>,6,0.39775,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f07590>,6,0.394,,0
+after-first-token,CPU,other,aten::resolve_conj,13,0.39275,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f06990>,4,0.38325,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07a70>,1,0.3775,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07ad0>,1,0.37325,,0
+after-first-token,CPU,other,<built-in method _mtia_isBuilt of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde8d9d970>,145,0.3575,,0
+after-first-token,CPU,matmul,nn.Module: Linear_168,1,0.35475,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f06990>,4,0.3535,,0
+after-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f05eb0>,1,0.35075,,0
+after-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f06b10>,5,0.34375,,0
+after-first-token,CPU,other,aten::detach,8,0.32925,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f075f0>,1,0.322,,0
+after-first-token,CPU,other,<built-in function _npu_getCurrentStream>,121,0.31975,,0
+after-first-token,CPU,other,aten::resolve_neg,13,0.3075,,0
+after-first-token,CPU,copy/layout,acl_memcpy_host_to_device,8,0.30725,,0
+after-first-token,CPU,other,<built-in method argmax of Tensor object at 0xfffd77f075f0>,1,0.30575,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f075f0>,1,0.28975,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07890>,1,0.28825,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06330>,3,0.28675,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06d50>,1,0.28275,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07650>,1,0.279,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f05e50>,1,0.27675,,0
+after-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f056d0>,1,0.274,,0
+after-first-token,CPU,other,<built-in method clone of Tensor object at 0xfffd77f05b50>,1,0.27075,,0
+after-first-token,CPU,other,<built-in method clone of Tensor object at 0xfffd77f056d0>,1,0.26275,,0
+after-first-token,CPU,other,<built-in method clone of Tensor object at 0xfffd77f06a50>,1,0.2545,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd81fa75d0>,4,0.253,,0
+after-first-token,CPU,other,<built-in method clone of Tensor object at 0xfffd77f06d50>,1,0.25275,,0
+after-first-token,CPU,other,aclnnArange,4,0.252,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06e70>,2,0.2445,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c650>,3,0.22825,,0
+after-first-token,CPU,other,nn.Module: Embedding_0,1,0.2245,,0
+after-first-token,CPU,other,<built-in method __new__ of type object at 0xffff8929e218>,205,0.22425,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f05b50>,3,0.22275,,0
+after-first-token,CPU,other,<built-in method clone of Tensor object at 0xfffd77f06990>,1,0.2225,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f06990>,4,0.22175,,0
+after-first-token,CPU,other,<built-in function _get_privateuse1_backend_name>,294,0.22025,,0
+after-first-token,CPU,gather/scatter,<built-in method index_select of Tensor object at 0xfffd77f07590>,1,0.21875,,0
+after-first-token,CPU,other,<built-in function _npu_getDevice>,145,0.2125,,0
+after-first-token,CPU,other,<built-in method clamp of Tensor object at 0xfffd77f07830>,1,0.21175,,0
+after-first-token,CPU,other,<built-in function _has_torch_function_unary>,389,0.2115,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06990>,5,0.2085,,0
+after-first-token,CPU,other,aclnnStack,5,0.2065,,0
+after-first-token,CPU,matmul,aclnnAddmm,4,0.20275,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f056d0>,3,0.20175,,0
+after-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f06150>,1,0.19875,,0
+after-first-token,CPU,other,<built-in method embedding of type object at 0xffff876abb50>,1,0.19625,,0
+after-first-token,CPU,other,aclnnCos,4,0.19075,,0
+after-first-token,CPU,other,aclnnSin,4,0.186,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd82162550>,3,0.18475,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f07590>,3,0.183,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f075f0>,2,0.18075,,0
+after-first-token,CPU,other,aten::embedding,1,0.17975,,0
+after-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f01eb0>,4,0.177,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06b10>,2,0.17625,,0
+after-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f06150>,1,0.17525,,0
+after-first-token,CPU,other,<built-in method unbind of Tensor object at 0xfffd77f05b50>,1,0.17,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f07830>,1,0.16625,,0
+after-first-token,CPU,other,<built-in method unbind of Tensor object at 0xfffd77f06150>,1,0.16525,,0
+after-first-token,CPU,other,aclnnSigmoid,4,0.16475,,0
+after-first-token,CPU,other,<built-in method unbind of Tensor object at 0xfffd77f054f0>,1,0.16325,,0
+after-first-token,CPU,other,<built-in method unbind of Tensor object at 0xfffd77f06a50>,1,0.1625,,0
+after-first-token,CPU,other,<built-in method squeeze of Tensor object at 0xfffd77f05670>,1,0.16225,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06990>,104,0.16175,,0
+after-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f07650>,1,0.15575,,0
+after-first-token,CPU,other,<built-in method wait of Event object at 0xfffd81fa75d0>,3,0.154,,0
+after-first-token,CPU,other,<built-in method sigmoid of Tensor object at 0xfffd77f06e70>,1,0.15375,,0
+after-first-token,CPU,other,<built-in method wait of Event object at 0xfffd77f1c650>,3,0.1535,,0
+after-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f054f0>,1,0.1505,,0
+after-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f05b50>,1,0.14925,,0
+after-first-token,CPU,copy/layout,acl_memcpy_device_to_host,5,0.149,,0
+after-first-token,CPU,other,<built-in method sigmoid of Tensor object at 0xfffd77f075f0>,1,0.14875,,0
+after-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f054f0>,1,0.14825,,0
+after-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f07530>,1,0.14825,,0
+after-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f05b50>,1,0.148,,0
+after-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f06a50>,1,0.14775,,0
+after-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f07890>,1,0.14525,,0
+after-first-token,CPU,other,<built-in method sigmoid of Tensor object at 0xfffd77f06b10>,1,0.14325,,0
+after-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f06a50>,1,0.143,,0
+after-first-token,CPU,other,<built-in method wait of Event object at 0xfffd82162550>,3,0.1415,,0
+after-first-token,CPU,other,<built-in method sigmoid of Tensor object at 0xfffd77f06ed0>,1,0.1405,,0
+after-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec5640>,192,0.13775,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1d0d0>,2,0.1355,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c550>,2,0.13075,,0
+after-first-token,CPU,other,<built-in method unbind of Tensor object at 0xfffd77f06d50>,1,0.12825,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06d50>,3,0.11975,,0
+after-first-token,CPU,other,Dequeue@aclnnStack,5,0.118,,0
+after-first-token,CPU,other,<built-in function issubclass>,385,0.11725,,0
+after-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f05e50>,1,0.11625,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f056d0>,3,0.11375,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c850>,2,0.11275,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f06d50>,2,0.10625,,0
+after-first-token,CPU,other,dataclasses.py(1253): _is_dataclass_instance,38,0.10575,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f054f0>,1,0.1045,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05f70>,96,0.1025,,0
+after-first-token,CPU,other,typing.py(373): inner,55,0.0955,,0
+after-first-token,CPU,other,<built-in function _npu_maybeExchangeDevice>,121,0.0955,,0
+after-first-token,CPU,matmul,Dequeue@aclnnAddmm,4,0.0945,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06150>,1,0.09275,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f054f0>,1,0.0915,,0
+after-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f07710>,1,0.09,,0
+after-first-token,CPU,other,<built-in method wait of Event object at 0xfffd77f1c850>,2,0.0875,,0
+after-first-token,CPU,other,<built-in function _npu_setStream>,24,0.08675,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f07650>,1,0.08475,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f07890>,1,0.084,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f06a50>,1,0.079,,0
+after-first-token,CPU,other,<built-in function _npu_getDeviceWithoutSet>,121,0.075,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f05e50>,1,0.07425,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f056d0>,1,0.074,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c9d0>,1,0.07325,,0
+after-first-token,CPU,copy/layout,Dequeue@acl_memcpy_host_to_device,8,0.0725,,0
+after-first-token,CPU,other,<built-in function _has_torch_function>,96,0.072,,0
+after-first-token,CPU,copy/layout,Enqueue@acl_memcpy_host_to_device,8,0.07025,,0
+after-first-token,CPU,other,<built-in method __new__ of type object at 0xfffde60d9960>,18,0.069,,0
+after-first-token,CPU,other,<built-in method record of Event object at 0xfffd82160c50>,1,0.069,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07890>,57,0.06825,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f06ed0>,1,0.067,,0
+after-first-token,CPU,other,Dequeue@aclnnSigmoid,4,0.06675,,0
+after-first-token,CPU,other,Dequeue@aclnnArange,4,0.0655,,0
+after-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f075f0>,1,0.065,,0
+after-first-token,CPU,other,<built-in method __exit__ of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde83e4fd0>,12,0.06225,,0
+after-first-token,CPU,copy/layout,Dequeue@acl_memcpy_device_to_host,5,0.06125,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07530>,45,0.06,,0
+after-first-token,CPU,other,<built-in method tolist of Tensor object at 0xfffd77f05e50>,1,0.05775,,0
+after-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06d50>,1,0.0575,,0
+after-first-token,CPU,other,Dequeue@aclnnCos,4,0.0535,,0
+after-first-token,CPU,other,<built-in method tolist of Tensor object at 0xfffd77f07650>,1,0.052,,0
+after-first-token,CPU,other,Dequeue@aclnnSin,4,0.05175,,0
+after-first-token,CPU,other,aclnnEmbedding,1,0.0515,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f05b50>,74,0.0515,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06d50>,73,0.0515,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f056d0>,72,0.05075,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f07590>,72,0.05,,0
+after-first-token,CPU,sync,<built-in method synchronize of Event object at 0xfffd77f1c550>,2,0.04975,,0
+after-first-token,CPU,other,<built-in method tolist of Tensor object at 0xfffd77f07590>,1,0.0495,,0
+after-first-token,CPU,sync,<built-in method synchronize of Event object at 0xfffd77f1d0d0>,2,0.049,,0
+after-first-token,CPU,other,Enqueue@aclnnStack,5,0.04825,,0
+after-first-token,CPU,other,<built-in method tolist of Tensor object at 0xfffd77f07890>,1,0.04625,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f06a50>,1,0.04325,,0
+after-first-token,CPU,other,<built-in method wait of Event object at 0xfffd77f1c9d0>,1,0.04275,,0
+after-first-token,CPU,other,<built-in method wait of Event object at 0xfffd82160c50>,1,0.042,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee1c70>,116,0.0415,,0
+after-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07530>,1,0.0415,,0
+after-first-token,CPU,other,<built-in method tolist of Tensor object at 0xfffd77f075f0>,1,0.04125,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07650>,36,0.04025,,0
+after-first-token,CPU,other,Enqueue@aclnnArange,4,0.04,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05e50>,36,0.04,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f06330>,1,0.03925,,0
+after-first-token,CPU,copy/layout,Enqueue@acl_memcpy_device_to_host,5,0.03875,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f06e70>,1,0.03875,,0
+after-first-token,CPU,other,aclnnArgMax,1,0.038,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f075f0>,1,0.038,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f06b10>,1,0.03775,,0
+after-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f05e50>,1,0.037,,0
+after-first-token,CPU,other,<built-in function max>,8,0.035,,0
+after-first-token,CPU,matmul,Enqueue@aclnnAddmm,4,0.033,,0
+after-first-token,CPU,other,Enqueue@aclnnCos,4,0.03275,,0
+after-first-token,CPU,other,Enqueue@aclnnSin,4,0.03225,,0
+after-first-token,CPU,other,<built-in function sum>,11,0.03125,,0
+after-first-token,CPU,other,enum.py(193): __get__,12,0.03075,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05eb0>,21,0.029,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06c90>,21,0.02875,,0
+after-first-token,CPU,other,<built-in function get_autocast_dtype>,12,0.02625,,0
+after-first-token,CPU,other,Enqueue@aclnnSigmoid,4,0.02575,,0
+after-first-token,CPU,other,<built-in function set_autocast_enabled>,8,0.0245,,0
+after-first-token,CPU,other,weakref.py(369): remove,4,0.02275,,0
+after-first-token,CPU,other,Dequeue@aclnnEmbedding,1,0.022,,0
+after-first-token,CPU,sync,<built-in method synchronize of Event object at 0xfffd77f1c850>,1,0.021,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06150>,27,0.02075,,0
+after-first-token,CPU,other,Dequeue@aclnnArgMax,1,0.0205,,0
+after-first-token,CPU,other,<built-in method __enter__ of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde83e4fb0>,12,0.0205,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd81fa75d0>,2,0.01925,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd82160c50>,2,0.01875,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3f70>,48,0.01875,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd77f1d0d0>,2,0.018,,0
+after-first-token,CPU,other,<built-in function sorted>,4,0.0165,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c1db0>,40,0.016,,0
+after-first-token,CPU,other,<built-in function set_autocast_dtype>,8,0.01475,,0
+after-first-token,CPU,other,<built-in function all>,3,0.01375,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f054f0>,17,0.01375,,0
+after-first-token,CPU,other,enum.py(1232): __hash__,6,0.0135,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06a50>,17,0.0135,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd82162550>,1,0.013,,0
+after-first-token,CPU,other,<built-in method add of set object at 0xfffd767ce5e0>,3,0.013,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05b50>,17,0.013,,0
+after-first-token,CPU,other,<built-in function is_autocast_enabled>,4,0.01225,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05c70>,4,0.01175,,0
+after-first-token,CPU,other,<built-in method add of set object at 0xfffd767ce180>,8,0.0115,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06e70>,14,0.0115,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f074d0>,13,0.01075,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd77f1c9d0>,1,0.01025,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06ed0>,13,0.01,,0
+after-first-token,CPU,other,Enqueue@aclnnEmbedding,1,0.00975,,0
+after-first-token,CPU,other,<built-in function iter>,15,0.00975,,0
+after-first-token,CPU,other,<built-in function id>,8,0.00975,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd77f1c850>,1,0.00925,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd82009fb0>,32,0.00925,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07590>,12,0.00925,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ee3100>,10,0.00925,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3ef0>,24,0.00925,,0
+after-first-token,CPU,other,Enqueue@aclnnArgMax,1,0.009,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f076b0>,13,0.009,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd77f1c550>,1,0.009,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06990>,8,0.00875,,0
+after-first-token,CPU,other,<built-in function _is_autocast_available>,4,0.00875,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77f0a480>,10,0.00825,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd97a99f80>,22,0.008,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06330>,12,0.008,,0
+after-first-token,CPU,other,<built-in method query of Event object at 0xfffd77f1d050>,1,0.008,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77f081c0>,10,0.00775,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07710>,11,0.00775,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06b10>,11,0.0075,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ee8c80>,10,0.0075,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd82009100>,9,0.0075,,0
+after-first-token,CPU,other,<built-in function clear_autocast_cache>,4,0.007,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ef37c0>,10,0.007,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05f10>,4,0.00675,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd8200bc00>,10,0.0065,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77eedb00>,10,0.0065,,0
+after-first-token,CPU,other,enum.py(1257): value,12,0.00625,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd81ff4100>,9,0.00625,,0
+after-first-token,CPU,other,weakref.py(427): __setitem__,4,0.00625,,0
+after-first-token,CPU,other,<built-in method intersection of set object at 0xfffd767cdfc0>,3,0.006,,0
+after-first-token,CPU,other,<built-in method add of set object at 0xfffd767cdfc0>,9,0.006,,0
+after-first-token,CPU,other,<built-in function _is_torch_function_mode_enabled>,8,0.006,,0
+after-first-token,CPU,other,<built-in function autocast_decrement_nesting>,4,0.006,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c09b0>,16,0.006,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3e30>,16,0.006,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77e9ef40>,12,0.006,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd81fb0f80>,12,0.00575,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd81ff4100>,12,0.0055,,0
+after-first-token,CPU,other,<built-in function set_autocast_cache_enabled>,8,0.0055,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ee81c0>,12,0.0055,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd81fe0380>,13,0.0055,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ee81c0>,9,0.00525,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ef37c0>,10,0.00525,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd81fb0f80>,9,0.00525,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd81fe3a80>,13,0.005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ee3100>,11,0.005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd8200bc00>,11,0.005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77f0a480>,11,0.005,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77e9ef40>,9,0.005,,0
+after-first-token,CPU,other,<built-in method intersection of set object at 0xfffd767ce180>,2,0.00475,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ee8c80>,10,0.00475,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd82009100>,9,0.0045,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2cb0>,12,0.0045,,0
+after-first-token,CPU,other,<built-in method clear of set object at 0xfffd77eaf840>,6,0.00425,,0
+after-first-token,CPU,other,<built-in function is_autocast_cache_enabled>,8,0.00425,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77f081c0>,9,0.004,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77eedb00>,8,0.004,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3030>,12,0.004,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd81fe0380>,13,0.004,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd977687c0>,12,0.00375,,0
+after-first-token,CPU,other,<built-in method add of set object at 0xfffd767ce6c0>,1,0.00375,,0
+after-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec6640>,7,0.0035,,0
+after-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8e2f0>,6,0.00325,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd81fe3a80>,13,0.00325,,0
+after-first-token,CPU,other,<built-in function _npu_is_bf16_supported>,4,0.00325,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c12b0>,8,0.00325,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef3030>,12,0.00325,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f07590>,2,0.00325,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b9130>,6,0.003,,0
+after-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec5800>,6,0.003,,0
+after-first-token,CPU,other,<built-in function autocast_increment_nesting>,4,0.003,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd977e90f0>,8,0.003,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77ef3180>,7,0.003,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2eb0>,8,0.003,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05c10>,2,0.00275,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd977767c0>,4,0.00275,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd820090f0>,8,0.00275,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06930>,2,0.00275,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd8200a2f0>,8,0.00275,,0
+after-first-token,CPU,other,<built-in function next>,6,0.0025,,0
+after-first-token,CPU,other,<built-in function hash>,6,0.0025,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77ee2b40>,7,0.0025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05b50>,4,0.0025,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f05b50>,2,0.0025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06510>,2,0.0025,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd767ab680>,7,0.0025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f056d0>,4,0.0025,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f056d0>,2,0.0025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06ab0>,2,0.0025,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77eeb130>,8,0.0025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06d50>,4,0.0025,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f06d50>,2,0.0025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f07590>,4,0.0025,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3630>,8,0.0025,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee30f0>,8,0.0025,,0
+after-first-token,CPU,other,<built-in method get of dict object at 0xfffd77f08fc0>,6,0.00225,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b9110>,4,0.00225,,0
+after-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8e2f0>,6,0.00225,,0
+after-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8da80>,4,0.00225,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2d70>,4,0.00225,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77eeafb0>,8,0.00225,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bb9b0>,4,0.00225,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd77ee2b40>,7,0.002,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd81fb0f70>,8,0.002,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd767ab680>,7,0.002,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c0670>,4,0.002,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3170>,4,0.002,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f054f0>,1,0.002,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b9750>,4,0.002,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77ec6680>,6,0.00175,,0
+after-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8da80>,4,0.00175,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f06990>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06e70>,2,0.00175,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd97963ec0>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06150>,1,0.00175,,0
+after-first-token,CPU,other,<built-in method pop of set object at 0xfffd767ce5e0>,3,0.00175,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2df0>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2fb0>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd77ef3180>,7,0.00175,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3530>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3b70>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c08b0>,4,0.00175,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06a50>,1,0.00175,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd9778ae00>,6,0.0015,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd9778ae00>,6,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bb950>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method setdefault of dict object at 0xfffd77ed4980>,1,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b1250>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b2fb0>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c0030>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3df0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3270>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c37f0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2e70>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c22f0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c38b0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767add10>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767ada10>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3770>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2cf0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2f30>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767934b0>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd76793570>,3,0.0015,,0
+after-first-token,CPU,other,<built-in method setdefault of dict object at 0xfffd9778b900>,1,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3a70>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c1770>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c30f0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c27b0>,4,0.0015,,0
+after-first-token,CPU,other,<built-in function divmod>,1,0.0015,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767ab630>,4,0.0015,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06a50>,1,0.0015,,0
+after-first-token,CPU,other,<built-in method add of set object at 0xfffd767ce0a0>,3,0.00125,,0
+after-first-token,CPU,other,<built-in method intersection of set object at 0xfffd767ce0a0>,1,0.00125,,0
+after-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec56c0>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b1370>,2,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd9778a870>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05cd0>,2,0.00125,,0
+after-first-token,CPU,other,<built-in method setdefault of dict object at 0xfffd77eeac80>,1,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ed5cf0>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77f08980>,3,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2930>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method setdefault of dict object at 0xfffd77e893c0>,1,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c15f0>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd76792470>,2,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c2830>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c0cf0>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd976d2230>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee09b0>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef2230>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef2db0>,4,0.00125,,0
+after-first-token,CPU,other,<built-in method pop of set object at 0xfffd767ce180>,4,0.001,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd77ec6680>,4,0.001,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05610>,2,0.001,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f074d0>,1,0.001,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06330>,2,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef28f0>,4,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd81fb0f30>,4,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd81fb0c70>,4,0.001,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06e10>,2,0.001,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f076b0>,1,0.001,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f05b50>,2,0.001,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767ae0b0>,2,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee2bb0>,4,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef3c70>,4,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef0970>,4,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef3f70>,4,0.001,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd767c0440>,2,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef3bf0>,4,0.001,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bb970>,2,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ed56b0>,4,0.001,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bba30>,2,0.001,,0
+after-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef0ab0>,4,0.001,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77f09780>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method pop of set object at 0xfffd767cdfc0>,3,0.00075,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bb730>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f060f0>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06150>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06a50>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f054f0>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f075f0>,1,0.00075,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06ed0>,1,0.00075,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f056d0>,1,0.00075,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77eb7bc0>,2,0.00075,,0
+after-first-token,CPU,other,<built-in method keys of dict object at 0xfffd77f09780>,2,0.0005,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b8570>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd767a7080>,2,0.0005,,0
+after-first-token,CPU,other,<built-in function _has_torch_function_variadic>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ef3b80>,2,0.0005,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77ed4980>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd82008cc0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b12f0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec5680>,1,0.0005,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f07650>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f07710>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd8200ae00>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd767abc00>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767adfd0>,1,0.0005,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f07890>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06b10>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f056d0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f076b0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec6800>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767934f0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd767ab8c0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06d50>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06d50>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06ed0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec6f00>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8dc60>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8dc60>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method pop of set object at 0xfffd767ce6c0>,1,0.0005,,0
+after-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8d990>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec7c00>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method pop of set object at 0xfffd767ce0a0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ef3b80>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd767ab680>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77f088c0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05e50>,1,0.00025,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f05e50>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd9778b900>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f07a70>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd77ef3180>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f07650>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f075f0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f074d0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77eeac80>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd81fe0380>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f07890>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd81fcfb00>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd77e893c0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f07530>,1,0.00025,,0
+after-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f07530>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method items of dict object at 0xfffd82009ec0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method values of dict object at 0xfffd9778b900>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd9773fdc0>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77e89780>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77e88100>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8d990>,1,0.00025,,0
+after-first-token,CPU,other,<built-in method append of list object at 0xfffd77ed56c0>,1,0.00025,,0
+after-first-token,NPU,other,aclnnIndexPutImpl_SliceAiCore_Slice,192,42.1875,,0
+after-first-token,NPU,copy/layout,aclnnIndexPutImpl_ViewCopyAiCore_ViewCopy,192,30.376,,0
+after-first-token,NPU,matmul,aclnnMatmul_MatMulCommon_MatMulV2,673,18.97825,,0
+after-first-token,NPU,attention,aclnnFlashAttentionScore_FlashAttentionScore_FlashAttentionScore,96,9.05,,0
+after-first-token,NPU,copy/layout,aclnnInplaceCopy_TransposeAiCore_Transpose,192,6.6215,,0
+after-first-token,NPU,gather/scatter,aclnnIndexSelect_GatherV3AiCore_GatherV3,288,6.5635,,0
+after-first-token,NPU,other,aclnnMul_MulAiCore_Mul,1260,3.20075,,0
+after-first-token,NPU,other,aclnnMean_ReduceMeanAiCore_ReduceMean,388,1.78775,,0
+after-first-token,NPU,other,aclnnIndexPutImpl_IndexPutV2_IndexPutV2,192,1.70525,,0
+after-first-token,NPU,other,aclnnIndex_IndexAiCore_Index,96,1.512,,0
+after-first-token,NPU,copy/layout,aclnnInplaceCopy_CastAiCore_Cast,888,1.409,,0
+after-first-token,NPU,other,aclnnRemainderTensorScalar_FloorModAiCore_FloorMod,96,1.151,,0
+after-first-token,NPU,other,aclnnFloorDivides_FloorDivAiCore_FloorDiv,96,1.10475,,0
+after-first-token,NPU,other,aclnnAdd_AddAiCore_Add,480,1.04075,,0
+after-first-token,NPU,other,aclnnPowTensorScalar_PowsAiCore_Pows,388,0.87125,,0
+after-first-token,NPU,other,aclnnCat_ConcatD_ConcatD,196,0.7985,,0
+after-first-token,NPU,other,aclnnClamp_ClipByValueV2AiCore_ClipByValueV2,96,0.68125,,0
+after-first-token,NPU,other,aclnnMuls_MulAiCore_Mul,96,0.59075,,0
+after-first-token,NPU,other,aclnnAdds_AddAiCore_Add,388,0.54475,,0
+after-first-token,NPU,other,aclnnRsqrt_RsqrtAiCore_Rsqrt,388,0.4985,,0
+after-first-token,NPU,other,aclnnNeg_SliceAiCore_Slice,192,0.46575,,0
+after-first-token,NPU,other,aclnnCat_SliceAiCore_Slice,192,0.451,,0
+after-first-token,NPU,other,aclnnRemainderTensorScalar_BroadcastToAiCore_BroadcastTo,96,0.34125,,0
+after-first-token,NPU,other,aclnnIndexPutImpl_BroadcastToAiCore_BroadcastTo,192,0.3225,,0
+after-first-token,NPU,other,aclnnNeg_NegAiCore_Neg,192,0.28125,,0
+after-first-token,NPU,copy/layout,aclnnInplaceIndexCopy_ScatterUpdateAiCore_ScatterUpdate,96,0.264,,0
+after-first-token,NPU,other,aclnnSilu_SiluAiCore_Swish,96,0.20225,,0
+after-first-token,NPU,other,aclnnInplaceZero_ZerosLikeAiCore_ZerosLike,96,0.14725,,0
+after-first-token,NPU,other,aclnnArange_ArangeAiCore_Range,4,0.03875,,0
+after-first-token,NPU,copy/layout,MEMCPY_ASYNC,18,0.02925,,0
+after-first-token,NPU,other,aclnnStack_PackAiCore_Pack,5,0.02575,,0
+after-first-token,NPU,matmul,aclnnAddmm_MatMulCommon_MatMulV2,4,0.0175,,0
+after-first-token,NPU,gather/scatter,aclnnEmbedding_GatherV2AiCore_GatherV2,1,0.0095,,0
+after-first-token,NPU,other,aclnnCos_CosAiCore_Cos,4,0.00825,,0
+after-first-token,NPU,other,aclnnSin_SinAiCore_Sin,4,0.00825,,0
+after-first-token,NPU,other,aclnnArgMax_ArgMaxV2AiCore_ArgMaxV2,1,0.008,,0
+after-first-token,NPU,other,aclnnSigmoid_SigmoidAiCore_Sigmoid,4,0.00575,,0
+after-first-token,NPU,matmul,aclnnAddmm_CastAiCore_Cast,4,0.005,,0
+after-first-token,NPU,other,aclnnArgMax_CastAiCore_Cast,1,0.0015,,0
+drain,CANN,sync,AscendCL@aclrtSynchronizeDeviceWithTimeout,1,0.0415,,0
+drain,CPU,other,path-labelled event,73,1.05375,,0
+drain,CPU,other,capture.py(244): collect,0,0.344,,0
+drain,CPU,other,capture.py(375): <module>,0,0.344,,0
+drain,CPU,sync,path-labelled event,2,0.194,,0
+drain,CPU,other,<built-in function any>,2,0.116,,0
+drain,CPU,other,contextlib.py(607): close,1,0.10075,,0
+drain,CPU,other,contextlib.py(558): __exit__,1,0.091,,0
+drain,CPU,sync,<built-in function _npu_synchronize>,1,0.05175,,0
+drain,CPU,other,<built-in method _record_function_enter_new of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xff,0,0.03175,,0
+drain,CPU,other,<built-in method  of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde7774170>,2,0.0235,,0
+drain,CPU,other,<built-in function isinstance>,31,0.0085,,0
+drain,CPU,other,<built-in function getattr>,8,0.0075,,0
+drain,CPU,other,<built-in function issubclass>,14,0.00375,,0
+drain,CPU,other,<built-in function exc_info>,1,0.0025,,0
+drain,CPU,other,<built-in function _npu_maybeExchangeDevice>,1,0.001,,0
+drain,CPU,other,<built-in function _npu_getDeviceWithoutSet>,1,0.00075,,0
+drain,CPU,other,<built-in method values of dict object at 0xfffd77f09780>,2,0.00075,,0
+drain,CPU,other,<built-in method keys of dict object at 0xfffd77f09780>,2,0.0005,,0
+drain,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b9750>,1,0.0005,,0
+drain,CPU,other,<built-in method pop of collections.deque object at 0xfffd81f8e110>,1,0.0005,,0
+drain,CPU,other,<built-in function len>,1,0.00025,,0
+through-first-token,CANN,other,Node@launch,6321,40.0355,,0
+through-first-token,CANN,other,AscendCL@aclrtLaunchKernelWithHostArgs,6321,32.177,,0
+through-first-token,CANN,other,AscendCL@aclrtStreamGetId,21006,12.50925,,0
+through-first-token,CANN,other,AscendCL@aclnnMul,1260,12.2005,,0
+through-first-token,CANN,copy/layout,AscendCL@aclnnInplaceCopy,789,7.7265,,0
+through-first-token,CANN,matmul,AscendCL@aclnnMatmul,673,7.02475,,0
+through-first-token,CANN,other,AscendCL@aclnnMean,388,5.1575,,0
+through-first-token,CANN,other,AscendCL@aclnnAdds,484,4.8895,,0
+through-first-token,CANN,other,AscendCL@aclnnIndexPutImpl,192,4.328,,0
+through-first-token,CANN,other,AscendCL@aclnnPowTensorScalar,388,3.7835,,0
+through-first-token,CANN,other,AscendCL@aclnnRsqrt,388,3.75375,,0
+through-first-token,CANN,other,AscendCL@aclnnAdd,384,3.725,,0
+through-first-token,CANN,attention,AscendCL@aclnnInnerFusedInferAttentionScore,96,3.669,,0
+through-first-token,CANN,other,AscendCL@aclnnCat,196,2.85325,,0
+through-first-token,CANN,other,AscendCL@aclnnNeg,192,2.798,,0
+through-first-token,CANN,other,AscendCL@aclrtGetStreamAttribute,5549,2.1545,,0
+through-first-token,CANN,attention,AscendCL@aclnnInnerFusedInferAttentionScoreGetWorkspaceSize,96,1.6305,,0
+through-first-token,CANN,other,AscendCL@aclnnSilu,96,0.97575,,0
+through-first-token,CANN,other,AscendCL@aclrtGetHardwareSyncAddr,388,0.315,,0
+through-first-token,CANN,other,AscendCL@aclrtGetResInCurrentThread,194,0.13675,,0
+through-first-token,CANN,other,AscendCL@aclrtRecordEvent,7,0.1255,,0
+through-first-token,CANN,copy/layout,AscendCL@aclrtMemcpyAsync,4,0.07575,,0
+through-first-token,CANN,other,AscendCL@aclnnLtScalar,4,0.0735,,0
+through-first-token,CANN,other,AscendCL@aclnnSWhere,4,0.0555,,0
+through-first-token,CANN,other,AscendCL@aclnnEmbedding,1,0.0485,,0
+through-first-token,CANN,other,AscendCL@aclnnCos,4,0.047,,0
+through-first-token,CANN,other,AscendCL@aclnnMuls,4,0.047,,0
+through-first-token,CANN,other,AscendCL@aclnnSin,4,0.04375,,0
+through-first-token,CANN,sync,AscendCL@aclrtStreamWaitEvent,4,0.0375,,0
+through-first-token,CANN,other,AscendCL@aclrtCreateEventExWithFlag,5,0.03575,,0
+through-first-token,CANN,other,AscendCL@aclrtQueryEventStatus,6,0.0355,,0
+through-first-token,CANN,copy/layout,AscendCL@aclnnInplaceCopyGetWorkspaceSize,1,0.031,,0
+through-first-token,CANN,other,AscendCL@aclnnArgMax,1,0.02575,,0
+through-first-token,CANN,other,AscendCL@aclnnStack,1,0.02475,,0
+through-first-token,CANN,sync,AscendCL@aclrtSynchronizeEvent,1,0.0185,,0
+through-first-token,CANN,other,AscendCL@aclrtDestroyEvent,5,0.01425,,0
+through-first-token,CANN,other,AscendCL@aclrtSetCurrentContext,4,0.0065,,0
+through-first-token,CANN,other,AscendCL@aclrtGetCurrentContext,2,0.00375,,0
+through-first-token,CPU,other,path-labelled event,16802,31804.46275,,0
+through-first-token,CPU,other,capture.py(244): collect,1,2150.744,,0
+through-first-token,CPU,other,capture.py(375): <module>,1,2150.744,,0
+through-first-token,CPU,other,capture.py(205): marked,2,2147.84425,,0
+through-first-token,CPU,other,empty_tensor,5837,383.2275,,0
+through-first-token,CPU,matmul,path-labelled event,673,331.385,,0
+through-first-token,CPU,matmul,<built-in function linear>,673,324.014,,0
+through-first-token,CPU,matmul,aten::linear,673,317.81575,,0
+through-first-token,CPU,other,aten::to,795,293.94475,,0
+through-first-token,CPU,other,aten::mul,1264,248.044,,0
+through-first-token,CPU,copy/layout,aten::_to_copy,788,243.09075,,0
+through-first-token,CPU,other,aten::add,868,224.116,,0
+through-first-token,CPU,attention,path-labelled event,224,154.754,,0
+through-first-token,CPU,matmul,aten::matmul,673,147.1475,,0
+through-first-token,CPU,other,aten::square,388,123.00825,,0
+through-first-token,CPU,other,aten::t,673,122.6735,,0
+through-first-token,CPU,gather/scatter,aten::index_put_,192,115.751,,0
+through-first-token,CPU,other,aten::as_strided,1712,104.53875,,0
+through-first-token,CPU,gather/scatter,aten::_index_put_impl_,192,103.46925,,0
+through-first-token,CPU,copy/layout,aten::copy_,794,102.7025,,0
+through-first-token,CPU,other,aten::pow,388,100.84725,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_0,4,98.46375,,0
+through-first-token,CPU,other,aten::empty,789,94.11925,,0
+through-first-token,CPU,other,aten::chunk,192,90.67175,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_22,4,88.1385,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_11,4,88.072,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_17,4,87.97375,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_16,4,87.91175,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_12,4,87.90525,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_4,4,87.83775,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_6,4,87.793,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_21,4,87.6475,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_1,4,87.6005,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_5,4,87.569,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_8,4,87.39575,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_23,4,87.376,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_7,4,87.3185,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_2,4,87.31275,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_19,4,87.22525,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_10,4,87.18975,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_18,4,87.175,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_3,4,87.0855,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_15,4,87.03725,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_20,4,87.02275,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_13,4,86.87925,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_14,4,86.8395,,0
+through-first-token,CPU,other,nn.Module: OuroDecoderLayer_9,4,86.807,,0
+through-first-token,CPU,copy/layout,aten::transpose,673,83.77625,,0
+through-first-token,CPU,other,aten::mean,388,83.12575,,0
+through-first-token,CPU,other,aten::split,192,78.4115,,0
+through-first-token,CPU,other,<built-in method rsqrt of type object at 0xffff876abb50>,388,77.55625,,0
+through-first-token,CPU,other,aclnnMul,1260,77.2725,,0
+through-first-token,CPU,other,aten::slice,617,74.38675,,0
+through-first-token,CPU,other,aten::rsqrt,388,74.26125,,0
+through-first-token,CPU,other,aten::narrow,384,67.11275,,0
+through-first-token,CPU,other,aten::view,970,60.32375,,0
+through-first-token,CPU,other,aten::reshape,485,56.88275,,0
+through-first-token,CPU,attention,<built-in method npu_fused_infer_attention_score of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at,96,56.869,,0
+through-first-token,CPU,other,<built-in method silu_and_mul of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffd970d76d0>,96,54.658,,0
+through-first-token,CPU,other,vllm_rlt::silu_and_mul,96,53.276,,0
+through-first-token,CPU,other,aten::item,488,53.057,,0
+through-first-token,CPU,attention,npu::npu_fused_infer_attention_score,96,51.86225,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_0,4,48.7095,,0
+through-first-token,CPU,other,<built-in method cat of type object at 0xffff876abb50>,196,48.6985,,0
+through-first-token,CPU,copy/layout,aclnnInplaceCopy,789,47.15625,,0
+through-first-token,CPU,matmul,aclnnMatmul,673,46.587,,0
+through-first-token,CPU,other,aten::cat,196,45.09175,,0
+through-first-token,CPU,other,aten::neg,192,43.746,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_5,4,38.3815,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_11,4,38.37625,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_16,4,38.2795,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_22,4,38.27,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_15,4,38.26975,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_10,4,38.25125,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_6,4,38.17625,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_21,4,38.141,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_20,4,38.01225,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_17,4,38.007,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_4,4,37.9635,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_12,4,37.77975,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_1,4,37.55075,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_23,4,37.51125,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_9,4,37.5105,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_3,4,37.49575,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_14,4,37.33925,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_2,4,37.316,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_8,4,37.095,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_7,4,37.0375,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_18,4,36.88725,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_19,4,36.752,,0
+through-first-token,CPU,attention,nn.Module: OuroAttention_13,4,36.61225,,0
+through-first-token,CPU,other,aclnnAdds,484,29.21325,,0
+through-first-token,CPU,other,aten::_local_scalar_dense,488,25.326,,0
+through-first-token,CPU,other,aten::select,193,25.277,,0
+through-first-token,CPU,other,aclnnMean,388,23.9325,,0
+through-first-token,CPU,other,aclnnPowTensorScalar,388,23.85125,,0
+through-first-token,CPU,other,aclnnRsqrt,388,23.469,,0
+through-first-token,CPU,other,aclnnAdd,384,22.40825,,0
+through-first-token,CPU,other,<built-in function silu>,96,21.71075,,0
+through-first-token,CPU,other,aten::silu,96,20.99375,,0
+through-first-token,CPU,other,aten::result_type,388,19.581,,0
+through-first-token,CPU,other,Dequeue@aclnnMul,1260,15.33825,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06570>,38,14.49925,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07110>,36,14.3625,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f069f0>,37,14.21075,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07110>,37,14.1595,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06090>,37,14.09525,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06210>,36,14.04625,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06090>,37,13.72625,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f069f0>,35,13.49675,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f064b0>,35,13.38425,,0
+through-first-token,CPU,other,aclnnIndexPutImpl,192,13.384,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f064b0>,33,13.22475,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06210>,35,13.1965,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06750>,35,13.1755,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06750>,33,13.1135,,0
+through-first-token,CPU,other,<built-in method view_as of Tensor object at 0xfffd77f01d30>,96,13.0525,,0
+through-first-token,CPU,other,aclnnNeg,192,12.8565,,0
+through-first-token,CPU,other,aclnnCat,196,12.7865,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f066f0>,32,12.572,,0
+through-first-token,CPU,other,aten::view_as,96,12.45725,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f066f0>,32,12.421,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06570>,34,12.38325,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06090>,38,12.27875,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07110>,36,11.79175,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f069f0>,36,11.67225,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06210>,35,11.65375,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f064b0>,33,11.00925,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06570>,33,10.89475,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06750>,34,10.85075,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06c90>,28,10.33875,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f066f0>,32,10.137,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_5,4,10.1175,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06c90>,27,10.05575,,0
+through-first-token,CPU,other,nn.Module: RotaryEmbedding_0,4,10.04925,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_69,4,10.04875,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_84,4,10.045,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_55,4,10.03575,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_65,4,10.02675,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_73,4,10.02675,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f067b0>,27,10.02175,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_49,4,10.01575,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_35,4,10.01,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_16,4,10.00275,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_50,4,9.95075,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_30,4,9.949,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_29,4,9.9335,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_25,4,9.92075,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_39,4,9.86225,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_51,4,9.86225,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_41,4,9.85475,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_94,4,9.85325,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_76,4,9.85,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_7,4,9.84775,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_0,4,9.837,,0
+through-first-token,CPU,copy/layout,Dequeue@aclnnInplaceCopy,789,9.8335,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_46,4,9.814,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_89,4,9.79925,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_12,4,9.794,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_53,4,9.78825,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_11,4,9.78225,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_85,4,9.77925,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_90,4,9.7715,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f067b0>,24,9.76025,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_78,4,9.7565,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_36,4,9.75625,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_71,4,9.75375,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_77,4,9.7465,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_21,4,9.74425,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_59,4,9.72925,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_93,4,9.72,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_72,4,9.69725,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_34,4,9.69425,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_83,4,9.69425,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_17,4,9.69375,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_27,4,9.69275,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_45,4,9.6915,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_80,4,9.68775,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_75,4,9.6805,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_44,4,9.68025,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_2,4,9.67625,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_63,4,9.67175,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_95,4,9.65775,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_19,4,9.6535,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_64,4,9.649,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_33,4,9.646,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_14,4,9.634,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_15,4,9.633,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_8,4,9.62975,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_58,4,9.6275,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_43,4,9.611,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_66,4,9.61,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f01d90>,96,9.60125,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_60,4,9.599,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_10,4,9.59625,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_79,4,9.5635,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_32,4,9.5595,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_22,4,9.558,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_54,4,9.555,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_70,4,9.55275,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_40,4,9.5515,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_13,4,9.54975,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_56,4,9.54375,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_92,4,9.5435,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_88,4,9.53675,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_31,4,9.52925,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_61,4,9.50975,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_38,4,9.503,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_52,4,9.49775,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_9,4,9.495,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_91,4,9.49025,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_74,4,9.48425,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_4,4,9.47325,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_86,4,9.47325,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_24,4,9.45725,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_1,4,9.449,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_3,4,9.44275,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_6,4,9.4425,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_28,4,9.44025,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_47,4,9.428,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_81,4,9.415,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06c90>,28,9.392,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_20,4,9.34625,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_57,4,9.33275,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_18,4,9.3285,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_23,4,9.32075,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_26,4,9.3165,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_19,4,9.30175,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_67,4,9.289,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_42,4,9.27225,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_68,4,9.24425,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_87,4,9.24425,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_2,4,9.203,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_37,4,9.165,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_48,4,9.1365,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_17,4,9.1325,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_18,4,9.123,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06210>,18,9.11725,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_13,4,9.081,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_7,4,9.06775,,0
+through-first-token,CPU,other,Enqueue@aclnnMul,1260,9.0535,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_82,4,9.04675,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_14,4,9.0445,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_0,4,9.04225,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_8,4,9.0325,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_62,4,9.02075,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_22,4,9.0025,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_5,4,8.97725,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_20,4,8.92525,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_6,4,8.91175,,0
+through-first-token,CPU,matmul,Dequeue@aclnnMatmul,673,8.89275,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_11,4,8.87175,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_1,4,8.86125,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_4,4,8.84125,,0
+through-first-token,CPU,other,nn.Module: RMSNorm_96,4,8.83875,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_16,4,8.83175,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_9,4,8.825,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_23,4,8.81825,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07110>,18,8.816,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06570>,38,8.8045,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_21,4,8.7645,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_12,4,8.752,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f069f0>,17,8.69025,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_3,4,8.67925,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_15,4,8.66675,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f067b0>,27,8.50525,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f069f0>,37,8.47675,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f07110>,37,8.46375,,0
+through-first-token,CPU,other,nn.Module: OuroMLP_10,4,8.417,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06090>,37,8.3455,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f064b0>,35,8.094,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06210>,35,7.92675,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06750>,16,7.9185,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f064b0>,16,7.8045,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06750>,35,7.799,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06090>,17,7.75175,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f066f0>,16,7.73775,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06570>,16,7.64575,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f05e50>,20,7.59825,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f05e50>,18,7.4295,,0
+through-first-token,CPU,attention,aclnnFusedInferAttentionScoreV3,96,7.234,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f066f0>,32,7.09075,,0
+through-first-token,CPU,other,aclnnSilu,96,6.64275,,0
+through-first-token,CPU,copy/layout,Enqueue@aclnnInplaceCopy,789,6.547,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f070b0>,17,6.466,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f070b0>,17,6.266,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06c90>,13,6.2115,,0
+through-first-token,CPU,other,Dequeue@aclnnMean,388,6.1645,,0
+through-first-token,CPU,other,Dequeue@aclnnAdds,484,6.121,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06c90>,27,6.072,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f067b0>,13,5.90725,,0
+through-first-token,CPU,matmul,Enqueue@aclnnMatmul,673,5.876,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f067b0>,24,5.7665,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f070b0>,18,5.668,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f05e50>,18,5.41225,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f06390>,12,4.935,,0
+through-first-token,CPU,other,Dequeue@aclnnIndexPutImpl,192,4.9005,,0
+through-first-token,CPU,other,Dequeue@aclnnPowTensorScalar,388,4.84025,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f070b0>,10,4.808,,0
+through-first-token,CPU,other,Dequeue@aclnnRsqrt,388,4.77375,,0
+through-first-token,CPU,other,Dequeue@aclnnAdd,384,4.70275,,0
+through-first-token,CPU,attention,Dequeue@aclnnFusedInferAttentionScoreV3,96,4.67925,,0
+through-first-token,CPU,other,<built-in method _get_tracing_state of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffdeaeead,1738,4.5515,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f05e50>,9,4.4955,,0
+through-first-token,CPU,other,<built-in function len>,781,4.47525,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f05e50>,17,4.025,,0
+through-first-token,CPU,other,Enqueue@aclnnAdds,484,3.97025,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06390>,10,3.77925,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f05bb0>,10,3.779,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f05bb0>,9,3.57125,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f070b0>,16,3.54025,,0
+through-first-token,CPU,other,Dequeue@aclnnCat,196,3.37425,,0
+through-first-token,CPU,other,Dequeue@aclnnNeg,192,3.27625,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f05bb0>,10,3.2025,,0
+through-first-token,CPU,other,Enqueue@aclnnPowTensorScalar,388,3.0885,,0
+through-first-token,CPU,other,Enqueue@aclnnMean,388,2.94,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f05bb0>,6,2.92875,,0
+through-first-token,CPU,other,Enqueue@aclnnRsqrt,388,2.8655,,0
+through-first-token,CPU,other,<built-in function isinstance>,2645,2.839,,0
+through-first-token,CPU,other,Enqueue@aclnnAdd,384,2.74675,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f06390>,10,2.534,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06390>,8,2.45775,,0
+through-first-token,CPU,matmul,nn.Module: Linear_106,4,2.261,,0
+through-first-token,CPU,matmul,nn.Module: Linear_99,4,2.20325,,0
+through-first-token,CPU,matmul,nn.Module: Linear_129,4,2.197,,0
+through-first-token,CPU,matmul,nn.Module: Linear_97,4,2.16975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_120,4,2.166,,0
+through-first-token,CPU,matmul,nn.Module: Linear_158,4,2.161,,0
+through-first-token,CPU,matmul,nn.Module: Linear_45,4,2.158,,0
+through-first-token,CPU,matmul,nn.Module: Linear_150,4,2.154,,0
+through-first-token,CPU,matmul,nn.Module: Linear_53,4,2.1525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_98,4,2.15225,,0
+through-first-token,CPU,matmul,nn.Module: Linear_131,4,2.15025,,0
+through-first-token,CPU,matmul,nn.Module: Linear_102,4,2.14825,,0
+through-first-token,CPU,matmul,nn.Module: Linear_28,4,2.14775,,0
+through-first-token,CPU,matmul,nn.Module: Linear_112,4,2.1415,,0
+through-first-token,CPU,matmul,nn.Module: Linear_151,4,2.1415,,0
+through-first-token,CPU,matmul,nn.Module: Linear_20,4,2.14075,,0
+through-first-token,CPU,matmul,nn.Module: Linear_47,4,2.13625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_139,4,2.13525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_164,4,2.1345,,0
+through-first-token,CPU,matmul,nn.Module: Linear_62,4,2.13125,,0
+through-first-token,CPU,matmul,nn.Module: Linear_6,4,2.13,,0
+through-first-token,CPU,matmul,nn.Module: Linear_125,4,2.12375,,0
+through-first-token,CPU,matmul,nn.Module: Linear_138,4,2.12375,,0
+through-first-token,CPU,matmul,nn.Module: Linear_57,4,2.1215,,0
+through-first-token,CPU,matmul,nn.Module: Linear_42,4,2.12025,,0
+through-first-token,CPU,matmul,nn.Module: Linear_137,4,2.12025,,0
+through-first-token,CPU,matmul,nn.Module: Linear_123,4,2.12,,0
+through-first-token,CPU,matmul,nn.Module: Linear_141,4,2.11675,,0
+through-first-token,CPU,matmul,nn.Module: Linear_104,4,2.11625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_19,4,2.11175,,0
+through-first-token,CPU,matmul,nn.Module: Linear_61,4,2.11175,,0
+through-first-token,CPU,matmul,nn.Module: Linear_40,4,2.108,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06570>,30,2.107,,0
+through-first-token,CPU,matmul,nn.Module: Linear_113,4,2.10675,,0
+through-first-token,CPU,matmul,nn.Module: Linear_64,4,2.09975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_18,4,2.0995,,0
+through-first-token,CPU,matmul,nn.Module: Linear_70,4,2.09575,,0
+through-first-token,CPU,matmul,nn.Module: Linear_54,4,2.09525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_146,4,2.09525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_78,4,2.0935,,0
+through-first-token,CPU,matmul,nn.Module: Linear_142,4,2.08725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_73,4,2.087,,0
+through-first-token,CPU,matmul,nn.Module: Linear_44,4,2.086,,0
+through-first-token,CPU,matmul,nn.Module: Linear_105,4,2.08525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_80,4,2.082,,0
+through-first-token,CPU,matmul,nn.Module: Linear_48,4,2.07675,,0
+through-first-token,CPU,matmul,nn.Module: Linear_96,4,2.07625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_81,4,2.076,,0
+through-first-token,CPU,matmul,nn.Module: Linear_130,4,2.07125,,0
+through-first-token,CPU,matmul,nn.Module: Linear_67,4,2.06825,,0
+through-first-token,CPU,matmul,nn.Module: Linear_72,4,2.06725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_29,4,2.06625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_38,4,2.066,,0
+through-first-token,CPU,matmul,nn.Module: Linear_145,4,2.0655,,0
+through-first-token,CPU,matmul,nn.Module: Linear_13,4,2.06525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_34,4,2.06425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_132,4,2.063,,0
+through-first-token,CPU,matmul,nn.Module: Linear_36,4,2.0625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_111,4,2.06125,,0
+through-first-token,CPU,matmul,nn.Module: Linear_83,4,2.05975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_118,4,2.0575,,0
+through-first-token,CPU,matmul,nn.Module: Linear_90,4,2.057,,0
+through-first-token,CPU,matmul,nn.Module: Linear_63,4,2.0525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_69,4,2.05075,,0
+through-first-token,CPU,matmul,nn.Module: Linear_122,4,2.05075,,0
+through-first-token,CPU,matmul,nn.Module: Linear_55,4,2.05025,,0
+through-first-token,CPU,matmul,nn.Module: Linear_17,4,2.04975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_107,4,2.04725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_3,4,2.047,,0
+through-first-token,CPU,matmul,nn.Module: Linear_14,4,2.047,,0
+through-first-token,CPU,matmul,nn.Module: Linear_165,4,2.0465,,0
+through-first-token,CPU,matmul,nn.Module: Linear_160,4,2.04575,,0
+through-first-token,CPU,matmul,nn.Module: Linear_39,4,2.044,,0
+through-first-token,CPU,matmul,nn.Module: Linear_148,4,2.043,,0
+through-first-token,CPU,matmul,nn.Module: Linear_77,4,2.04225,,0
+through-first-token,CPU,matmul,nn.Module: Linear_27,4,2.041,,0
+through-first-token,CPU,matmul,nn.Module: Linear_7,4,2.04,,0
+through-first-token,CPU,matmul,nn.Module: Linear_103,4,2.03925,,0
+through-first-token,CPU,matmul,nn.Module: Linear_11,4,2.039,,0
+through-first-token,CPU,matmul,nn.Module: Linear_71,4,2.03775,,0
+through-first-token,CPU,matmul,nn.Module: Linear_156,4,2.0375,,0
+through-first-token,CPU,matmul,nn.Module: Linear_154,4,2.03725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_41,4,2.03625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_4,4,2.03575,,0
+through-first-token,CPU,matmul,nn.Module: Linear_94,4,2.034,,0
+through-first-token,CPU,matmul,nn.Module: Linear_31,4,2.03275,,0
+through-first-token,CPU,matmul,nn.Module: Linear_152,4,2.0325,,0
+through-first-token,CPU,matmul,nn.Module: Linear_126,4,2.031,,0
+through-first-token,CPU,matmul,nn.Module: Linear_108,4,2.03,,0
+through-first-token,CPU,matmul,nn.Module: Linear_10,4,2.02725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_157,4,2.02675,,0
+through-first-token,CPU,matmul,nn.Module: Linear_91,4,2.026,,0
+through-first-token,CPU,matmul,nn.Module: Linear_124,4,2.02575,,0
+through-first-token,CPU,matmul,nn.Module: Linear_167,4,2.02475,,0
+through-first-token,CPU,matmul,nn.Module: Linear_12,4,2.02375,,0
+through-first-token,CPU,matmul,nn.Module: Linear_147,4,2.02275,,0
+through-first-token,CPU,matmul,nn.Module: Linear_116,4,2.02225,,0
+through-first-token,CPU,matmul,nn.Module: Linear_87,4,2.022,,0
+through-first-token,CPU,matmul,nn.Module: Linear_93,4,2.01975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_33,4,2.01925,,0
+through-first-token,CPU,matmul,nn.Module: Linear_15,4,2.01775,,0
+through-first-token,CPU,matmul,nn.Module: Linear_135,4,2.0175,,0
+through-first-token,CPU,matmul,nn.Module: Linear_84,4,2.01725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_95,4,2.01675,,0
+through-first-token,CPU,matmul,nn.Module: Linear_5,4,2.0165,,0
+through-first-token,CPU,matmul,nn.Module: Linear_143,4,2.016,,0
+through-first-token,CPU,matmul,nn.Module: Linear_66,4,2.0155,,0
+through-first-token,CPU,matmul,nn.Module: Linear_119,4,2.01425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_32,4,2.013,,0
+through-first-token,CPU,matmul,nn.Module: Linear_23,4,2.0115,,0
+through-first-token,CPU,matmul,nn.Module: Linear_24,4,2.01025,,0
+through-first-token,CPU,matmul,nn.Module: Linear_159,4,2.00925,,0
+through-first-token,CPU,matmul,nn.Module: Linear_166,4,2.00925,,0
+through-first-token,CPU,matmul,nn.Module: Linear_43,4,2.008,,0
+through-first-token,CPU,matmul,nn.Module: Linear_144,4,2.006,,0
+through-first-token,CPU,matmul,nn.Module: Linear_88,4,2.001,,0
+through-first-token,CPU,matmul,nn.Module: Linear_115,4,2.00025,,0
+through-first-token,CPU,matmul,nn.Module: Linear_133,4,2.0,,0
+through-first-token,CPU,matmul,nn.Module: Linear_59,4,1.99875,,0
+through-first-token,CPU,matmul,nn.Module: Linear_134,4,1.9985,,0
+through-first-token,CPU,matmul,nn.Module: Linear_56,4,1.99675,,0
+through-first-token,CPU,matmul,nn.Module: Linear_25,4,1.9965,,0
+through-first-token,CPU,matmul,nn.Module: Linear_21,4,1.99475,,0
+through-first-token,CPU,matmul,nn.Module: Linear_60,4,1.99425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_58,4,1.99375,,0
+through-first-token,CPU,matmul,nn.Module: Linear_8,4,1.9895,,0
+through-first-token,CPU,matmul,nn.Module: Linear_85,4,1.9895,,0
+through-first-token,CPU,matmul,nn.Module: Linear_149,4,1.9895,,0
+through-first-token,CPU,matmul,nn.Module: Linear_82,4,1.986,,0
+through-first-token,CPU,matmul,nn.Module: Linear_114,4,1.9855,,0
+through-first-token,CPU,matmul,nn.Module: Linear_155,4,1.98525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_30,4,1.98425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_35,4,1.98425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_121,4,1.982,,0
+through-first-token,CPU,matmul,nn.Module: Linear_92,4,1.98175,,0
+through-first-token,CPU,matmul,nn.Module: Linear_86,4,1.98,,0
+through-first-token,CPU,matmul,nn.Module: Linear_52,4,1.97975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_37,4,1.97875,,0
+through-first-token,CPU,matmul,nn.Module: Linear_140,4,1.97875,,0
+through-first-token,CPU,matmul,nn.Module: Linear_100,4,1.9785,,0
+through-first-token,CPU,matmul,nn.Module: Linear_89,4,1.97725,,0
+through-first-token,CPU,matmul,nn.Module: Linear_16,4,1.976,,0
+through-first-token,CPU,matmul,nn.Module: Linear_117,4,1.97425,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06090>,27,1.97375,,0
+through-first-token,CPU,matmul,nn.Module: Linear_110,4,1.97275,,0
+through-first-token,CPU,matmul,nn.Module: Linear_46,4,1.97175,,0
+through-first-token,CPU,matmul,nn.Module: Linear_79,4,1.9715,,0
+through-first-token,CPU,matmul,nn.Module: Linear_9,4,1.9705,,0
+through-first-token,CPU,matmul,nn.Module: Linear_51,4,1.9625,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06750>,27,1.95575,,0
+through-first-token,CPU,matmul,nn.Module: Linear_68,4,1.95425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_76,4,1.95,,0
+through-first-token,CPU,matmul,nn.Module: Linear_136,4,1.9495,,0
+through-first-token,CPU,matmul,nn.Module: Linear_0,4,1.9485,,0
+through-first-token,CPU,matmul,nn.Module: Linear_22,4,1.94625,,0
+through-first-token,CPU,matmul,nn.Module: Linear_161,4,1.9425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_74,4,1.9385,,0
+through-first-token,CPU,matmul,nn.Module: Linear_109,4,1.9385,,0
+through-first-token,CPU,matmul,nn.Module: Linear_153,4,1.93525,,0
+through-first-token,CPU,matmul,nn.Module: Linear_65,4,1.93275,,0
+through-first-token,CPU,matmul,nn.Module: Linear_26,4,1.925,,0
+through-first-token,CPU,matmul,nn.Module: Linear_101,4,1.91975,,0
+through-first-token,CPU,matmul,nn.Module: Linear_49,4,1.9075,,0
+through-first-token,CPU,matmul,nn.Module: Linear_2,4,1.905,,0
+through-first-token,CPU,matmul,nn.Module: Linear_163,4,1.9045,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f069f0>,27,1.90325,,0
+through-first-token,CPU,matmul,nn.Module: Linear_50,4,1.89425,,0
+through-first-token,CPU,matmul,nn.Module: Linear_75,4,1.8935,,0
+through-first-token,CPU,matmul,nn.Module: Linear_128,4,1.8925,,0
+through-first-token,CPU,matmul,nn.Module: Linear_1,4,1.87875,,0
+through-first-token,CPU,matmul,nn.Module: Linear_127,4,1.8695,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f064b0>,27,1.861,,0
+through-first-token,CPU,matmul,nn.Module: Linear_162,4,1.85825,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06390>,4,1.83125,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06210>,27,1.82525,,0
+through-first-token,CPU,other,<built-in method mean of Tensor object at 0xfffd77f05bb0>,8,1.80425,,0
+through-first-token,CPU,other,<built-in function any>,39,1.8025,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f066f0>,24,1.77275,,0
+through-first-token,CPU,other,Enqueue@aclnnIndexPutImpl,192,1.7595,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07110>,24,1.68975,,0
+through-first-token,CPU,other,Enqueue@aclnnNeg,192,1.63325,,0
+through-first-token,CPU,other,<frozen abc>(117): __instancecheck__,201,1.56575,,0
+through-first-token,CPU,other,Enqueue@aclnnCat,196,1.5475,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06570>,11,1.498,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f067b0>,18,1.44425,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f07110>,9,1.32425,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06c90>,18,1.26175,,0
+through-first-token,CPU,other,Dequeue@aclnnSilu,96,1.261,,0
+through-first-token,CPU,other,<built-in function _abc_instancecheck>,201,1.25875,,0
+through-first-token,CPU,other,Event::record,5,1.2565,,0
+through-first-token,CPU,other,aten::unsqueeze,12,1.25375,,0
+through-first-token,CPU,other,<built-in method _record_function_enter_new of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xff,18,1.23925,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f064b0>,9,1.22175,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06750>,9,1.16825,,0
+through-first-token,CPU,other,aten::lt,4,1.12375,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06090>,8,1.1075,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f066f0>,8,1.09675,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f069f0>,8,1.08525,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06210>,8,1.0775,,0
+through-first-token,CPU,other,<built-in method where of type object at 0xffff876abb50>,4,1.05425,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f05e50>,12,1.048,,0
+through-first-token,CPU,other,aten::where,4,1.0085,,0
+through-first-token,CPU,sync,path-labelled event,5,0.99,,0
+through-first-token,CPU,other,<built-in function hasattr>,464,0.97175,,0
+through-first-token,CPU,other,weakref.py(451): get,192,0.971,,0
+through-first-token,CPU,other,<built-in function _set_grad_enabled>,384,0.91725,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f070b0>,12,0.90225,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06c90>,7,0.89975,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f067b0>,6,0.8475,,0
+through-first-token,CPU,attention,Enqueue@aclnnFusedInferAttentionScoreV3,96,0.84175,,0
+through-first-token,CPU,other,Enqueue@aclnnSilu,96,0.8145,,0
+through-first-token,CPU,other,Event::wait,4,0.79925,,0
+through-first-token,CPU,other,Event::query,4,0.792,,0
+through-first-token,CPU,other,<frozen abc>(121): __subclasscheck__,199,0.7905,,0
+through-first-token,CPU,other,aten::cos,4,0.7235,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f05e50>,6,0.70425,,0
+through-first-token,CPU,other,aten::sin,4,0.67825,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f06390>,9,0.658,,0
+through-first-token,CPU,other,dataclasses.py(1455): replace,20,0.65575,,0
+through-first-token,CPU,other,<built-in method to of Tensor object at 0xfffd77f07470>,2,0.64375,,0
+through-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f05d90>,13,0.6315,,0
+through-first-token,CPU,other,<built-in function _abc_subclasscheck>,199,0.58675,,0
+through-first-token,CPU,other,<built-in function max>,1089,0.57775,,0
+through-first-token,CPU,other,<built-in method as_strided of Tensor object at 0xfffd77f07410>,12,0.55525,,0
+through-first-token,CPU,other,<built-in function is_grad_enabled>,576,0.5515,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f070b0>,4,0.53875,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06390>,3,0.5075,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07050>,1,0.4845,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f06030>,1,0.48025,,0
+through-first-token,CPU,copy/layout,path-labelled event,2,0.46675,,0
+through-first-token,CPU,other,<built-in function getattr>,573,0.4585,,0
+through-first-token,CPU,other,<built-in method __new__ of type object at 0xfffde60db148>,103,0.45075,,0
+through-first-token,CPU,other,<built-in method chunk of Tensor object at 0xfffd77f07470>,1,0.44675,,0
+through-first-token,CPU,other,aten::argmax,2,0.44475,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07770>,1,0.436,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f05bb0>,6,0.407,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06390>,3,0.383,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f06ed0>,1,0.38175,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07470>,1,0.37975,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f07470>,1,0.37875,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec7b00>,1024,0.37125,,0
+through-first-token,CPU,matmul,nn.Module: Linear_168,1,0.3595,,0
+through-first-token,CPU,other,nn.Module: Embedding_0,1,0.34775,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f054f0>,1,0.345,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f05bb0>,3,0.33925,,0
+through-first-token,CPU,other,<built-in method square of Tensor object at 0xfffd77f06030>,1,0.333,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f07530>,1,0.3325,,0
+through-first-token,CPU,other,<string>(2): __init__,67,0.32,,0
+through-first-token,CPU,other,aclnnLtScalar,4,0.3145,,0
+through-first-token,CPU,other,record_event,7,0.3125,,0
+through-first-token,CPU,other,aclnnSWhere,4,0.3105,,0
+through-first-token,CPU,other,<built-in method size of Tensor object at 0xfffd77f01d90>,96,0.297,,0
+through-first-token,CPU,other,<built-in method embedding of type object at 0xffff876abb50>,1,0.29675,,0
+through-first-token,CPU,other,<built-in method argmax of Tensor object at 0xfffd77f06d50>,1,0.2935,,0
+through-first-token,CPU,other,aten::embedding,1,0.28175,,0
+through-first-token,CPU,other,aclnnMuls,4,0.27225,,0
+through-first-token,CPU,other,<built-in method  of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde7774170>,16,0.26375,,0
+through-first-token,CPU,other,<built-in function id>,1024,0.26175,,0
+through-first-token,CPU,other,<built-in function _npu_getCurrentStream>,103,0.2545,,0
+through-first-token,CPU,other,<built-in method clone of Tensor object at 0xfffd77f06c90>,1,0.251,,0
+through-first-token,CPU,other,aten::clone,1,0.24225,,0
+through-first-token,CPU,other,<built-in function _has_torch_function_unary>,480,0.23425,,0
+through-first-token,CPU,other,aclnnCos,4,0.2205,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f070b0>,2,0.21875,,0
+through-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f07470>,1,0.2185,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f05bb0>,2,0.21725,,0
+through-first-token,CPU,other,aclnnSin,4,0.21675,,0
+through-first-token,CPU,other,<built-in method __new__ of type object at 0xffff8929e218>,196,0.21625,,0
+through-first-token,CPU,other,<built-in method float of Tensor object at 0xfffd77f01eb0>,4,0.21625,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f07470>,2,0.211,,0
+through-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f05df0>,1,0.20425,,0
+through-first-token,CPU,other,<built-in method _mtia_isBuilt of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde8d9d970>,109,0.197,,0
+through-first-token,CPU,sync,Event::synchronize,1,0.19275,,0
+through-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f07470>,1,0.1915,,0
+through-first-token,CPU,gather/scatter,path-labelled event,1,0.184,,0
+through-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f06030>,1,0.17925,,0
+through-first-token,CPU,sync,wait_event,4,0.17825,,0
+through-first-token,CPU,other,<built-in method stack of type object at 0xffff876abb50>,1,0.17725,,0
+through-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f070b0>,1,0.1765,,0
+through-first-token,CPU,other,<built-in method cos of Tensor object at 0xfffd77f05bb0>,1,0.17225,,0
+through-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f07410>,1,0.172,,0
+through-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f06030>,1,0.17075,,0
+through-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f05bb0>,1,0.16875,,0
+through-first-token,CPU,other,<built-in method sin of Tensor object at 0xfffd77f070b0>,1,0.167,,0
+through-first-token,CPU,other,destroy_event,5,0.16625,,0
+through-first-token,CPU,other,<built-in method numpy of Tensor object at 0xfffd77f05d90>,1,0.164,,0
+through-first-token,CPU,other,aten::stack,1,0.16025,,0
+through-first-token,CPU,other,Dequeue@record_event,7,0.153,,0
+through-first-token,CPU,other,<built-in function _get_privateuse1_backend_name>,222,0.15075,,0
+through-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f05670>,2,0.14375,,0
+through-first-token,CPU,other,<built-in function _npu_getDevice>,109,0.13875,,0
+through-first-token,CPU,other,capture.py(233): start,1,0.1385,,0
+through-first-token,CPU,other,aten::resolve_conj,4,0.13725,,0
+through-first-token,CPU,other,contextlib.py(502): enter_context,1,0.13675,,0
+through-first-token,CPU,other,aten::detach,3,0.133,,0
+through-first-token,CPU,other,aten::resolve_neg,4,0.133,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec5640>,192,0.1325,,0
+through-first-token,CPU,other,aten::record_stream,3,0.12125,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06210>,1,0.119,,0
+through-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f07410>,1,0.11125,,0
+through-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f01d90>,96,0.109,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f06090>,1,0.10425,,0
+through-first-token,CPU,other,<built-in method unsqueeze of Tensor object at 0xfffd77f069f0>,1,0.10375,,0
+through-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f06ed0>,1,0.09925,,0
+through-first-token,CPU,copy/layout,acl_memcpy_host_to_device,2,0.09275,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f05670>,2,0.0905,,0
+through-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c4d0>,1,0.09,,0
+through-first-token,CPU,other,Enqueue@record_event,7,0.08925,,0
+through-first-token,CPU,other,Dequeue@aclnnLtScalar,4,0.08875,,0
+through-first-token,CPU,other,<built-in function _npu_maybeExchangeDevice>,103,0.08175,,0
+through-first-token,CPU,other,<built-in method reshape of Tensor object at 0xfffd77f06690>,1,0.07575,,0
+through-first-token,CPU,other,Dequeue@aclnnSWhere,4,0.07275,,0
+through-first-token,CPU,copy/layout,<built-in method copy_ of Tensor object at 0xfffd77f06d50>,1,0.07025,,0
+through-first-token,CPU,other,Dequeue@aclnnEmbedding,1,0.06625,,0
+through-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1cd50>,1,0.06575,,0
+through-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c9d0>,1,0.0645,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee1d30>,44,0.06275,,0
+through-first-token,CPU,other,Dequeue@aclnnMuls,4,0.0625,,0
+through-first-token,CPU,other,aclnnEmbedding,1,0.062,,0
+through-first-token,CPU,other,<built-in function issubclass>,112,0.06125,,0
+through-first-token,CPU,other,Dequeue@aclnnCos,4,0.06025,,0
+through-first-token,CPU,other,<built-in method wait of Event object at 0xfffd77f1c4d0>,1,0.05875,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f05d90>,1,0.05875,,0
+through-first-token,CPU,other,<built-in function _npu_getDeviceWithoutSet>,103,0.0585,,0
+through-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f05eb0>,1,0.05825,,0
+through-first-token,CPU,other,Dequeue@aclnnSin,4,0.05725,,0
+through-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1c850>,1,0.055,,0
+through-first-token,CPU,other,dataclasses.py(1253): _is_dataclass_instance,20,0.05225,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0ff0>,4,0.05225,,0
+through-first-token,CPU,copy/layout,Dequeue@acl_memcpy_host_to_device,2,0.05,,0
+through-first-token,CPU,other,<built-in method wait of Event object at 0xfffd821623d0>,1,0.04975,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f07410>,1,0.0495,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef1f70>,36,0.0495,,0
+through-first-token,CPU,other,<built-in method record of Event object at 0xfffd77f1d050>,1,0.0495,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06ed0>,72,0.04925,,0
+through-first-token,CPU,sync,Dequeue@wait_event,4,0.049,,0
+through-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f01d30>,96,0.04825,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f07770>,72,0.04825,,0
+through-first-token,CPU,other,<built-in method wait of Event object at 0xfffd77f1cd50>,1,0.048,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f07530>,72,0.04725,,0
+through-first-token,CPU,other,<built-in method tolist of Tensor object at 0xfffd77f06d50>,1,0.04675,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f054f0>,72,0.046,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd81fb2230>,44,0.04575,,0
+through-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f05b50>,1,0.044,,0
+through-first-token,CPU,sync,Enqueue@wait_event,4,0.04325,,0
+through-first-token,CPU,other,<built-in method wait of Event object at 0xfffd77f1c9d0>,1,0.04325,,0
+through-first-token,CPU,other,<built-in method record_stream of Tensor object at 0xfffd77f05e50>,1,0.04325,,0
+through-first-token,CPU,other,<built-in function sorted>,4,0.04,,0
+through-first-token,CPU,other,aclnnStack,1,0.03975,,0
+through-first-token,CPU,other,typing.py(373): inner,17,0.03975,,0
+through-first-token,CPU,other,<built-in method view of Tensor object at 0xfffd77f056d0>,1,0.0395,,0
+through-first-token,CPU,other,aclnnArgMax,1,0.03725,,0
+through-first-token,CPU,other,<built-in function min>,66,0.03575,,0
+through-first-token,CPU,other,Enqueue@aclnnLtScalar,4,0.0355,,0
+through-first-token,CPU,other,Dequeue@aclnnStack,1,0.034,,0
+through-first-token,CPU,other,Dequeue@aclnnArgMax,1,0.033,,0
+through-first-token,CPU,other,Enqueue@aclnnSWhere,4,0.033,,0
+through-first-token,CPU,other,Enqueue@aclnnMuls,4,0.03175,,0
+through-first-token,CPU,other,Enqueue@destroy_event,5,0.031,,0
+through-first-token,CPU,other,Enqueue@aclnnSin,4,0.031,,0
+through-first-token,CPU,other,Enqueue@aclnnCos,4,0.03075,,0
+through-first-token,CPU,other,Dequeue@destroy_event,5,0.0295,,0
+through-first-token,CPU,other,<built-in method query of Event object at 0xfffd77f1c9d0>,2,0.0295,,0
+through-first-token,CPU,other,<built-in function openssl_sha256>,16,0.02925,,0
+through-first-token,CPU,copy/layout,acl_memcpy_device_to_host,1,0.02775,,0
+through-first-token,CPU,other,<built-in function get_autocast_dtype>,12,0.0265,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd976f40b0>,4,0.0255,,0
+through-first-token,CPU,sync,<built-in method synchronize of Event object at 0xfffd77f1d050>,1,0.0245,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06750>,8,0.0235,,0
+through-first-token,CPU,other,<built-in function set_autocast_enabled>,8,0.02325,,0
+through-first-token,CPU,other,<built-in function _npu_setStream>,6,0.02225,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f066f0>,12,0.022,,0
+through-first-token,CPU,other,<built-in method query of Event object at 0xfffd821623d0>,1,0.02175,,0
+through-first-token,CPU,other,<built-in method __exit__ of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde83e4fd0>,4,0.0195,,0
+through-first-token,CPU,other,<built-in method __new__ of type object at 0xfffde60d9960>,5,0.01925,,0
+through-first-token,CPU,other,<built-in function all>,5,0.018,,0
+through-first-token,CPU,other,<built-in function pack>,16,0.018,,0
+through-first-token,CPU,copy/layout,Enqueue@acl_memcpy_host_to_device,2,0.0175,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f069f0>,9,0.017,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef2230>,44,0.0165,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06210>,9,0.0155,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c24b0>,44,0.015,,0
+through-first-token,CPU,other,enum.py(193): __get__,4,0.01475,,0
+through-first-token,CPU,other,<built-in function set_autocast_dtype>,8,0.0145,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06570>,8,0.014,,0
+through-first-token,CPU,copy/layout,Dequeue@acl_memcpy_device_to_host,1,0.01375,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f067b0>,7,0.013,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77e89f70>,36,0.013,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06090>,8,0.0125,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f07110>,8,0.01225,,0
+through-first-token,CPU,other,<built-in function is_autocast_enabled>,4,0.012,,0
+through-first-token,CPU,other,weakref.py(427): __setitem__,4,0.0115,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f064b0>,8,0.0115,,0
+through-first-token,CPU,other,weakref.py(369): remove,4,0.0115,,0
+through-first-token,CPU,other,<built-in method add of set object at 0xfffd767ce180>,3,0.01125,,0
+through-first-token,CPU,other,Enqueue@aclnnEmbedding,1,0.011,,0
+through-first-token,CPU,copy/layout,Enqueue@acl_memcpy_device_to_host,1,0.0095,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06c90>,6,0.0095,,0
+through-first-token,CPU,other,Enqueue@aclnnStack,1,0.00925,,0
+through-first-token,CPU,other,Enqueue@aclnnArgMax,1,0.009,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd77f081c0>,16,0.009,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd77f0a480>,16,0.00875,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec5740>,32,0.00875,,0
+through-first-token,CPU,other,<built-in function clear_autocast_cache>,4,0.0085,,0
+through-first-token,CPU,other,contextlib.py(534): _push_cm_exit,1,0.00825,,0
+through-first-token,CPU,other,<built-in function _is_autocast_available>,4,0.00825,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f070b0>,5,0.00825,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd82009fb0>,28,0.008,,0
+through-first-token,CPU,other,<built-in method __enter__ of pybind11_builtins.pybind11_detail_function_record_v1_system_libstdcpp_gxx_abi_1xxx_use_cxx11_abi_1 object at 0xfffde83e4fb0>,4,0.00775,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f05e50>,4,0.00775,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd77eedb00>,16,0.0075,,0
+through-first-token,CPU,other,<built-in method query of Event object at 0xfffd82162550>,1,0.0075,,0
+through-first-token,CPU,other,<built-in function heappush>,16,0.00725,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd767abc00>,16,0.007,,0
+through-first-token,CPU,other,<built-in function _is_torch_function_mode_enabled>,8,0.0065,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05c70>,2,0.006,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f066f0>,12,0.006,,0
+through-first-token,CPU,other,enum.py(1232): __hash__,2,0.00575,,0
+through-first-token,CPU,other,<built-in function iter>,7,0.0055,,0
+through-first-token,CPU,other,<built-in function autocast_decrement_nesting>,4,0.0055,,0
+through-first-token,CPU,other,contextlib.py(539): _push_exit_callback,1,0.00525,,0
+through-first-token,CPU,other,<built-in function set_autocast_cache_enabled>,8,0.00525,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba570>,1,0.00525,,0
+through-first-token,CPU,other,<built-in function is_autocast_cache_enabled>,8,0.005,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f06390>,2,0.00475,,0
+through-first-token,CPU,other,<built-in function sum>,1,0.00475,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f069f0>,9,0.0045,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06210>,9,0.0045,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06090>,8,0.00425,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77eef200>,16,0.00425,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd9778ae00>,12,0.004,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06750>,8,0.004,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f064b0>,8,0.004,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f07110>,8,0.004,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06570>,8,0.00375,,0
+through-first-token,CPU,other,enum.py(1257): value,4,0.0035,,0
+through-first-token,CPU,other,<built-in function autocast_increment_nesting>,4,0.0035,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f067b0>,7,0.0035,,0
+through-first-token,CPU,other,<built-in method keys of dict object at 0xfffd9778ae00>,12,0.00325,,0
+through-first-token,CPU,other,<built-in function _npu_is_bf16_supported>,4,0.00325,,0
+through-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f05670>,2,0.003,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd977767c0>,4,0.003,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06c90>,6,0.003,,0
+through-first-token,CPU,copy/layout,<built-in method contiguous of Tensor object at 0xfffd77f05bb0>,2,0.003,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77e8b1c0>,8,0.00275,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05670>,4,0.00275,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c20b0>,8,0.00275,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77eeb130>,4,0.0025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77f0a1c0>,6,0.0025,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f070b0>,5,0.0025,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee2eb0>,8,0.0025,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd97a99f80>,7,0.00225,,0
+through-first-token,CPU,other,<built-in method intersection of set object at 0xfffd767cdfc0>,1,0.002,,0
+through-first-token,CPU,other,<built-in method add of set object at 0xfffd767cdfc0>,3,0.002,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd767c1d00>,8,0.002,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77f080b0>,8,0.002,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05df0>,1,0.002,,0
+through-first-token,CPU,other,<built-in method items of dict object at 0xfffd77e893c0>,4,0.002,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f05e50>,4,0.002,,0
+through-first-token,CPU,other,<built-in method intersection of set object at 0xfffd767ce0a0>,1,0.002,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05b50>,1,0.002,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd977687c0>,4,0.00175,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0f30>,4,0.00175,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef18f0>,4,0.00175,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767babd0>,3,0.00175,,0
+through-first-token,CPU,other,<built-in method clear of set object at 0xfffd77eaf840>,2,0.0015,,0
+through-first-token,CPU,other,<built-in method add of set object at 0xfffd767ce0a0>,3,0.0015,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ec69c0>,1,0.0015,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd77f08600>,1,0.0015,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd767c0440>,2,0.0015,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b1dd0>,3,0.0015,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec6640>,3,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c08b0>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c29f0>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd81fb3db0>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3af0>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd991e3c70>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e08b0>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0670>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e1b30>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767ab7b0>,4,0.0015,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767baaf0>,3,0.0015,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd77ee3100>,2,0.00125,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05f10>,1,0.00125,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06930>,1,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c11b0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c26f0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c30f0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3c70>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e04f0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0b30>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0c30>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0d70>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e0e30>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e11b0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e17f0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e19f0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e1d70>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767e1830>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd767c3cb0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef34f0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ef37b0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77f0a0b0>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77f09930>,4,0.00125,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba6b0>,1,0.00125,,0
+through-first-token,CPU,other,contextlib.py(462): _create_exit_wrapper,1,0.001,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77f08600>,2,0.001,,0
+through-first-token,CPU,other,<built-in function next>,3,0.001,,0
+through-first-token,CPU,other,<built-in method pop of set object at 0xfffd767ce180>,2,0.001,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd82008cc0>,2,0.001,,0
+through-first-token,CPU,other,<built-in method extend of list object at 0xfffd9773fdc0>,2,0.001,,0
+through-first-token,CPU,other,<built-in method lower of str object at 0xfffd77ee8370>,4,0.001,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06ab0>,1,0.001,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06c90>,1,0.001,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd97963ec0>,4,0.001,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f069f0>,1,0.001,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec56c0>,4,0.001,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f06390>,2,0.001,,0
+through-first-token,CPU,other,<built-in method dim of Tensor object at 0xfffd77f05bb0>,2,0.001,,0
+through-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8e2f0>,2,0.001,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd81fe3a80>,3,0.001,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec5800>,2,0.001,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba6f0>,1,0.001,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba8b0>,1,0.001,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767baa50>,2,0.001,,0
+through-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8d6c0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77f08fc0>,2,0.00075,,0
+through-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8e2f0>,2,0.00075,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd97963840>,3,0.00075,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f05df0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06390>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06030>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f070b0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05bb0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f064b0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06210>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f067b0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05e50>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07050>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06870>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06750>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06090>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f065d0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f05550>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06b70>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06690>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f072f0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in function _has_torch_function_variadic>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method keys of dict object at 0xfffd81fe3a80>,3,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba7f0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba830>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba870>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba8f0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba930>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba970>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767ba9b0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767baa30>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767baa90>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767baad0>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767bab10>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method digest of _hashlib.HASH object at 0xfffd767bab50>,1,0.00075,,0
+through-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8e110>,1,0.0005,,0
+through-first-token,CPU,other,<built-in function hash>,2,0.0005,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd76792390>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd77ec6680>,2,0.0005,,0
+through-first-token,CPU,other,<built-in method items of dict object at 0xfffd77ee2b40>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd767c0240>,2,0.0005,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77f084c0>,2,0.0005,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05cd0>,1,0.0005,,0
+through-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f05d90>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06c90>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06390>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06030>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f070b0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f05bb0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07470>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f07470>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f069f0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f064b0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06210>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f067b0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f07050>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06870>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06750>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f066f0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f066f0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f07110>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f07110>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06570>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06570>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06090>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method stride of Tensor object at 0xfffd77f06f30>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06f30>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f065d0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f05550>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06b70>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f06690>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f072f0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd767c09c0>,2,0.0005,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767ba7b0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bb0f0>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767b8570>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method popleft of collections.deque object at 0xfffd81f8dc60>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method __exit__ of torch._C.DisableTorchFunctionSubclass object at 0xfffd767bab30>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77e89780>,1,0.0005,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec6800>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ee2b40>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec7340>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77ec5680>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd767c0440>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd82008cc0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd9773fdc0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method items of dict object at 0xfffd77ec6680>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f05d90>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f06e10>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method numel of Tensor object at 0xfffd77f07410>,1,0.00025,,0
+through-first-token,CPU,copy/layout,<built-in method is_contiguous of Tensor object at 0xfffd77f07410>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method storage_offset of Tensor object at 0xfffd77f05e50>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd9786bc00>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd976cf400>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method get of dict object at 0xfffd77ec5700>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method values of dict object at 0xfffd77f08fc0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method keys of dict object at 0xfffd77f08fc0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8dc60>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77ed56c0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd976d7b00>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd767abcc0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method pop of set object at 0xfffd767ce0a0>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77e88100>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of collections.deque object at 0xfffd81f8d990>,1,0.00025,,0
+through-first-token,CPU,other,<built-in method append of list object at 0xfffd77e9ef40>,1,0.00025,,0
+through-first-token,NPU,other,aclnnIndexPutImpl_SliceAiCore_Slice,192,42.16025,,0
+through-first-token,NPU,copy/layout,aclnnIndexPutImpl_ViewCopyAiCore_ViewCopy,192,30.42875,,0
+through-first-token,NPU,matmul,aclnnMatmul_MatMulCommon_MatMulV2,673,25.321,,0
+through-first-token,NPU,attention,FusedInferAttentionScore,96,18.54125,,0
+through-first-token,NPU,other,aclnnMul_MulAiCore_Mul,1260,13.45,,0
+through-first-token,NPU,copy/layout,aclnnInplaceCopy_CastAiCore_Cast,788,6.07475,,0
+through-first-token,NPU,other,aclnnMean_ReduceMeanAiCore_ReduceMean,388,5.724,,0
+through-first-token,NPU,other,aclnnPowTensorScalar_PowsAiCore_Pows,388,5.0155,,0
+through-first-token,NPU,other,aclnnIndexPutImpl_IndexPutV2_IndexPutV2,192,4.9165,,0
+through-first-token,NPU,other,aclnnAdd_AddAiCore_Add,384,3.12975,,0
+through-first-token,NPU,other,aclnnNeg_NegAiCore_Neg,192,1.3895,,0
+through-first-token,NPU,other,aclnnSilu_SiluAiCore_Swish,96,1.0795,,0
+through-first-token,NPU,other,aclnnCat_ConcatD_ConcatD,196,0.925,,0
+through-first-token,NPU,other,aclnnCat_SliceAiCore_Slice,192,0.816,,0
+through-first-token,NPU,other,aclnnNeg_SliceAiCore_Slice,192,0.80375,,0
+through-first-token,NPU,other,aclnnAdds_AddAiCore_Add,484,0.7235,,0
+through-first-token,NPU,other,aclnnRsqrt_RsqrtAiCore_Rsqrt,388,0.505,,0
+through-first-token,NPU,other,aclnnSin_SinAiCore_Sin,4,0.0325,,0
+through-first-token,NPU,other,aclnnCos_CosAiCore_Cos,4,0.0295,,0
+through-first-token,NPU,gather/scatter,aclnnEmbedding_GatherV2AiCore_GatherV2,1,0.02125,,0
+through-first-token,NPU,other,aclnnSWhere_SelectV2AiCore_SelectV2,4,0.01125,,0
+through-first-token,NPU,other,aclnnLtScalar_LessAiCore_Less,4,0.011,,0
+through-first-token,NPU,other,aclnnArgMax_ArgMaxV2AiCore_ArgMaxV2,1,0.00825,,0
+through-first-token,NPU,copy/layout,MEMCPY_ASYNC,4,0.00775,,0
+through-first-token,NPU,other,aclnnLtScalar_CastAiCore_Cast,4,0.00625,,0
+through-first-token,NPU,other,aclnnMuls_MulAiCore_Mul,4,0.006,,0
+through-first-token,NPU,other,aclnnStack_PackAiCore_Pack,1,0.00575,,0
+through-first-token,NPU,other,aclnnArgMax_CastAiCore_Cast,1,0.0015,,0

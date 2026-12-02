@@ -2,6 +2,7 @@
 
 | Evidence | Before and after | Scope, device and collection |
 | --- | --- | --- |
+| Final-PR W3 profiling | A upstream `4821d47` OFF, D final PR `145e71f` primed HIT with paged FIA. Collector `10a737d`. | 910B3 card 2, whole-request Ops-only. Card 3, Full from the last 256 input tokens through token 2 and sync. One target per arm and mode. Warmup and primer preceded capture. [Four request records and settings](w3-b3/results/manifest.json) |
 | Earlier W1 cache control | OFF / MISS / HIT, all on legacy SDPA. Capture `8fed208`, offline export `6e253f6` | 910B3, one warmed target per arm. CPU + NPU, torch_npu Level1, shapes on, memory and stacks off, data simplification off. |
 | W1 single-request FIA comparison | A_HIT restored the `deb103d` guard at the bench boundary. B_HIT used the route added in `4590d41`. Both measured at `16676c4`. | Card 0 on each server. One shape-enabled Level1 trace per HIT arm. Full warm-donor, warm target and primer before capture. Capture began at target submission and ended at the first visible token. The request retained its 128-token output reservation and was then aborted. |
 | Clean single-request FIA timings | Same HIT comparison and checkout | Four HIT pairs per workload and chip. Full 128-token generation. These runs supply the W1/W3 TTFT percentages. W1 had a change in process speed in round 1 across the OFF controls. The HIT arms were consecutive within each round. |
@@ -23,9 +24,9 @@ The capture checked target and donor digests and the first visible ID against cl
 
 | Community evidence | What this archive supports |
 | --- | --- |
-| Ops-only, CPU + device with shapes, memory and stacks off | No verified matched whole-request exports. The recovered W1 operator reports used shapes on. |
-| Full, CPU + device with shapes, memory and stacks on | No verified matched exports or allocation/stack histories. The separate operator copy probe enabled memory and shapes for a bounded FIA call. |
-| Same-scale before/after timeline with equivalent CPU, runtime and NPU tracks through prefill and decode | Whole-request application token timelines are available on both chips. The first-token FIA window and the older OFF/MISS launch zoom have narrower scopes. Raw whole-request event tracks and a phase-aligned hardware screenshot are missing. |
+| Ops-only, CPU + device with shapes, memory and stacks off | 910B3 W3 has a matched pair from submission through synchronized drain. [Whole-request timeline](w3-b3/results/ops-only-request-overview.svg) |
+| Full, CPU + device with shapes, memory and stacks on | 910B3 W3 has a matched local pair spanning the last prefill chunk and first decode iteration. Both summaries record observed shapes, memory and stacks, including the memory export digests. [A](w3-b3/results/full-short-A/summary.json) · [D](w3-b3/results/full-short-D/summary.json) |
+| Same-scale before/after timeline with equivalent CPU, runtime and NPU tracks through prefill and decode | W3 on 910B3 provides aligned Ops-only track projections and local Full views. Phase 2 application token timelines remain available on both chips. [Report and figures](w3-b3/results/report.md) |
 | Clean speed comparison and source attribution | Four isolated W1 HIT pairs per chip. For final Phase 2 W1/W3 the original design provided two rounds per chip, below the performance guide's usual three repetitions. All rounds are retained. |
 | Execution version | Phase 2 measured the candidate at `7bf4733`. Its runtime tree matches PR head `145e71f`. The isolated HIT profiler used `16676c4`. Its Ascend attention kernel file has the same Git blob at the final head, `03174de66cd394c90b16add042d02f1fe78b4d54`. |
 

@@ -1,0 +1,336 @@
+{
+  "arm": "A",
+  "mode": "ops-only",
+  "window": "request",
+  "identity": {
+    "chip": "Ascend910B3",
+    "torch": "2.9.0+cpu",
+    "torch_npu": "2.9.0.post2",
+    "cann": "9.0.0",
+    "hf32": false,
+    "card": "2",
+    "local": 0,
+    "affinity": [
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71
+    ],
+    "python": "3.11.15",
+    "runtime": "4821d47cec92aa1d7d2ec4be5f589d19b2794ae3",
+    "harness": "adbb3c3702eb2cfcd9038ce844864579a9c8bd56"
+  },
+  "profiler": {
+    "activities": [
+      "CPU",
+      "NPU"
+    ],
+    "record_shapes": false,
+    "profile_memory": false,
+    "with_stack": false,
+    "with_flops": false,
+    "level": "Level1",
+    "data_simplification": false
+  },
+  "plan": {
+    "weights": {
+      "config.json": "ce9cc13da41591b8b4deca053d7dfee06424c0228628ee862ea86d725bc163f3",
+      "model.safetensors": "58872a72616c736595b8b7662079c5b12c5a162ec16eae94f21c348dfa9885af"
+    },
+    "tools_sha": "10a737d1134264028bafbe4bec3eb3df66b18db3",
+    "layout": "parallel",
+    "capture_windows": {
+      "ops-only": "request",
+      "full": "short"
+    },
+    "placements": {
+      "ops-only": {
+        "card": "2",
+        "cpu_list": "48-71",
+        "affinity": [
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71
+        ]
+      },
+      "full": {
+        "card": "3",
+        "cpu_list": "72-95",
+        "affinity": [
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95
+        ]
+      }
+    },
+    "seed": 797543261
+  },
+  "inputs": {
+    "target_sha": "13f4feb5bc4e379321c2985305599542418f5acdced1514b3ad2852467ba0283",
+    "donor_sha": "cd2e42f001712eb01ef9813fdb32d0b10ffaaf1d8a14b7bf7a57b71cd246193c",
+    "primer_sha": null
+  },
+  "execution": {
+    "async_scheduling": false,
+    "multi_stream": false,
+    "static_buffers": false,
+    "pad_to_power_of_two": false,
+    "cuda_graphs": false,
+    "cuda_graph_max_batch_size": 128,
+    "cuda_graph_max_graphs": 16,
+    "cuda_graph_memory_reserve_bytes": 1073741824,
+    "use_uva": false,
+    "packed_prefill": true,
+    "packed_graph_buckets": false,
+    "cuda_graph_warmup": false
+  },
+  "scheduler": {
+    "max_num_seqs": 1,
+    "max_num_batched_tokens": 256,
+    "mode": "refill",
+    "min_coda_batch_size": 1,
+    "admission_scan_limit": 64,
+    "max_admission_bypasses": 8,
+    "prefill_chunk_size": 256,
+    "max_prefill_batches_before_decode": 1,
+    "policy": "fcfs",
+    "enable_preemption": false,
+    "wavefront_chunked_prefill": false,
+    "adaptive_wavefront_prefill": false
+  },
+  "sampling": {
+    "max_tokens": 128,
+    "temperature": 0,
+    "top_p": 1.0,
+    "top_k": -1,
+    "seed": 0,
+    "min_loops": 4,
+    "max_loops": 4,
+    "exit_threshold": 1.0,
+    "ignore_eos": true,
+    "priority": 0,
+    "target_loops": null
+  },
+  "matches_phase2": true,
+  "spans": [
+    [
+      0,
+      256
+    ],
+    [
+      256,
+      256
+    ],
+    [
+      512,
+      256
+    ],
+    [
+      768,
+      256
+    ],
+    [
+      1024,
+      256
+    ],
+    [
+      1280,
+      256
+    ],
+    [
+      1536,
+      256
+    ],
+    [
+      1792,
+      256
+    ],
+    [
+      2048,
+      256
+    ],
+    [
+      2304,
+      256
+    ],
+    [
+      2560,
+      256
+    ],
+    [
+      2816,
+      256
+    ],
+    [
+      3072,
+      256
+    ],
+    [
+      3328,
+      256
+    ],
+    [
+      3584,
+      256
+    ],
+    [
+      3840,
+      256
+    ]
+  ],
+  "profiled_spans": [
+    [
+      0,
+      256
+    ],
+    [
+      256,
+      256
+    ],
+    [
+      512,
+      256
+    ],
+    [
+      768,
+      256
+    ],
+    [
+      1024,
+      256
+    ],
+    [
+      1280,
+      256
+    ],
+    [
+      1536,
+      256
+    ],
+    [
+      1792,
+      256
+    ],
+    [
+      2048,
+      256
+    ],
+    [
+      2304,
+      256
+    ],
+    [
+      2560,
+      256
+    ],
+    [
+      2816,
+      256
+    ],
+    [
+      3072,
+      256
+    ],
+    [
+      3328,
+      256
+    ],
+    [
+      3584,
+      256
+    ],
+    [
+      3840,
+      256
+    ]
+  ],
+  "tokens_at_window_end": 128,
+  "rows": 4096,
+  "hits": 0,
+  "sdpa": 13728,
+  "fia": 0,
+  "drain": {
+    "pool_blocks": 2112,
+    "cache_entries": 0,
+    "cache_only_blocks": 0,
+    "free_blocks": 2112,
+    "issues": [],
+    "live_requests": 0,
+    "live_blocks": 0,
+    "pending_publications": 0,
+    "unfinished": false
+  },
+  "peak_allocated_bytes": 9664795648,
+  "pool_blocks": 2112,
+  "pool_bytes": 6643777536,
+  "verdict": "MATCH",
+  "output_check": {
+    "tokens": 128,
+    "exit_depths": 128,
+    "all_depth_four": true,
+    "finish": "length",
+    "ids_and_depths_sha256": "0a9907de9555db76bee4865d4900b7388139823f76bedc25b94d26c5d1c9bb4b"
+  }
+}

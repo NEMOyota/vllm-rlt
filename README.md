@@ -6,6 +6,7 @@ This archive accompanies the Ouro-1.4B prefix cache PR. It contains the Phase 2 
 | --- | --- |
 | 6. Test plan | [Hardware, weights and W1–W5 configurations](manifests/environment.md) · [Pinned code and runtime tree identities](manifests/revisions.md) |
 | 7. Test results | [Seven category verdicts](functional/categories.csv) · [Performance tables](performance/performance-appendix.md) · [Numerical results](numerical/numerical-summary.md) · [Regression and final NPU runs](regression/regression-summary.md) |
+| 7.3.4. Profiling | [910B3 W3 before/after timelines and operator tables](performance/profiling/w3-b3/results/report.md) · [Capture manifest](performance/profiling/w3-b3/results/manifest.json) |
 | 8. Independent optimizations | [Per-study revisions, workloads, outcomes and missing records](optimizations/incremental-optimization-results.md) |
 | 9. Known numerical limits | [Control experiments, replays and unresolved cases](diagnostics/investigation-summary.md) |
 | Audit a number | [Field and file index](manifests/evidence-index.md) · [Individual worker records](manifests/worker-index.csv) · [Checksums](manifests/SHA256SUMS) |
