@@ -1,5 +1,7 @@
 # Independent optimization experiments
 
+[Section 8 PR draft](section-8.md)
+
 Each study changes one policy or execution path in its own fixture. The table below links the dated measurements used for Section 8. Tables for the final integrated runtime are in the [Phase 2 performance appendix](../performance/performance-appendix.md).
 
 | Study | What the comparison measures | Source |
