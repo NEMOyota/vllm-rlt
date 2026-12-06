@@ -4,6 +4,26 @@ from tests.plugin._scheduler_helpers import complete, request
 from vllm_rlt.core.loop_types import LoopOp
 
 
+@pytest.mark.parametrize("async_scheduling", [False, True])
+def test_pause_drain_counts_only_schedulable_requests(scheduler_factory, async_scheduling):
+    from vllm.v1.core.sched.interface import PauseState
+
+    scheduler = scheduler_factory(async_scheduling=async_scheduling)
+    scheduler.add_request(request("running"))
+    complete(scheduler, scheduler.schedule())
+    scheduler.add_request(request("waiting"))
+
+    for pause, count in (
+        (PauseState.PAUSED_ALL, 0),
+        (PauseState.PAUSED_NEW, 1),
+        (PauseState.UNPAUSED, 2),
+    ):
+        scheduler.set_pause_state(pause)
+        assert scheduler.get_request_counts() == (1, 1)
+        assert scheduler.get_num_unfinished_requests() == count
+        assert scheduler.has_requests() == bool(count)
+
+
 def test_request_depth_applies_after_prompt_and_kv_slots_survive_core_steps(scheduler_factory):
     scheduler = scheduler_factory()
     requested = request("a", loops=1)

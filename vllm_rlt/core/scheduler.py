@@ -1281,6 +1281,13 @@ class LoopScheduler(SchedulerInterface):
         return request_id in self._request_states
 
     def get_num_unfinished_requests(self) -> int:
+        if self._pause_state == PauseState.PAUSED_ALL:
+            return 0
+        if self._pause_state == PauseState.PAUSED_NEW:
+            return sum(
+                state.request.status == RequestStatus.RUNNING
+                for state in self._request_states.values()
+            )
         return sum(not state.request.is_finished() for state in self._request_states.values())
 
     def has_finished_requests(self) -> bool:
@@ -1317,7 +1324,8 @@ class LoopScheduler(SchedulerInterface):
         running = sum(
             state.request.status == RequestStatus.RUNNING for state in self._request_states.values()
         )
-        return running, self.get_num_unfinished_requests() - running
+        unfinished = sum(not state.request.is_finished() for state in self._request_states.values())
+        return running, unfinished - running
 
     def get_kv_cache_usage(self) -> float:
         return self._kv_cache_manager.usage
