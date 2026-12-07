@@ -1,0 +1,130 @@
+{
+  "mode": "DRY_RUN",
+  "head": "74cbb7363e616e41691ca4f61d158af3e96f6a28",
+  "base": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+  "service_starts": 1,
+  "performance_starts": 1,
+  "formal_or_smoke_windows": 45,
+  "production_check_windows": 0,
+  "measured_output_tokens": 46053,
+  "warmup_windows": 15,
+  "warmup_output_tokens": 15351,
+  "untimed_path_windows": 3,
+  "historical_performance_proxy": {
+    "seconds": 386.44,
+    "node_hours": 0.107,
+    "usd": 0.94,
+    "components_s": {
+      "startup": 221.0,
+      "formal": 112.42,
+      "warmup": 39.58,
+      "diagnostic": 13.44,
+      "production_check": 0.0
+    }
+  },
+  "remaining": {
+    "seconds": 386.44,
+    "node_hours": 0.107,
+    "usd": 0.94,
+    "components_s": {
+      "startup": 221.0,
+      "formal": 112.42,
+      "warmup": 39.58,
+      "diagnostic": 13.44,
+      "production_check": 0.0
+    }
+  },
+  "remaining_suite_subtotal": {
+    "seconds": 386.44,
+    "node_hours": 0.107,
+    "usd": 0.94,
+    "components_s": {
+      "startup": 221.0,
+      "formal": 112.42,
+      "warmup": 39.58,
+      "diagnostic": 13.44,
+      "production_check": 0.0,
+      "preflight": 0
+    }
+  },
+  "unpriced_gate_execution": [
+    "preflight"
+  ],
+  "observed_startup_s": {},
+  "first_round_tok_s": {},
+  "scope": "Performance only. Diagnostics use uninstrumented history as a proxy; unmeasured families use 3080. Excludes setup, other gates, and downtime.",
+  "jobs": [
+    {
+      "gate": "preflight",
+      "arm": "C",
+      "budget": "memory"
+    },
+    {
+      "gate": "performance",
+      "arm": "C",
+      "budget": "same-kv",
+      "modes": [
+        "A",
+        "B",
+        "C"
+      ],
+      "rounds": [
+        0,
+        1,
+        2
+      ],
+      "waves": [
+        "mixed8",
+        "dynamic16",
+        "dynamic32",
+        "dynamic64",
+        "dynamic128"
+      ],
+      "diagnostic": "mixed8",
+      "role": "same-kv",
+      "argv": [
+        "/opt/rlt-runtime/scripts/vllm-rlt",
+        "serve",
+        "/opt/rlt-runtime/models/inkling-mini-varloop",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18888",
+        "--served-model-name",
+        "inkling",
+        "--language-model-only",
+        "--distributed-executor-backend",
+        "mp",
+        "--tensor-parallel-size",
+        "2",
+        "--max-model-len",
+        "4608",
+        "--max-num-seqs",
+        "128",
+        "--max-num-batched-tokens",
+        "512",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-dtype",
+        "auto",
+        "--seed",
+        "0",
+        "--gpu-memory-utilization",
+        "0.90",
+        "--no-enable-prefix-caching",
+        "--enable-chunked-prefill",
+        "--generation-config",
+        "vllm",
+        "--async-scheduling",
+        "--hf-overrides",
+        "{\"text_config\": {\"loop_num_passes\": 3, \"loop_share_cache\": false}}",
+        "--compilation-config",
+        "{\"mode\": 0, \"cudagraph_mode\": \"FULL_AND_PIECEWISE\", \"use_breakable_cudagraph\": true, \"prefill_cudagraph_capture_token_sizes\": [16, 64, 128], \"decode_cudagraph_capture_request_sizes\": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128]}",
+        "--additional-config",
+        "{\"rlt_tp_decode_padding\":true}",
+        "--worker-extension-cls",
+        "witness.Metadata"
+      ]
+    }
+  ]
+}

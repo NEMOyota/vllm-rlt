@@ -1,0 +1,486 @@
+........................................................................ [  9%]
+.......................FFFF.....................s.............FF........ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+..................................ss...s.s.s..s......................... [ 56%]
+....................ssssssssssssssssssssssssssssssssssssssssssssssssssss [ 65%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 74%]
+sssssssssssssssssssssssssssssssssssssss................................. [ 84%]
+.sss.s................................s....sssssss...................... [ 93%]
+.........s..............sssssssssssssssss........                        [100%]
+=================================== FAILURES ===================================
+_ test_dory_cli_rejects_self_speculation[single-candidate---no-async-scheduling] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ef7d9bec0>
+scheduler_config_factory = <function scheduler_config_factory.<locals>.make at 0x7f2ef783e160>
+async_flag = '--no-async-scheduling', flags = ['--rlt-self-speculation']
+
+    @pytest.mark.parametrize("async_flag", ["--no-async-scheduling", "--async-scheduling"])
+    @pytest.mark.parametrize(
+        "flags",
+        [
+            ["--rlt-self-speculation"],
+            ["--rlt-self-speculation", "--rlt-speculative-tokens", "4"],
+        ],
+        ids=["single-candidate", "block-speculation"],
+    )
+    def test_dory_cli_rejects_self_speculation(
+        monkeypatch, scheduler_config_factory, async_flag, flags
+    ):
+        import sys
+        from importlib import import_module
+    
+        from vllm.entrypoints.cli.serve import ServeSubcommand
+    
+        from vllm_rlt.entrypoints.cli import main
+    
+        def check_scheduler_rejects(args):
+            module_name, cls_name = args.scheduler_cls.rsplit(".", 1)
+            scheduler_cls = getattr(import_module(module_name), cls_name)
+            config, kv_cache_config = scheduler_config_factory(
+                async_scheduling=args.async_scheduling,
+                text_config=_dory_text_config(),
+                num_kv_blocks=16,
+                additional_config=args.additional_config,
+            )
+            with pytest.raises(
+                ValueError, match=r"^This model does not support RLT self-speculation\.$"
+            ):
+                scheduler_cls(config, kv_cache_config, None, 4, 4)
+    
+        monkeypatch.setattr(sys, "argv", ["vllm-rlt", "serve", "dory-model", async_flag, *flags])
+        monkeypatch.setattr(ServeSubcommand, "cmd", staticmethod(check_scheduler_rejects))
+>       main()
+
+tests/plugin/test_dory.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm_rlt/entrypoints/cli.py:23: in main
+    serve_parser = command.subparser_init(subparsers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/cli/serve.py:173: in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/common/cli_args.py:503: in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:3324: in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:1676: in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:455: in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:351: in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DeviceConfig(device='auto', device_type='')
+
+    def __post_init__(self):
+        if self.device == "auto":
+            # Automated device type detection
+            from vllm.platforms import current_platform
+    
+            self.device_type = current_platform.device_type
+            if not self.device_type:
+>               raise RuntimeError(
+                    "Failed to infer device type, please set "
+                    "the environment variable `VLLM_LOGGING_LEVEL=DEBUG` "
+                    "to turn on verbose logging to help debug the issue."
+                )
+E               RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+
+../vllm-0.35.0rc0/vllm/config/device.py:46: RuntimeError
+_ test_dory_cli_rejects_self_speculation[single-candidate---async-scheduling] __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ef793fe30>
+scheduler_config_factory = <function scheduler_config_factory.<locals>.make at 0x7f2ef783e200>
+async_flag = '--async-scheduling', flags = ['--rlt-self-speculation']
+
+    @pytest.mark.parametrize("async_flag", ["--no-async-scheduling", "--async-scheduling"])
+    @pytest.mark.parametrize(
+        "flags",
+        [
+            ["--rlt-self-speculation"],
+            ["--rlt-self-speculation", "--rlt-speculative-tokens", "4"],
+        ],
+        ids=["single-candidate", "block-speculation"],
+    )
+    def test_dory_cli_rejects_self_speculation(
+        monkeypatch, scheduler_config_factory, async_flag, flags
+    ):
+        import sys
+        from importlib import import_module
+    
+        from vllm.entrypoints.cli.serve import ServeSubcommand
+    
+        from vllm_rlt.entrypoints.cli import main
+    
+        def check_scheduler_rejects(args):
+            module_name, cls_name = args.scheduler_cls.rsplit(".", 1)
+            scheduler_cls = getattr(import_module(module_name), cls_name)
+            config, kv_cache_config = scheduler_config_factory(
+                async_scheduling=args.async_scheduling,
+                text_config=_dory_text_config(),
+                num_kv_blocks=16,
+                additional_config=args.additional_config,
+            )
+            with pytest.raises(
+                ValueError, match=r"^This model does not support RLT self-speculation\.$"
+            ):
+                scheduler_cls(config, kv_cache_config, None, 4, 4)
+    
+        monkeypatch.setattr(sys, "argv", ["vllm-rlt", "serve", "dory-model", async_flag, *flags])
+        monkeypatch.setattr(ServeSubcommand, "cmd", staticmethod(check_scheduler_rejects))
+>       main()
+
+tests/plugin/test_dory.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm_rlt/entrypoints/cli.py:23: in main
+    serve_parser = command.subparser_init(subparsers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/cli/serve.py:173: in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/common/cli_args.py:503: in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:3324: in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:1676: in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:455: in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:351: in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DeviceConfig(device='auto', device_type='')
+
+    def __post_init__(self):
+        if self.device == "auto":
+            # Automated device type detection
+            from vllm.platforms import current_platform
+    
+            self.device_type = current_platform.device_type
+            if not self.device_type:
+>               raise RuntimeError(
+                    "Failed to infer device type, please set "
+                    "the environment variable `VLLM_LOGGING_LEVEL=DEBUG` "
+                    "to turn on verbose logging to help debug the issue."
+                )
+E               RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+
+../vllm-0.35.0rc0/vllm/config/device.py:46: RuntimeError
+_ test_dory_cli_rejects_self_speculation[block-speculation---no-async-scheduling] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ef6bc0140>
+scheduler_config_factory = <function scheduler_config_factory.<locals>.make at 0x7f2ef6cda840>
+async_flag = '--no-async-scheduling'
+flags = ['--rlt-self-speculation', '--rlt-speculative-tokens', '4']
+
+    @pytest.mark.parametrize("async_flag", ["--no-async-scheduling", "--async-scheduling"])
+    @pytest.mark.parametrize(
+        "flags",
+        [
+            ["--rlt-self-speculation"],
+            ["--rlt-self-speculation", "--rlt-speculative-tokens", "4"],
+        ],
+        ids=["single-candidate", "block-speculation"],
+    )
+    def test_dory_cli_rejects_self_speculation(
+        monkeypatch, scheduler_config_factory, async_flag, flags
+    ):
+        import sys
+        from importlib import import_module
+    
+        from vllm.entrypoints.cli.serve import ServeSubcommand
+    
+        from vllm_rlt.entrypoints.cli import main
+    
+        def check_scheduler_rejects(args):
+            module_name, cls_name = args.scheduler_cls.rsplit(".", 1)
+            scheduler_cls = getattr(import_module(module_name), cls_name)
+            config, kv_cache_config = scheduler_config_factory(
+                async_scheduling=args.async_scheduling,
+                text_config=_dory_text_config(),
+                num_kv_blocks=16,
+                additional_config=args.additional_config,
+            )
+            with pytest.raises(
+                ValueError, match=r"^This model does not support RLT self-speculation\.$"
+            ):
+                scheduler_cls(config, kv_cache_config, None, 4, 4)
+    
+        monkeypatch.setattr(sys, "argv", ["vllm-rlt", "serve", "dory-model", async_flag, *flags])
+        monkeypatch.setattr(ServeSubcommand, "cmd", staticmethod(check_scheduler_rejects))
+>       main()
+
+tests/plugin/test_dory.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm_rlt/entrypoints/cli.py:23: in main
+    serve_parser = command.subparser_init(subparsers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/cli/serve.py:173: in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/common/cli_args.py:503: in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:3324: in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:1676: in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:455: in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:351: in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DeviceConfig(device='auto', device_type='')
+
+    def __post_init__(self):
+        if self.device == "auto":
+            # Automated device type detection
+            from vllm.platforms import current_platform
+    
+            self.device_type = current_platform.device_type
+            if not self.device_type:
+>               raise RuntimeError(
+                    "Failed to infer device type, please set "
+                    "the environment variable `VLLM_LOGGING_LEVEL=DEBUG` "
+                    "to turn on verbose logging to help debug the issue."
+                )
+E               RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+
+../vllm-0.35.0rc0/vllm/config/device.py:46: RuntimeError
+_ test_dory_cli_rejects_self_speculation[block-speculation---async-scheduling] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ef6bc0770>
+scheduler_config_factory = <function scheduler_config_factory.<locals>.make at 0x7f2ef7a82520>
+async_flag = '--async-scheduling'
+flags = ['--rlt-self-speculation', '--rlt-speculative-tokens', '4']
+
+    @pytest.mark.parametrize("async_flag", ["--no-async-scheduling", "--async-scheduling"])
+    @pytest.mark.parametrize(
+        "flags",
+        [
+            ["--rlt-self-speculation"],
+            ["--rlt-self-speculation", "--rlt-speculative-tokens", "4"],
+        ],
+        ids=["single-candidate", "block-speculation"],
+    )
+    def test_dory_cli_rejects_self_speculation(
+        monkeypatch, scheduler_config_factory, async_flag, flags
+    ):
+        import sys
+        from importlib import import_module
+    
+        from vllm.entrypoints.cli.serve import ServeSubcommand
+    
+        from vllm_rlt.entrypoints.cli import main
+    
+        def check_scheduler_rejects(args):
+            module_name, cls_name = args.scheduler_cls.rsplit(".", 1)
+            scheduler_cls = getattr(import_module(module_name), cls_name)
+            config, kv_cache_config = scheduler_config_factory(
+                async_scheduling=args.async_scheduling,
+                text_config=_dory_text_config(),
+                num_kv_blocks=16,
+                additional_config=args.additional_config,
+            )
+            with pytest.raises(
+                ValueError, match=r"^This model does not support RLT self-speculation\.$"
+            ):
+                scheduler_cls(config, kv_cache_config, None, 4, 4)
+    
+        monkeypatch.setattr(sys, "argv", ["vllm-rlt", "serve", "dory-model", async_flag, *flags])
+        monkeypatch.setattr(ServeSubcommand, "cmd", staticmethod(check_scheduler_rejects))
+>       main()
+
+tests/plugin/test_dory.py:525: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm_rlt/entrypoints/cli.py:23: in main
+    serve_parser = command.subparser_init(subparsers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/cli/serve.py:173: in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/common/cli_args.py:503: in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:3324: in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:1676: in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:455: in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:351: in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DeviceConfig(device='auto', device_type='')
+
+    def __post_init__(self):
+        if self.device == "auto":
+            # Automated device type detection
+            from vllm.platforms import current_platform
+    
+            self.device_type = current_platform.device_type
+            if not self.device_type:
+>               raise RuntimeError(
+                    "Failed to infer device type, please set "
+                    "the environment variable `VLLM_LOGGING_LEVEL=DEBUG` "
+                    "to turn on verbose logging to help debug the issue."
+                )
+E               RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+
+../vllm-0.35.0rc0/vllm/config/device.py:46: RuntimeError
+_______________ test_serve_accepts_vllm_scheduling_policy[fcfs] ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ef5659970>
+policy = 'fcfs'
+
+    @pytest.mark.parametrize("policy", ["fcfs", "priority"])
+    def test_serve_accepts_vllm_scheduling_policy(monkeypatch, policy):
+        pytest.importorskip("vllm")
+        from vllm.engine.arg_utils import AsyncEngineArgs
+        from vllm.entrypoints.cli.serve import ServeSubcommand
+    
+        def check_policy(args):
+            assert AsyncEngineArgs.from_cli_args(args).scheduling_policy == policy
+            assert args.additional_config == {}
+            assert args.scheduler_cls == "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
+    
+        monkeypatch.setattr(sys, "argv", ["vllm-rlt", "serve", "model", "--scheduling-policy", policy])
+        monkeypatch.setattr(ServeSubcommand, "cmd", staticmethod(check_policy))
+>       main()
+
+tests/plugin/test_runtime_args.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm_rlt/entrypoints/cli.py:23: in main
+    serve_parser = command.subparser_init(subparsers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/cli/serve.py:173: in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/common/cli_args.py:503: in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:3324: in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:1676: in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:455: in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:351: in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DeviceConfig(device='auto', device_type='')
+
+    def __post_init__(self):
+        if self.device == "auto":
+            # Automated device type detection
+            from vllm.platforms import current_platform
+    
+            self.device_type = current_platform.device_type
+            if not self.device_type:
+>               raise RuntimeError(
+                    "Failed to infer device type, please set "
+                    "the environment variable `VLLM_LOGGING_LEVEL=DEBUG` "
+                    "to turn on verbose logging to help debug the issue."
+                )
+E               RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+
+../vllm-0.35.0rc0/vllm/config/device.py:46: RuntimeError
+_____________ test_serve_accepts_vllm_scheduling_policy[priority] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ef56da570>
+policy = 'priority'
+
+    @pytest.mark.parametrize("policy", ["fcfs", "priority"])
+    def test_serve_accepts_vllm_scheduling_policy(monkeypatch, policy):
+        pytest.importorskip("vllm")
+        from vllm.engine.arg_utils import AsyncEngineArgs
+        from vllm.entrypoints.cli.serve import ServeSubcommand
+    
+        def check_policy(args):
+            assert AsyncEngineArgs.from_cli_args(args).scheduling_policy == policy
+            assert args.additional_config == {}
+            assert args.scheduler_cls == "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
+    
+        monkeypatch.setattr(sys, "argv", ["vllm-rlt", "serve", "model", "--scheduling-policy", policy])
+        monkeypatch.setattr(ServeSubcommand, "cmd", staticmethod(check_policy))
+>       main()
+
+tests/plugin/test_runtime_args.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+vllm_rlt/entrypoints/cli.py:23: in main
+    serve_parser = command.subparser_init(subparsers)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/cli/serve.py:173: in subparser_init
+    serve_parser = make_arg_parser(serve_parser)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/entrypoints/common/cli_args.py:503: in make_arg_parser
+    parser = AsyncEngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:3324: in add_cli_args
+    parser = EngineArgs.add_cli_args(parser)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:1676: in add_cli_args
+    logging_config_kwargs = get_kwargs(VllmConfig)["logging_config"]
+                            ^^^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:455: in get_kwargs
+    return copy.deepcopy(_compute_kwargs(cls))
+                         ^^^^^^^^^^^^^^^^^^^^
+../vllm-0.35.0rc0/vllm/engine/arg_utils.py:351: in _compute_kwargs
+    default = default.default_factory()  # type: ignore[call-arg]
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = DeviceConfig(device='auto', device_type='')
+
+    def __post_init__(self):
+        if self.device == "auto":
+            # Automated device type detection
+            from vllm.platforms import current_platform
+    
+            self.device_type = current_platform.device_type
+            if not self.device_type:
+>               raise RuntimeError(
+                    "Failed to infer device type, please set "
+                    "the environment variable `VLLM_LOGGING_LEVEL=DEBUG` "
+                    "to turn on verbose logging to help debug the issue."
+                )
+E               RuntimeError: Failed to infer device type, please set the environment variable `VLLM_LOGGING_LEVEL=DEBUG` to turn on verbose logging to help debug the issue.
+
+../vllm-0.35.0rc0/vllm/config/device.py:46: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/plugin/test_dory.py::test_dory_cli_rejects_self_speculation[single-candidate---no-async-scheduling]
+FAILED tests/plugin/test_dory.py::test_dory_cli_rejects_self_speculation[single-candidate---async-scheduling]
+FAILED tests/plugin/test_dory.py::test_dory_cli_rejects_self_speculation[block-speculation---no-async-scheduling]
+FAILED tests/plugin/test_dory.py::test_dory_cli_rejects_self_speculation[block-speculation---async-scheduling]
+FAILED tests/plugin/test_runtime_args.py::test_serve_accepts_vllm_scheduling_policy[fcfs]
+FAILED tests/plugin/test_runtime_args.py::test_serve_accepts_vllm_scheduling_policy[priority]
+6 failed, 563 passed, 200 skipped in 20.36s

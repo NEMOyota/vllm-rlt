@@ -1,0 +1,179 @@
+{
+  "mode": "DRY_RUN",
+  "head": "74cbb7363e616e41691ca4f61d158af3e96f6a28",
+  "base": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+  "service_starts": 2,
+  "performance_starts": 2,
+  "formal_or_smoke_windows": 2,
+  "production_check_windows": 0,
+  "measured_output_tokens": 704,
+  "warmup_windows": 2,
+  "warmup_output_tokens": 704,
+  "untimed_path_windows": 2,
+  "historical_performance_proxy": {
+    "seconds": 424.31,
+    "node_hours": 0.118,
+    "usd": 1.04,
+    "components_s": {
+      "startup": 388.0,
+      "formal": 9.09,
+      "warmup": 18.12,
+      "diagnostic": 9.09,
+      "production_check": 0.0
+    }
+  },
+  "remaining": {
+    "seconds": 424.31,
+    "node_hours": 0.118,
+    "usd": 1.04,
+    "components_s": {
+      "startup": 388.0,
+      "formal": 9.09,
+      "warmup": 18.12,
+      "diagnostic": 9.09,
+      "production_check": 0.0
+    }
+  },
+  "remaining_suite_subtotal": {
+    "seconds": 424.31,
+    "node_hours": 0.118,
+    "usd": 1.04,
+    "components_s": {
+      "startup": 388.0,
+      "formal": 9.09,
+      "warmup": 18.12,
+      "diagnostic": 9.09,
+      "production_check": 0.0,
+      "preflight": 0
+    }
+  },
+  "unpriced_gate_execution": [
+    "preflight"
+  ],
+  "observed_startup_s": {},
+  "first_round_tok_s": {},
+  "scope": "Performance only. Diagnostics use uninstrumented history as a proxy; unmeasured families use 3080. Excludes setup, other gates, and downtime.",
+  "jobs": [
+    {
+      "gate": "preflight",
+      "arm": "C",
+      "budget": "memory"
+    },
+    {
+      "gate": "performance",
+      "arm": "A",
+      "budget": "memory",
+      "modes": [
+        "A"
+      ],
+      "waves": [
+        "mixed8"
+      ],
+      "rounds": [
+        0
+      ],
+      "diagnostic": "mixed8",
+      "role": "independent",
+      "argv": [
+        "/opt/rlt-runtime/scripts/vllm-rlt",
+        "serve",
+        "/opt/rlt-runtime/models/inkling-mini-varloop",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18888",
+        "--served-model-name",
+        "inkling",
+        "--language-model-only",
+        "--distributed-executor-backend",
+        "mp",
+        "--tensor-parallel-size",
+        "2",
+        "--max-model-len",
+        "4608",
+        "--max-num-seqs",
+        "128",
+        "--max-num-batched-tokens",
+        "512",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-dtype",
+        "auto",
+        "--seed",
+        "0",
+        "--gpu-memory-utilization",
+        "0.90",
+        "--no-enable-prefix-caching",
+        "--enable-chunked-prefill",
+        "--generation-config",
+        "vllm",
+        "--async-scheduling",
+        "--hf-overrides",
+        "{\"text_config\": {\"loop_num_passes\": 3, \"loop_share_cache\": false}}",
+        "--compilation-config",
+        "{\"mode\": 0, \"cudagraph_mode\": \"FULL_AND_PIECEWISE\", \"use_breakable_cudagraph\": true, \"prefill_cudagraph_capture_token_sizes\": [16, 64, 128], \"decode_cudagraph_capture_request_sizes\": [1, 2, 4, 8, 16, 32, 64, 128]}",
+        "--worker-extension-cls",
+        "witness.Metadata"
+      ]
+    },
+    {
+      "gate": "performance",
+      "arm": "C",
+      "budget": "memory",
+      "modes": [
+        "C"
+      ],
+      "waves": [
+        "mixed8"
+      ],
+      "rounds": [
+        0
+      ],
+      "diagnostic": "mixed8",
+      "role": "independent",
+      "argv": [
+        "/opt/rlt-runtime/scripts/vllm-rlt",
+        "serve",
+        "/opt/rlt-runtime/models/inkling-mini-varloop",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "18888",
+        "--served-model-name",
+        "inkling",
+        "--language-model-only",
+        "--distributed-executor-backend",
+        "mp",
+        "--tensor-parallel-size",
+        "2",
+        "--max-model-len",
+        "4608",
+        "--max-num-seqs",
+        "128",
+        "--max-num-batched-tokens",
+        "512",
+        "--dtype",
+        "bfloat16",
+        "--kv-cache-dtype",
+        "auto",
+        "--seed",
+        "0",
+        "--gpu-memory-utilization",
+        "0.90",
+        "--no-enable-prefix-caching",
+        "--enable-chunked-prefill",
+        "--generation-config",
+        "vllm",
+        "--async-scheduling",
+        "--hf-overrides",
+        "{\"text_config\": {\"loop_num_passes\": 3, \"loop_share_cache\": false}}",
+        "--compilation-config",
+        "{\"mode\": 0, \"cudagraph_mode\": \"FULL_AND_PIECEWISE\", \"use_breakable_cudagraph\": true, \"prefill_cudagraph_capture_token_sizes\": [16, 64, 128], \"decode_cudagraph_capture_request_sizes\": [1, 2, 4, 8, 16, 32, 64, 128]}",
+        "--additional-config",
+        "{\"rlt_tp_decode_padding\":true}",
+        "--worker-extension-cls",
+        "witness.Metadata"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "repository": "InferMatrixLab/vllm-rlt",
+  "pr": 257,
+  "head": "74cbb7363e616e41691ca4f61d158af3e96f6a28",
+  "base": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+  "historical_phase_b": "75313ccb7a9b009984a991626372c8c02fad57d2",
+  "vllm": "6b013f57739fd3d7d3d009921b5391b27825cc49",
+  "model": "thinkingmachines/TML-d24-varloop-research",
+  "model_revision": "657b53ba5da7baefe9ff15dca5cd25f5bd3dbaa2",
+  "historical_archive": "ae8a2040e9ef27668c54003eda5dc3d5fc419c5a"
+}

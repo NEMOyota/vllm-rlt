@@ -1,0 +1,361 @@
+........................................................................ [  9%]
+............FFFFFFFFF...........................s....................... [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+..................................ss...s.s.s..s......................... [ 56%]
+....................ssssssssssssssssssssssssssssssssssssssssssssssssssss [ 65%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 74%]
+sssssssssssssssssssssssssssssssssssssss................................. [ 84%]
+.sss.s................................s....sssssss...................... [ 93%]
+.........s..............sssssssssssssssss........                        [100%]
+=================================== FAILURES ===================================
+______________ test_loop_dory_matches_native_forward[1-per_loop] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc8758d3560>
+cache_mode = 'per_loop', num_loops = 1
+
+    @pytest.mark.parametrize("cache_mode", ["per_loop", "last_loop"])
+    @pytest.mark.parametrize("num_loops", [1, 2, 4])
+    @torch.inference_mode()
+    def test_loop_dory_matches_native_forward(monkeypatch, cache_mode, num_loops):
+>       native = _dory_model(
+            monkeypatch, n_recurrent_loops=num_loops, recurrent_kv_cache_mode=cache_mode
+        )
+
+tests/plugin/test_dory.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+------------------------------ Captured log call -------------------------------
+WARNING  vllm.config.vllm:vllm.py:1936 Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+______________ test_loop_dory_matches_native_forward[1-last_loop] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc8757978c0>
+cache_mode = 'last_loop', num_loops = 1
+
+    @pytest.mark.parametrize("cache_mode", ["per_loop", "last_loop"])
+    @pytest.mark.parametrize("num_loops", [1, 2, 4])
+    @torch.inference_mode()
+    def test_loop_dory_matches_native_forward(monkeypatch, cache_mode, num_loops):
+>       native = _dory_model(
+            monkeypatch, n_recurrent_loops=num_loops, recurrent_kv_cache_mode=cache_mode
+        )
+
+tests/plugin/test_dory.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+______________ test_loop_dory_matches_native_forward[2-per_loop] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc8758169f0>
+cache_mode = 'per_loop', num_loops = 2
+
+    @pytest.mark.parametrize("cache_mode", ["per_loop", "last_loop"])
+    @pytest.mark.parametrize("num_loops", [1, 2, 4])
+    @torch.inference_mode()
+    def test_loop_dory_matches_native_forward(monkeypatch, cache_mode, num_loops):
+>       native = _dory_model(
+            monkeypatch, n_recurrent_loops=num_loops, recurrent_kv_cache_mode=cache_mode
+        )
+
+tests/plugin/test_dory.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+______________ test_loop_dory_matches_native_forward[2-last_loop] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc8757c4470>
+cache_mode = 'last_loop', num_loops = 2
+
+    @pytest.mark.parametrize("cache_mode", ["per_loop", "last_loop"])
+    @pytest.mark.parametrize("num_loops", [1, 2, 4])
+    @torch.inference_mode()
+    def test_loop_dory_matches_native_forward(monkeypatch, cache_mode, num_loops):
+>       native = _dory_model(
+            monkeypatch, n_recurrent_loops=num_loops, recurrent_kv_cache_mode=cache_mode
+        )
+
+tests/plugin/test_dory.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+______________ test_loop_dory_matches_native_forward[4-per_loop] _______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc875817770>
+cache_mode = 'per_loop', num_loops = 4
+
+    @pytest.mark.parametrize("cache_mode", ["per_loop", "last_loop"])
+    @pytest.mark.parametrize("num_loops", [1, 2, 4])
+    @torch.inference_mode()
+    def test_loop_dory_matches_native_forward(monkeypatch, cache_mode, num_loops):
+>       native = _dory_model(
+            monkeypatch, n_recurrent_loops=num_loops, recurrent_kv_cache_mode=cache_mode
+        )
+
+tests/plugin/test_dory.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+______________ test_loop_dory_matches_native_forward[4-last_loop] ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc875816b70>
+cache_mode = 'last_loop', num_loops = 4
+
+    @pytest.mark.parametrize("cache_mode", ["per_loop", "last_loop"])
+    @pytest.mark.parametrize("num_loops", [1, 2, 4])
+    @torch.inference_mode()
+    def test_loop_dory_matches_native_forward(monkeypatch, cache_mode, num_loops):
+>       native = _dory_model(
+            monkeypatch, n_recurrent_loops=num_loops, recurrent_kv_cache_mode=cache_mode
+        )
+
+tests/plugin/test_dory.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+_________________ test_loop_dory_batched_spans_and_edge_stages _________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc87587ba10>
+
+    @torch.inference_mode()
+    def test_loop_dory_batched_spans_and_edge_stages(monkeypatch):
+>       model = _dory_model(monkeypatch, n_recurrent_loops=2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/plugin/test_dory.py:215: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+____________ test_dory_pop_core_states_reuses_first_pass_injection _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc875817bf0>
+
+    @torch.inference_mode()
+    def test_dory_pop_core_states_reuses_first_pass_injection(monkeypatch):
+        from vllm_rlt.models.dory import _DoryState
+    
+>       model = _dory_model(monkeypatch, n_recurrent_loops=2)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/plugin/test_dory.py:263: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+_____________ test_dory_pop_core_states_handoff_and_missing_state ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc8758172c0>
+
+    @torch.inference_mode()
+    def test_dory_pop_core_states_handoff_and_missing_state(monkeypatch):
+        from vllm_rlt.models.dory import _DoryState
+    
+        # No-prelude model: depth == 0 embeds inputs_embeds at the span's offset; depth > 0 pops state.
+>       no_prelude = _dory_model(
+            monkeypatch, n_input_layers=0, n_recurrent_layers=8, n_output_layers=0, n_recurrent_loops=2
+        )
+
+tests/plugin/test_dory.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/plugin/test_dory.py:91: in _dory_model
+    vc = VllmConfig(
+../vllm-0.35.0rc0/vllm/config/vllm.py:2198: in __post_init__
+    current_platform.check_and_update_config(self)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'vllm.platforms.cpu.CpuPlatform'>
+vllm_config = VllmConfig(model_config=None, cache_config=CacheConfig(block_size=64, user_specified_block_size=False, kv_cache_layout..._transfer_config=None, watchdog_config=WatchdogConfig(timeout=300, check_interval=10, dump_dir=''), shutdown_timeout=0)
+
+    @classmethod
+    def check_and_update_config(cls, vllm_config: VllmConfig) -> None:
+        model_config = vllm_config.model_config
+    
+        # Import lazily: vllm.triton_utils imports vllm.platforms.current_platform,
+        # which is still being resolved while this platform class is loading.
+        from vllm.triton_utils import HAS_TRITON
+    
+        # Non-x86 CPUs without Triton use the standalone CPU model runner.
+        if cls.get_cpu_architecture() == CpuArchEnum.X86 and not HAS_TRITON:
+>           raise RuntimeError("vLLM on x86 CPUs requires Triton (triton-cpu).")
+E           RuntimeError: vLLM on x86 CPUs requires Triton (triton-cpu).
+
+../vllm-0.35.0rc0/vllm/platforms/cpu.py:261: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/plugin/test_dory.py::test_loop_dory_matches_native_forward[1-per_loop]
+FAILED tests/plugin/test_dory.py::test_loop_dory_matches_native_forward[1-last_loop]
+FAILED tests/plugin/test_dory.py::test_loop_dory_matches_native_forward[2-per_loop]
+FAILED tests/plugin/test_dory.py::test_loop_dory_matches_native_forward[2-last_loop]
+FAILED tests/plugin/test_dory.py::test_loop_dory_matches_native_forward[4-per_loop]
+FAILED tests/plugin/test_dory.py::test_loop_dory_matches_native_forward[4-last_loop]
+FAILED tests/plugin/test_dory.py::test_loop_dory_batched_spans_and_edge_stages
+FAILED tests/plugin/test_dory.py::test_dory_pop_core_states_reuses_first_pass_injection
+FAILED tests/plugin/test_dory.py::test_dory_pop_core_states_handoff_and_missing_state
+9 failed, 560 passed, 200 skipped in 19.49s
