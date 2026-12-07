@@ -437,10 +437,10 @@ class LoopInputBuilder:
         input_row_keys = row_keys
         graphs = runner._loop_cudagraph_manager
         if (
-            row_keys is not None
+            step is not None
             and graphs is not None
             and (
-                runner.parallel_config.tensor_parallel_size == 1
+                (runner.parallel_config.tensor_parallel_size == 1 and row_keys is not None)
                 or (
                     graphs.tp_decode_padding
                     and getattr(scheduler_output, "full_depth_decode", False)
@@ -599,21 +599,25 @@ class LoopInputBuilder:
         step: LoopExecution,
         batch_req_state: BatchReqState,
         batch_desc: BatchExecutionDescriptor,
-        rows: tuple[InputRowKey, ...],
+        rows: tuple[InputRowKey, ...] | None,
     ) -> BatchExecutionDescriptor:
         real_tokens = batch_req_state.num_tokens
-        uniform_decode = real_tokens == len(rows) and not any(span.prefill for span in step.spans)
         graphs = runner._loop_cudagraph_manager
         assert graphs is not None
+        verify_requests = None
         if runner.parallel_config.tensor_parallel_size != 1:
+            # Choose from the shared schedule before inspecting rank-owned input
+            # views. A local binding miss must not send one rank down another path.
             if (
                 not graphs.tp_decode_padding
-                or not uniform_decode
-                or batch_req_state.has_prefill
                 or step.explicit_positions
+                or step.compact_core
                 or step.merged_core
                 or any(
-                    span.check_exit
+                    span.prefill
+                    or span.token_count != 1
+                    or span.input_token is not None
+                    or span.check_exit
                     or span.block_start is not None
                     or span.propose_draft
                     or span.draft_coda
@@ -624,26 +628,40 @@ class LoopInputBuilder:
                 )
             ):
                 return batch_desc
-        verify_requests = None
-        if all(
-            span.verifies_block and span.token_count == graphs.verify_query_len
-            for span in step.spans
-        ):
-            verify_requests = graphs.get_padded_verify_num_reqs(len(rows))
-            uniform_decode = verify_requests is not None
-        mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
-        if verify_requests is not None:
-            tokens = verify_requests * graphs.verify_query_len
-        elif mode is CUDAGraphMode.FULL and uniform_decode and not batch_req_state.has_prefill:
-            tokens = graphs.padded_decode_size(real_tokens)
-        elif mode is CUDAGraphMode.PIECEWISE:
-            tokens = graphs.padded_piecewise_size(real_tokens)
+            live = len(step.spans)
+            tokens = graphs.padded_decode_size(live)
+            if tokens is None or tokens == live:
+                return batch_desc
+            if (
+                rows is None
+                or len(rows) != live
+                or real_tokens != live
+                or batch_req_state.has_prefill
+            ):
+                raise SystemExit(f"Cannot bind {live} scheduled TP decode rows to width {tokens}")
+            step.requires_tp_replay = True
+            mode = CUDAGraphMode.FULL
+            uniform_decode = True
         else:
-            tokens = None
-        if runner.parallel_config.tensor_parallel_size != 1 and (
-            tokens is None or tokens == real_tokens
-        ):
-            return batch_desc
+            assert rows is not None
+            uniform_decode = real_tokens == len(rows) and not any(
+                span.prefill for span in step.spans
+            )
+            if all(
+                span.verifies_block and span.token_count == graphs.verify_query_len
+                for span in step.spans
+            ):
+                verify_requests = graphs.get_padded_verify_num_reqs(len(rows))
+                uniform_decode = verify_requests is not None
+            mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
+            if verify_requests is not None:
+                tokens = verify_requests * graphs.verify_query_len
+            elif mode is CUDAGraphMode.FULL and uniform_decode and not batch_req_state.has_prefill:
+                tokens = graphs.padded_decode_size(real_tokens)
+            elif mode is CUDAGraphMode.PIECEWISE:
+                tokens = graphs.padded_piecewise_size(real_tokens)
+            else:
+                tokens = None
         step.is_uniform_decode = uniform_decode
         if tokens is not None and (tokens > real_tokens or verify_requests is not None):
             if tokens > real_tokens:

@@ -862,7 +862,7 @@ def test_prepared_graph_selects_each_captured_metadata_layout(monkeypatch):
     assert case.run() == "graph"
 
 
-@pytest.mark.parametrize("case", ["agree", "mismatch", "fixed", "other_layout"])
+@pytest.mark.parametrize("case", ["agree", "mismatch", "unsupported", "other_executor"])
 def test_tp_padding_uses_only_buckets_captured_on_every_rank(monkeypatch, case):
     pytest.importorskip("vllm")
     from vllm import distributed
@@ -870,7 +870,6 @@ def test_tp_padding_uses_only_buckets_captured_on_every_rank(monkeypatch, case):
     from vllm_rlt.worker.cuda_graph import LoopCudaGraphManager
 
     graphs = object.__new__(LoopCudaGraphManager)
-    graphs.decode_sizes = (1, 2, 4, 8)
     graphs.full_decode_sizes = (1, 4, 8)
     graphs.config = SimpleNamespace(
         parallel_config=SimpleNamespace(
@@ -878,38 +877,82 @@ def test_tp_padding_uses_only_buckets_captured_on_every_rank(monkeypatch, case):
             world_size=2,
             data_parallel_size=1,
             decode_context_parallel_size=1,
+            prefill_context_parallel_size=1,
+            distributed_executor_backend="ray" if case == "other_executor" else "mp",
+            nnodes=1,
             enable_expert_parallel=False,
             use_ubatching=False,
-        ),
-        model_config=SimpleNamespace(
-            hf_config=SimpleNamespace(model_type="inkling2_loop"),
-            hf_text_config=SimpleNamespace(
-                num_loop_passes=3,
-                loop_share_cache=False,
-                num_hidden_layers=24,
-                hidden_size=2304,
-                loop_config={
-                    "is_varloop": case != "fixed",
-                    "core_start": 6,
-                    "core_end": 16 if case == "other_layout" else 18,
-                },
-            ),
         ),
         speculative_config=None,
         kv_transfer_config=None,
         lora_config=None,
     )
+    state = SimpleNamespace(supports_tp_decode_padding=lambda *_: case != "unsupported")
     group = object()
     monkeypatch.setattr(distributed, "get_tp_group", lambda: SimpleNamespace(cpu_group=group))
 
-    def peer_vote(counts, **kwargs):
-        assert case in ("agree", "mismatch")
-        assert kwargs["group"] is group and counts.tolist() == [1, 0, 1, 1]
-        counts.add_(torch.tensor([1, 0, int(case != "mismatch"), 1]))
+    def gather(inventories, widths, **kwargs):
+        assert case != "other_executor" and kwargs["group"] is group
+        inventories[:] = [widths, (1, 4) if case == "mismatch" else widths]
 
-    monkeypatch.setattr(torch.distributed, "all_reduce", peer_vote)
-    if case == "mismatch":
-        with pytest.raises(RuntimeError, match="Inconsistent FULL decode"):
-            graphs._enable_tp_decode_padding()
+    monkeypatch.setattr(torch.distributed, "all_gather_object", gather)
+    assert graphs._enable_tp_decode_padding(SimpleNamespace(model_state=state), None) is (
+        case == "agree"
+    )
+
+
+@pytest.mark.parametrize("miss", ["dispatch", "entry", "metadata", "borrowed"])
+def test_required_tp_replay_never_launches_local_eager_work(monkeypatch, miss):
+    case = _prepared_replay(monkeypatch)
+    case.step.requires_tp_replay = True
+    case.step.num_tokens_after_padding = 2
+    case.step.prepared_batch.graph_cache = None
+    if miss == "dispatch":
+        case.graphs.sizes = frozenset()
+    elif miss == "entry":
+        case.graphs.entries.clear()
+    elif miss == "metadata":
+        monkeypatch.setattr(case.entry.metadata, "stage", lambda *_: None)
     else:
-        assert graphs._enable_tp_decode_padding() is (case == "agree")
+        monkeypatch.setattr(case.entry, "matches_borrowed_inputs", lambda *_: False)
+    with pytest.raises(SystemExit, match="Required TP graph replay failed"):
+        case.run(body=lambda *_: pytest.fail("rank launched eager collectives"))
+
+
+@pytest.mark.parametrize("case", ["qualified", "backend", "shared_kv", "layout", "width"])
+def test_inkling_tp_padding_qualifies_model_and_cache_owners(case):
+    pytest.importorskip("vllm")
+    from vllm.models.inkling.nvidia.sconv_swa_attn import InklingSconvBackend
+    from vllm.models.inkling2.nvidia.attention import Inkling2AttentionBackend
+
+    from vllm_rlt.core.loop_types import LoopLayout
+    from vllm_rlt.models.inkling2.model_state import LoopInklingModelState
+
+    text = SimpleNamespace(
+        num_hidden_layers=24,
+        hidden_size=2048 if case == "width" else 2304,
+        loop_share_cache=case == "shared_kv",
+        loop_core_layers=range(6, 18),
+    )
+    state = object.__new__(LoopInklingModelState)
+    state.vllm_config = SimpleNamespace(model_config=SimpleNamespace(hf_text_config=text))
+    backends = [Inkling2AttentionBackend, object if case == "backend" else InklingSconvBackend]
+    runner = SimpleNamespace(attn_groups=[[SimpleNamespace(backend=b)] for b in backends])
+    layout = LoopLayout(3, True, True, case != "layout")
+    assert state.supports_tp_decode_padding(runner, layout) is (case == "qualified")
+
+
+def test_non_output_rank_propagates_required_replay_failure_through_mp_rpc(monkeypatch):
+    pytest.importorskip("vllm")
+    from vllm.v1.executor.multiproc_executor import WorkerProc
+
+    case = _prepared_replay(monkeypatch)
+    case.step.requires_tp_replay = True
+    case.step.num_tokens_after_padding = 2
+    case.graphs.sizes = frozenset()
+    worker = SimpleNamespace(
+        execute_model=lambda: case.run(body=lambda *_: pytest.fail("unexpected eager launch"))
+    )
+    process = SimpleNamespace(rank=1, worker=worker, handle_output=lambda *_: pytest.fail("reply"))
+    with pytest.raises(SystemExit, match="Required TP graph replay failed"):
+        WorkerProc._execute_worker_rpc(process, ("execute_model", (), {}, 0))

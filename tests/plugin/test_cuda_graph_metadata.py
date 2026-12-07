@@ -641,3 +641,26 @@ def test_tp_direct_padding_preserves_ineligible_descriptor(case):
     desc = BatchExecutionDescriptor(CUDAGraphMode.NONE, width, width)
     assert runner._loop_input_builder._pad_graph_inputs(runner, step, state, desc, rows) is desc
     assert step.num_tokens_after_padding is None and step.cudagraph_mode_override is None
+
+
+def test_missing_local_rows_cannot_change_the_shared_tp_bucket():
+    pytest.importorskip("vllm")
+    from vllm.config.compilation import CUDAGraphMode
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.cuda_graph import LoopCudaGraphManager
+    from vllm_rlt.worker.loop_execution import LoopExecution
+
+    runner = _make_runner()
+    runner.parallel_config = SimpleNamespace(tensor_parallel_size=2)
+    graphs = object.__new__(LoopCudaGraphManager)
+    runner._loop_cudagraph_manager = graphs
+    graphs.tp_decode_padding = True
+    graphs.full_decode_sizes = (1, 2, 4)
+    step = LoopExecution(
+        LoopOp.PRELUDE, tuple(LoopSpan(str(i), 32, 1, 0) for i in range(3)), {}, {}
+    )
+    batch = SimpleNamespace(num_tokens=3, has_prefill=False)
+    desc = BatchExecutionDescriptor(CUDAGraphMode.NONE, 3, 3)
+    with pytest.raises(SystemExit, match="Cannot bind 3 scheduled TP decode rows to width 4"):
+        runner._loop_input_builder._pad_graph_inputs(runner, step, batch, desc, None)

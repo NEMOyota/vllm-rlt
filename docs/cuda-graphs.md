@@ -74,3 +74,10 @@ Only real requests have sampler indices and persistent state ownership.
 Padding can increase collective payloads and change numerical results when
 the physical batch shape changes. Compare per-request logits and deployment
 costs with exact capture on the intended hardware before enabling it.
+
+After a padded TP bucket is selected, a worker that cannot bind its graph
+exits its worker process before launching eager collectives. Other workers
+may already be replaying that graph. The executor must tear down the group
+on worker failure. This mode is qualified for single-node multiprocessing,
+the Mini VarLoop layout, and its Inkling attention and Short Conv backends. Widths outside the captured range still use the existing
+dispatch path. No per-step agreement collective is needed.
