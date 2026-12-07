@@ -1,0 +1,4 @@
+* text eol=lf
+*.csv -text
+native/* -text
+validation/model-config.json -text

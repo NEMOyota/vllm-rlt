@@ -1,0 +1,194 @@
+--- a/examples/inkling_pd/h100/check.py
++++ b/examples/inkling_pd/h100/check.py
+@@ -1,6 +1,7 @@
+ """Token, page and sampled-logit qualification on disposable local services."""
+ 
+ import json
++import os
+ import shutil
+ import socket
+ import time
+@@ -13,6 +14,7 @@
+ import torch
+ from bench import generate, run_one
+ from safetensors import safe_open
++from state_contract import compare_state
+ 
+ 
+ def rpc(url, *args, method="observe"):
+@@ -24,6 +26,7 @@
+ 
+ def pairwise(root, length, tp):
+     rows = []
++    semantic = os.environ.get("RLT_QUAL_CONV_SEMANTIC") == "1"
+     for rank in range(tp):
+ 
+         def page(label):
+@@ -33,11 +36,22 @@
+             keys = set(ref.keys())
+             if len(keys) != 96 or keys != set(src.keys()) or keys != set(dst.keys()):
+                 raise ValueError("expected all 96 attention and Short Conv cache layers")
+-            for name in keys:
+-                if not torch.equal(src.get_tensor(name), dst.get_tensor(name)):
+-                    raise ValueError(f"P/D cache mismatch in {name} on rank {rank}")
+-                if not torch.equal(ref.get_tensor(name), src.get_tensor(name)):
+-                    raise ValueError(f"colocated/producer cache mismatch in {name} on rank {rank}")
++            owners = [json.loads((root / role / f"owners-{rank}.json").read_text())
++                      for role in ("ref", "src", "dst")]
++            if any(keys != set(c) or c != owners[0] for c in owners):
++                raise ValueError("owner contracts differ or do not cover all snapshots")
++            for name in sorted(keys):
++                tensors = [role.get_tensor(name) for role in (ref, src, dst)]
++                meta = owners[0][name]
++                conv = ".conv_state" in name
++                if (tensors[0].ndim != 3 or list(tensors[0].shape[1:]) != meta["head_shape"]
++                        or conv != (meta["ranges"] is not None)):
++                    raise ValueError(f"missing owner or invalid head shape for {name}")
++                counts = compare_state(*tensors, meta["ranges"])
++                exact = (counts["ref_p_effective"] == 0 and counts["p_d_full"] == 0
++                         and (semantic or counts["ref_p_padding"] == 0))
++                rows.append(dict(kind="state", rank=rank, name=name, group=meta["group"],
++                                 ranges=meta["ranges"], exact=exact, **counts))
+         for pos in range(length - 1, length + 4):
+             filename = f"logits-{rank}-{pos}.npy"
+             ref = np.load(root / "ref" / filename)
+@@ -46,7 +60,9 @@
+                 dict(
+                     rank=rank,
+                     pos=pos,
+-                    exact=bool(np.array_equal(ref, actual)),
++                    kind="logits",
++                    exact=(ref.shape == actual.shape and ref.dtype == actual.dtype
++                           and ref.tobytes() == actual.tobytes()),
+                     max_abs=float(np.max(np.abs(ref - actual))),
+                     argmax=bool(ref.argmax() == actual.argmax()),
+                 )
+@@ -190,13 +206,19 @@
+         finally:
+             rpc(p, "off")
+             rpc(d, "off")
+-        logits = pairwise(root, length, tp)
++        try:
++            observations = pairwise(root, length, tp)
++        except (OSError, ValueError, TypeError, RuntimeError, KeyError) as exc:
++            observations = [dict(kind="comparison_error", exact=False, error=str(exc))]
++        # Save observations before the independently generated request.
++        (output / f"comparison-{length}.json").write_text(json.dumps(observations))
++        logits = [r for r in observations if r["kind"] == "logits"]
+         natural = run_one(p, d, root, "pd", prompt, 5, 0, backend="nixl", tp=tp)["tokens"]
+         record = dict(length=length, tp=tp, colocated=ref, free=natural, logits=logits)
+         (output / f"witness-{length}.json").write_text(json.dumps(record))
+         for folder in folders:
+             shutil.move(str(folder), output / f"{folder.name}-{length}")
+-        if ref != natural or not all(r["exact"] for r in logits):
++        if ref != natural or len(logits) != 5 * tp or not all(r["exact"] for r in observations):
+             raise RuntimeError(f"matched-history C1 witness diverged at length {length}")
+     if gate in {"short", "chunk"}:
+         return
+--- a/examples/inkling_pd/h100/witness.py
++++ b/examples/inkling_pd/h100/witness.py
+@@ -62,10 +62,25 @@
+         root = Path(os.environ["RLT_PD_ROOT"])
+         rank = get_tensor_model_parallel_rank()
+         hooks = self._witness_hooks = ExitStack()
++        contexts = runner.vllm_config.compilation_config.static_forward_context
++        owners = {}
++        for group_id, cache_group in enumerate(runner.kv_cache_config.transfer_groups):
++            for name in cache_group.layer_names:
++                view = runner.kv_caches_by_layer[name]
++                ranges = None
++                if ".conv_state" in name:
++                    conv = contexts[name]
++                    if (conv.prefix != name or conv.head_size != view.shape[-1]
++                            or conv.num_kv_heads != view.shape[1]):
++                        raise ValueError(f"conv owner/view mismatch: {name}")
++                    ranges = conv.stream_ranges
++                owners[name] = dict(group=group_id, head_shape=[view.shape[1], view.shape[3]],
++                                    ranges=ranges)
++        (root / label / f"owners-{rank}.json").write_text(json.dumps(owners))
+         group = runner._execute_loop_group
+ 
+         receipt = {}
+-        canary = label == "dst" and length == 32 and os.environ.get("RLT_QUAL_CANARY") == "1"
++        canary = label == "dst" and os.environ.get("RLT_QUAL_CANARY") == "1"
+         if canary:
+             connector = runner._inkling_transfer
+             native_step = connector.no_forward
+@@ -83,6 +98,10 @@
+             hooks.enter_context(patch.object(connector, "no_forward", before_read))
+ 
+         def capture(step, output, args, kwargs):
++            spans = [dict(request=s.request_id, depth=s.depth, prefill=s.prefill,
++                          start=s.token_start, end=s.token_end) for s in step.spans]
++            with (root / label / f"spans-{rank}.jsonl").open("a") as f:
++                print(json.dumps(dict(op=step.op.name, spans=spans)), file=f)
+             if label == "dst" and step.op == LoopOp.PRELUDE:
+                 for req in output.scheduled_new_reqs:
+                     if req.num_computed_tokens != length:
+@@ -103,6 +122,8 @@
+                             raise AssertionError(
+                                 "missing physical remap or non-target bytes changed"
+                             )
++                    (root / label / f"blocks-{rank}.json").write_text(
++                        json.dumps(dict(request=req.req_id, blocks=req.block_ids)))
+                     exchange(runner, CacheHandoff(label, "pages", length, req.block_ids, True))
+             result = group(step, output, args, kwargs)
+             if label != "dst" and step.op == LoopOp.CODA:
+@@ -112,6 +133,8 @@
+                         blocks = tuple(
+                             t.gpu[slot, :].tolist() for t in runner.block_tables.block_tables
+                         )
++                        (root / label / f"blocks-{rank}.json").write_text(
++                            json.dumps(dict(request=span.request_id, blocks=blocks)))
+                         exchange(runner, CacheHandoff(label, "pages", length, blocks, True))
+             return result
+ 
+--- /dev/null
++++ b/examples/inkling_pd/h100/state_contract.py
+@@ -0,0 +1,46 @@
++"""Round-three diagnostic helpers; raw cache tensors are never modified here."""
++import torch
++
++
++def stream_mask(physical_width, ranges, device):
++    if len(ranges) != 4:
++        raise ValueError("expected K, V, attention output and MLP output")
++    mask = torch.zeros(physical_width, dtype=torch.bool, device=device)
++    for offset, width in ranges:
++        if offset < 0 or width <= 0 or offset + width > physical_width:
++            raise ValueError("stream outside owner view")
++        if mask[offset:offset + width].any():
++            raise ValueError("overlapping streams")
++        mask[offset:offset + width] = True
++    return mask
++
++
++def changed_words(a, b):
++    if a.dtype != torch.bfloat16 or b.dtype != a.dtype or a.shape != b.shape:
++        raise ValueError("BF16 snapshot shape or dtype mismatch")
++    return a.contiguous().view(torch.int16) != b.contiguous().view(torch.int16)
++
++
++def compare_state(reference, producer, decoder, owner_ranges=None):
++    ref_p = changed_words(reference, producer)
++    p_d = changed_words(producer, decoder)
++    valid = torch.ones(reference.shape[-1], dtype=torch.bool, device=reference.device)
++    if owner_ranges is not None:
++        valid = stream_mask(reference.shape[-1], owner_ranges, reference.device)
++    return dict(ref_p_effective=int(ref_p[..., valid].sum()),
++                ref_p_padding=int(ref_p[..., ~valid].sum()), p_d_full=int(p_d.sum()))
++
++
++def padding_variant(snapshot, ranges, arm):
++    """Make a detached branch of a logical history snapshot, never write a live GPU page."""
++    mask = stream_mask(snapshot.shape[-1], ranges, snapshot.device)
++    result = snapshot.detach().clone()
++    if arm == "zero":
++        result[..., ~mask] = 0
++    elif arm == "pattern":
++        tail = result[..., ~mask]
++        i = torch.arange(tail.numel(), device=result.device).reshape(tail.shape)
++        result[..., ~mask] = torch.where(i % 2 == 0, 3.25, -1.5).to(result.dtype)
++    elif arm != "original":
++        raise ValueError(arm)
++    return result
