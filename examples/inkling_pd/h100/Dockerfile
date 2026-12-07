@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Context contains src/ (git archive), uv, wheel-*.whl and nixl_cu13-*.whl.
 # BASE_IMAGE supplies pinned CUDA 13 vLLM, Python 3.12, nvcc and the build headers.
 ARG BASE_IMAGE
