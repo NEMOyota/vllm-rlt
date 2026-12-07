@@ -1,5 +1,7 @@
 # 第三轮离线验证记录
 
+本页记录审查提交 `395a475` 的历史设计和检查命令。独立验收候选已应用该补丁，当前入口与待验证能力见[统一执行器](../../examples/inkling_pd/h100/QUALIFICATION-RUNNER.md)。
+
 候选基线为 `952f113e6d1c4d4090db0106ebac13e62944751b`，原生 vLLM 固定于 `6b013f57739fd3d7d3d009921b5391b27825cc49`。本次发布前在 Windows 上使用 Python 3.12.9、PyTorch 2.6.0+cpu 和 NumPy 2.2.4 重新运行了以下检查。
 
 | 实际执行的检查 | 结果 |

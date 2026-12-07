@@ -1,6 +1,7 @@
 """Token, page and sampled-logit qualification on disposable local services."""
 
 import json
+import os
 import shutil
 import socket
 import time
@@ -13,6 +14,7 @@ import requests
 import torch
 from bench import generate, run_one
 from safetensors import safe_open
+from state_contract import compare_state
 
 
 def rpc(url, *args, method="observe"):
@@ -22,8 +24,13 @@ def rpc(url, *args, method="observe"):
     response.raise_for_status()
 
 
-def pairwise(root, length, tp):
+def pairwise(root, length, tp, evidence=None):
     rows = []
+    semantic = False
+    if evidence is not None:
+        from qualification_cases import verify_probe
+        verify_probe(evidence)
+        semantic = True
     for rank in range(tp):
 
         def page(label):
@@ -33,11 +40,22 @@ def pairwise(root, length, tp):
             keys = set(ref.keys())
             if len(keys) != 96 or keys != set(src.keys()) or keys != set(dst.keys()):
                 raise ValueError("expected all 96 attention and Short Conv cache layers")
-            for name in keys:
-                if not torch.equal(src.get_tensor(name), dst.get_tensor(name)):
-                    raise ValueError(f"P/D cache mismatch in {name} on rank {rank}")
-                if not torch.equal(ref.get_tensor(name), src.get_tensor(name)):
-                    raise ValueError(f"colocated/producer cache mismatch in {name} on rank {rank}")
+            owners = [json.loads((root / role / f"owners-{rank}.json").read_text())
+                      for role in ("ref", "src", "dst")]
+            if any(keys != set(c) or c != owners[0] for c in owners):
+                raise ValueError("owner contracts differ or do not cover all snapshots")
+            for name in sorted(keys):
+                tensors = [role.get_tensor(name) for role in (ref, src, dst)]
+                meta = owners[0][name]
+                conv = ".conv_state" in name
+                if (tensors[0].ndim != 3 or list(tensors[0].shape[1:]) != meta["head_shape"]
+                        or conv != (meta["ranges"] is not None)):
+                    raise ValueError(f"missing owner or invalid head shape for {name}")
+                counts = compare_state(*tensors, meta["ranges"])
+                exact = (counts["ref_p_effective"] == 0 and counts["p_d_full"] == 0
+                         and (semantic or counts["ref_p_padding"] == 0))
+                rows.append(dict(kind="state", rank=rank, name=name, group=meta["group"],
+                                 ranges=meta["ranges"], exact=exact, **counts))
         for pos in range(length - 1, length + 4):
             filename = f"logits-{rank}-{pos}.npy"
             ref = np.load(root / "ref" / filename)
@@ -46,7 +64,9 @@ def pairwise(root, length, tp):
                 dict(
                     rank=rank,
                     pos=pos,
-                    exact=bool(np.array_equal(ref, actual)),
+                    kind="logits",
+                    exact=(ref.shape == actual.shape and ref.dtype == actual.dtype
+                           and ref.tobytes() == actual.tobytes()),
                     max_abs=float(np.max(np.abs(ref - actual))),
                     argmax=bool(ref.argmax() == actual.argmax()),
                 )
@@ -167,7 +187,9 @@ def lifecycle(p, d, root, tp):
         finally:
             shutil.rmtree(folder)
         wait_for_idle([p, d])
-        assert len(run_one(p, d, root, "pd", prompt, 3, 0, backend="nixl", tp=tp)["tokens"]) == 3
+        expected = run_one(p,d,root,"single",prompt,3,0)["tokens"]
+        if run_one(p,d,root,"pd",prompt,3,0,backend="nixl",tp=tp)["tokens"] != expected:
+            raise AssertionError(f"incorrect successor after {fault}")
         print(json.dumps(dict(fault=fault, reclaimed=True)), flush=True)
 
 
@@ -190,13 +212,19 @@ def correctness(p, d, root, tp, output, gate=None):
         finally:
             rpc(p, "off")
             rpc(d, "off")
-        logits = pairwise(root, length, tp)
+        try:
+            observations = pairwise(root, length, tp)
+        except (OSError, ValueError, TypeError, RuntimeError, KeyError) as exc:
+            observations = [dict(kind="comparison_error", exact=False, error=str(exc))]
+        # Save observations before the independently generated request.
+        (output / f"comparison-{length}.json").write_text(json.dumps(observations))
+        logits = [r for r in observations if r["kind"] == "logits"]
         natural = run_one(p, d, root, "pd", prompt, 5, 0, backend="nixl", tp=tp)["tokens"]
         record = dict(length=length, tp=tp, colocated=ref, free=natural, logits=logits)
         (output / f"witness-{length}.json").write_text(json.dumps(record))
         for folder in folders:
             shutil.move(str(folder), output / f"{folder.name}-{length}")
-        if ref != natural or not all(r["exact"] for r in logits):
+        if ref != natural or len(logits) != 5 * tp or not all(r["exact"] for r in observations):
             raise RuntimeError(f"matched-history C1 witness diverged at length {length}")
     if gate in {"short", "chunk"}:
         return
@@ -222,6 +250,9 @@ def correctness(p, d, root, tp, output, gate=None):
     lifecycle(p, d, root, tp)
     for case in ("cancel", "timeout"):
         gated_read(p, d, root, case)
+        prompt=list(range(100,132))
+        if run_one(p,d,root,"single",prompt,5,0)["tokens"] != run_one(p,d,root,"pd",prompt,5,0,backend="nixl",tp=tp)["tokens"]:
+            raise AssertionError(f"incorrect successor after {case}")
     for path in output.glob("natural-c*.json"):
         if not all(row["equal"] for row in json.loads(path.read_text())):
             raise RuntimeError(f"concurrent free-generation divergence: {path}")

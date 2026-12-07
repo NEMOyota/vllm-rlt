@@ -33,6 +33,7 @@ def replay(plan, args, call, output):
         print(json.dumps(obj), file=output, flush=True)
 
     start = time.perf_counter()
+    clock_ns=time.monotonic_ns()
     def send(row, submitted):
         launched = time.perf_counter() - start
         try:
@@ -43,9 +44,9 @@ def replay(plan, args, call, output):
             result = dict(ok=False, error_type=type(exc).__name__, error=str(exc)[:600])
         end = time.perf_counter() - start
         return dict(kind="request", **row, submitted_s=submitted, launch_s=launched,
-                    complete_s=end, service_e2e_s=end-launched, **result)
+                    complete_s=end, service_e2e_s=end-launched, client_queue_s=(launched-row["arrival_s"] if args.rate else launched-submitted), **result)
 
-    emit(dict(kind="plan", arm=args.arm, mode="open" if args.rate else "closed",
+    emit(dict(kind="plan", start_monotonic_ns=clock_ns,arm=args.arm, mode="open" if args.rate else "closed",
               workers=args.workers, seed=args.seed, rate=args.rate, requests=plan))
     failed = 0
     with ThreadPoolExecutor(args.workers) as pool:

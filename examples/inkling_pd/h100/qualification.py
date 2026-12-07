@@ -1,0 +1,418 @@
+"""Resumable single-node qualification. Run from the frozen candidate checkout."""
+import argparse
+import hashlib
+import json
+import os
+import statistics
+import subprocess
+import sys
+import tempfile
+import time
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from types import SimpleNamespace
+
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[2]
+TOOLS=ROOT/"round3-design"
+sys.path.insert(0,str(TOOLS))
+from qualification_cases import ARMS, BOUNDARIES, Unobserved, boundary, cancel_inflight, entries, read, sha, verify_probe
+from matrix import cells
+from service_case import make_plan,replay
+from service_report import summarize
+
+BASE="952f113e6d1c4d4090db0106ebac13e62944751b"
+CONFIG="89650f69a824ff354a3d70476c6eb6e09162ed0f5515d9f6e5f5953a44e87ed7"
+AZURE=HERE/"azure-frozen.json"
+
+
+def jobs(gate,profile):
+    if gate=="gate3":
+        return [dict(kind="probe",arm=a,length=513) for a in ARMS]+[
+            dict(kind="boundary",length=n) for n in (*BOUNDARIES,32)]
+    if gate=="gate4":
+        return [dict(kind=x) for x in ("lifecycle","max_one","cancel_inflight")]
+    if gate=="nixl":
+        return sorted([dict(kind="wire",kib=k,count=n,layout=l,reuse=r)
+                for k in (24576,135168) for n,l in [(1,"contiguous"),(k//256,"contiguous"),
+                (k//256,"scattered"),(k//256,"eight"),(k//256,"recorded")] for r in (False,True)],key=lambda j:j["layout"]=="recorded")
+    if profile=="Full":
+        return [dict(kind="service",budget=b,rep=r,arm=a,shape={"128/128":"short","4096/128":"prefill",
+                "1024/512":"decode","mixed":"mixed"}[s],c=c) for suite,_,b,r,a,s,c,*_ in cells() if suite=="gate5"]
+    rows=[dict(kind="service",budget="equal_memory",arm=a,rep=r,shape=s,c=c)
+          for a in "BCD" for r in (1,2,3) for s in ("short","prefill","decode") for c in (1,4,8)]
+    rows.extend(dict(kind="service",budget="fixed_kv",arm=a,rep=r,shape="prefill",c=4)
+                for a in "BCD" for r in (1,2,3))
+    rows.extend(dict(kind="service",budget="equal_memory",arm=a,rep=r,shape=s,c=64)
+                for a in "BCD" for r in (1,2,3) for s in ("azure","open-low","open-knee","open-high"))
+    return rows
+
+
+def atomic(path,data):
+    temp=path.with_suffix(".tmp")
+    temp.write_text(json.dumps(data,indent=2))
+    os.replace(temp,path)
+
+
+def identity(job):
+    return "-".join(str(x) for x in job.values())
+
+
+def freeze(args):
+    hashes=read(HERE/"version-lock.json")
+    for name,val in hashes.items():
+        if sha(ROOT/name)!=val:
+            raise ValueError(f"version drift: {name}")
+    return dict(base=BASE,tool_lock=sha(HERE/"version-lock.json"),requests=args.requests,
+                port=args.port,diag_bytes=args.diag_bytes,fixed_bytes=args.fixed_bytes,
+                mode="mock" if args.mock else "hardware",model=CONFIG)
+
+
+def preflight():
+    import torch
+    import vllm
+    import vllm_rlt
+    from importlib.metadata import version
+    devices=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())]
+    if len(devices)!=2 or any("H100" not in d for d in devices) or not all(
+            torch.cuda.can_device_access_peer(i,1-i) for i in (0,1)):
+        raise RuntimeError("two peer-accessible H100 GPUs required")
+    if sha(Path(os.environ["MODEL_DIR"])/"config.json")!=CONFIG or version("nixl")!="1.5.2":
+        raise RuntimeError("model or NIXL version mismatch")
+    model=Path(os.environ["MODEL_DIR"]).resolve()
+    venv=Path(sys.prefix).resolve()
+    if model.is_relative_to(Path("/workspace")) or venv.is_relative_to(Path("/workspace")):
+        raise ValueError("diagnostic model and interpreter must use local SSD")
+    for line in (HERE/"model-sha256.txt").read_text().splitlines():
+        expected,relative=line.split(maxsplit=1)
+        if sha(model/relative)!=expected: raise ValueError("model file mismatch: "+relative)
+    for name,digest in read(HERE/"installed-lock.json").items():
+        pkg,rel=name.split("/",1)
+        base=Path((vllm if pkg=="vllm" else vllm_rlt).__file__).parent
+        if sha(base/rel)!=digest:
+            raise RuntimeError(f"installed source differs: {name}")
+    topo=subprocess.check_output(["nvidia-smi","topo","-m"],text=True)
+    if not all(any(t.startswith("NV") for t in line.split()[1:3]) for line in topo.splitlines()
+               if line.startswith(("GPU0","GPU1"))):
+        raise RuntimeError("NVLink topology required")
+    if not (vllm.__version__.startswith("0.35.0rc0") and torch.__version__.split("+")[0]=="2.14.0"):
+        raise ValueError("vLLM or PyTorch version differs from freeze")
+    return dict(devices=devices,topology=topo,vllm=vllm.__version__,torch=torch.__version__,
+                cuda=torch.version.cuda,model=str(Path(os.environ["MODEL_DIR"]).resolve()))
+
+
+def valid(row):
+    if not row or row["status"]!="PASS": return False
+    folder=Path(row["folder"])
+    return all((folder/p).is_file() and sha(folder/p)==v for p,v in row["artifacts"].items()) and bool(row["artifacts"])
+
+
+def required(out,stage):
+    manifest=read(out/(stage+".json"))
+    expected=jobs(stage,"Core")
+    if not all(valid(manifest.get(identity(j))) for j in expected):
+        raise Unobserved(stage+" evidence incomplete or altered")
+    return manifest
+
+
+def folders(out):
+    rows=read(out/"gate3.json")
+    targets=[rows[identity(dict(kind="probe",arm=a,length=513))] for a in ARMS]
+    if not all(map(valid,targets)): raise Unobserved("incomplete perturbation evidence")
+    return [Path(r["folder"]) for r in targets]
+
+
+@contextmanager
+def services(arm,path,args,diagnostic=None,budget="equal_memory"):
+    from run import ready,serve,launch
+    from check import rpc
+    import socket
+    path.mkdir(exist_ok=True)
+    peers=[]
+    with tempfile.TemporaryDirectory(dir="/dev/shm",prefix="inkling-qual-") as tmp, ExitStack() as stack:
+        root=Path(tmp)
+        env=dict(RLT_QUAL_SESSION="1",RLT_QUAL_TRACK_PAGES="1" if diagnostic else "0",
+                 RLT_QUAL_CANCEL_TEST="1" if diagnostic=="life" else "0",
+                 RLT_QUAL_POOL_BYTES=str(args.diag_bytes) if diagnostic else str(args.fixed_bytes) if budget=="fixed_kv" else "")
+        from unittest.mock import patch
+        stack.enter_context(patch.dict(os.environ,env))
+        launch(stack,["nvidia-smi","--query-gpu=timestamp,index,utilization.gpu,memory.used,power.draw",
+                      "--format=csv","-lms","250"],path/"gpu.csv",os.environ)
+        mode=dict(A="single",B="dual",C="tmpfs",D="nixl")[arm]
+        for i,role in enumerate(("prefill",) if arm=="A" else ("prefill","decode")):
+            port=args.port+i
+            for num in ([port,port+100] if arm=="D" else [port]):
+                with socket.socket() as probe: probe.bind(("127.0.0.1",num))
+            proc=serve(stack,role,mode,1,str(i),root,path,port,bool(diagnostic),False,gate=diagnostic)
+            peers.append((f"http://127.0.0.1:{port}",proc))
+        for url,proc in peers:
+            ready(url,proc)
+            if arm=="D": rpc(url,bool(diagnostic),method="start_audit")
+        yield peers[0][0],peers[-1][0],root
+
+
+def lifecycle(kind,p,d,root,out):
+    import requests
+    def snapshot():
+        result=[]
+        for url in (p,d):
+            r=requests.post(url+"/collective_rpc",json=dict(method="resource_snapshot",args=[]),timeout=20)
+            r.raise_for_status(); result.extend(r.json()["results"])
+        return result
+    before=snapshot()
+    if len(before)!=2 or any(any(row.values()) for row in before): raise Unobserved("dirty initial native resources")
+    from bench import run_one
+    from check import correctness,wait_for_idle
+    if kind=="lifecycle":
+        correctness(p,d,root,1,out,"life")
+    elif kind=="max_one":
+        ids=list(range(100,132))
+        expected=run_one(p,d,root,"single",ids,1,0)["tokens"]
+        result=run_one(p,d,root,"pd",ids,1,0,backend="nixl",tp=1)
+        if result["tokens"]!=expected: raise AssertionError("first token mismatch")
+        (out/"max-one.json").write_text(json.dumps(result))
+    else:
+        attempts=[]
+        for trial in range(3):
+            # Markers belong to this disposable diagnostic instance and a single attempt.
+            for marker in ("arm-cancel","native-proc","client-closed"):
+                (root/marker).unlink(missing_ok=True)
+            try:
+                cancel_inflight(p,d,root,out)
+            except Unobserved as exc:
+                attempts.append(dict(trial=trial,status="UNOBSERVED",reason=str(exc)))
+                wait_for_idle([p,d])
+            else:
+                attempts.append(dict(trial=trial,status="OBSERVED"))
+                break
+            finally:
+                atomic(out/"inflight-attempts.json",attempts)
+        else:
+            raise Unobserved("no confirmed native overlap in three real cancellation attempts")
+    wait_for_idle([p,d])
+    ids=list(range(103,142))
+    if run_one(p,d,root,"single",ids,5,0)["tokens"]!=run_one(p,d,root,"pd",ids,5,0,backend="nixl",tp=1)["tokens"]:
+        raise AssertionError("post-fault successor differs")
+    wait_for_idle([p,d])
+    after=snapshot()
+    atomic(out/"resources.json",dict(before=before,after=after))
+    if after!=before: raise AssertionError("native resource leak")
+    audit_lifecycle(entries(out))
+
+
+def audit_lifecycle(events):
+    requests=[x for x in events if x["event"]=="request" and x.get("ticket")]
+    if not requests: raise Unobserved("missing lifecycle events")
+    for req in requests:
+        rows=[x for x in events if x.get("rid")==req["rid"] and x["role"]==req["role"]]
+        releases=[x for x in rows if x["event"]=="released"]
+        if len(releases)!=1: raise AssertionError("missing or duplicate request release")
+        end=releases[0]["ns"]
+        if req["role"]=="prefill":
+            if not any(x["event"]=="finished_sending" and x["ns"]<=end for x in rows):
+                raise Unobserved("missing source lease retirement")
+        acquire=[r["blocks"] for r in rows if r["event"]=="acquire"]
+        retire=[r["blocks"] for r in rows if r["event"]=="retire"]
+        if acquire!=retire or any(r["event"]=="late_completion" for r in rows):
+            raise AssertionError("unbalanced lease or late completion")
+        for x in rows:
+            if x["event"]=="submit":
+                states=[v for v in rows if v.get("transfer")==x["transfer"] and v["event"]=="state"]
+                if not any(v["state"] in ("DONE","ERR") and v["ns"]<=end for v in states):
+                    raise AssertionError("page released before transfer terminal state")
+            if x["event"]=="admit" and req["role"]=="decode" and not any(
+                    v["event"]=="finished_recving" and v["ns"]<=x["ns"] for v in rows):
+                raise AssertionError("early decode admission")
+
+
+def measure(job,session,path,service_dir,args,out):
+    from bench import run_one
+    p,d,root=session
+    seed=1729+job["rep"]
+    shape=job["shape"]
+    rate=0.
+    if shape=="azure":
+        plan=read(AZURE)["requests"]
+        rate=1.0  # service_case schedules these fixed timestamps, without resampling.
+    else:
+        if shape.startswith("open-"):
+            previous=read(out/"gate5.json")
+            samples=[read(Path(v["folder"])/"summary.json")["completed_requests_s"]
+                     for v in previous.values() if v["job"].get("arm")=="B" and v["job"]["shape"]=="short"
+                     and v["job"]["c"]==8 and valid(v)]
+            if not samples: raise Unobserved("missing B C8 calibration")
+            rate=statistics.median(samples)*{"open-low":.5,"open-knee":1.,"open-high":1.1}[shape]
+            shape="short"
+        plan=make_plan(shape,args.requests,rate,seed)
+    a=SimpleNamespace(p=p,d=d,root=root,arm=job["arm"],workers=job["c"],rate=rate,seed=seed)
+    import requests
+    def metrics(when):
+        for role,url in (("p",p),("d",d)):
+            res=requests.get(url+"/metrics",timeout=10)
+            res.raise_for_status()
+            (path/f"{role}-{when}.prom").write_text(res.text)
+    metrics("start")
+    with (path/"requests.jsonl").open("x") as f:
+        failures=replay(plan,a,run_one,f)
+    metrics("end")
+    summary=summarize(path/"requests.jsonl")
+    atomic(path/"summary.json",summary)
+    if job["arm"]=="D":
+        records=entries(service_dir)
+        client=[json.loads(l) for l in (path/"requests.jsonl").read_text().splitlines()]
+        joined=[]
+        for c in client:
+            if c.get("kind")!="request" or not c["ok"]: continue
+            ids={r["rid"] for r in records if r.get("ticket")==c["ticket"]}
+            events=[r for r in records if r.get("rid") in ids]
+            reads=[r for r in events if r["event"]=="telemetry"]
+            if len(ids)<2 or not reads: raise Unobserved("missing ticket/transfer correlation")
+            joined.append(dict(index=c["index"],ticket=c["ticket"],events=events,bytes=sum(r["bytes"] for r in reads)))
+        atomic(path/"joined.json",joined)
+    if failures: raise RuntimeError(f"{failures} requests failed")
+
+
+def execute(args):
+    planned=jobs(args.gate,args.profile)
+    frozen=freeze(args)
+    if args.dry_run:
+        print(json.dumps(dict(frozen=frozen,jobs=planned)));return
+    out=args.out.resolve()
+    out.mkdir(parents=True,exist_ok=True)
+    if not args.mock:
+        frozen["runtime"]=preflight()
+    import filelock
+    with filelock.FileLock(str(out/"runner.lock"),timeout=0), ExitStack() as held:
+        lock=out/"frozen.json"
+        if lock.exists() and read(lock)!=frozen: raise ValueError("run configuration changed")
+        atomic(lock,frozen)
+        plan_path=out/(args.gate+"-plan.json")
+        if plan_path.exists() and read(plan_path)!=planned: raise ValueError("stage plan changed; choose another output")
+        atomic(plan_path,planned)
+        dependencies={}
+        if args.gate in ("gate4","gate5"):
+            required(out,"gate3")
+            dependencies["gate3"]=sha(out/"gate3.json")
+        if args.gate=="gate5":
+            required(out,"gate4")
+            dependencies["gate4"]=sha(out/"gate4.json")
+        file=out/(args.gate+".json")
+        rows=read(file) if file.exists() else {}
+        current=None
+        for i,job in enumerate(planned):
+            key=identity(job)
+            deps=dict(dependencies)
+            if job["kind"]=="boundary":
+                deps.update({a:rows.get(identity(dict(kind="probe",arm=a,length=513)),{}).get("folder") for a in ARMS})
+            if rows.get(key,{}).get("deps")==deps and valid(rows.get(key)): continue
+            stamp=time.time_ns()
+            path=out/args.gate/f"{key}-{stamp}"
+            path.mkdir(parents=True)
+            atomic(path/"case.json",job)
+            start=time.monotonic()
+            status="PASS"
+            try:
+                kind=job["kind"]
+                if args.mock:
+                    atomic(path/"mock.json",{"executed":key})
+                elif kind=="wire":
+                    cmd=[sys.executable,str(TOOLS/"nixl_case.py"),"--harness",str(HERE),"--out",str(path/"wire.jsonl"),
+                         "--kib",str(job["kib"]),"--count",str(job["count"])]
+                    if job["reuse"]: cmd+=["--reuse"]
+                    if job["layout"] in ("eight","scattered"): cmd+=["--gaps","--remap"]
+                    if job["layout"] in ("eight","recorded"): cmd+=["--regions","8"]
+                    if job["layout"]=="recorded":
+                        n=32 if job["kib"]==24576 else 513
+                        if not (out/"gate3.json").exists(): raise Unobserved("no Gate 3 map evidence")
+                        r=read(out/"gate3.json").get(identity(dict(kind="boundary",length=n)))
+                        if not valid(r): raise Unobserved("required recorded map missing")
+                        cmd+=["--map",str(Path(r["folder"])/"recorded-map.json")]
+                    from run import route_env
+                    with (path/"driver.log").open("w") as f:
+                        subprocess.run(cmd,env=route_env(),stdout=f,stderr=subprocess.STDOUT,check=True)
+                    from descriptor_cost import summarize as read_cost
+                    atomic(path/"cost.json",list(read_cost(path/"wire.jsonl")))
+                elif kind=="service":
+                    sk=(job["arm"],job["budget"],job["rep"] if args.profile=="Full" else job["rep"]==3)
+                    if sk!=current:
+                        held.close()
+                        import shutil
+                        service_dir=Path(held.enter_context(tempfile.TemporaryDirectory(prefix="inkling-service-ssd-")))
+                        held.callback(shutil.copytree,service_dir,path/"service",dirs_exist_ok=True)
+                        session=held.enter_context(services(job["arm"],service_dir,args,budget=job["budget"]))
+                        from bench import run_one
+                        p,d,root=session
+                        mode={"A":"single","B":"dual","C":"pd","D":"pd"}[job["arm"]]
+                        from service_case import SHAPES
+                        warm_shapes=SHAPES["mixed"]
+                        for ix,(length,n) in enumerate(warm_shapes):
+                            run_one(p,d,root,mode,[(100+j)%10000 for j in range(length)],n,ix,
+                                    backend="nixl" if job["arm"]=="D" else "tmpfs",tp=1)
+                        atomic(service_dir/"warmup.json",warm_shapes)
+                        current=sk
+                    measure(job,session,path,service_dir,args,out)
+                else:
+                    diag="boundary" if kind in ("probe","boundary") else "life"
+                    evidence=folders(out) if kind=="boundary" else None
+                    with services("D",path,args,diag) as (p,d,root):
+                        if diag=="boundary": boundary(p,d,root,path,job["length"],job.get("arm"),evidence)
+                        else: lifecycle(kind,p,d,root,path)
+            except KeyboardInterrupt:
+                status="INTERRUPTED"
+                raise
+            except Exception as exc:
+                status="BLOCKED" if isinstance(exc,Unobserved) else "FAIL"
+                (path/"error.txt").write_text(__import__("traceback").format_exc())
+                if not (args.gate=="nixl" and isinstance(exc,Unobserved)): raise
+            finally:
+                artifacts={p.relative_to(path).as_posix():sha(p) for p in path.rglob("*") if p.is_file()
+                           and "service" not in p.relative_to(path).parts}
+                rows[key]=dict(scope=frozen["mode"],status=status,deps=deps,job=job,folder=str(path),seconds=time.monotonic()-start,artifacts=artifacts)
+                atomic(file,rows)
+                remaining=[j for j in planned if rows.get(identity(j),{}).get("status")!="PASS"]
+                history={k:[v["seconds"] for v in rows.values() if v["job"]["kind"]==k and v["status"]=="PASS"]
+                         for k in {j["kind"] for j in planned}}
+                estimates=[statistics.median(history[j["kind"]]) for j in remaining if history[j["kind"]]]
+                atomic(out/(args.gate+"-budget.json"),dict(mode=frozen["mode"],remaining=len(remaining),
+                       estimated_seconds_for_sampled_cases=sum(estimates),uncalibrated=len(remaining)-len(estimates)))
+
+        if args.gate=="nixl" and not args.mock:
+            pairs=[]
+            for j in planned:
+                if j["count"]==1: continue
+                anchor=dict(j,count=1,layout="contiguous")
+                r,b=(rows.get(identity(k)) for k in (j,anchor))
+                if not valid(r) or not valid(b): continue
+                def hot(case):
+                    return next(x for x in read(Path(case["folder"])/"cost.json") if x["phase"]=="hot")
+                x,y=hot(r),hot(b)
+                pairs.append(dict(job=j,observed_us=x["host_p50_us"],continuous_us=y["host_p50_us"],
+                                  delta_us=x["host_p50_us"]-y["host_p50_us"],ratio=x["host_p50_us"]/y["host_p50_us"]))
+            atomic(out/"nixl-pairs.json",pairs)
+        if any(rows[identity(j)]["status"]!="PASS" for j in planned):
+            raise Unobserved("incomplete cases; see stage ledger")
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("gate",choices=["gate3","gate4","gate5","nixl"])
+    parser.add_argument("--profile",choices=["Core","Full","NIXL-diagnostic"],default="Core")
+    parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--dry-run",action="store_true")
+    parser.add_argument("--mock",action="store_true",help="test orchestration without any device")
+    parser.add_argument("--port",type=int,default=19780)
+    parser.add_argument("--requests",type=int,default=32)
+    parser.add_argument("--fixed-bytes",type=int,default=8<<30)
+    parser.add_argument("--diag-bytes",type=int,default=2<<30)
+    args=parser.parse_args()
+    if (args.gate=="nixl")!=(args.profile=="NIXL-diagnostic"): parser.error("nixl requires NIXL-diagnostic")
+    if args.requests<1 or not 0<args.diag_bytes<=4<<30 or args.fixed_bytes<=0: parser.error("invalid budget")
+    if os.name=="posix":
+        import signal
+        def interrupted(signum,frame): raise KeyboardInterrupt("qualification interrupted")
+        signal.signal(signal.SIGTERM,interrupted)
+    execute(args)
+
+
+if __name__=="__main__":
+    main()

@@ -29,9 +29,30 @@ def layout(size, count, regions, scattered, reverse):
     return [p*pitch for p in pages], slices
 
 
+def recorded_layout(path, rank, size, count):
+    data=json.loads(path.read_text())
+    entries=data["source" if rank==0 else "destination"]
+    if len(entries)!=count or sum(x["bytes"] for x in entries)!=size:
+        raise ValueError("captured map has incorrect size")
+    if len({x["region"] for x in entries})!=8 or len({x["group"] for x in entries})!=12:
+        raise ValueError("expected 8 regions and 12 groups")
+    # Preserve physical offsets/strides within each of eight independently registered regions.
+    origins={r:min(x["offset"] for x in entries if x["region"]==r) for r in range(8)}
+    slices=[(x["region"],x["offset"]-origins[x["region"]],x["bytes"]) for x in entries]
+    lengths=[max(start+n for region,start,n in slices if region==r) for r in range(8)]
+    for r in range(8):
+        end=0
+        for start,n in sorted((start,n) for region,start,n in slices if region==r):
+            if start<end: raise ValueError("alias in captured payload")
+            end=start+n
+    return lengths,slices
+
+
 def buffers(args, rank):
     lengths, slices = layout(args.kib*1024, args.count, args.regions, args.gaps,
                              rank == 1 and args.remap)
+    if args.map:
+        lengths, slices = recorded_layout(args.map,rank,args.kib*1024,args.count)
     device = f"cuda:{rank}"
     pool = [torch.full((n,), 255, dtype=torch.uint8, device=device) for n in lengths]
     views = [pool[r].narrow(0, start, n) for r,start,n in slices]
@@ -88,16 +109,19 @@ def run(args):
             def record(**fields):
                 print(json.dumps(fields), file=f, flush=True)
             record(kind="setup", kib=args.kib, requested_desc=args.count, regions=args.regions,
-                   gaps=args.gaps, remap=args.remap, gpu_source=0, gpu_destination=1,
+                   gaps=args.gaps, remap=args.remap, reuse=args.reuse, recorded_map=str(args.map or ""), gpu_source=0, gpu_destination=1,
                    ucx_tls=os.environ.get("UCX_TLS"), p_register_ns=p_reg, p_desc_ns=p_desc,
                    d_register_ns=reg_ns, add_remote_ns=peer_ns, deserialize_ns=remote_ns,
                    d_desc_ns=local_ns)
+            handle=None
             for i in range(1 + args.warmup + args.reps):
                 for buf in pool:
                     buf.fill_(255)
                 torch.cuda.synchronize()
-                handle, init_ns = timed(lambda: a.initialize_xfer(
-                    "READ",local,remote_desc,peer,backends=["UCX"]))
+                init_ns=0
+                if handle is None:
+                    handle, init_ns = timed(lambda: a.initialize_xfer(
+                        "READ",local,remote_desc,peer,backends=["UCX"]))
                 begin = time.monotonic_ns()
                 state = a.transfer(handle)
                 posted = time.monotonic_ns()
@@ -123,7 +147,9 @@ def run(args):
                        submit_to_observed_done_ns=done-begin, polls=polls,
                        cold_harness_to_done_ns=done-cold_start if i == 0 else None,
                        native_xfer_us=s.xferDuration, native_post_us=s.postDuration)
-                a.release_xfer_handle(handle)
+                if not args.reuse or i==args.warmup+args.reps:
+                    a.release_xfer_handle(handle)
+                    handle=None
         a.remove_remote_agent(peer)
         a.deregister_memory(reg)
         parent.send("drained")
@@ -147,6 +173,8 @@ if __name__ == "__main__":
         ap.add_argument("--"+k,type=int,default=v)
     ap.add_argument("--gaps",action="store_true")
     ap.add_argument("--remap",action="store_true")
+    ap.add_argument("--reuse",action="store_true")
+    ap.add_argument("--map",type=Path)
     args=ap.parse_args()
     if args.out.exists() or args.reps<1 or args.warmup<0:
         ap.error("provide a fresh output path and valid repetition counts")

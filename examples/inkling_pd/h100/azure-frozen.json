@@ -1,0 +1,198 @@
+{
+  "source": "https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/data/AzureLLMInferenceTrace_conv.csv",
+  "selection": "First 32 positive lengths with total length <= 4608 in source order. Synthetic token IDs.",
+  "requests": [
+    {
+      "index": 0,
+      "input": 374,
+      "output": 44,
+      "arrival_s": 0.0
+    },
+    {
+      "index": 1,
+      "input": 396,
+      "output": 109,
+      "arrival_s": 4.314579
+    },
+    {
+      "index": 2,
+      "input": 879,
+      "output": 55,
+      "arrival_s": 4.541877
+    },
+    {
+      "index": 3,
+      "input": 91,
+      "output": 16,
+      "arrival_s": 4.710427
+    },
+    {
+      "index": 4,
+      "input": 91,
+      "output": 16,
+      "arrival_s": 5.892655
+    },
+    {
+      "index": 5,
+      "input": 381,
+      "output": 84,
+      "arrival_s": 6.311529
+    },
+    {
+      "index": 6,
+      "input": 1313,
+      "output": 142,
+      "arrival_s": 7.745497
+    },
+    {
+      "index": 7,
+      "input": 388,
+      "output": 84,
+      "arrival_s": 8.251431
+    },
+    {
+      "index": 8,
+      "input": 242,
+      "output": 14,
+      "arrival_s": 8.337079
+    },
+    {
+      "index": 9,
+      "input": 209,
+      "output": 152,
+      "arrival_s": 8.464985
+    },
+    {
+      "index": 10,
+      "input": 394,
+      "output": 124,
+      "arrival_s": 8.700213
+    },
+    {
+      "index": 11,
+      "input": 394,
+      "output": 59,
+      "arrival_s": 9.427468
+    },
+    {
+      "index": 12,
+      "input": 1315,
+      "output": 174,
+      "arrival_s": 9.582558
+    },
+    {
+      "index": 13,
+      "input": 2221,
+      "output": 15,
+      "arrival_s": 10.106379
+    },
+    {
+      "index": 14,
+      "input": 389,
+      "output": 90,
+      "arrival_s": 10.546126
+    },
+    {
+      "index": 15,
+      "input": 415,
+      "output": 106,
+      "arrival_s": 11.157911
+    },
+    {
+      "index": 16,
+      "input": 120,
+      "output": 12,
+      "arrival_s": 11.430904
+    },
+    {
+      "index": 17,
+      "input": 369,
+      "output": 74,
+      "arrival_s": 11.836633
+    },
+    {
+      "index": 18,
+      "input": 206,
+      "output": 162,
+      "arrival_s": 12.886545
+    },
+    {
+      "index": 19,
+      "input": 1353,
+      "output": 142,
+      "arrival_s": 13.025088
+    },
+    {
+      "index": 20,
+      "input": 197,
+      "output": 152,
+      "arrival_s": 13.049843
+    },
+    {
+      "index": 21,
+      "input": 181,
+      "output": 154,
+      "arrival_s": 14.05955
+    },
+    {
+      "index": 22,
+      "input": 388,
+      "output": 54,
+      "arrival_s": 14.09778
+    },
+    {
+      "index": 23,
+      "input": 4085,
+      "output": 62,
+      "arrival_s": 14.293309
+    },
+    {
+      "index": 24,
+      "input": 2584,
+      "output": 170,
+      "arrival_s": 17.420918
+    },
+    {
+      "index": 25,
+      "input": 203,
+      "output": 147,
+      "arrival_s": 17.792938
+    },
+    {
+      "index": 26,
+      "input": 126,
+      "output": 194,
+      "arrival_s": 18.160513
+    },
+    {
+      "index": 27,
+      "input": 389,
+      "output": 87,
+      "arrival_s": 18.463892
+    },
+    {
+      "index": 28,
+      "input": 2548,
+      "output": 116,
+      "arrival_s": 18.979439
+    },
+    {
+      "index": 29,
+      "input": 91,
+      "output": 16,
+      "arrival_s": 19.913927
+    },
+    {
+      "index": 30,
+      "input": 4081,
+      "output": 74,
+      "arrival_s": 19.945197
+    },
+    {
+      "index": 31,
+      "input": 181,
+      "output": 123,
+      "arrival_s": 20.478941
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+test_every_stream_and_attention (test_contract.Contract.test_every_stream_and_attention) ... ok
+test_metadata (test_contract.Contract.test_metadata) ... ok
+test_padding_and_full_transfer (test_contract.Contract.test_padding_and_full_transfer) ... ok
+test_cost_units_and_truncation (test_harness.Harness.test_cost_units_and_truncation) ... ok
+test_layout_and_matrix (test_harness.Harness.test_layout_and_matrix) ... ok
+test_request_errors_accounted (test_harness.Harness.test_request_errors_accounted) ... ok
+test_strided_live_history_and_restore_on_error (test_harness.Harness.test_strided_live_history_and_restore_on_error) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.044s
+
+OK
+test_gate_dependencies_resume_and_evidence_tamper (test_qualification.Tests.test_gate_dependencies_resume_and_evidence_tamper) ... ok
+test_matrix_and_real_layout_replay (test_qualification.Tests.test_matrix_and_real_layout_replay) ... ok
+test_native_probe_and_remapped_physical_bytes (test_qualification.Tests.test_native_probe_and_remapped_physical_bytes) ... ok
+test_release_before_done_and_wrong_generation (test_qualification.Tests.test_release_before_done_and_wrong_generation) ... ok
+test_semantic_gate_validates_captures_and_negative_control (test_qualification.Tests.test_semantic_gate_validates_captures_and_negative_control) ... ok
+test_worker_read_barrier_and_operator_capture (test_qualification.Tests.test_worker_read_barrier_and_operator_capture) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.600s
+
+OK
+W1207 20:46:37.718000 139 torch/utils/cpp_extension.py:183] No CUDA runtime is found, using CUDA_HOME='/usr/local/cuda'
+NIXL is not available
+NIXL agent config is not available
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+AuditScheduler Observer
+{'gate5': 126, 'nixl': 20, 'gate3': 14, 'gate4': 3}
