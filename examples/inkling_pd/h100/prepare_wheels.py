@@ -1,4 +1,4 @@
-"""Stage the two pinned Linux x86_64 wheels before provisioning H100 hardware."""
+"""Stage the pinned Linux x86_64 wheels before provisioning H100 hardware."""
 
 import argparse
 import hashlib
@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import tempfile
+from functools import partial
 from pathlib import Path
 from urllib.request import urlopen
 
@@ -14,6 +15,21 @@ VLLM_PIN = "6b013f57739fd3d7d3d009921b5391b27825cc49"
 NIXL_NAME = "nixl_cu13-1.5.2-cp312-cp312-manylinux_2_28_x86_64.whl"
 VLLM_SHA = "58ecd923dca3295e1d672d908406f14503adfbabaff50eb3978d63d027929b73"
 NIXL_SHA = "591eda3f14b72769590cd71b6b46fc5e483ef1b5a90a29a8ff464310c9cf6af2"
+
+
+NIXL_WHEELS = [
+    ("nixl-cu13", NIXL_NAME, NIXL_SHA),
+    (
+        "nixl",
+        "nixl-1.5.2-py3-none-any.whl",
+        "e4ef5e16f60be11622030e23333387bd73101102fc9f62efa1c99021d51550a6",
+    ),
+    (
+        "nixl-cu12",
+        "nixl_cu12-1.5.2-cp312-cp312-manylinux_2_28_x86_64.whl",
+        "cf3ce43cb305730e4fbdb79d1c07a6648881e71e4aea61e51e7a7bfb852adae7",
+    ),
+]
 
 
 def sha256(path):
@@ -51,14 +67,17 @@ def main():
             return args.cached_vllm.open("rb")
         return urlopen(f"https://wheels.vllm.ai/{VLLM_PIN}/{VLLM_NAME}", timeout=180)
 
-    def nixl():
-        with urlopen("https://pypi.org/pypi/nixl-cu13/1.5.2/json", timeout=30) as r:
-            asset = next(x for x in json.load(r)["urls"] if x["filename"] == NIXL_NAME)
+    def nixl(package, name):
+        with urlopen(f"https://pypi.org/pypi/{package}/1.5.2/json", timeout=30) as r:
+            asset = next(x for x in json.load(r)["urls"] if x["filename"] == name)
         return urlopen(asset["url"], timeout=180)
 
     stage(args.out / VLLM_NAME, VLLM_SHA, vllm)
-    stage(args.out / NIXL_NAME, NIXL_SHA, nixl)
-    (args.out / "SHA256SUMS").write_text(f"{VLLM_SHA}  {VLLM_NAME}\n{NIXL_SHA}  {NIXL_NAME}\n")
+    hashes = [f"{VLLM_SHA}  {VLLM_NAME}"]
+    for package, name, digest in NIXL_WHEELS:
+        stage(args.out / name, digest, partial(nixl, package, name))
+        hashes.append(f"{digest}  {name}")
+    (args.out / "SHA256SUMS").write_text("\n".join(hashes) + "\n")
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ test -r "$MODEL_DIR/config.json"
 root=$(cd "$(dirname "$0")/../../.." && pwd)
 wheel_dir=${WHEELHOUSE:-"$PWD/h100-wheels"}
 python "$root/examples/inkling_pd/h100/prepare_wheels.py" "$wheel_dir"
-python -m pip install "$wheel_dir"/vllm-0.35.0rc0-*.whl "$wheel_dir"/nixl_cu13-1.5.2-cp312-*.whl
+python -m pip install "$wheel_dir"/vllm-0.35.0rc0-*.whl "$wheel_dir"/nixl*-1.5.2-*.whl
 python -m pip install --no-build-isolation --no-deps -e "$root"
 python -m pip check
 python - <<'PY'
@@ -17,7 +17,7 @@ from nixl import nixl_agent
 assert torch.version.cuda and torch.version.cuda.split(".")[0] == "13", torch.version.cuda
 assert version("nixl-cu13") == "1.5.2"
 assert version("vllm").split("+")[0] == "0.35.0rc0"
-assert nixl_agent
+assert nixl_agent.__module__.startswith("nixl_cu13"), nixl_agent.__module__
 PY
 command -v nsys
 command -v nvidia-smi

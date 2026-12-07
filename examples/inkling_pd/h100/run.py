@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 from contextlib import ExitStack
+from importlib.metadata import distributions
 from pathlib import Path
 
 import requests
@@ -312,7 +313,8 @@ def main():
         raise RuntimeError("topology does not show NVLink between all selected GPUs")
     capture(["nvidia-smi", "topo", "-p2p", "r"], out / "peer-read.txt")
     capture(["nvidia-smi", "-q"], out / "gpus.txt")
-    capture([sys.executable, "-m", "pip", "freeze"], out / "packages.txt")
+    packages = sorted(f"{d.metadata['Name']}=={d.version}" for d in distributions())
+    (out / "packages.txt").write_text("\n".join(packages) + "\n")
     if revision := os.environ.get("RLT_SOURCE_COMMIT"):
         (out / "commit.txt").write_text(revision + "\n")
     else:
