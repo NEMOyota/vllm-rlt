@@ -860,3 +860,56 @@ def test_prepared_graph_selects_each_captured_metadata_layout(monkeypatch):
     assert case.run() == "second graph"
     prepared.attn_metadata = case.ctx.attn_metadata = first
     assert case.run() == "graph"
+
+
+@pytest.mark.parametrize("case", ["agree", "mismatch", "fixed", "other_layout"])
+def test_tp_padding_uses_only_buckets_captured_on_every_rank(monkeypatch, case):
+    pytest.importorskip("vllm")
+    from vllm import distributed
+
+    from vllm_rlt.worker.cuda_graph import LoopCudaGraphManager
+
+    graphs = object.__new__(LoopCudaGraphManager)
+    graphs.decode_sizes = (1, 2, 4, 8)
+    graphs.full_decode_sizes = (1, 4, 8)
+    graphs.config = SimpleNamespace(
+        parallel_config=SimpleNamespace(
+            tensor_parallel_size=2,
+            world_size=2,
+            data_parallel_size=1,
+            decode_context_parallel_size=1,
+            enable_expert_parallel=False,
+            use_ubatching=False,
+        ),
+        model_config=SimpleNamespace(
+            hf_config=SimpleNamespace(model_type="inkling2_loop"),
+            hf_text_config=SimpleNamespace(
+                num_loop_passes=3,
+                loop_share_cache=False,
+                num_hidden_layers=24,
+                hidden_size=2304,
+                loop_config={
+                    "is_varloop": case != "fixed",
+                    "core_start": 6,
+                    "core_end": 16 if case == "other_layout" else 18,
+                },
+            ),
+        ),
+        speculative_config=None,
+        kv_transfer_config=None,
+        lora_config=None,
+    )
+    group = object()
+    monkeypatch.setattr(distributed, "get_tp_group", lambda: SimpleNamespace(cpu_group=group))
+
+    def peer_vote(counts, **kwargs):
+        assert case in ("agree", "mismatch")
+        assert kwargs["group"] is group and counts.tolist() == [1, 0, 1, 1]
+        counts.add_(torch.tensor([1, 0, int(case != "mismatch"), 1]))
+
+    monkeypatch.setattr(torch.distributed, "all_reduce", peer_vote)
+    if case == "mismatch":
+        with pytest.raises(RuntimeError, match="Inconsistent FULL decode"):
+            graphs._enable_tp_decode_padding()
+    else:
+        assert graphs._enable_tp_decode_padding() is (case == "agree")

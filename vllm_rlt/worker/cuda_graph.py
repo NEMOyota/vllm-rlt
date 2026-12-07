@@ -355,6 +355,8 @@ class LoopCudaGraphManager:
         options = LoopRuntimeConfig.from_additional_config(
             getattr(config, "additional_config", None)
         )
+        self.tp_decode_padding = False
+        self._request_tp_decode_padding = options.tp_decode_padding and not options.self_speculation
         self.verify_query_len = options.speculative_tokens + 1
         verify_limit = min(prefill_limit, decode_cudagraph_capture_max_tokens(compilation))
         self.verify_sizes = (
@@ -463,9 +465,52 @@ class LoopCudaGraphManager:
                 self.full_decode_sizes = tuple(sorted(captured_decode_sizes))
                 self.full_verify_sizes = tuple(verify_sizes)
                 self.piecewise_sizes = tuple(sorted(captured_piecewise_sizes))
+                if self._request_tp_decode_padding and full_decode:
+                    self.tp_decode_padding = self._enable_tp_decode_padding()
         finally:
             self.warming_up = False
             self._capture_stacks.clear()
+
+    def _enable_tp_decode_padding(self) -> bool:
+        from vllm.distributed import get_tp_group
+
+        config = self.config
+        parallel = config.parallel_config
+        text = config.model_config.hf_text_config
+        tp = parallel.tensor_parallel_size
+        if not (
+            tp in (2, 4)
+            and parallel.world_size == tp
+            and parallel.data_parallel_size == 1
+            and parallel.decode_context_parallel_size == 1
+            and not parallel.enable_expert_parallel
+            and not parallel.use_ubatching
+            and config.speculative_config is None
+            and config.kv_transfer_config is None
+            and config.lora_config is None
+            and config.model_config.hf_config.model_type == "inkling2_loop"
+            # Phase A covers the Mini VarLoop layout exercised on real TP workers.
+            and text.num_hidden_layers == 24
+            and text.hidden_size == 2304
+            and text.loop_config["is_varloop"]
+            and text.loop_config["core_start"] == 6
+            and text.loop_config["core_end"] == 18
+            and text.num_loop_passes == 3
+            and not text.loop_share_cache
+            and self.decode_sizes
+        ):
+            return False
+        # All workers use the same configured size order. Check the *actual* capture
+        # results once, before serving. A local capture miss must not change TP shapes.
+        counts = torch.tensor(
+            [n in self.full_decode_sizes for n in self.decode_sizes],
+            dtype=torch.int32,
+            device="cpu",
+        )
+        torch.distributed.all_reduce(counts, group=get_tp_group().cpu_group)
+        if any(n not in (0, tp) for n in counts.tolist()):
+            raise RuntimeError("Inconsistent FULL decode graph capture across TP ranks")
+        return bool(self.full_decode_sizes)
 
     def discard_profile_captures(self) -> None:
         self.entries.clear()
