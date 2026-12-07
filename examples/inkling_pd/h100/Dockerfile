@@ -18,4 +18,6 @@ RUN --network=none --mount=type=bind,source=.,target=/assets \
       ln -sf /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/nsys /usr/local/bin/nsys && \
       nsys --version; \
     fi
-ENTRYPOINT ["python","examples/inkling_pd/h100/run.py"]
+# Keep the source checkout out of import resolution for the compiled plugin.
+WORKDIR /opt
+ENTRYPOINT ["python","/opt/inkling-qualification/examples/inkling_pd/h100/run.py"]

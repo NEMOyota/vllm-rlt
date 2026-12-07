@@ -183,7 +183,7 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile):
         "HF_HUB_OFFLINE": "1",
         "VLLM_NIXL_SIDE_CHANNEL_HOST": "127.0.0.1",
         "VLLM_NIXL_SIDE_CHANNEL_PORT": str(port + 100),
-        "PYTHONPATH": str(HERE) + os.pathsep + os.environ.get("PYTHONPATH", ""),
+        "PYTHONPATH": os.pathsep.join(filter(None, (str(HERE), os.environ.get("PYTHONPATH")))),
         "NCCL_DEBUG": "INFO",
         "NCCL_DEBUG_SUBSYS": "INIT,GRAPH,P2P",
         "NCCL_DEBUG_FILE": str(folder / f"{role}-nccl-%h-%p.log"),
