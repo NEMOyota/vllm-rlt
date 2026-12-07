@@ -1,0 +1,878 @@
+[
+ {
+  "check": "TP2/budget 三次独立正式测量",
+  "ok": true,
+  "observed": {
+   "missing_or_duplicate": []
+  }
+ },
+ {
+  "check": "TP2/fixed-all 三次独立正式测量",
+  "ok": true,
+  "observed": {
+   "missing_or_duplicate": []
+  }
+ },
+ {
+  "check": "TP2/same-kv 三次独立正式测量",
+  "ok": true,
+  "observed": {
+   "missing_or_duplicate": []
+  }
+ },
+ {
+  "check": "TP2 各独立固定 KV 实例的实测容量一致",
+  "ok": true,
+  "observed": [
+   13919,
+   13919,
+   13919
+  ]
+ },
+ {
+  "check": "t2sparse随机对照",
+  "ok": true,
+  "observed": [
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   3
+  ]
+ },
+ {
+  "check": "t2sparse取消和下一批请求",
+  "ok": true,
+  "observed": {
+   "equal": 3,
+   "total": 3,
+   "metrics": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.003254237288135564,
+    "preempt": 0.0
+   },
+   "new_completed": 0
+  }
+ },
+ {
+  "check": "t2sparse 短循环/完整循环2的派发",
+  "ok": true,
+  "observed": [
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ]
+  ]
+ },
+ {
+  "check": "t2sparse 短循环/完整循环3的派发",
+  "ok": true,
+  "observed": [
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ]
+  ]
+ },
+ {
+  "check": "t2sync随机对照",
+  "ok": true,
+  "observed": [
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   3
+  ]
+ },
+ {
+  "check": "t2sync取消和下一批请求",
+  "ok": true,
+  "observed": {
+   "equal": 3,
+   "total": 3,
+   "metrics": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.0,
+    "preempt": 0.0
+   },
+   "new_completed": 0
+  }
+ },
+ {
+  "check": "t2sync 短循环/完整循环2的派发",
+  "ok": true,
+  "observed": [
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ]
+  ]
+ },
+ {
+  "check": "t2sync 短循环/完整循环3的派发",
+  "ok": true,
+  "observed": [
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ]
+  ]
+ },
+ {
+  "check": "t2 同时取消与补充",
+  "ok": true,
+  "observed": {
+   "equal": 3,
+   "total": 3,
+   "metrics": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.0,
+    "preempt": 0.0
+   },
+   "new_completed": 3
+  }
+ },
+ {
+  "check": "t2sync RNG seed/position 与物理参考逐行一致",
+  "ok": true,
+  "observed": {
+   "row_histories": 6,
+   "equal": 6,
+   "expected": 6,
+   "geometry": {
+    "shrink": {
+     "active_files": [
+      "rng-shrink-r0.json",
+      "rng-shrink-r1.json"
+     ],
+     "bad": []
+    },
+    "physical": {
+     "active_files": [
+      "rng-physical-r0.json",
+      "rng-physical-r1.json"
+     ],
+     "bad": []
+    }
+   }
+  }
+ },
+ {
+  "check": "t2pressure RNG seed/position 与物理参考逐行一致",
+  "ok": true,
+  "observed": {
+   "row_histories": 6,
+   "equal": 6,
+   "expected": 6,
+   "geometry": {
+    "shrink": {
+     "active_files": [
+      "rng-shrink-r0.json",
+      "rng-shrink-r1.json"
+     ],
+     "bad": []
+    },
+    "physical": {
+     "active_files": [
+      "rng-physical-r0.json",
+      "rng-physical-r1.json"
+     ],
+     "bad": []
+    }
+   }
+  }
+ },
+ {
+  "check": "t2 强制抢占并完整重算（temperature 0）",
+  "ok": true,
+  "observed": [
+   {
+    "mode": "C",
+    "temp": 0,
+    "first_different": [
+     null,
+     null,
+     null
+    ],
+    "victims": [
+     [
+      "cmpl-preempttestC0s0-0-9a5310d6",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC0s1-0-91f08fb0",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC0s2-0-b406cebc",
+      5,
+      68
+     ]
+    ],
+    "seqs": 3,
+    "equal": 3,
+    "frozen": null
+   }
+  ]
+ },
+ {
+  "check": "t2 强制抢占并完整重算（temperature 0.85）",
+  "ok": false,
+  "observed": [
+   {
+    "mode": "C",
+    "temp": 0.85,
+    "first_different": [
+     7,
+     14,
+     6
+    ],
+    "victims": [
+     [
+      "cmpl-preempttestC85s0-0-8dd1dfcc",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC85s1-0-a154c029",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC85s2-0-89c05ac6",
+      5,
+      68
+     ]
+    ],
+    "seqs": 3,
+    "equal": 0,
+    "frozen": null
+   }
+  ]
+ },
+ {
+  "check": "t2 持续 KV 压力与资源回收",
+  "ok": true,
+  "observed": {
+   "samples": 591,
+   "peak_kv": 0.9990875912408759,
+   "kv_p50": 0.8868613138686131,
+   "above90": 276,
+   "samples_waiting": 533,
+   "actual_preemptions": 0,
+   "requests": 2285,
+   "tokens": 86771,
+   "completed": [
+    {
+     "duration": 600.7680084009917,
+     "requests": 860,
+     "metrics": {
+      "running": 0.0,
+      "waiting": 0.0,
+      "kv": 0.0,
+      "preempt": 0.0
+     }
+    }
+   ],
+   "sample_duration_s": 599.9081721305847
+  }
+ },
+ {
+  "check": "t2 页与 slot 分配给不同请求",
+  "ok": true,
+  "observed": {
+   "requests": 2285,
+   "observed_slots": 22,
+   "reassigned_slots": 22,
+   "observed_pages": 1416,
+   "reassigned_pages": 623,
+   "max_page_owners": 6,
+   "static_positions_buffers": 1
+  }
+ },
+ {
+  "check": "t2 所有已采集 rank 路径相同",
+  "ok": true,
+  "observed": {
+   "count": 109,
+   "divergences": []
+  }
+ },
+ {
+  "check": "t2 graph→eager→graph",
+  "ok": true,
+  "observed": {
+   "graph": 110,
+   "eager": 5
+  }
+ },
+ {
+  "check": "t2 逐值状态与未用页 canary",
+  "ok": true,
+  "observed": {
+   "rank_count": 2
+  }
+ },
+ {
+  "check": "t2 native logits 可比较",
+  "ok": true,
+  "observed": {
+   "n": 12,
+   "exact": 12,
+   "top1_equal": 12
+  }
+ },
+ {
+  "check": "t2 所有目标桶具有匹配实际宽度的各深度通信计时",
+  "ok": true,
+  "observed": {
+   "missing": []
+  }
+ },
+ {
+  "check": "TP4/budget 三次独立正式测量",
+  "ok": true,
+  "observed": {
+   "missing_or_duplicate": []
+  }
+ },
+ {
+  "check": "TP4/fixed-all 三次独立正式测量",
+  "ok": true,
+  "observed": {
+   "missing_or_duplicate": []
+  }
+ },
+ {
+  "check": "TP4/same-kv 三次独立正式测量",
+  "ok": true,
+  "observed": {
+   "missing_or_duplicate": []
+  }
+ },
+ {
+  "check": "TP4 各独立固定 KV 实例的实测容量一致",
+  "ok": true,
+  "observed": [
+   7930,
+   7930,
+   7930
+  ]
+ },
+ {
+  "check": "t4sparse随机对照",
+  "ok": true,
+  "observed": [
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   3
+  ]
+ },
+ {
+  "check": "t4sparse取消和下一批请求",
+  "ok": true,
+  "observed": {
+   "equal": 3,
+   "total": 3,
+   "metrics": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.0,
+    "preempt": 0.0
+   },
+   "new_completed": 0
+  }
+ },
+ {
+  "check": "t4sparse 短循环/完整循环2的派发",
+  "ok": true,
+  "observed": [
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ]
+  ]
+ },
+ {
+  "check": "t4sparse 短循环/完整循环3的派发",
+  "ok": true,
+  "observed": [
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ]
+  ]
+ },
+ {
+  "check": "t4sync随机对照",
+  "ok": true,
+  "observed": [
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   {
+    "equal_seq": 45,
+    "seqs": 45,
+    "equal_tokens": 540,
+    "tokens": 540
+   },
+   3
+  ]
+ },
+ {
+  "check": "t4sync取消和下一批请求",
+  "ok": true,
+  "observed": {
+   "equal": 3,
+   "total": 3,
+   "metrics": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.0,
+    "preempt": 0.0
+   },
+   "new_completed": 0
+  }
+ },
+ {
+  "check": "t4sync 短循环/完整循环2的派发",
+  "ok": true,
+  "observed": [
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ],
+   [
+    16,
+    0
+   ]
+  ]
+ },
+ {
+  "check": "t4sync 短循环/完整循环3的派发",
+  "ok": true,
+  "observed": [
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ],
+   [
+    20,
+    20
+   ]
+  ]
+ },
+ {
+  "check": "t4 同时取消与补充",
+  "ok": false,
+  "observed": {
+   "equal": 2,
+   "total": 3,
+   "metrics": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.0,
+    "preempt": 0.0
+   },
+   "new_completed": 3
+  }
+ },
+ {
+  "check": "t4sync RNG seed/position 与物理参考逐行一致",
+  "ok": true,
+  "observed": {
+   "row_histories": 12,
+   "equal": 12,
+   "expected": 12,
+   "geometry": {
+    "shrink": {
+     "active_files": [
+      "rng-shrink-r0.json",
+      "rng-shrink-r1.json",
+      "rng-shrink-r2.json",
+      "rng-shrink-r3.json"
+     ],
+     "bad": []
+    },
+    "physical": {
+     "active_files": [
+      "rng-physical-r0.json",
+      "rng-physical-r1.json",
+      "rng-physical-r2.json",
+      "rng-physical-r3.json"
+     ],
+     "bad": []
+    }
+   }
+  }
+ },
+ {
+  "check": "t4pressure RNG seed/position 与物理参考逐行一致",
+  "ok": true,
+  "observed": {
+   "row_histories": 12,
+   "equal": 12,
+   "expected": 12,
+   "geometry": {
+    "shrink": {
+     "active_files": [
+      "rng-shrink-r0.json",
+      "rng-shrink-r1.json",
+      "rng-shrink-r2.json",
+      "rng-shrink-r3.json"
+     ],
+     "bad": []
+    },
+    "physical": {
+     "active_files": [
+      "rng-physical-r0.json",
+      "rng-physical-r1.json",
+      "rng-physical-r2.json",
+      "rng-physical-r3.json"
+     ],
+     "bad": []
+    }
+   }
+  }
+ },
+ {
+  "check": "t4 强制抢占并完整重算（temperature 0）",
+  "ok": false,
+  "observed": [
+   {
+    "mode": "C",
+    "temp": 0,
+    "first_different": [
+     null,
+     12,
+     null
+    ],
+    "victims": [
+     [
+      "cmpl-preempttestC0s0-0-9d7f2668",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC0s1-0-b0711171",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC0s2-0-b76f3c2c",
+      5,
+      68
+     ]
+    ],
+    "seqs": 3,
+    "equal": 2,
+    "frozen": null
+   }
+  ]
+ },
+ {
+  "check": "t4 强制抢占并完整重算（temperature 0.85）",
+  "ok": false,
+  "observed": [
+   {
+    "mode": "C",
+    "temp": 0.85,
+    "first_different": [
+     null,
+     14,
+     77
+    ],
+    "victims": [
+     [
+      "cmpl-preempttestC85s0-0-ab06da6c",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC85s1-0-99680e95",
+      5,
+      68
+     ],
+     [
+      "cmpl-preempttestC85s2-0-a9de8401",
+      5,
+      68
+     ]
+    ],
+    "seqs": 3,
+    "equal": 1,
+    "frozen": null
+   }
+  ]
+ },
+ {
+  "check": "t4 持续 KV 压力与资源回收",
+  "ok": true,
+  "observed": {
+   "samples": 594,
+   "peak_kv": 0.9988597491448119,
+   "kv_p50": 0.8462941847206386,
+   "above90": 147,
+   "samples_waiting": 450,
+   "actual_preemptions": 0,
+   "requests": 2811,
+   "tokens": 106006,
+   "completed": [
+    {
+     "duration": 600.7286607290007,
+     "requests": 1242,
+     "metrics": {
+      "running": 0.0,
+      "waiting": 0.0,
+      "kv": 0.0,
+      "preempt": 0.0
+     }
+    }
+   ],
+   "sample_duration_s": 600.1175322532654
+  }
+ },
+ {
+  "check": "t4 页与 slot 分配给不同请求",
+  "ok": true,
+  "observed": {
+   "requests": 2806,
+   "observed_slots": 33,
+   "reassigned_slots": 33,
+   "observed_pages": 2060,
+   "reassigned_pages": 608,
+   "max_page_owners": 5,
+   "static_positions_buffers": 1
+  }
+ },
+ {
+  "check": "t4 所有已采集 rank 路径相同",
+  "ok": true,
+  "observed": {
+   "count": 71,
+   "divergences": []
+  }
+ },
+ {
+  "check": "t4 graph→eager→graph",
+  "ok": true,
+  "observed": {
+   "graph": 110,
+   "eager": 5
+  }
+ },
+ {
+  "check": "t4 逐值状态与未用页 canary",
+  "ok": true,
+  "observed": {
+   "rank_count": 4
+  }
+ },
+ {
+  "check": "t4 native logits 可比较",
+  "ok": true,
+  "observed": {
+   "n": 12,
+   "exact": 12,
+   "top1_equal": 12
+  }
+ },
+ {
+  "check": "t4 所有目标桶具有匹配实际宽度的各深度通信计时",
+  "ok": true,
+  "observed": {
+   "missing": []
+  }
+ },
+ {
+  "check": "TP2 抢占后匹配物理布局及自然历史，temperature=0.0",
+  "ok": true,
+  "observed": {
+   "real_sampler_rows": 288,
+   "logit_vectors": 39,
+   "state_slices": 181
+  }
+ },
+ {
+  "check": "TP2 抢占后匹配物理布局及自然历史，temperature=0.85",
+  "ok": true,
+  "observed": {
+   "real_sampler_rows": 288,
+   "logit_vectors": 39,
+   "state_slices": 181
+  }
+ },
+ {
+  "check": "TP4 抢占后匹配物理布局及自然历史，temperature=0.0",
+  "ok": true,
+  "observed": {
+   "real_sampler_rows": 288,
+   "logit_vectors": 39,
+   "state_slices": 181
+  }
+ },
+ {
+  "check": "TP4 抢占后匹配物理布局及自然历史，temperature=0.85",
+  "ok": true,
+  "observed": {
+   "real_sampler_rows": 288,
+   "logit_vectors": 39,
+   "state_slices": 181
+  }
+ },
+ {
+  "check": "TP4 相同边界下取消并替换，free",
+  "ok": true,
+  "observed": {
+   "gate_before": [
+    [
+     5,
+     5,
+     5
+    ],
+    [
+     5,
+     5,
+     5
+    ]
+   ],
+   "same_geometry": true,
+   "survivors_equal": 3,
+   "survivors": 3,
+   "new_equal": true
+  }
+ },
+ {
+  "check": "TP4 相同边界下取消并替换，fixed",
+  "ok": true,
+  "observed": {
+   "gate_before": [
+    [
+     5,
+     5,
+     5
+    ],
+    [
+     5,
+     5,
+     5
+    ]
+   ],
+   "same_geometry": true,
+   "survivors_equal": 3,
+   "survivors": 3,
+   "new_equal": true
+  }
+ },
+ {
+  "check": "原服务 32769 恢复推理",
+  "ok": true,
+  "observed": [
+   156558,
+   11,
+   68014,
+   40
+  ]
+ },
+ {
+  "check": "原服务 32777 恢复推理",
+  "ok": true,
+  "observed": [
+   156558,
+   11,
+   68014,
+   40
+  ]
+ }
+]
