@@ -80,3 +80,31 @@ def exchange_batch(runner, handoffs):
         failed.fill_(1)
     torch.distributed.all_reduce(failed, group=get_tp_group().cpu_group)
     return not failed.item()
+
+
+def validate_inkling_pages(text, config, caches, device):
+    """Check the complete per-pass device views before publishing their handshake."""
+    expected = {
+        f"model.layers.{layer}.{kind}{suffix}"
+        for layer in range(text.num_hidden_layers)
+        for kind in ("attn", "conv_state")
+        for suffix in (("", ".pass1", ".pass2") if layer in text.loop_core_layers else ("",))
+    }
+    planned = [name for group in config.transfer_groups for name in group.layer_names]
+    if set(planned) != expected or len(planned) != len(expected) or expected != caches.keys():
+        raise ValueError("incomplete Inkling per-pass attention or Short Conv registration")
+    addresses = set()
+    for group in config.transfer_groups:
+        for name in group.layer_names:
+            view = caches[name]
+            if (
+                view.device != device
+                or view.dtype != torch.bfloat16
+                or view.ndim != 4
+                or view.shape[2] != group.block_size
+                or view.shape[0] < config.num_blocks
+                or min(view.stride()) <= 0
+                or view.data_ptr() in addresses
+            ):
+                raise ValueError(f"unsupported Inkling device page geometry for {name}")
+            addresses.add(view.data_ptr())

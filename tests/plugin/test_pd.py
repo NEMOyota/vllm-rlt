@@ -61,7 +61,7 @@ def test_decode_ticket_requires_both_shards_and_the_sampled_history(monkeypatch,
 
     monkeypatch.setattr(LoopScheduler, "_validate_request", lambda *args: None)
     scheduler = object.__new__(InklingPDScheduler)
-    scheduler.root, scheduler.role = tmp_path, "decode"
+    scheduler.root, scheduler.role, scheduler.tp_size = tmp_path, "decode", 2
     ticket = uuid4().hex
     lease = tmp_path / ticket
     lease.mkdir()

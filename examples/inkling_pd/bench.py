@@ -38,7 +38,7 @@ def generate(endpoint, prompt, count, params, token_times, tokens):
                 token_times.append(time.monotonic())
 
 
-def run_one(p, d, root, mode, prompt, count, row):
+def run_one(p, d, root, mode, prompt, count, row, *, backend="tmpfs", tp=2):
     tokens, times = [], []
     start = time.monotonic()
     transfer_size = 0
@@ -53,8 +53,15 @@ def run_one(p, d, root, mode, prompt, count, row):
             if len(tokens) != 1:
                 raise RuntimeError(f"prefill produced {len(tokens)} tokens")
             shards = list(lease.glob("*.safetensors"))
-            if len(shards) != 2:
-                raise RuntimeError(f"expected both rank shards, got {shards}")
+            if backend == "tmpfs" and len(shards) != tp:
+                raise RuntimeError(f"expected {tp} rank shards, got {len(shards)}")
+            if backend == "nixl":
+                receipts = list(lease.glob("sample-*"))
+                if shards or len(receipts) != 1:
+                    raise RuntimeError("expected a native NIXL receipt and zero staged shards")
+                params = json.loads(receipts[0].read_text())["transfer"]
+                if params["tp_size"] != tp or params["remote_num_tokens"] != len(prompt):
+                    raise RuntimeError("incorrect native producer descriptor")
             transfer_size = sum(f.stat().st_size for f in shards)
             if count > 1:
                 generate(d, prompt + tokens[:1], count - 1, params, times, tokens)

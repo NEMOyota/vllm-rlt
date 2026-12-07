@@ -1,0 +1,201 @@
+"""Token, page and sampled-logit qualification on disposable local services."""
+
+import json
+import shutil
+import socket
+import time
+import uuid
+from urllib.parse import urlparse
+
+import numpy as np
+import requests
+import torch
+from bench import generate, run_one
+from safetensors import safe_open
+
+
+def rpc(url, *args, method="observe"):
+    response = requests.post(
+        url + "/collective_rpc", json={"method": method, "args": args}, timeout=90
+    )
+    response.raise_for_status()
+
+
+def pairwise(root, length, tp):
+    rows = []
+    for rank in range(tp):
+
+        def page(label):
+            return safe_open(root / label / f"pages.{rank}.safetensors", framework="pt")
+
+        with page("ref") as ref, page("src") as src, page("dst") as dst:
+            keys = set(ref.keys())
+            if len(keys) != 96 or keys != set(src.keys()) or keys != set(dst.keys()):
+                raise ValueError("expected all 96 attention and Short Conv cache layers")
+            for name in keys:
+                if not torch.equal(src.get_tensor(name), dst.get_tensor(name)):
+                    raise ValueError(f"P/D cache mismatch in {name} on rank {rank}")
+                if not torch.equal(ref.get_tensor(name), src.get_tensor(name)):
+                    raise ValueError(f"colocated/producer cache mismatch in {name} on rank {rank}")
+        for pos in range(length - 1, length + 4):
+            filename = f"logits-{rank}-{pos}.npy"
+            ref = np.load(root / "ref" / filename)
+            actual = np.load(root / ("src" if pos == length - 1 else "dst") / filename)
+            rows.append(
+                dict(
+                    rank=rank,
+                    pos=pos,
+                    exact=bool(np.array_equal(ref, actual)),
+                    max_abs=float(np.max(np.abs(ref - actual))),
+                    argmax=bool(ref.argmax() == actual.argmax()),
+                )
+            )
+    return rows
+
+
+def wait_for_idle(urls):
+    import re
+
+    for _ in range(200):
+        ok = True
+        for url in urls:
+            r = requests.get(url + "/metrics", timeout=10)
+            r.raise_for_status()
+            values = re.findall(
+                r"^vllm:(num_requests_running|num_requests_waiting|kv_cache_usage_perc)"
+                r"\{[^}]*\} (\S+)",
+                r.text,
+                re.M,
+            )
+            ok &= len(values) == 3 and all(float(x) == 0 for _, x in values)
+        if ok:
+            return
+        time.sleep(0.5)
+    raise RuntimeError("request counts or KV usage did not return to zero")
+
+
+def gated_read(p, d, root, case):
+    # Keep one rank's genuine completion pending. The engine can still tick,
+    # receive its timer and process client aborts on the ordinary API.
+    prompt = list(range(100, 164))
+    ticket = uuid.uuid4().hex
+    directory = root / ticket
+    directory.mkdir(mode=0o700)
+    params = {"rlt_pd_ticket": ticket}
+    first = []
+    generate(p, prompt, 1, params, [], first)
+    body = json.dumps(
+        dict(model="inkling", prompt=prompt + first, max_tokens=4, temperature=0, vllm_xargs=params)
+    ).encode()
+    endpoint = urlparse(d)
+    rpc(d, case, method="gate_ack")
+    try:
+        with socket.create_connection((endpoint.hostname, endpoint.port), timeout=60) as sock:
+            headers = (
+                f"POST /v1/completions HTTP/1.1\r\nHost: {endpoint.netloc}\r\n"
+                f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n"
+                "Connection: close\r\n\r\n"
+            )
+            sock.sendall(headers.encode() + body)
+            deadline = time.monotonic() + 20
+            while not (root / f"{case}.held").is_file():
+                if time.monotonic() > deadline:
+                    raise TimeoutError("missing rank-zero native READ completion")
+                time.sleep(0.02)
+            if case == "timeout":
+                with sock.makefile("rb") as stream:
+                    response = stream.read()
+                if b"timed out" not in response:
+                    raise RuntimeError("waiting decoder did not report its timeout")
+        if case == "cancel":
+            # Give EngineCore a chance to observe the disconnected client.
+            time.sleep(0.5)
+    finally:
+        (root / f"{case}.release").touch()
+        try:
+            wait_for_idle([p, d])
+        finally:
+            rpc(d, "off", method="gate_ack")
+            shutil.rmtree(directory)
+    if (root / f"{case}.early").exists():
+        raise AssertionError("decode ran before every native READ acknowledgement arrived")
+    print(json.dumps(dict(gated=case, completed_read=True, reclaimed=True)), flush=True)
+
+
+def lifecycle(p, d, root, tp):
+    prompt = list(range(101, 165))
+    for fault in ["expired", "generation", "cancel"]:
+        ticket = uuid.uuid4().hex
+        folder = root / ticket
+        folder.mkdir(mode=0o700)
+        params = {"rlt_pd_ticket": ticket}
+        try:
+            first = []
+            generate(p, prompt, 1, params, [], first)
+            receipt = next(folder.glob("sample-*"))
+            descriptor = json.loads(receipt.read_text())
+            if fault == "expired":
+                descriptor["transfer"]["remote_blocks_expiry_time"] = 0
+            if fault == "generation":
+                descriptor["transfer"]["remote_registration_generation"] += 1
+            receipt.write_text(json.dumps(descriptor))
+            body = dict(
+                model="inkling",
+                prompt=prompt + first,
+                temperature=0,
+                return_token_ids=True,
+                max_tokens=400,
+                ignore_eos=True,
+                stream=True,
+                vllm_xargs=params,
+            )
+            with requests.post(
+                d + "/v1/completions", json=body, stream=True, timeout=(10, 120)
+            ) as response:
+                if fault == "cancel":
+                    response.raise_for_status()
+                    for line in response.iter_lines(chunk_size=1):
+                        if line.startswith(b"data: {") and json.loads(line[6:]).get(
+                            "choices", [{}]
+                        )[0].get("token_ids"):
+                            break
+                    else:
+                        raise RuntimeError("cancel case never decoded")
+                elif response.ok and not any(b'"error"' in line for line in response.iter_lines()):
+                    raise RuntimeError(f"{fault} descriptor accepted")
+        finally:
+            shutil.rmtree(folder)
+        wait_for_idle([p, d])
+        assert len(run_one(p, d, root, "pd", prompt, 3, 0, backend="nixl", tp=tp)["tokens"]) == 3
+        print(json.dumps(dict(fault=fault, reclaimed=True)), flush=True)
+
+
+def correctness(p, d, root, tp, output):
+    for length in (32, 513):
+        folders = [root / s for s in ("ref", "src", "dst")]
+        for f in folders:
+            f.mkdir()
+        prompt = [(i * 17) % 10000 + 100 for i in range(length)]
+        rpc(p, "ref", length)
+        try:
+            ref = run_one(p, d, root, "single", prompt, 5, 0)["tokens"]
+        finally:
+            rpc(p, "off")
+        rpc(p, "src", length, ref)
+        rpc(d, "dst", length, ref)
+        try:
+            run_one(p, d, root, "pd", prompt, 5, 0, backend="nixl", tp=tp)
+        finally:
+            rpc(p, "off")
+            rpc(d, "off")
+        logits = pairwise(root, length, tp)
+        natural = run_one(p, d, root, "pd", prompt, 5, 0, backend="nixl", tp=tp)["tokens"]
+        record = dict(length=length, tp=tp, colocated=ref, free=natural, logits=logits)
+        (output / f"witness-{length}.json").write_text(json.dumps(record))
+        for folder in folders:
+            shutil.move(str(folder), output / f"{folder.name}-{length}")
+        if ref != natural or not all(r["exact"] for r in logits):
+            raise RuntimeError(f"matched-history C1 witness diverged at length {length}")
+    lifecycle(p, d, root, tp)
+    for case in ("cancel", "timeout"):
+        gated_read(p, d, root, case)
