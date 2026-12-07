@@ -40,10 +40,34 @@ Each arm runs 128/128, 4096/128, 1024/512, and a deterministic mixture of those 
 
 Native telemetry records actual bytes, post time, transfer duration and descriptor counts. Per-handle effective bandwidth uses bytes/duration. Sum over ranks only with an explicit label. A tmpfs sample is a timed rank-local export or import of logical payload. A single handoff accounts for both legs. File size includes serialization headers. Native transfers include physical page padding. These quantities and end-to-end latency answer different questions. If native per-cell telemetry is delayed, reconcile log timestamps with the whole-arm `native-telemetry.json` and record an unattributed interval. Keep profiler runs separate from reported throughput.
 
-CPU reproduction of descriptor address calculations is available with `python examples/inkling_pd/h100/cpu_descriptors.py /path/to/vllm-at-pin`. It uses the pinned vLLM test recording agent and CPU tensors. See [the handoff design](docs/INKLING-NIXL.md) for ownership and scope.
+CPU reproduction of descriptor address calculations is available with `python examples/inkling_pd/h100/cpu_descriptors.py /path/to/vllm-at-pin /path/to/checkpoint/config.json --geometry /path/to/geometry.json`. It uses the pinned vLLM test recording agent and CPU tensors. See [the handoff design](docs/INKLING-NIXL.md) for ownership and scope.
 
 ### Portable image
 
 The optional offline Dockerfile takes a CUDA 13 development image that already has the pinned vLLM wheel, a CPython 3.12 environment and nvcc. Create its build context with this commit under `src/`, a Linux `uv` binary, the three NIXL wheels and the `wheel` build-tool wheel. Set `BASE_IMAGE` and `RLT_SOURCE_COMMIT` build arguments. Compilation targets sm_90 and requires no visible GPU. The qualification image does not supply the NVIDIA host driver. Make the Nsight Systems CLI and its target libraries available to the container; use an IPC namespace and CUPTI permissions appropriate for the isolated node. The NIXL wheel carries a private UCX runtime. The Phase A log records the loaded libraries. A separate system `ucx_info` can describe a different build.
 
 The optional `nsight-systems.deb` in the build context installs the checked Nsight Systems 2026.5.2 CLI. The Dockerfile verifies the vendor SHA-256 before extraction. [Pinned Nsight Systems package](https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/nsight-systems-2026.5.2_2026.5.2.323-1_amd64.deb)
+
+## Hybrid-layout fix on the existing two-H100 volume
+
+Use the volume's `/workspace/environments/h100-venv`, installed SM90 extension,
+checkpoint and Nsight. Extract the candidate into a new private directory and
+run `examples/inkling_pd/h100/run-volume.sh GATE OUTPUT` from it. The wrapper
+checks the active Python source and reuses the installed binary in an isolated
+overlay. Use an unused port pair and a fresh output directory per gate.
+
+| Gate argument | Evidence to review before continuing |
+| --- | --- |
+| `init` | Both HTTP services ready, all 96 views validated, native region/group maps for each peer, device registration and staging status. No client generation. |
+| `short` | Only a 32-token prompt. Compare all state, five full logits and natural tokens. Inspect the real page-ID pairs and SHA-256 of every byte outside destination pages before READ and before the first D forward. This gate uses a 2 GiB diagnostic cache per worker and copies non-target bytes to CPU for hashing. Review decoder native statistics, UCX protocol, Nsight and NVLink counter deltas together. Distinguish the diagnostic readbacks from the READ payload. |
+| `chunk` | Same C1 state, logits and token comparisons with a 513-token prompt and a 512-token chunk limit. |
+| `life` | C1/C4/C8 natural tokens versus the colocated reference, expiration, stale registration, in-flight cancellation and timeout, active decode cancellation, idle KV and subsequent requests. Keep divergent outputs. |
+| `perf-two` | Start only after qualifying gates 1–4, including model transfer route review. Three unprofiled rounds, single and dual colocated TP1 controls and tmpfs/NIXL TP1+TP1, identical seeded workload per arm. |
+
+The first-P-token to first-D-token interval includes client handoff and first
+decode. Native READ time, bytes and descriptor counts come from connector
+telemetry. Per-request physical page-list lengths include any source placeholders.
+Tmpfs records export and import separately and counts the import once for
+payload volume and timing. vmstat reports whole-host CPU utilization. Inspect failed
+gate logs before starting a later gate. The supplied H100 Phase A evidence
+applies to its earlier microbenchmark.

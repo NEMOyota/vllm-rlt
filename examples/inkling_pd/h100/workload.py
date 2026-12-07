@@ -25,7 +25,7 @@ def replay(p, d, root, arm, tp, out, *, smoke=False):
             for c, rate in [(1, 0), (4, 1.0), (8, 4.0), (8, 0)]
         ]
     )
-    mode = {"tp4": "single", "dual": "dual", "nixl": "pd", "tmpfs": "pd"}[arm]
+    mode = {"tp4": "single", "single": "single", "dual": "dual", "nixl": "pd", "tmpfs": "pd"}[arm]
     backend = "nixl" if arm == "nixl" else "tmpfs"
     run_one(p, d, root, mode, [123, 234, 345], 3, 0, backend=backend, tp=tp)
     logs = [p for p in (out.parent / "decode.log", out.parent / "prefill.log") if p.is_file()]
@@ -97,7 +97,10 @@ def replay(p, d, root, arm, tp, out, *, smoke=False):
                 ]
             elif arm == "tmpfs":
                 measured = [
-                    (x["bytes"], x["seconds"]) for row in rows for x in row["transfers"].values()
+                    (record["bytes"], record["seconds"])
+                    for row in rows
+                    for key, record in row["transfers"].items()
+                    if key.startswith("import.")
                 ]
             else:
                 measured = []

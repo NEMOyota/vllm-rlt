@@ -5,6 +5,7 @@ import shutil
 import socket
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 import numpy as np
@@ -170,8 +171,9 @@ def lifecycle(p, d, root, tp):
         print(json.dumps(dict(fault=fault, reclaimed=True)), flush=True)
 
 
-def correctness(p, d, root, tp, output):
-    for length in (32, 513):
+def correctness(p, d, root, tp, output, gate=None):
+    lengths = {None: (32, 513), "short": (32,), "chunk": (513,), "life": ()}
+    for length in lengths[gate]:
         folders = [root / s for s in ("ref", "src", "dst")]
         for f in folders:
             f.mkdir()
@@ -196,6 +198,30 @@ def correctness(p, d, root, tp, output):
             shutil.move(str(folder), output / f"{folder.name}-{length}")
         if ref != natural or not all(r["exact"] for r in logits):
             raise RuntimeError(f"matched-history C1 witness diverged at length {length}")
+    if gate in {"short", "chunk"}:
+        return
+    for width in (1, 4, 8):
+        prompts = [[(j * 17 + i * 113) % 10000 + 100 for j in range(128)] for i in range(width)]
+
+        def wave(mode):
+            def submit(item):
+                i, prompt = item
+                return run_one(p, d, root, mode, prompt, 32, i, backend="nixl", tp=tp)["tokens"]
+
+            with ThreadPoolExecutor(width) as pool:
+                return list(pool.map(submit, enumerate(prompts)))
+
+        expected = wave("single")
+        actual = wave("pd")
+        rows = [
+            dict(request=i, reference=a, received=b, equal=a == b)
+            for i, (a, b) in enumerate(zip(expected, actual, strict=True))
+        ]
+        (output / f"natural-c{width}.json").write_text(json.dumps(rows))
+        wait_for_idle([p, d])
     lifecycle(p, d, root, tp)
     for case in ("cancel", "timeout"):
         gated_read(p, d, root, case)
+    for path in output.glob("natural-c*.json"):
+        if not all(row["equal"] for row in json.loads(path.read_text())):
+            raise RuntimeError(f"concurrent free-generation divergence: {path}")

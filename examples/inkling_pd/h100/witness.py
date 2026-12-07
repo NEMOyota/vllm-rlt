@@ -1,11 +1,14 @@
 """Isolated, loopback-only qualification worker extension. Disabled for timing runs."""
 
+import hashlib
+import json
 import os
 from contextlib import ExitStack
 from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+import torch
 from vllm.distributed import get_tensor_model_parallel_rank
 
 from vllm_rlt.core.loop_types import LoopOp
@@ -13,7 +16,42 @@ from vllm_rlt.core.pd import CacheHandoff
 from vllm_rlt.worker.pd import exchange
 
 
+def untouched_bytes(runner, groups):
+    """Hash every byte outside the destination pages of one isolated native READ."""
+    cache = runner.kv_caches_by_layer
+    backing = next(iter(cache.values())).untyped_storage()
+    raw = torch.empty(0, dtype=torch.uint8, device=runner.device).set_(backing)
+    ranges = set()
+    for group, ids in zip(runner.kv_cache_config.transfer_groups, groups, strict=True):
+        for name, spec in group.kv_cache_specs.items():
+            view = cache[name]
+            for block in ids:
+                if block > 0:
+                    start = (view.storage_offset() + block * view.stride(0)) * view.element_size()
+                    ranges.add((start, start + spec.page_size_bytes))
+    digest = hashlib.sha256()
+    cursor = count = 0
+    for begin, end in sorted(ranges) + [(raw.numel(), raw.numel())]:
+        if begin > cursor:
+            for chunk in raw[cursor:begin].split(8 << 20):
+                digest.update(chunk.cpu().numpy())
+            count += begin - cursor
+        cursor = max(cursor, end)
+    return {"sha256": digest.hexdigest(), "bytes": count}
+
+
 class Observer:
+    def registered_regions(self):
+        runner = self.model_runner
+        worker = runner._inkling_transfer.kv_connector.connector_worker
+        return dict(
+            views=len(runner.kv_caches_by_layer),
+            region_count=worker.num_regions,
+            group_regions=worker._group_region_indices,
+            group_layers=[g.layer_names for g in runner.kv_cache_config.transfer_groups],
+            host_staging=worker.use_host_buffer,
+        )
+
     def observe(self, label, length=0, history=None):
         if label == "off":
             self._witness_hooks.close()
@@ -26,11 +64,45 @@ class Observer:
         hooks = self._witness_hooks = ExitStack()
         group = runner._execute_loop_group
 
+        receipt = {}
+        canary = label == "dst" and length == 32 and os.environ.get("RLT_QUAL_CANARY") == "1"
+        if canary:
+            connector = runner._inkling_transfer
+            native_step = connector.no_forward
+
+            def before_read(plan):
+                for rid, meta in plan.kv_connector_metadata.reqs_to_recv.items():
+                    if receipt or meta.remote is None:
+                        raise AssertionError("expected one isolated READ")
+                    receipt.update(
+                        request=rid, local=meta.local_block_ids, remote=meta.remote.block_ids
+                    )
+                    receipt["before"] = untouched_bytes(runner, receipt["local"])
+                return native_step(plan)
+
+            hooks.enter_context(patch.object(connector, "no_forward", before_read))
+
         def capture(step, output, args, kwargs):
             if label == "dst" and step.op == LoopOp.PRELUDE:
                 for req in output.scheduled_new_reqs:
                     if req.num_computed_tokens != length:
                         raise AssertionError("decode began at an incorrect frontier")
+                    if canary:
+                        receipt["after"] = untouched_bytes(runner, receipt["local"])
+                        changed = [
+                            (p, d)
+                            for src, dst in zip(receipt["remote"], receipt["local"], strict=True)
+                            for p, d in zip(reversed(src), reversed(dst))
+                            if p > 0 and d > 0 and p != d
+                        ]
+                        receipt["remapped_page_pairs"] = changed
+                        (Path(os.environ["RLT_QUAL_OUTPUT"]) / f"canary-{rank}.json").write_text(
+                            json.dumps(receipt)
+                        )
+                        if not changed or receipt["before"] != receipt["after"]:
+                            raise AssertionError(
+                                "missing physical remap or non-target bytes changed"
+                            )
                     exchange(runner, CacheHandoff(label, "pages", length, req.block_ids, True))
             result = group(step, output, args, kwargs)
             if label != "dst" and step.op == LoopOp.CODA:

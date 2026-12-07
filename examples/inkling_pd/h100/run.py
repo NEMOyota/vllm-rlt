@@ -67,7 +67,8 @@ def route_env():
     return {
         **os.environ,
         "CUDA_DEVICE_ORDER": "PCI_BUS_ID",
-        "UCX_TLS": "cuda_ipc,sm,self",
+        "UCX_TLS": os.environ.get("UCX_TLS", "cuda_ipc,cuda_copy,sm,self,tcp"),
+        "UCX_NET_DEVICES": os.environ.get("UCX_NET_DEVICES", "lo"),
         "UCX_PROTO_ENABLE": "y",
         "UCX_PROTO_INFO": "y",
         "UCX_LOG_LEVEL": "info",
@@ -133,7 +134,7 @@ def native_stats(folder):
         )
 
 
-def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile):
+def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=None):
     scheduler = {"tmpfs": "pd.InklingPDScheduler", "nixl": "pd_nixl.InklingNixlScheduler"}.get(
         arm, "scheduler.LoopScheduler"
     )
@@ -201,6 +202,11 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile):
         cmd.extend(["--kv-transfer-config", json.dumps(cfg)])
     if diag:
         env["VLLM_SERVER_DEV_MODE"] = "1"
+        env["RLT_QUAL_OUTPUT"] = str(folder.resolve())
+        # Bound the diagnostic full-pool readback. Timed runs use their normal budget.
+        if gate == "short":
+            env["RLT_QUAL_CANARY"] = "1"
+            cmd.extend(["--kv-cache-memory-bytes", str(2 << 30)])
         cmd.extend(["--worker-extension-cls", "witness.Observer"])
     if profile:
         cmd = [
@@ -227,7 +233,7 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile):
     return launch(stack, cmd, folder / f"{role}.log", env)
 
 
-def arm_run(arm, tp, folder, diag, profile=False):
+def arm_run(arm, tp, folder, diag, profile=False, gate=None):
     folder.mkdir()
     # tmpfs is required by the reference backend. NIXL uses this for metadata only.
     with (
@@ -235,6 +241,8 @@ def arm_run(arm, tp, folder, diag, profile=False):
         ExitStack() as stack,
     ):
         root = Path(temp)
+        if shutil.which("vmstat"):
+            launch(stack, ["vmstat", "-w", "-t", "1"], folder / "host-cpu.log", os.environ)
         launch(
             stack,
             [
@@ -248,7 +256,7 @@ def arm_run(arm, tp, folder, diag, profile=False):
             os.environ,
         )
         base = int(os.environ.get("HTTP_BASE_PORT", "19120"))
-        roles = ["prefill"] if arm == "tp4" else ["prefill", "decode"]
+        roles = ["prefill"] if arm in {"single", "tp4"} else ["prefill", "decode"]
         peers = []
         for i in range(len(roles)):
             ports = (base + i, base + 100 + i) if arm == "nixl" else (base + i,)
@@ -260,15 +268,43 @@ def arm_run(arm, tp, folder, diag, profile=False):
             peers.append(
                 (
                     f"http://127.0.0.1:{base + i}",
-                    serve(stack, role, arm, tp, gpus, root, folder, base + i, diag, profile),
+                    serve(stack, role, arm, tp, gpus, root, folder, base + i, diag, profile, gate),
                 )
             )
         for url, proc in peers:
             ready(url, proc)
         p, d = peers[0][0], peers[-1][0]
         if diag:
-            correctness(p, d, root, tp, folder)
-        replay(p, d, root, arm, tp, folder / "requests.jsonl", smoke=diag or profile)
+            for role, (url, _) in zip(roles, peers, strict=True):
+                response = requests.post(
+                    url + "/collective_rpc",
+                    json={"method": "registered_regions", "args": []},
+                    timeout=60,
+                )
+                response.raise_for_status()
+                record = response.json()
+                (folder / f"{role}-regions.json").write_text(json.dumps(record))
+                for item in record["results"]:
+                    if item["views"] != 96 or item["host_staging"] or not item["region_count"]:
+                        raise ValueError("incomplete device cache registration")
+            if gate == "init":
+                return
+            capture(["nvidia-smi", "nvlink", "-gt", "d"], folder / "nvlink-before.txt")
+            try:
+                correctness(p, d, root, tp, folder, gate)
+            except Exception:
+                for label in ("ref", "src", "dst"):
+                    if (root / label).is_dir():
+                        shutil.copytree(root / label, folder / f"failed-{label}")
+                raise
+            finally:
+                capture(
+                    ["nvidia-smi", "nvlink", "-gt", "d"],
+                    folder / "nvlink-after.txt",
+                    required=False,
+                )
+        if gate is None:
+            replay(p, d, root, arm, tp, folder / "requests.jsonl", smoke=diag or profile)
     if arm == "nixl":
         native_stats(folder)
     if profile:
@@ -290,7 +326,10 @@ def arm_run(arm, tp, folder, diag, profile=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=["A", "B", "C", "D", "two", "four"])
+    parser.add_argument(
+        "phase",
+        choices=["A", "B", "C", "D", "two", "four", "init", "short", "chunk", "life", "perf-two"],
+    )
     parser.add_argument("out", type=Path)
     args = parser.parse_args()
     out = args.out.resolve()
@@ -298,7 +337,7 @@ def main():
     devices = subprocess.check_output(
         ["nvidia-smi", "--query-gpu=name", "--format=csv,noheader"], text=True
     ).splitlines()
-    n = 2 if args.phase in ("A", "B", "two") else 4
+    n = 2 if args.phase not in ("C", "D", "four") else 4
     if len(devices) < n or any(
         "H100" not in x or not ("SXM" in x or "80GB HBM3" in x) for x in devices[:n]
     ):
@@ -324,6 +363,13 @@ def main():
         checkpoint = Path(os.environ["MODEL_DIR"]).resolve()
         shutil.copyfile(checkpoint / "config.json", out / "model-config.json")
         (out / "model-path.txt").write_text(str(checkpoint))
+    if args.phase in ("init", "short", "chunk", "life"):
+        arm_run("nixl", 1, out / args.phase, True, profile=args.phase == "short", gate=args.phase)
+        return
+    if args.phase == "perf-two":
+        for arm in ("single", "dual", "tmpfs", "nixl"):
+            arm_run(arm, 1, out / arm, False)
+        return
     for phase in phases:
         if phase == "A":
             phase_a(out)

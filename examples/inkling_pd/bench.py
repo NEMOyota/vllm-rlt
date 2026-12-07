@@ -43,6 +43,8 @@ def run_one(p, d, root, mode, prompt, count, row, *, backend="tmpfs", tp=2):
     start = time.monotonic()
     transfer_size = 0
     transfers = {}
+    handoff_gap = None
+    source_group_pages = None
     if mode == "pd":
         ticket = uuid.uuid4().hex
         lease = root / ticket
@@ -59,12 +61,14 @@ def run_one(p, d, root, mode, prompt, count, row, *, backend="tmpfs", tp=2):
                 receipts = list(lease.glob("sample-*"))
                 if shards or len(receipts) != 1:
                     raise RuntimeError("expected a native NIXL receipt and zero staged shards")
-                params = json.loads(receipts[0].read_text())["transfer"]
-                if params["tp_size"] != tp or params["remote_num_tokens"] != len(prompt):
+                descriptor = json.loads(receipts[0].read_text())["transfer"]
+                source_group_pages = [len(group) for group in descriptor["remote_block_ids"]]
+                if descriptor["tp_size"] != tp or descriptor["remote_num_tokens"] != len(prompt):
                     raise RuntimeError("incorrect native producer descriptor")
             transfer_size = sum(f.stat().st_size for f in shards)
             if count > 1:
                 generate(d, prompt + tokens[:1], count - 1, params, times, tokens)
+                handoff_gap = times[1] - times[0]
             transfers = {f.stem: json.loads(f.read_text()) for f in lease.glob("*.json")}
         finally:
             shutil.rmtree(lease, ignore_errors=True)
@@ -80,6 +84,8 @@ def run_one(p, d, root, mode, prompt, count, row, *, backend="tmpfs", tp=2):
         itl=[b - a for a, b in zip(times, times[1:])],
         tpot=(times[-1] - times[0]) / max(count - 1, 1),
         bytes_on_disk=transfer_size,
+        first_p_to_first_d_s=handoff_gap,
+        source_group_pages=source_group_pages,
         ticket=ticket,
         transfers=transfers,
     )

@@ -190,23 +190,107 @@ def test_empty_control_step_runs_connector_once_without_forward():
         runner.execute_model(step)
 
 
-def test_registered_passes_and_short_conv_are_distinct():
+@pytest.mark.parametrize(
+    "fault", ["none", "same_group", "offset", "stride", "storage", "bounds", "missing", "dtype"]
+)
+def test_registered_pages_follow_the_native_plan(fault):
     import torch
+    from vllm.v1.core.single_type_kv_cache_manager import FullAttentionManager
+    from vllm.v1.kv_cache_interface import AttentionSpec, KVCacheConfig, KVCacheGroup, KVCacheTensor
+    from vllm.v1.kv_cache_layout import KVCacheLayout
+    from vllm.v1.worker.utils import allocate_kv_cache
 
     from vllm_rlt.worker.pd import validate_inkling_pages
 
     text = SimpleNamespace(num_hidden_layers=1, loop_core_layers=range(1))
-    names = [
-        f"model.layers.0.{k}{p}" for k in ("attn", "conv_state") for p in ("", ".pass1", ".pass2")
-    ]
-    plan = SimpleNamespace(
-        transfer_groups=[SimpleNamespace(layer_names=names, block_size=4)], num_blocks=3
+    spec = AttentionSpec(block_size=4, num_kv_heads=2, head_size=4, dtype=torch.bfloat16)
+    groups = []
+    tensors = []
+    blocks = 3
+    page = spec.page_size_bytes
+    for kind in ("attn", "conv_state"):
+        names = [f"model.layers.0.{kind}{suffix}" for suffix in ("", ".pass1", ".pass2")]
+        groups.append(
+            KVCacheGroup(
+                dict.fromkeys(names, spec),
+                FullAttentionManager.layer_config(spec).manager_config,
+                4,
+            )
+        )
+        tensors.append(KVCacheTensor(3 * blocks * page, names, blocks * page, page))
+    plan = KVCacheConfig(blocks, tensors, groups, kv_cache_layout="LBNHC")
+    device = torch.device("cpu")
+    pages = allocate_kv_cache(plan, device, KVCacheLayout.LBNHC)
+    name, peer, _ = groups[0].layer_names
+    view = pages[name]
+    assert view.data_ptr() == pages[groups[1].layer_names[0]].data_ptr()
+    if fault == "none":
+        validate_inkling_pages(text, plan, pages, device)
+        return
+    if fault == "same_group":
+        pages[name] = pages[peer]
+    elif fault == "offset":
+        pages[name] = view.as_strided(view.shape, view.stride(), 1)
+    elif fault == "stride":
+        pages[name] = view.as_strided(view.shape, (1, *view.stride()[1:]))
+    elif fault == "storage":
+        pages[name] = view.clone()
+    elif fault == "bounds":
+        # The logical values still fit, but a READ of the last padded page
+        # would extend past the allocation registered with NIXL.
+        from dataclasses import replace
+
+        group = groups[0]
+        group.kv_cache_specs.update(
+            dict.fromkeys(group.layer_names, replace(spec, page_size_padded=page + 16))
+        )
+    elif fault == "missing":
+        del pages[peer]
+    elif fault == "dtype":
+        pages[name] = view.view(torch.float16)
+    with pytest.raises(ValueError, match="geometry|backing plan|incomplete"):
+        validate_inkling_pages(text, plan, pages, device)
+
+
+def test_native_replay_keeps_the_ticket_and_reads_native_page_counts(tmp_path, monkeypatch):
+    from examples.inkling_pd import bench
+
+    calls = []
+
+    def generate(endpoint, prompt, count, params, times, tokens):
+        calls.append(dict(params))
+        if endpoint == "P":
+            path = tmp_path / params["rlt_pd_ticket"] / "sample-history"
+            transfer = dict(tp_size=1, remote_num_tokens=len(prompt), remote_block_ids=[[5], [9]])
+            path.write_text(json.dumps({"transfer": transfer}))
+        times.extend([1.0 if endpoint == "P" else 2.0] * count)
+        tokens.extend([11] * count)
+
+    monkeypatch.setattr(bench, "generate", generate)
+    result = bench.run_one("P", "D", tmp_path, "pd", [123], 2, 0, backend="nixl", tp=1)
+    assert calls[0] == calls[1] == {"rlt_pd_ticket": result["ticket"]}
+    assert result["source_group_pages"] == [1, 1]
+    assert result["first_p_to_first_d_s"] == 1.0
+
+
+def test_non_target_digest_detects_writes_outside_handoff():
+    import torch
+
+    from examples.inkling_pd.h100.witness import untouched_bytes
+
+    cache = torch.zeros(5, 1, 2, 4, dtype=torch.bfloat16)
+    spec = SimpleNamespace(page_size_bytes=16)
+    runner = SimpleNamespace(
+        device=cache.device,
+        kv_caches_by_layer={"a": cache, "b": cache},
+        kv_cache_config=SimpleNamespace(
+            transfer_groups=[SimpleNamespace(kv_cache_specs={n: spec}) for n in ("a", "b")]
+        ),
     )
-    pages = {name: torch.zeros(3, 2, 4, 8, dtype=torch.bfloat16) for name in names}
-    validate_inkling_pages(text, plan, pages, torch.device("cpu"))
-    pages[names[1]] = pages[names[0]]
-    with pytest.raises(ValueError, match="geometry"):
-        validate_inkling_pages(text, plan, pages, torch.device("cpu"))
-    pages.pop(names[-1])
-    with pytest.raises(ValueError, match="incomplete"):
-        validate_inkling_pages(text, plan, pages, torch.device("cpu"))
+    blocks = ([2], [3])
+    baseline = untouched_bytes(runner, blocks)
+    assert baseline["bytes"] == 3 * 16
+    cache[2:4].fill_(1)
+    assert untouched_bytes(runner, blocks) == baseline
+    cache[4, 0, 0, 0] = 1
+    assert untouched_bytes(runner, blocks) != baseline
