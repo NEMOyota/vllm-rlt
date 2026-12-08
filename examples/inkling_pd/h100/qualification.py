@@ -4,11 +4,14 @@ import hashlib
 import json
 import os
 import statistics
+import re
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
 from contextlib import ExitStack, contextmanager
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -27,6 +30,10 @@ AZURE=HERE/"azure-frozen.json"
 
 
 def jobs(gate,profile):
+    if gate=="startup": return [dict(kind="startup")]
+    if gate=="history": return [dict(kind="history")]
+    if gate=="audit-pair":
+        return [dict(kind="service",budget="equal_memory",arm="D",rep=1,shape="short",c=4,audit=a) for a in ("off","on")]
     if gate=="gate3":
         return [dict(kind="probe",arm=a,length=513) for a in ARMS]+[
             dict(kind="boundary",length=n) for n in (*BOUNDARIES,32)]
@@ -97,14 +104,34 @@ def preflight():
         raise RuntimeError("NVLink topology required")
     if not (vllm.__version__.startswith("0.35.0rc0") and torch.__version__.split("+")[0]=="2.14.0"):
         raise ValueError("vLLM or PyTorch version differs from freeze")
-    return dict(devices=devices,topology=topo,vllm=vllm.__version__,torch=torch.__version__,
+    return dict(devices=devices,gpu_uuids=subprocess.check_output(["nvidia-smi","--query-gpu=uuid","--format=csv,noheader"],text=True).splitlines(),topology=topo,vllm=vllm.__version__,torch=torch.__version__,
                 cuda=torch.version.cuda,model=str(Path(os.environ["MODEL_DIR"]).resolve()))
 
 
-def valid(row):
+def valid(row, checked_sessions=None):
     if not row or row["status"]!="PASS": return False
     folder=Path(row["folder"])
-    return all((folder/p).is_file() and sha(folder/p)==v for p,v in row["artifacts"].items()) and bool(row["artifacts"])
+    if row.get("job",{}).get("kind")=="service":
+        session=Path(row.get("session",""))
+        manifest=session/"sealed.json"
+        if not manifest.is_file() or not row.get("seal") or sha(manifest)!=row["seal"]: return False
+        cache_key = (session, row["seal"])
+        if checked_sessions is None or cache_key not in checked_sessions:
+            matches = inventory(session) == read(manifest)
+            if checked_sessions is not None:
+                checked_sessions[cache_key] = matches
+        else:
+            matches = checked_sessions[cache_key]
+        if not matches: return False
+    return intact(folder,row["artifacts"])
+
+
+def inventory(folder):
+    return {p.relative_to(folder).as_posix():sha(p) for p in folder.rglob("*") if p.is_file() and p!=folder/"sealed.json"}
+
+
+def intact(folder, hashes):
+    return bool(hashes) and all((folder/p).is_file() and sha(folder/p)==v for p,v in hashes.items())
 
 
 def required(out,stage):
@@ -123,15 +150,17 @@ def folders(out):
 
 
 @contextmanager
-def services(arm,path,args,diagnostic=None,budget="equal_memory"):
+def services(arm,path,args,diagnostic=None,budget="equal_memory",audit=False):
     from run import ready,serve,launch
     from check import rpc
     import socket
     path.mkdir(exist_ok=True)
     peers=[]
+    audit=bool(diagnostic) or audit
+    launched={}
     with tempfile.TemporaryDirectory(dir="/dev/shm",prefix="inkling-qual-") as tmp, ExitStack() as stack:
         root=Path(tmp)
-        env=dict(RLT_QUAL_SESSION="1",RLT_QUAL_TRACK_PAGES="1" if diagnostic else "0",
+        env=dict(RLT_QUAL_SESSION="1",RLT_QUAL_AUDIT=str(int(audit)),RLT_QUAL_TRACK_PAGES="1" if diagnostic else "0",
                  RLT_QUAL_CANCEL_TEST="1" if diagnostic=="life" else "0",
                  RLT_QUAL_POOL_BYTES=str(args.diag_bytes) if diagnostic else str(args.fixed_bytes) if budget=="fixed_kv" else "")
         from unittest.mock import patch
@@ -139,15 +168,41 @@ def services(arm,path,args,diagnostic=None,budget="equal_memory"):
         launch(stack,["nvidia-smi","--query-gpu=timestamp,index,utilization.gpu,memory.used,power.draw",
                       "--format=csv","-lms","250"],path/"gpu.csv",os.environ)
         mode=dict(A="single",B="dual",C="tmpfs",D="nixl")[arm]
+        timers=stack.enter_context(ThreadPoolExecutor(2))
+        def readiness(url,proc,start):
+            ready(url,proc)
+            return time.monotonic()-start
+        ready_times={}
         for i,role in enumerate(("prefill",) if arm=="A" else ("prefill","decode")):
             port=args.port+i
             for num in ([port,port+100] if arm=="D" else [port]):
                 with socket.socket() as probe: probe.bind(("127.0.0.1",num))
+            launched[port]=time.monotonic()
             proc=serve(stack,role,mode,1,str(i),root,path,port,bool(diagnostic),False,gate=diagnostic)
-            peers.append((f"http://127.0.0.1:{port}",proc))
+            url=f"http://127.0.0.1:{port}"
+            peers.append((url,proc))
+            ready_times[url]=timers.submit(readiness,url,proc,launched[port])
         for url,proc in peers:
-            ready(url,proc)
-            if arm=="D": rpc(url,bool(diagnostic),method="start_audit")
+            elapsed=ready_times[url].result()
+            import requests
+            port=int(url.rsplit(":",1)[1])
+            role="prefill" if port==args.port else "decode"
+            cfg,=rpc(url,method="qualification_resources")
+            metrics=requests.get(url+"/metrics",timeout=10)
+            metrics.raise_for_status()
+            cap=set(re.findall(r'kv_cache_size_tokens="(\d+)"',metrics.text))
+            if len(cap)!=1: raise Unobserved("missing effective KV token capacity")
+            cfg.update(tokens=int(cap.pop()),ready_seconds=elapsed,device=port-args.port)
+            atomic(path/(role+"-resources.json"),cfg)
+            if cfg["role"]!=role or min(cfg["blocks"],cfg["tokens"],cfg["allocated_bytes"])<=0 or not cfg["groups"]:
+                raise Unobserved("incomplete per-role cache geometry")
+            if budget=="fixed_kv" and (cfg["configured_bytes"]!=args.fixed_bytes or cfg["extensible"]):
+                raise AssertionError("effective fixed cache budget differs")
+            if arm=="D" and audit:
+                hook, = rpc(url,bool(diagnostic),method="start_audit")
+                if hook["role"] != role or not hook["api"] or not hook["native_worker"]:
+                    raise Unobserved("missing native worker audit hook")
+                atomic(path/(role+"-hooks.json"), hook)
         yield peers[0][0],peers[-1][0],root
 
 
@@ -173,22 +228,22 @@ def lifecycle(kind,p,d,root,out):
         (out/"max-one.json").write_text(json.dumps(result))
     else:
         attempts=[]
-        for trial in range(3):
+        for trial,length in enumerate((513,513,513,2048,4096)):
             # Markers belong to this disposable diagnostic instance and a single attempt.
             for marker in ("arm-cancel","native-proc","client-closed"):
                 (root/marker).unlink(missing_ok=True)
             try:
-                cancel_inflight(p,d,root,out)
+                cancel_inflight(p,d,root,out,length)
             except Unobserved as exc:
-                attempts.append(dict(trial=trial,status="UNOBSERVED",reason=str(exc)))
+                attempts.append(dict(trial=trial,length=length,status="UNOBSERVED",reason=str(exc)))
                 wait_for_idle([p,d])
             else:
-                attempts.append(dict(trial=trial,status="OBSERVED"))
+                attempts.append(dict(trial=trial,length=length,status="OBSERVED"))
                 break
             finally:
                 atomic(out/"inflight-attempts.json",attempts)
         else:
-            raise Unobserved("no confirmed native overlap in three real cancellation attempts")
+            raise Unobserved("no confirmed native overlap after short and extended prompts")
     wait_for_idle([p,d])
     ids=list(range(103,142))
     if run_one(p,d,root,"single",ids,5,0)["tokens"]!=run_one(p,d,root,"pd",ids,5,0,backend="nixl",tp=1)["tokens"]:
@@ -225,6 +280,68 @@ def audit_lifecycle(events):
                 raise AssertionError("early decode admission")
 
 
+def check_session(folder, job):
+    """Reject truncated shared sessions even on their first successful run."""
+    roles = ("prefill",) if job["arm"] == "A" else ("prefill", "decode")
+    audited = job.get("audit") == "on"
+    required_files = ["gpu.csv", "warmup.json"]
+    for role in roles:
+        required_files.extend([f"{role}.log", f"{role}-resources.json", f"{role}-launch.json"])
+        argv = read(folder/f"{role}-launch.json")["argv"]
+        if (argv[argv.index("--scheduler-cls")+1] == "audit.AuditScheduler") != audited:
+            raise ValueError("recorded scheduler differs from planned audit mode")
+        if audited:
+            required_files.append(f"{role}-hooks.json")
+    if any(not (folder/f).is_file() or not (folder/f).stat().st_size for f in required_files):
+        raise Unobserved("incomplete shared service launch, resources, logs or warmup")
+    if audited:
+        raw = entries(folder)
+        if {r["role"] for r in raw} != set(roles) or not any(r["event"]=="telemetry" for r in raw):
+            raise Unobserved("missing raw audit logs from one or both roles")
+    elif any(folder.glob("events-*.jsonl")):
+        raise AssertionError("unexpected per-request audit in formal session")
+
+
+def audit_comparison(rows):
+    off,on = [rows[identity(j)] for j in jobs("audit-pair","Core")]
+    plans = []
+    samples = []
+    tokens = []
+    for row in (off, on):
+        path = Path(row["folder"])
+        with (path/"requests.jsonl").open() as stream:
+            plan = json.loads(next(stream))
+            del plan["start_monotonic_ns"]
+            plans.append(plan)
+            tokens.append({r["index"]:r["tokens"] for r in map(json.loads,stream) if r["kind"]=="request"})
+        samples.append(read(path/"summary.json"))
+    if plans[0]!=plans[1] or read(Path(off["session"])/"warmup.json")!=read(Path(on["session"])/"warmup.json"):
+        raise AssertionError("audit comparison workloads differ")
+    if off["session"]==on["session"]:
+        raise AssertionError("audit controls must use independent service starts")
+    for role in ("prefill","decode"):
+        configs = [read(Path(r["session"])/(role+"-resources.json")) for r in (off,on)]
+        for cfg in configs:
+            cfg.pop("ready_seconds")
+        if configs[0]!=configs[1]:
+            raise Unobserved("actual capacity differs between audit controls")
+    return dict(off=samples[0],on=samples[1],tokens_equal=tokens[0]==tokens[1],
+                throughput_ratio=samples[1]["completed_output_tokens_s"]/samples[0]["completed_output_tokens_s"])
+
+
+def check_fixed_sessions(rows):
+    common=None
+    sessions={(Path(r["session"]),r["job"]["arm"]) for r in rows.values() if r["job"]["budget"]=="fixed_kv"}
+    for session,arm in sessions:
+        for role in (("prefill",) if arm=="A" else ("prefill","decode")):
+            f=session/(role+"-resources.json")
+            cfg=read(f)
+            signature=[cfg[k] for k in ("configured_bytes","allocated_bytes","blocks","tokens","groups","extensible")]
+            if common is None: common=signature
+            elif common!=signature: raise AssertionError(f"fixed KV geometry/budget differs in {f}")
+    if not common: raise Unobserved("no effective fixed capacity evidence")
+
+
 def measure(job,session,path,service_dir,args,out):
     from bench import run_one
     p,d,root=session
@@ -257,7 +374,7 @@ def measure(job,session,path,service_dir,args,out):
     metrics("end")
     summary=summarize(path/"requests.jsonl")
     atomic(path/"summary.json",summary)
-    if job["arm"]=="D":
+    if job.get("audit")=="on":
         records=entries(service_dir)
         client=[json.loads(l) for l in (path/"requests.jsonl").read_text().splitlines()]
         joined=[]
@@ -290,21 +407,59 @@ def execute(args):
         if plan_path.exists() and read(plan_path)!=planned: raise ValueError("stage plan changed; choose another output")
         atomic(plan_path,planned)
         dependencies={}
-        if args.gate in ("gate4","gate5"):
+        divergent=[]
+        if args.gate=="history":
+            manifest=read(out/"gate4.json")
+            failed=manifest["lifecycle"]
+            if failed["status"]!="FAIL": raise ValueError("requires a failed lifecycle attempt")
+            for f in sorted(Path(failed["folder"]).glob("natural-c*.json")):
+                if sha(f)!=failed["artifacts"].get(f.name): raise ValueError("altered natural results")
+                if any(not row["equal"] for row in read(f)): divergent.append(f)
+            if not divergent: raise Unobserved("no saved natural generation divergence")
+            dependencies["failed_attempt"]=failed["folder"]
+        if args.gate=="gate3" and not args.mock:
+            required(out,"startup")
+            dependencies["startup"]=sha(out/"startup.json")
+        if args.gate in ("gate4","gate5","audit-pair"):
             required(out,"gate3")
             dependencies["gate3"]=sha(out/"gate3.json")
-        if args.gate=="gate5":
+        if args.gate in ("gate5","audit-pair"):
             required(out,"gate4")
             dependencies["gate4"]=sha(out/"gate4.json")
         file=out/(args.gate+".json")
         rows=read(file) if file.exists() else {}
         current=None
+        checked_sessions={}
+        session_folder=None
+        def finalize():
+            nonlocal current,session_folder
+            if session_folder is None: return
+            held.close()
+            hashes=inventory(session_folder)
+            members = [r for r in rows.values() if r.get("session")==str(session_folder)]
+            if not args.mock and members and all(r["status"]=="PASS" for r in members):
+                job=members[0]["job"]
+                try:
+                    check_session(session_folder,job)
+                except Exception as exc:
+                    for row in members:
+                        row["status"] = "BLOCKED" if isinstance(exc,Unobserved) else "FAIL"
+                        row["session_error"] = str(exc)
+                    atomic(file,rows)
+                    raise
+            atomic(session_folder/"sealed.json",hashes)
+            seal=sha(session_folder/"sealed.json")
+            for row in rows.values():
+                if row.get("session")==str(session_folder): row["seal"]=seal
+            atomic(file,rows)
+            session_folder=None
+            current=None
         for i,job in enumerate(planned):
             key=identity(job)
             deps=dict(dependencies)
             if job["kind"]=="boundary":
                 deps.update({a:rows.get(identity(dict(kind="probe",arm=a,length=513)),{}).get("folder") for a in ARMS})
-            if rows.get(key,{}).get("deps")==deps and valid(rows.get(key)): continue
+            if rows.get(key,{}).get("deps")==deps and valid(rows.get(key),checked_sessions): continue
             stamp=time.time_ns()
             path=out/args.gate/f"{key}-{stamp}"
             path.mkdir(parents=True)
@@ -313,7 +468,7 @@ def execute(args):
             status="PASS"
             try:
                 kind=job["kind"]
-                if args.mock:
+                if args.mock and kind!="service":
                     atomic(path/"mock.json",{"executed":key})
                 elif kind=="wire":
                     cmd=[sys.executable,str(TOOLS/"nixl_case.py"),"--harness",str(HERE),"--out",str(path/"wire.jsonl"),
@@ -333,24 +488,42 @@ def execute(args):
                     from descriptor_cost import summarize as read_cost
                     atomic(path/"cost.json",list(read_cost(path/"wire.jsonl")))
                 elif kind=="service":
-                    sk=(job["arm"],job["budget"],job["rep"] if args.profile=="Full" else job["rep"]==3)
+                    sk=(job.get("audit","off"),job["arm"],job["budget"],job["rep"] if args.profile=="Full" else job["rep"]==3)
                     if sk!=current:
-                        held.close()
-                        import shutil
+                        finalize()
+                        session_folder=out/(args.gate+"-services")/str(stamp)
+                        session_folder.parent.mkdir(exist_ok=True)
                         service_dir=Path(held.enter_context(tempfile.TemporaryDirectory(prefix="inkling-service-ssd-")))
-                        held.callback(shutil.copytree,service_dir,path/"service",dirs_exist_ok=True)
-                        session=held.enter_context(services(job["arm"],service_dir,args,budget=job["budget"]))
-                        from bench import run_one
-                        p,d,root=session
-                        mode={"A":"single","B":"dual","C":"pd","D":"pd"}[job["arm"]]
-                        from service_case import SHAPES
-                        warm_shapes=SHAPES["mixed"]
-                        for ix,(length,n) in enumerate(warm_shapes):
-                            run_one(p,d,root,mode,[(100+j)%10000 for j in range(length)],n,ix,
-                                    backend="nixl" if job["arm"]=="D" else "tmpfs",tp=1)
-                        atomic(service_dir/"warmup.json",warm_shapes)
-                        current=sk
-                    measure(job,session,path,service_dir,args,out)
+                        held.callback(shutil.copytree,service_dir,session_folder,dirs_exist_ok=True)
+                        if args.mock:
+                            atomic(service_dir/"mock-launch.json",dict(key=sk))
+                            current=sk
+                        else:
+                            session=held.enter_context(services(job["arm"],service_dir,args,budget=job["budget"],audit=job.get("audit")=="on"))
+                            from bench import run_one
+                            p,d,root=session
+                            mode={"A":"single","B":"dual","C":"pd","D":"pd"}[job["arm"]]
+                            from service_case import SHAPES
+                            warm_shapes=SHAPES["mixed"]
+                            for ix,(length,n) in enumerate(warm_shapes):
+                                run_one(p,d,root,mode,[(100+j)%10000 for j in range(length)],n,ix,
+                                        backend="nixl" if job["arm"]=="D" else "tmpfs",tp=1)
+                            atomic(service_dir/"warmup.json",warm_shapes)
+                            current=sk
+                    if args.mock: atomic(path/"mock.json",{"executed":key})
+                    else: measure(job,session,path,service_dir,args,out)
+                elif kind in ("history","startup"):
+                    from directed import startup,history_replay,verify_startup_route
+                    if kind=="startup":
+                        with services("D",path,args,"startup") as session:
+                            startup(*session,path)
+                        verify_startup_route(path)
+                    else:
+                        for f in divergent:
+                            target=path/f.stem
+                            target.mkdir()
+                            with services("D",target,args,"history") as session:
+                                history_replay(*session,target,f)
                 else:
                     diag="boundary" if kind in ("probe","boundary") else "life"
                     evidence=folders(out) if kind=="boundary" else None
@@ -368,7 +541,10 @@ def execute(args):
                 artifacts={p.relative_to(path).as_posix():sha(p) for p in path.rglob("*") if p.is_file()
                            and "service" not in p.relative_to(path).parts}
                 rows[key]=dict(scope=frozen["mode"],status=status,deps=deps,job=job,folder=str(path),seconds=time.monotonic()-start,artifacts=artifacts)
+                if job["kind"]=="service" and session_folder is not None:
+                    rows[key]["session"]=str(session_folder)
                 atomic(file,rows)
+                if status!="PASS": finalize()
                 remaining=[j for j in planned if rows.get(identity(j),{}).get("status")!="PASS"]
                 history={k:[v["seconds"] for v in rows.values() if v["job"]["kind"]==k and v["status"]=="PASS"]
                          for k in {j["kind"] for j in planned}}
@@ -376,6 +552,10 @@ def execute(args):
                 atomic(out/(args.gate+"-budget.json"),dict(mode=frozen["mode"],remaining=len(remaining),
                        estimated_seconds_for_sampled_cases=sum(estimates),uncalibrated=len(remaining)-len(estimates)))
 
+        finalize()
+        if args.gate=="gate5" and not args.mock: check_fixed_sessions(rows)
+        if args.gate=="audit-pair" and not args.mock:
+            atomic(out/"audit-overhead.json", audit_comparison(rows))
         if args.gate=="nixl" and not args.mock:
             pairs=[]
             for j in planned:
@@ -395,7 +575,7 @@ def execute(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gate",choices=["gate3","gate4","gate5","nixl"])
+    parser.add_argument("gate",choices=["startup","gate3","gate4","gate5","audit-pair","history","nixl"])
     parser.add_argument("--profile",choices=["Core","Full","NIXL-diagnostic"],default="Core")
     parser.add_argument("--out",type=Path,required=True)
     parser.add_argument("--dry-run",action="store_true")

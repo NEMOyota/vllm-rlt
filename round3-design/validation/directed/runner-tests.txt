@@ -1,0 +1,24 @@
+test_fixed_geometry_checks_each_role_and_shared_launch_evidence (test_qualification.Tests.test_fixed_geometry_checks_each_role_and_shared_launch_evidence) ... ok
+test_fixed_sampler_respects_actual_row_order_and_committed_positions (test_qualification.Tests.test_fixed_sampler_respects_actual_row_order_and_committed_positions) ... Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/workspace/work/vllm-0.35.0rc0/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+ok
+test_gate_dependencies_resume_and_evidence_tamper (test_qualification.Tests.test_gate_dependencies_resume_and_evidence_tamper) ... ok
+test_history_replay_retains_failed_wave_and_finds_first_logits_difference (test_qualification.Tests.test_history_replay_retains_failed_wave_and_finds_first_logits_difference) ... ok
+test_launch_uses_production_scheduler_for_formal_windows (test_qualification.Tests.test_launch_uses_production_scheduler_for_formal_windows) ... ok
+test_matrix_and_real_layout_replay (test_qualification.Tests.test_matrix_and_real_layout_replay) ... ok
+test_native_probe_and_remapped_physical_bytes (test_qualification.Tests.test_native_probe_and_remapped_physical_bytes) ... ok
+test_release_before_done_and_wrong_generation (test_qualification.Tests.test_release_before_done_and_wrong_generation) ... ok
+test_semantic_gate_validates_captures_and_negative_control (test_qualification.Tests.test_semantic_gate_validates_captures_and_negative_control) ... ok
+test_startup_route_needs_observed_read_protocol_and_both_counters (test_qualification.Tests.test_startup_route_needs_observed_read_protocol_and_both_counters) ... ok
+test_worker_only_signals_matching_cancel_request (test_qualification.Tests.test_worker_only_signals_matching_cancel_request) ... ok
+test_worker_read_barrier_and_operator_capture (test_qualification.Tests.test_worker_read_barrier_and_operator_capture) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 4.565s
+
+OK

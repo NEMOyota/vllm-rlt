@@ -22,6 +22,7 @@ def rpc(url, *args, method="observe"):
         url + "/collective_rpc", json={"method": method, "args": args}, timeout=90
     )
     response.raise_for_status()
+    return response.json()["results"]
 
 
 def pairwise(root, length, tp, evidence=None):

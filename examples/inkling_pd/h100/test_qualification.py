@@ -13,6 +13,10 @@ from qualification_cases import entries,read,verify_pages
 from nixl_case import recorded_layout
 
 
+def conv_metadata(owner):
+    return object()
+
+
 class Agent:
     def make_prepped_xfer(self,*a,**kw): return 41
     def transfer(self,h): return "PROC"
@@ -40,7 +44,7 @@ class Tests(unittest.TestCase):
             root=Path(d)
             hooks.enter_context(patch.dict(os.environ,dict(RLT_QUAL_OUTPUT=d,RLT_PD_ROLE="decode",
                 RLT_QUAL_CANCEL_TEST="1",RLT_PD_ROOT=d)))
-            (root/"arm-cancel").touch()
+            (root/"arm-cancel").write_text("dest")
             worker=Worker()
             install_worker(hooks,worker,True)
             a=worker.nixl_wrapper
@@ -88,6 +92,18 @@ class Tests(unittest.TestCase):
             args.gate="gate5"; execute(args)
             self.assertEqual(len(read(out/"gate5.json")),126)
             self.assertEqual(read(out/"gate5-budget.json")["remaining"],0)
+            runs=read(out/"gate5.json")
+            shared=next(iter(runs.values()))["session"]
+            (Path(shared)/"mock-launch.json").write_text("corrupt")
+            execute(args)
+            rerun=read(out/"gate5.json")
+            for key,row in runs.items():
+                self.assertEqual(row["session"]==shared, row["folder"]!=rerun[key]["folder"])
+            args.gate="audit-pair"
+            execute(args)
+            pair=list(read(out/"audit-pair.json").values())
+            self.assertEqual({r["job"]["audit"] for r in pair},{"off","on"})
+            self.assertNotEqual(pair[0]["session"],pair[1]["session"])
             args.requests+=1
             with self.assertRaisesRegex(ValueError,"changed"): execute(args)
 
@@ -103,8 +119,12 @@ class Tests(unittest.TestCase):
         class Layer:
             def conv_mix(self):
                 return cache[names[0]][1,:,510,2].clone()
+        owner=ns(prefix=names[0],stream_ranges=ranges)
         layer=Layer()
-        runner=ns(kv_caches_by_layer=cache,get_model=lambda:ns(model=ns(layers=[ns(attn_sconv=layer)])),
+        layer.owner=owner
+        layer.stream=2
+        fake_layer=ns(attn_sconv=layer,mlp_sconv=ns(),conv_states=[owner])
+        runner=ns(kv_caches_by_layer=cache,get_model=lambda:ns(model=ns(layers=[fake_layer]+[ns(attn_sconv=ns(),mlp_sconv=ns()) for _ in range(5)])),
                   vllm_config=ns(scheduler_config=ns(max_num_seqs=1),compilation_config=ns(
                       static_forward_context={n:ns(stream_ranges=ranges) for n in names})),
                   kv_cache_config=ns(transfer_groups=[ns(layer_names=names,sliding_window_reach=3,block_size=512)]))
@@ -146,13 +166,25 @@ class Tests(unittest.TestCase):
                 blob=p/"dst/operator-bits/value"
                 blob.write_bytes(bytes([arm=="effective_control"]))
                 checksum=sha(blob); blob.rename(blob.with_name(checksum+".bin"))
-                ev=[dict(op=op,depth=0,outputs=[["mix",checksum]],states=list(vals),changed=int(arm!="original"))
-                    for op in ("PRELUDE","CORE","CODA")]
+                ev=[]
+                for op,d,layers in [("PRELUDE",0,range(6)),*(("CORE",d,range(6,18)) for d in range(3)),("CODA",2,range(18,24))]:
+                    names=[[i,f"model.layers.{i}.conv_state"+(f".pass{d}" if op=="CORE" and d else ""),s] for i in layers for s in range(4)]
+                    ev.append(dict(op=op,depth=d,outputs=[[f"{i}/{stream}/tensor",checksum] for i in layers
+                                            for stream in ("key_cache","value_cache","2","3")],consumers=names,
+                                   states=sorted({owner for _,owner,_ in names}),changed=int(arm!="original")))
                 (p/"dst/operators.jsonl").write_text("\n".join(map(json.dumps,ev)))
                 for i in range(512,517):
                     np.save(p/("src" if i==512 else "dst")/f"logits-0-{i}.npy",np.arange(8))
                 paths.append(p)
             verify_probe(paths)
+            opfile=paths[0]/"dst/operators.jsonl"
+            saved=opfile.read_text()
+            broken=[json.loads(x) for x in saved.splitlines()]
+            for incomplete in (broken[:2]+broken[3:], [dict(e,consumers=e["consumers"][:-1]) for e in broken],
+                               [dict(e,outputs=e["outputs"][1:]) for e in broken]):
+                opfile.write_text("\n".join(map(json.dumps,incomplete)))
+                with self.assertRaises(Unobserved): verify_probe(paths)
+            opfile.write_text(saved)
             np.save(paths[1]/"dst/logits-0-514.npy",np.zeros(8))
             with self.assertRaisesRegex(AssertionError,"logits"): verify_probe(paths)
             np.save(paths[1]/"dst/logits-0-514.npy",np.arange(8))
@@ -178,3 +210,126 @@ class Tests(unittest.TestCase):
             _,dst=recorded_layout(path,1,192,24)
             self.assertEqual(src,dst[::-1])
             with self.assertRaises(ValueError): recorded_layout(path,1,191,24)
+
+    def test_startup_route_needs_observed_read_protocol_and_both_counters(self):
+        from directed import verify_startup_route
+        from qualification_cases import Unobserved
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            evidence = root / "startup-read.json"
+            def counts(rx):
+                evidence.write_text(json.dumps({"nvlink_delta": {"Tx":[200], "Rx":[rx]}}))
+            counts(100)
+            log = root / "decode.log"
+            lane = "| 0..inf | 100% cuda_ipc/cuda0 |"
+            for header in ("UCX_TLS=cuda_ipc", "remote memory read cuda to cuda\nremote memory write cuda to cuda"):
+                log.write_text(header+"\n"+lane)
+                with self.assertRaises(Unobserved): verify_startup_route(root)
+            log.write_text("remote memory read cuda to cuda\n"+lane)
+            verify_startup_route(root)
+            counts(0)
+            with self.assertRaises(Unobserved): verify_startup_route(root)
+
+    def test_fixed_geometry_checks_each_role_and_shared_launch_evidence(self):
+        from qualification import check_fixed_sessions, check_session
+        from qualification_cases import Unobserved
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            cfg = dict(configured_bytes=4096, allocated_bytes=4000, blocks=20, tokens=160,
+                       groups=[dict(names=["layer.a"], block_size=8, page_bytes=200)], extensible=False)
+            row = dict(job=dict(arm="D", budget="fixed_kv"), session=tmp)
+            for role in ("prefill","decode"):
+                (folder/f"{role}-resources.json").write_text(json.dumps(cfg))
+                (folder/f"{role}.log").write_text("ready")
+                (folder/f"{role}-launch.json").write_text(json.dumps({"argv":["--scheduler-cls","InklingNixlScheduler"]}))
+            (folder/"gpu.csv").write_text("time,power")
+            (folder/"warmup.json").write_text("[]")
+            check_fixed_sessions({"one":row})
+            check_session(folder,row["job"])
+            (folder/"decode-resources.json").write_text(json.dumps(dict(cfg,tokens=159)))
+            with self.assertRaisesRegex(AssertionError,"geometry"): check_fixed_sessions({"one":row})
+            (folder/"decode.log").unlink()
+            with self.assertRaises(Unobserved): check_session(folder,row["job"])
+
+    def test_history_replay_retains_failed_wave_and_finds_first_logits_difference(self):
+        import sys
+        from unittest.mock import Mock
+        from directed import history_replay
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root/"failed.json"
+            out = root/"out"
+            out.mkdir()
+            rows = [dict(request=i,reference=list(range(32)),received=[99]*32,equal=False) for i in range(4)]
+            source.write_text(json.dumps(rows))
+            active = {}
+            def rpc(url,label,histories,**kw): active[url]=label
+            def generate(url,prompt,count,params,times,tokens,*,request_id):
+                i = int(request_id[8:-3])
+                first = len(tokens)
+                label = active[url]
+                with (out/f"fixed-{label}-{i}-{url}.jsonl").open("a") as f:
+                    for pos in range(first, first+count):
+                        sha = "different" if label=="pd" and i==2 and pos==3 else "equal"
+                        print(json.dumps(dict(row=i, position=127+pos, sha=sha)),file=f)
+                        tokens.append(pos)
+            with patch.dict(sys.modules,{"bench":SimpleNamespace(generate=generate),
+                                         "check":SimpleNamespace(rpc=rpc,wait_for_idle=Mock())}):
+                history_replay("P","D",root,out,source)
+            result = read(out/"first-divergence.json")
+            self.assertEqual((result["compared"],result["differences"]), (128,1))
+            self.assertEqual(result["first"]["pd"]["position"],130)
+            self.assertEqual(read(source),rows)
+
+    def test_worker_only_signals_matching_cancel_request(self):
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as hooks:
+            root = Path(tmp)
+            hooks.enter_context(patch.dict(os.environ,dict(RLT_QUAL_OUTPUT=tmp,RLT_PD_ROLE="decode",
+                RLT_QUAL_CANCEL_TEST="1",RLT_PD_ROOT=tmp)))
+            (root/"arm-cancel").write_text("qualcancelA")
+            worker=Worker()
+            install_worker(hooks,worker,True)
+            worker._read_blocks("cmpl-qualcancelB","other-source")
+            self.assertFalse((root/"native-proc").exists())
+            worker._read_blocks("cmpl-qualcancelA","source")
+            self.assertTrue((root/"native-proc").exists())
+
+    def test_fixed_sampler_respects_actual_row_order_and_committed_positions(self):
+        import torch
+        from witness import Observer
+        class Sampler:
+            def __call__(self, logits, batch):
+                return SimpleNamespace(sampled_token_ids=torch.tensor([[3],[4]]))
+        sampler = Sampler()
+        runner = SimpleNamespace(sampler=sampler,_execute_loop_group=lambda *a:None)
+        observer = Observer()
+        observer.model_runner = runner
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ,dict(RLT_QUAL_OUTPUT=tmp,RLT_PD_ROLE="decode")):
+            observer.fixed_history("pd",[[11]*32,[19]*32])
+            ids = ["cmpl-qualhist1end", "cmpl-qualhist0end"]
+            batch = SimpleNamespace(req_ids=ids, positions=torch.tensor([129,120]),
+                                    logits_indices=[0,1],num_tokens_after_padding=2)
+            step = SimpleNamespace(spans=[SimpleNamespace(sample=True,request_id=ids[0],token_end=130),
+                                          SimpleNamespace(sample=False,request_id=ids[1],token_end=121)])
+            runner._execute_loop_group(step)
+            logits=torch.zeros(2,9)
+            self.assertEqual(sampler(logits,batch).sampled_token_ids.tolist(),[[19],[4]])
+            observer.fixed_history("off",[])
+            self.assertEqual(sampler(logits,batch).sampled_token_ids.tolist(),[[3],[4]])
+            record=json.loads((Path(tmp)/"fixed-pd-decode.jsonl").read_text())
+            self.assertEqual((record["row"],record["position"],record["sampled"],record["forced"]),(1,129,3,19))
+
+    def test_launch_uses_production_scheduler_for_formal_windows(self):
+        from run import serve
+        with tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
+            folder=Path(tmp)
+            stack.enter_context(patch.dict(os.environ,dict(MODEL_DIR="/opt/test-model",RLT_QUAL_SESSION="1")))
+            stack.enter_context(patch("run.launch"))
+            for audited in (False, True):
+                with patch.dict(os.environ,dict(RLT_QUAL_AUDIT=str(int(audited)))):
+                    serve(stack,"decode","nixl",1,"1",folder,folder,19781,False,False)
+                    argv=read(folder/"decode-launch.json")["argv"]
+                    scheduler=argv[argv.index("--scheduler-cls")+1]
+                    self.assertEqual(scheduler,"audit.AuditScheduler" if audited else
+                                     "vllm_rlt.core.pd_nixl.InklingNixlScheduler")
+                    self.assertEqual(argv.count("--worker-extension-cls"),1)

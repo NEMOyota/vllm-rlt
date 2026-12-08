@@ -50,6 +50,7 @@ def verify_pages(folder, src, dst, rid):
     if (expected!=actual or sum(r["bytes"] for r in telemetry)!=sum(x["bytes"] for x in src.values())
             or sum(r["count"] for r in telemetry)!=sum(expected.values())):
         raise AssertionError("native descriptor pairs, byte or descriptor count differs")
+    if any(n!=1 for n in expected.values()): raise AssertionError("duplicate physical descriptor pair")
     keys={(s["id"],dst[k]["id"]):k for k,s in src.items()}
     ordered=[keys[a,b] for r in rows if r["event"]=="handle" for a,b in zip(r["remote"],r["local"],strict=True)]
     capture={role:[dict(table[k],group=int(k.split("/")[0])) for k in ordered]
@@ -103,6 +104,9 @@ def boundary(p,d,root,out,length,arm=None,evidence=None):
         rid=read(root/"dst/blocks-0.json")["request"]
         verify_pages(out,*physical,rid)
         canary=read(out/"canary-0.json")
+        expected={str(v["id"]):[v["storage"],v["offset"],v["bytes"]] for v in physical[1].values()}
+        if canary["before"]["targets"] != expected:
+            raise AssertionError("canary exclusions differ from native destination descriptors")
         if (canary["request"]!=rid or not canary["done"] or not canary["remapped_page_pairs"]
                 or canary["before"]!=canary["after"] or not canary["before"]["bytes"]):
             raise AssertionError("invalid canary")
@@ -120,6 +124,31 @@ def boundary(p,d,root,out,length,arm=None,evidence=None):
                 shutil.copytree(root/n,out/n)
 
 
+def consumer_coverage(events):
+    stages={("PRELUDE",0):range(6),("CODA",2):range(18,24),
+            **{("CORE",p):range(6,18) for p in range(3)}}
+    observed=set()
+    for e in events:
+        stage=(e["op"],e["depth"])
+        if stage not in stages or stage in observed:
+            raise Unobserved("missing, repeated or unexpected pass")
+        observed.add(stage)
+        wanted={(i,f"model.layers.{i}.conv_state"+(f".pass{stage[1]}" if stage[0]=="CORE" and stage[1] else ""),s)
+                for i in stages[stage] for s in range(4)}
+        if {tuple(x) for x in e.get("consumers",[])}!=wanted:
+            raise Unobserved(f"incomplete consumed owner/stream set at {stage}")
+        if not {owner for _,owner,_ in wanted}.issubset(e["states"]):
+            raise Unobserved(f"consumer has no witnessed Short Conv owner at {stage}")
+        streams = ("key_cache", "value_cache", "2", "3")
+        expected_outputs = {(str(i), streams[s]) for i, _, s in wanted}
+        actual_outputs = {tuple(name.split("/")[:2]) for name, _ in e["outputs"]}
+        if actual_outputs != expected_outputs:
+            raise Unobserved(f"incomplete consumer output capture at {stage}")
+    sequence=[(e["op"],e["depth"]) for e in events]
+    if sequence != [("PRELUDE",0),("CORE",0),("CORE",1),("CORE",2),("CODA",2)]:
+        raise Unobserved("missing or out-of-order Core pass or outer stage")
+
+
 def verify_probe(folders):
     from safetensors import safe_open
     from state_contract import compare_state
@@ -129,6 +158,7 @@ def verify_probe(folders):
         raise Unobserved("four perturbations required")
     def operators(path):
         events=[json.loads(s) for s in path.read_text().splitlines()]
+        consumer_coverage(events)
         result=[(e["op"],e["depth"],name,value) for e in events for name,value in e["outputs"]]
         for value in {r[3] for r in result}:
             if sha(path.parent/"operator-bits"/(value+".bin"))!=value:
@@ -178,41 +208,46 @@ def verify_probe(folders):
                     raise AssertionError("padding changed logits")
 
 
-def cancel_inflight(p,d,root,out):
+def cancel_inflight(p,d,root,out,length=513):
     from bench import generate,run_one
     from check import wait_for_idle
-    prompt=[(i*17)%10000+100 for i in range(513)]
+    prompt=[(i*17)%10000+100 for i in range(length)]
     ticket=uuid.uuid4().hex
+    tag = "qualcancel" + ticket
     (root/ticket).mkdir()
-    params={"rlt_pd_ticket":ticket}
-    first=[]
-    generate(p,prompt,1,params,[],first)
-    ep=urlsplit(d)
-    body=json.dumps(dict(model="inkling",prompt=prompt+first,max_tokens=5,temperature=0,
-                         stream=True,vllm_xargs=params)).encode()
-    (root/"arm-cancel").touch()
-    with socket.create_connection((ep.hostname,ep.port),timeout=15) as sock:
-        sock.sendall((f"POST /v1/completions HTTP/1.1\r\nHost: {ep.netloc}\r\nContent-Type: application/json\r\n"
-                      f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n").encode()+body)
-        end=time.monotonic()+15
-        while not (root/"native-proc").exists():
-            if time.monotonic()>=end:
-                raise Unobserved("READ never observed in progress")
-            time.sleep(.0002)
-    (root/"client-closed").touch()
-    wait_for_idle([p,d])
+    (out/("cancel-"+ticket+".json")).write_text(json.dumps(dict(prompt_length=length,tag=tag,ticket=ticket)))
+    try:
+        params={"rlt_pd_ticket":ticket}
+        first=[]
+        generate(p,prompt,1,params,[],first)
+        ep=urlsplit(d)
+        body=json.dumps(dict(model="inkling",prompt=prompt+first,max_tokens=5,temperature=0,
+                             stream=True,vllm_xargs=params,request_id=tag)).encode()
+        (root/"arm-cancel").write_text(tag)
+        with socket.create_connection((ep.hostname,ep.port),timeout=15) as sock:
+            sock.sendall((f"POST /v1/completions HTTP/1.1\r\nHost: {ep.netloc}\r\nContent-Type: application/json\r\n"
+                          f"Content-Length: {len(body)}\r\nConnection: close\r\n\r\n").encode()+body)
+            end=time.monotonic()+15
+            while not (root/"native-proc").exists():
+                if time.monotonic()>=end:
+                    raise Unobserved("READ never observed in progress")
+                time.sleep(.0002)
+        (root/"client-closed").touch()
+    finally:
+        import shutil
+        wait_for_idle([p,d])
+        shutil.rmtree(root/ticket)
     ev=entries(out)
     matches=[r for r in ev if r.get("ticket")==ticket and r["role"]=="decode"]
     if len(matches)!=1:
         raise AssertionError("ambiguous canceled request")
     rid=matches[0]["rid"]
     rows=[r for r in ev if r.get("rid")==rid]
-    abort=[r for r in rows if r["event"]=="finish_request"]
+    abort=[r for r in rows if r["event"]=="finish_request" and r.get("status")=="FINISHED_ABORTED"]
     if not abort or not any(r["event"]=="proc_after_close" and r["sample_start_ns"]>=abort[0]["ns"] for r in rows):
         raise Unobserved("no real PROC sampled after scheduler accepted cancellation")
     if any(r["event"]=="admit" for r in rows):
         raise AssertionError("canceled request decoded")
-    from check import wait_for_idle
     expect=run_one(p,d,root,"single",prompt,5,0)["tokens"]
     if expect!=run_one(p,d,root,"pd",prompt,5,0,backend="nixl",tp=1)["tokens"]:
         raise AssertionError("successor corrupted")

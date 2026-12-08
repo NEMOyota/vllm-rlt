@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 
-def generate(endpoint, prompt, count, params, token_times, tokens):
+def generate(endpoint, prompt, count, params, token_times, tokens, *, request_id=None):
     body = dict(
         model="inkling",
         prompt=prompt,
@@ -22,6 +22,7 @@ def generate(endpoint, prompt, count, params, token_times, tokens):
         return_token_ids=True,
         vllm_xargs=params,
     )
+    if request_id is not None: body["request_id"]=request_id
     with requests.post(
         endpoint + "/v1/completions", json=body, stream=True, timeout=(10, 300)
     ) as response:

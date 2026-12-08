@@ -1,0 +1,56 @@
+[
+  {
+    "gate": "startup",
+    "profile": "Core",
+    "units": 1,
+    "dry_run": "PASS",
+    "mock_and_resume": "PASS"
+  },
+  {
+    "gate": "gate3",
+    "profile": "Core",
+    "units": 14,
+    "dry_run": "PASS",
+    "mock_and_resume": "PASS"
+  },
+  {
+    "gate": "gate4",
+    "profile": "Core",
+    "units": 3,
+    "dry_run": "PASS",
+    "mock_and_resume": "PASS"
+  },
+  {
+    "gate": "gate5",
+    "profile": "Core",
+    "units": 126,
+    "dry_run": "PASS",
+    "mock_and_resume": "PASS"
+  },
+  {
+    "gate": "gate5",
+    "profile": "Full",
+    "units": 384,
+    "dry_run": "PASS"
+  },
+  {
+    "gate": "audit-pair",
+    "profile": "Core",
+    "units": 2,
+    "dry_run": "PASS",
+    "mock_and_resume": "PASS"
+  },
+  {
+    "gate": "history",
+    "profile": "Core",
+    "units": 1,
+    "dry_run": "PASS"
+  },
+  {
+    "gate": "nixl",
+    "profile": "NIXL-diagnostic",
+    "units": 20,
+    "dry_run": "PASS",
+    "mock_and_resume": "PASS"
+  }
+]

@@ -18,26 +18,49 @@ from vllm_rlt.worker.pd import exchange
 
 def untouched_bytes(runner, groups):
     """Hash every byte outside the destination pages of one isolated native READ."""
-    cache = runner.kv_caches_by_layer
-    backing = next(iter(cache.values())).untyped_storage()
-    raw = torch.empty(0, dtype=torch.uint8, device=runner.device).set_(backing)
-    ranges = set()
-    for group, ids in zip(runner.kv_cache_config.transfer_groups, groups, strict=True):
-        for name, spec in group.kv_cache_specs.items():
-            view = cache[name]
+    cache=runner.kv_caches_by_layer
+    native=runner._inkling_transfer.kv_connector.connector_worker
+    addresses=native.kv_caches_base_addr[native.engine_id][native.tp_rank]
+    starts=np.cumsum([0,*native.region_num_blocks[:-1]]).tolist()
+    stores={}
+    targets={}
+    regions=set()
+    for group_id,(group,ids) in enumerate(zip(runner.kv_cache_config.transfer_groups,groups,strict=True)):
+        for name,spec in group.kv_cache_specs.items():
+            view=cache[name]
+            backing=view.untyped_storage()
+            key=str(backing.data_ptr())
+            if key not in stores:
+                stores[key]=torch.empty(0,dtype=torch.uint8,device=view.device).set_(backing)
+            region,=[r for r in native._group_region_indices[group_id]
+                      if addresses[r]==view.data_ptr() and native.block_len_per_layer[r]==spec.page_size_bytes
+                      and native.block_stride_per_layer[r]==view.stride(0)*view.element_size()]
+            regions.add(region)
             for block in ids:
-                if block > 0:
-                    start = (view.storage_offset() + block * view.stride(0)) * view.element_size()
-                    ranges.add((start, start + spec.page_size_bytes))
-    digest = hashlib.sha256()
-    cursor = count = 0
-    for begin, end in sorted(ranges) + [(raw.numel(), raw.numel())]:
-        if begin > cursor:
-            for chunk in raw[cursor:begin].split(8 << 20):
-                digest.update(chunk.cpu().numpy())
-            count += begin - cursor
-        cursor = max(cursor, end)
-    return {"sha256": digest.hexdigest(), "bytes": count}
+                if block==0: continue
+                if not 0<block<native.region_num_blocks[region]: raise ValueError("target outside region")
+                pos=(view.storage_offset()+block*view.stride(0))*view.element_size()
+                descriptor=starts[region]+block
+                location=[key,pos,spec.page_size_bytes]
+                if descriptor in targets and targets[descriptor]!=location:
+                    raise ValueError("inconsistent descriptor alias")
+                targets[descriptor]=location
+    if regions!=set(range(len(addresses))) or set(stores)!={str(t.untyped_storage().data_ptr()) for t in cache.values()}:
+        raise ValueError("unaccounted native region or storage")
+    details={}
+    for key,raw in stores.items():
+        spans=sorted((pos,pos+n) for k,pos,n in targets.values() if k==key)
+        digest=hashlib.sha256()
+        cursor=count=0
+        for begin,end in [*spans,(raw.numel(),raw.numel())]:
+            if not cursor<=begin<=end<=raw.numel(): raise ValueError("overlapping or out-of-bounds targets")
+            if cursor<begin:
+                for chunk in raw[cursor:begin].split(8<<20): digest.update(chunk.cpu().numpy())
+                count+=begin-cursor
+            cursor=end
+        details[key]=dict(total=raw.numel(),bytes=count,sha256=digest.hexdigest())
+    return dict(stores=details,targets={str(k):v for k,v in targets.items()},
+                bytes=sum(r["bytes"] for r in details.values()))
 
 
 class Observer:
@@ -46,6 +69,64 @@ class Observer:
         self._qual_stack = ExitStack()
         worker = self.model_runner._inkling_transfer.kv_connector.connector_worker
         self._qual_handles=install_worker(self._qual_stack, worker, detail)
+        return {"native_worker": type(worker).__name__, "api": type(worker.nixl_wrapper).__name__,
+                "role": os.environ["RLT_PD_ROLE"]}
+
+    def qualification_resources(self):
+        r=self.model_runner
+        kv=r.kv_cache_config
+        cfg=r.vllm_config.cache_config
+        # Hybrid allocation records can all describe the same entire backing.
+        stores = {t.untyped_storage().data_ptr(): t.untyped_storage().nbytes()
+                  for t in r.kv_caches_by_layer.values() if t.device == r.device}
+        return dict(role=os.environ["RLT_PD_ROLE"],blocks=kv.num_blocks,
+                    configured_bytes=cfg.kv_cache_memory_bytes,extensible=cfg.enable_extensible_kv_cache,
+                    memory_fraction=cfg.gpu_memory_utilization,
+                    groups=[dict(names=list(g.layer_names),block_size=g.block_size,page_bytes=g.page_size_bytes,
+                                 manager=g.manager_cls.__name__) for g in kv.kv_cache_groups],
+                    backing_sizes=sorted(stores.values()), allocated_bytes=sum(stores.values()))
+
+    def fixed_history(self,label,histories):
+        import re
+        from probe_worker import digest
+        if label=="off":
+            self._fixed.close()
+            return
+        r=self.model_runner
+        sampler=r.sampler
+        cls=type(sampler)
+        fn=cls.__call__
+        role=os.environ["RLT_PD_ROLE"]
+        path=Path(os.environ["RLT_QUAL_OUTPUT"])/f"fixed-{label}-{role}.jsonl"
+        committed = {}
+        original_group = r._execute_loop_group
+        def record_spans(step, *args, **kwargs):
+            # Ordinary CODA sampling happens after _execute_loop_group returns.
+            committed.clear()
+            committed.update({s.request_id:s.token_end-1 for s in step.spans if s.sample})
+            return original_group(step,*args,**kwargs)
+        def sample(obj,logits,batch,*args,**kw):
+            output=fn(obj,logits,batch,*args,**kw)
+            if obj is sampler:
+                positions=batch.positions[batch.logits_indices].tolist()
+                with path.open("a") as f:
+                    for i,(rid,pos) in enumerate(zip(batch.req_ids,positions,strict=True)):
+                        if rid not in committed: continue
+                        if pos != committed[rid]: raise ValueError("sampler and committed span disagree")
+                        match=re.search(r"qualhist(\d+)end",rid)
+                        if not match: raise ValueError("unidentified concurrent sampler row")
+                        j=int(match[1])
+                        if not 127<=pos<159: raise ValueError("unexpected sampler position")
+                        natural=int(output.sampled_token_ids[i,0])
+                        value=histories[j][pos-127]
+                        print(json.dumps(dict(row=j,position=pos,role=role,rid=rid,batch=list(batch.req_ids),
+                                              physical=batch.num_tokens_after_padding,sha=digest(logits[i]),
+                                              sampled=natural,forced=value)),file=f)
+                        output.sampled_token_ids[i,0]=value
+            return output
+        self._fixed=ExitStack()
+        self._fixed.enter_context(patch.object(r,"_execute_loop_group",record_spans))
+        self._fixed.enter_context(patch.object(cls,"__call__",sample))
 
     def resource_snapshot(self):
         w=self.model_runner._inkling_transfer.kv_connector.connector_worker

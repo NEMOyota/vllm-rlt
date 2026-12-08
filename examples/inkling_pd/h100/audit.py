@@ -64,7 +64,7 @@ class AuditScheduler(InklingNixlScheduler):
         ids = [request_ids] if isinstance(request_ids, str) else list(request_ids or ())
         finished=super().finish_requests(ids if request_ids is not None else None, *a, **kw)
         for request in finished:
-            log("finish_request", rid=request.request_id)
+            log("finish_request", rid=request.request_id,status=request.status.name)
         return finished
 
     def schedule(self, *a, **kw):

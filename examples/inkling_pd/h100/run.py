@@ -190,11 +190,11 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
         "NCCL_DEBUG_FILE": str(folder / f"{role}-nccl-%h-%p.log"),
     }
     if os.environ.get("RLT_QUAL_SESSION") == "1":
-        if arm == "nixl":
+        env.update(VLLM_SERVER_DEV_MODE="1",RLT_QUAL_OUTPUT=str(folder.resolve()))
+        if arm == "nixl" and os.environ.get("RLT_QUAL_AUDIT")=="1":
             cmd[cmd.index("--scheduler-cls")+1] = "audit.AuditScheduler"
-            env.update(VLLM_SERVER_DEV_MODE="1",RLT_QUAL_OUTPUT=str(folder.resolve()))
-            if not diag:
-                cmd.extend(["--worker-extension-cls","witness.Observer"])
+        if not diag:
+            cmd.extend(["--worker-extension-cls","witness.Observer"])
         if os.environ.get("RLT_QUAL_POOL_BYTES"):
             cmd.extend(["--kv-cache-memory-bytes", os.environ["RLT_QUAL_POOL_BYTES"]])
         if gate == "boundary":

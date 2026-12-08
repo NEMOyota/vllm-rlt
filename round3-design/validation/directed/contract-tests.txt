@@ -1,0 +1,12 @@
+test_every_stream_and_attention (test_contract.Contract.test_every_stream_and_attention) ... ok
+test_metadata (test_contract.Contract.test_metadata) ... ok
+test_padding_and_full_transfer (test_contract.Contract.test_padding_and_full_transfer) ... ok
+test_cost_units_and_truncation (test_harness.Harness.test_cost_units_and_truncation) ... ok
+test_layout_and_matrix (test_harness.Harness.test_layout_and_matrix) ... ok
+test_request_errors_accounted (test_harness.Harness.test_request_errors_accounted) ... ok
+test_strided_live_history_and_restore_on_error (test_harness.Harness.test_strided_live_history_and_restore_on_error) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.023s
+
+OK

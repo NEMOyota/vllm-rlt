@@ -1,6 +1,7 @@
 """Isolated synchronous D-worker perturbation and physical page witnesses."""
 import hashlib
 import json
+import inspect
 import os
 from contextlib import ExitStack
 from pathlib import Path
@@ -48,7 +49,7 @@ def physical(runner, tables, length, path):
                 data = raw.narrow(0,begin,n)
                 key = f"{i}/{slot}/{page}"
                 entries[key] = dict(id=starts[region]+block,region=region,block=block,
-                                    offset=begin,bytes=n,sha=digest(data))
+                                    storage=str(backing.data_ptr()),offset=begin,bytes=n,sha=digest(data))
     path.write_text(json.dumps(entries))
 
 
@@ -65,38 +66,76 @@ def run_group(runner, step, output, args, kwargs, original, receipt, tables, arm
         raise RuntimeError("admission lease mismatch")
     owners=runner.vllm_config.compilation_config.static_forward_context
     observations=[]
-    def tap(fn,name):
+    model=runner.get_model().model
+    op=step.op.name
+    depth=spans[0].depth
+    if any(s.depth!=depth for s in spans):
+        raise ValueError("mixed pass in isolated probe")
+    # On this frozen layout only Core has distinct per-pass owners.
+    pass_id=depth if op=="CORE" else 0
+    layer_ids={"PRELUDE":range(6),"CORE":range(6,18),"CODA":range(18,24)}[op]
+    consumers=[]
+    def save(name,z):
+        value=digest(z)
+        folder=root/"operator-bits"
+        folder.mkdir(exist_ok=True)
+        target=folder/(value+".bin")
+        if not target.exists(): target.write_bytes(raw_bytes(z).tobytes())
+        observations.append((name+f"/{list(z.shape)}/{z.dtype}",value))
+
+    def prologue(fn):
         def hook(*a,**kw):
-            val=fn(*a,**kw)
-            tensors=val if isinstance(val,(tuple,list)) else (val,)
-            for z in tensors:
-                if torch.is_tensor(z):
-                    shaped=z.detach().cpu().contiguous()
-                    value=digest(shaped)
-                    folder=root/"operator-bits"
-                    folder.mkdir(exist_ok=True)
-                    target=folder/(value+".bin")
-                    if not target.exists(): target.write_bytes(raw_bytes(shaped).tobytes())
-                    observations.append((name+f"/{list(z.shape)}/{z.dtype}",value))
-            return val
+            params=inspect.signature(fn).bind(*a,**kw).arguments
+            result=fn(*a,**kw)
+            matches=[i for i in layer_ids if model.layers[i].attn.k_sconv.conv_weight.data_ptr()==params["k_weight"].data_ptr()
+                     and model.layers[i].attn.v_sconv.conv_weight.data_ptr()==params["v_weight"].data_ptr()]
+            index,=matches
+            owner=model.layers[index].conv_states[pass_id]
+            if owner.kv_cache is not params["cache"]:
+                raise ValueError("attention prologue consumed wrong pass owner")
+            slot,=params["kv_slot_mapping"].tolist()
+            if slot < 0: raise ValueError("no K/V write at handoff")
+            for stream,cache in enumerate(("key_cache","value_cache")):
+                t=params[cache]
+                page,col=divmod(slot,t.shape[1])
+                save(f"{index}/{cache}",t[page,col])
+                consumers.append([index,owner.prefix,stream])
+            return result
+        return hook
+
+    def mix(fn,module,index,stream):
+        def hook(*a,**kw):
+            bound=inspect.signature(fn).bind(*a,**kw).arguments
+            owner=bound.get("owner") or module.owner
+            if owner is not model.layers[index].conv_states[pass_id] or module.stream!=stream:
+                raise ValueError("mix consumed wrong pass owner/stream")
+            # The pinned conv_mix fallback can substitute profile buffers.
+            if fn.__globals__["conv_metadata"](owner) is None:
+                raise ValueError("mix has no real conv metadata")
+            value=fn(*a,**kw)
+            tensors=[z for z in (value if isinstance(value,(list,tuple)) else (value,)) if torch.is_tensor(z)]
+            if not tensors: raise ValueError("missing mix output")
+            for j,z in enumerate(tensors): save(f"{index}/{stream}/{fn.__name__}/{j}",z)
+            consumers.append([index,owner.prefix,stream])
+            return value
         return hook
     touched=[]
     changed=0
     with ExitStack() as stack:
         import sys
-        for modname, module in list(sys.modules.items()):
-            if not modname.startswith(("vllm.models.inkling2.","vllm_rlt.models.inkling2.")):
-                continue
-            prologue=vars(module).get("attention_prologue") if module is not None else None
-            if callable(prologue) and getattr(prologue,"__module__","").endswith("ops.sconv"):
-                stack.enter_context(patch.object(module,"attention_prologue",tap(prologue,"KV/attention_prologue")))
-        model=runner.get_model().model
-        for index,layer in enumerate(model.layers):
-            for stream in ("attn_sconv","mlp_sconv"):
-                module=getattr(layer,stream,None)
+        for modname,module in list(sys.modules.items()):
+            if modname.startswith(("vllm.models.inkling2.","vllm_rlt.models.inkling2.")):
+                fn=vars(module).get("attention_prologue")
+                if callable(fn) and getattr(fn,"__module__","").endswith("ops.sconv"):
+                    stack.enter_context(patch.object(module,"attention_prologue",prologue(fn)))
+        for index in layer_ids:
+            layer=model.layers[index]
+            for stream,attr in ((2,"attn_sconv"),(3,"mlp_sconv")):
+                module=getattr(layer,attr)
                 for method in ("forward","conv_mix","all_reduce_mix"):
-                    if module is not None and hasattr(module,method):
-                        stack.enter_context(patch.object(module,method,tap(getattr(module,method),f"{index}/{stream}/{method}")))
+                    if hasattr(module,method):
+                        fn=getattr(module,method)
+                        stack.enter_context(patch.object(module,method,mix(fn,module,index,stream)))
         for g,group in enumerate(runner.kv_cache_config.transfer_groups):
             for name in group.layer_names:
                 if ".conv_state" not in name:
@@ -124,6 +163,6 @@ def run_group(runner, step, output, args, kwargs, original, receipt, tables, arm
         raise RuntimeError("admission lease changed before restoration")
     # Scope ends before returning to the scheduler, including error unwinding.
     with (root/"operators.jsonl").open("a") as f:
-        print(json.dumps(dict(op=step.op.name,depth=spans[0].depth,outputs=observations,states=touched,changed=changed)),file=f)
+        print(json.dumps(dict(op=step.op.name,depth=spans[0].depth,outputs=observations,states=touched,consumers=consumers,changed=changed)),file=f)
     log("probe_restored",rid=rid,op=step.op.name)
     return result

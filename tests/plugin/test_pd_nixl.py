@@ -287,10 +287,26 @@ def test_non_target_digest_detects_writes_outside_handoff():
             transfer_groups=[SimpleNamespace(kv_cache_specs={n: spec}) for n in ("a", "b")]
         ),
     )
-    blocks = ([2], [3])
+    other = torch.zeros_like(cache)
+    runner.kv_caches_by_layer["c"] = other
+    runner.kv_cache_config.transfer_groups.append(SimpleNamespace(kv_cache_specs={"c": spec}))
+    native = SimpleNamespace(
+        engine_id="D", tp_rank=0, region_num_blocks=[5, 5],
+        kv_caches_base_addr={"D": [[cache.data_ptr(), other.data_ptr()]]},
+        block_len_per_layer=[16, 16], block_stride_per_layer=[16, 16],
+        _group_region_indices=[[0], [0], [1]],
+    )
+    runner._inkling_transfer = SimpleNamespace(kv_connector=SimpleNamespace(connector_worker=native))
+    blocks = ([2], [3], [1])
     baseline = untouched_bytes(runner, blocks)
-    assert baseline["bytes"] == 3 * 16
+    assert baseline["bytes"] == 7 * 16
+    assert set(baseline["targets"]) == {"2", "3", "6"}
+    assert len(baseline["stores"]) == 2
+    other[1].fill_(7)
     cache[2:4].fill_(1)
     assert untouched_bytes(runner, blocks) == baseline
+    other[4, 0, 0, 0] = 1
+    assert untouched_bytes(runner, blocks) != baseline
+    other[4].zero_()
     cache[4, 0, 0, 0] = 1
     assert untouched_bytes(runner, blocks) != baseline

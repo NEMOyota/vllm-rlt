@@ -59,7 +59,9 @@ def install_worker(stack, worker, detail):
         active[h]=status
         if status=="PROC" and os.getenv("RLT_QUAL_CANCEL_TEST")=="1":
             root=Path(os.environ["RLT_PD_ROOT"])
-            if (root/"arm-cancel").exists():
+            marker = root/"arm-cancel"
+            tag = marker.read_text() if marker.exists() else ""
+            if tag and tag in handles[h].get("rid", ""):
                 (root/"native-proc").touch()
                 # Independent client records disconnect *before* requesting a new native poll.
                 if (root/"client-closed").exists():
