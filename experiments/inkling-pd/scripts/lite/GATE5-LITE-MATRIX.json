@@ -1,0 +1,2650 @@
+{
+  "arms": {
+    "A": "RLT Colocated",
+    "B": "RLT PD tmpfs",
+    "C": "RLT PD NIXL",
+    "D": "native vLLM PD NIXL"
+  },
+  "route": {
+    "A": "A",
+    "B": "C",
+    "C": "D",
+    "D": "E"
+  },
+  "prompt_formula": "(j*17 + request_index*113)%10000+100",
+  "warmup": [
+    [
+      128,
+      128
+    ],
+    [
+      4096,
+      128
+    ],
+    [
+      1024,
+      512
+    ]
+  ],
+  "scope": "closed-loop, equal per-GPU memory fraction",
+  "jobs": [
+    {
+      "id": "A-short-C4-r1",
+      "arm": "A",
+      "manifest": "short-C4-r1"
+    },
+    {
+      "id": "A-short-C4-r2",
+      "arm": "A",
+      "manifest": "short-C4-r2"
+    },
+    {
+      "id": "A-short-C8-r1",
+      "arm": "A",
+      "manifest": "short-C8-r1"
+    },
+    {
+      "id": "A-short-C8-r2",
+      "arm": "A",
+      "manifest": "short-C8-r2"
+    },
+    {
+      "id": "A-prefill-C4-r1",
+      "arm": "A",
+      "manifest": "prefill-C4-r1"
+    },
+    {
+      "id": "A-prefill-C4-r2",
+      "arm": "A",
+      "manifest": "prefill-C4-r2"
+    },
+    {
+      "id": "A-prefill-C8-r1",
+      "arm": "A",
+      "manifest": "prefill-C8-r1"
+    },
+    {
+      "id": "A-prefill-C8-r2",
+      "arm": "A",
+      "manifest": "prefill-C8-r2"
+    },
+    {
+      "id": "A-decode-C4-r1",
+      "arm": "A",
+      "manifest": "decode-C4-r1"
+    },
+    {
+      "id": "A-decode-C4-r2",
+      "arm": "A",
+      "manifest": "decode-C4-r2"
+    },
+    {
+      "id": "A-decode-C8-r1",
+      "arm": "A",
+      "manifest": "decode-C8-r1"
+    },
+    {
+      "id": "A-decode-C8-r2",
+      "arm": "A",
+      "manifest": "decode-C8-r2"
+    },
+    {
+      "id": "B-short-C4-r1",
+      "arm": "B",
+      "manifest": "short-C4-r1"
+    },
+    {
+      "id": "B-short-C4-r2",
+      "arm": "B",
+      "manifest": "short-C4-r2"
+    },
+    {
+      "id": "B-short-C8-r1",
+      "arm": "B",
+      "manifest": "short-C8-r1"
+    },
+    {
+      "id": "B-short-C8-r2",
+      "arm": "B",
+      "manifest": "short-C8-r2"
+    },
+    {
+      "id": "B-prefill-C4-r1",
+      "arm": "B",
+      "manifest": "prefill-C4-r1"
+    },
+    {
+      "id": "B-prefill-C4-r2",
+      "arm": "B",
+      "manifest": "prefill-C4-r2"
+    },
+    {
+      "id": "B-prefill-C8-r1",
+      "arm": "B",
+      "manifest": "prefill-C8-r1"
+    },
+    {
+      "id": "B-prefill-C8-r2",
+      "arm": "B",
+      "manifest": "prefill-C8-r2"
+    },
+    {
+      "id": "B-decode-C4-r1",
+      "arm": "B",
+      "manifest": "decode-C4-r1"
+    },
+    {
+      "id": "B-decode-C4-r2",
+      "arm": "B",
+      "manifest": "decode-C4-r2"
+    },
+    {
+      "id": "B-decode-C8-r1",
+      "arm": "B",
+      "manifest": "decode-C8-r1"
+    },
+    {
+      "id": "B-decode-C8-r2",
+      "arm": "B",
+      "manifest": "decode-C8-r2"
+    },
+    {
+      "id": "C-short-C4-r1",
+      "arm": "C",
+      "manifest": "short-C4-r1"
+    },
+    {
+      "id": "C-short-C4-r2",
+      "arm": "C",
+      "manifest": "short-C4-r2"
+    },
+    {
+      "id": "C-short-C8-r1",
+      "arm": "C",
+      "manifest": "short-C8-r1"
+    },
+    {
+      "id": "C-short-C8-r2",
+      "arm": "C",
+      "manifest": "short-C8-r2"
+    },
+    {
+      "id": "C-prefill-C4-r1",
+      "arm": "C",
+      "manifest": "prefill-C4-r1"
+    },
+    {
+      "id": "C-prefill-C4-r2",
+      "arm": "C",
+      "manifest": "prefill-C4-r2"
+    },
+    {
+      "id": "C-prefill-C8-r1",
+      "arm": "C",
+      "manifest": "prefill-C8-r1"
+    },
+    {
+      "id": "C-prefill-C8-r2",
+      "arm": "C",
+      "manifest": "prefill-C8-r2"
+    },
+    {
+      "id": "C-decode-C4-r1",
+      "arm": "C",
+      "manifest": "decode-C4-r1"
+    },
+    {
+      "id": "C-decode-C4-r2",
+      "arm": "C",
+      "manifest": "decode-C4-r2"
+    },
+    {
+      "id": "C-decode-C8-r1",
+      "arm": "C",
+      "manifest": "decode-C8-r1"
+    },
+    {
+      "id": "C-decode-C8-r2",
+      "arm": "C",
+      "manifest": "decode-C8-r2"
+    },
+    {
+      "id": "D-short-C4-r1",
+      "arm": "D",
+      "manifest": "short-C4-r1"
+    },
+    {
+      "id": "D-short-C4-r2",
+      "arm": "D",
+      "manifest": "short-C4-r2"
+    },
+    {
+      "id": "D-short-C8-r1",
+      "arm": "D",
+      "manifest": "short-C8-r1"
+    },
+    {
+      "id": "D-short-C8-r2",
+      "arm": "D",
+      "manifest": "short-C8-r2"
+    },
+    {
+      "id": "D-prefill-C4-r1",
+      "arm": "D",
+      "manifest": "prefill-C4-r1"
+    },
+    {
+      "id": "D-prefill-C4-r2",
+      "arm": "D",
+      "manifest": "prefill-C4-r2"
+    },
+    {
+      "id": "D-prefill-C8-r1",
+      "arm": "D",
+      "manifest": "prefill-C8-r1"
+    },
+    {
+      "id": "D-prefill-C8-r2",
+      "arm": "D",
+      "manifest": "prefill-C8-r2"
+    },
+    {
+      "id": "D-decode-C4-r1",
+      "arm": "D",
+      "manifest": "decode-C4-r1"
+    },
+    {
+      "id": "D-decode-C4-r2",
+      "arm": "D",
+      "manifest": "decode-C4-r2"
+    },
+    {
+      "id": "D-decode-C8-r1",
+      "arm": "D",
+      "manifest": "decode-C8-r1"
+    },
+    {
+      "id": "D-decode-C8-r2",
+      "arm": "D",
+      "manifest": "decode-C8-r2"
+    }
+  ],
+  "manifests": {
+    "short-C4-r1": {
+      "seed": 1730,
+      "workers": 4,
+      "requests": [
+        {
+          "index": 0,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "short-C4-r2": {
+      "seed": 1731,
+      "workers": 4,
+      "requests": [
+        {
+          "index": 0,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "short-C8-r1": {
+      "seed": 1730,
+      "workers": 8,
+      "requests": [
+        {
+          "index": 0,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "short-C8-r2": {
+      "seed": 1731,
+      "workers": 8,
+      "requests": [
+        {
+          "index": 0,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 128,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "prefill-C4-r1": {
+      "seed": 1730,
+      "workers": 4,
+      "requests": [
+        {
+          "index": 0,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "prefill-C4-r2": {
+      "seed": 1731,
+      "workers": 4,
+      "requests": [
+        {
+          "index": 0,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "prefill-C8-r1": {
+      "seed": 1730,
+      "workers": 8,
+      "requests": [
+        {
+          "index": 0,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "prefill-C8-r2": {
+      "seed": 1731,
+      "workers": 8,
+      "requests": [
+        {
+          "index": 0,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 4096,
+          "output": 128,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "decode-C4-r1": {
+      "seed": 1730,
+      "workers": 4,
+      "requests": [
+        {
+          "index": 0,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "decode-C4-r2": {
+      "seed": 1731,
+      "workers": 4,
+      "requests": [
+        {
+          "index": 0,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "decode-C8-r1": {
+      "seed": 1730,
+      "workers": 8,
+      "requests": [
+        {
+          "index": 0,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        }
+      ]
+    },
+    "decode-C8-r2": {
+      "seed": 1731,
+      "workers": 8,
+      "requests": [
+        {
+          "index": 0,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 1,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 2,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 3,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 4,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 5,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 6,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 7,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 8,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 9,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 10,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 11,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 12,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 13,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 14,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 15,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 16,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 17,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 18,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 19,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 20,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 21,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 22,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 23,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 24,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 25,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 26,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 27,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 28,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 29,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 30,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        },
+        {
+          "index": 31,
+          "input": 1024,
+          "output": 512,
+          "arrival_s": 0.0
+        }
+      ]
+    }
+  }
+}

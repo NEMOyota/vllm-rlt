@@ -1,0 +1,15 @@
+{
+  "memcpy_bytes": {
+    "DtoH": 60,
+    "PtoP": 516734976
+  },
+  "memcpy_counts": {
+    "DtoH": 60,
+    "PtoP": 60
+  },
+  "ipc_api_calls": {
+    "cuIpcOpenMemHandle_v2": 5
+  },
+  "database": "wire.sqlite",
+  "path_verdict": "review UCX lanes and NVLink counters"
+}

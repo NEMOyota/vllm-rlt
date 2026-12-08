@@ -1,0 +1,53 @@
+test,hardware,tp,backend,commit,sample_count,expected,observed,status,source_path
+单请求 / 三循环 / 32、513 跨 chunk,RTX3080,2+2,RLT tmpfs,c3c96d7,768,两侧读回 live KV 与 Short Conv 对照 colocated,768/768；两种长度、每侧 2 ranks 各 96,PASS,archive/rtx/rlt-1p1d.acWWcL/probe-results.jsonl
+同历史完整 logits 与自由序列,RTX3080,2+2,RLT tmpfs,c3c96d7,20,T0–T4 逐值、自由输出逐 token 相同,20/20（含 rank 副本）；两条自由序列匹配,PASS,archive/rtx/rlt-1p1d.acWWcL/CORRECTNESS.md
+缺失与截断分片,RTX3080,2+2,RLT tmpfs,c3c96d7,2,错误终止或取消后可继续服务,分别 HTTP 400/500；后继新传输成功,PASS,archive/rtx/rlt-1p1d.acWWcL/CORRECTNESS.md
+传输中撤销、活跃 decode 取消,RTX3080,2+2,RLT tmpfs,c3c96d7,2,错误终止或取消后可继续服务,不完整票据被拒，decode 首 token 后可取消；两端队列与 KV 占用归零,PASS,archive/rtx/rlt-1p1d.acWWcL/CORRECTNESS.md
+连续复用,RTX3080,2+2,RLT tmpfs,c3c96d7,12,错误终止或取消后可继续服务,12 次后继成功,PASS,archive/rtx/rlt-1p1d.acWWcL/CORRECTNESS.md
+C8 两 rank 逐 owner 交接,RTX3080,2+2,RLT tmpfs,c3c96d7,1536,P/D live 状态逐位一致,1536/1536,PASS,archive/rtx/rlt-1p1d.acWWcL/matched-transport.json
+自由序列,RTX3080,2+2,RLT tmpfs,c3c96d7,39,与单体 TP2 完整序列相同,32/39 相同,FAIL,archive/rtx/rlt-1p1d.acWWcL/generation-comparison.csv
+C8 固定历史 argmax,RTX3080,2+2,RLT tmpfs,c3c96d7,248/rank,同一历史的选择等于参考,每 rank 246/248；完整匹配物理布局样本不足,FAIL,archive/rtx/rlt-1p1d.acWWcL/match8-summary.jsonl
+CUDA IPC 逐字节 READ,H100 SXM,两卡通信微基准,RLT NIXL,31225cf,60,往返目标数据逐字节一致,60/60；60 PtoP，对应 NVLink 计数,PASS,archive/h100/h100-pd-nixl/two-control-1796650193-16438/wire-review.json
+原版 Short Conv 注册,H100 SXM,1+1,RLT NIXL,31225cf,96,支持原生 allocator 的共享布局,96 views 仅 8 起址，layer.1.conv_state 重复导致退出，0 业务请求,FAIL,archive/h100/nixl-stop-diag.u6DIlh/geometry.json
+混合布局实机注册,H100 SXM,1+1,RLT NIXL,952f113,96/端,保留每个 owner 与按计划共享的后备空间,两端一致：96 views / 12 group / 8 regions,PASS,archive/h100/hybrid-952f113-ssd.raa32H/gate1/init/decode-regions.json
+32-token 单请求与 logits,H100 SXM,1+1,RLT NIXL,952f113,96 states + 5 logits,状态、五步固定历史 logits、自由序列相同,96/96，5/5，自由序列相同,PASS,archive/h100/hybrid-952f113-ssd.raa32H/gate2-short-logging/short/witness-32.json
+32-token 页号重映射和 canary,H100 SXM,1+1,RLT NIXL,952f113,12,重映射且非目标字节未变,12 对；2122317824 字节前后 SHA 相同,PASS,archive/h100/hybrid-952f113-ssd.raa32H/gate2-short-logging/short/canary-0.json
+513 跨 chunk 原始严格,H100 SXM,1+1,RLT NIXL,952f113,96,参考/P/D 均逐位相同,参考→P 88/96，同轮 P→D 96/96，5 份 logits 相同，自由生成未执行,FAIL,archive/h100/hybrid-952f113-ssd.raa32H/gate3-chunk/chunk/offline-comparison.json
+Gate 3 probe-original-513,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 probe-zero-513,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 probe-pattern-513,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 probe-effective_control-513,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-513,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-511,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-512,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-15,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-16,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-17,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-63,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-64,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-65,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 boundary-32,H100 SXM,1+1,RLT NIXL,41594fa / prod 952f113,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-41594fa/gate3.json
+Gate 3 probe-original-513,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+Gate 3 probe-zero-513,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+Gate 3 probe-pattern-513,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+Gate 3 probe-effective_control-513,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+Gate 3 boundary-513,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+Gate 3 boundary-511,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,PASS,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+Gate 3 boundary-512,H100 SXM,1+1,RLT NIXL,2221a71 / prod 5494912,1,该版本 gate3 工作项满足其语义、扰动或边界判据,INTERRUPTED,INTERRUPTED,archive/h100/h100-pd-round5-2221a71.I83pbQ/gates/gate3.json
+错误注册代次拒绝,H100 SXM,1+1,RLT NIXL,41594fa / 952f113,1,错误 generation 不可进入 transfer,历史报告 generation descriptor accepted,FAIL,archive/h100/h100-pd-41594fa/gate4.json
+修复版相同 P 真正重注册后继 READ,H100 SXM,1+1,RLT NIXL,5494912,0,新代次能 READ、旧代次被拒,无满足条件的设备侧验收,NOT RUN,archive/h100/h100-pd-round4/gate4-direct.6TRUn9/plugin-retry.qy4BTJ/results.json
+max_tokens=1,H100 SXM,1+1,RLT NIXL,5494912,1,P 首 token 结束，无 D 传输,[251]；transfers 为空,PASS,archive/h100/h100-pd-round4/gate4-direct.6TRUn9/plugin-retry.qy4BTJ/max_one/max-one.json
+并发自然序列,H100 SXM,1+1,RLT NIXL,5494912,8,C8 完整自由序列一致,请求 1/4 分歧,FAIL,archive/h100/h100-pd-round4/gate4-direct.6TRUn9/plugin-retry.qy4BTJ/natural/natural-c8.json
+真实在途取消,H100 SXM,1+1,RLT NIXL,5494912,5,scheduler 接受后仍观察 native PROC、随后回收,0/5 命中，不能判验收通过,BLOCKED,archive/h100/h100-pd-round4/gate4-direct.6TRUn9/plugin-retry.qy4BTJ/cancel_inflight/inflight-attempts.json
+请求 1 handoff,H100 SXM,1+1,RLT NIXL,0f33d61 / prod 5494912,13762560,P 与 D 完整 BF16 字一致,"96 个 owner；13,762,560 字零差异",PASS,archive/h100/round5-0f33d61-handoff-matched.sB1SZd/experiment-summary.json
+请求 4 handoff,H100 SXM,1+1,RLT NIXL,0f33d61 / prod 5494912,13762560,P 与 D 完整 BF16 字一致,"96 个 owner；13,762,560 字零差异",PASS,archive/h100/round5-0f33d61-handoff-matched.sB1SZd/experiment-summary.json
+纯原生批次效应（请求 1）,H100 SXM,1,native vLLM,2221a71 / native 6b013f57739fd3d7d3d009921b5391b27825cc49,15,相同前缀在 C4/C8 可独立复现翻转,两种 C4 为 150644；C8 为 220，每配置 5 次；请求 4 在覆盖条件均 799,PASS,archive/h100/h100-pd-round5-2221a71.I83pbQ/remaining/free/
+B2 原始签名,H100 SXM,1,native vLLM,0f33d61,3,严格几何逐项匹配,原始 0/3，step 34 两个 padding 位不同；物理 slot 105/105,FAIL,archive/h100/round5-0f33d61-b2.2EgSOp.tgz
+B2 限定语义签名,CPU 回读 H100,1,离线,9757407（采集 0f33d61）,3,仅对已知归档/布局忽略两个填充位,3/3；无新增设备测量,PASS,archive/rtx/pd-inventory-20261208/h100/ROUND5-B2-SEMANTIC-VALIDATION.md
+Matched 三臂严格,H100 SXM,1 / 1+1,native/RLT/NIXL,0f33d61 / prod 5494912,3,相同计算几何,0/3；未满足前置自回放,FAIL,archive/h100/round5-0f33d61-handoff-matched.sB1SZd/experiment-summary.json
+PD 特异误差归因,H100 SXM,1 / 1+1,native/RLT/NIXL,0f33d61 / prod 5494912,3,几何及历史匹配后定位首差,单体、PD 各三轮自回放失败；无完整匹配几何，首个致因算子未定,INCONCLUSIVE,archive/h100/round5-0f33d61-handoff-matched.sB1SZd/experiment-summary.json
+既有 CPU 全量回归,CPU,N/A,对应候选,c3c96d7,739,适用 CPU 用例通过,539 passed，200 skipped,PASS,archive/rtx/rlt-1p1d.acWWcL/final-tests.log
+既有 CPU 全量回归,CPU,N/A,对应候选,31225cf,751,适用 CPU 用例通过,551 passed，200 skipped,PASS,archive/rtx/rlt-nixl.n5who3/REPORT.md
+既有 CPU 全量回归,CPU,N/A,对应候选,86e1f89,760,适用 CPU 用例通过,560 passed，200 skipped,PASS,archive/rtx/rlt-hybrid-layout.X0kGNu/handoff/CPU-REGRESSION.md
+既有 CPU 全量回归,CPU,N/A,对应候选,8cb97bf / prod 5494912,766,适用 CPU 用例通过,566 passed，200 skipped,PASS,archive/rtx/h100-round4.6Qf9es/verified/repo-round4.log
+四卡 H100 NIXL 分片、故障、复用,H100 SXM,2+2,RLT NIXL,N/A,0,真实四卡 READ 及 all-rank quiescence,未找到对应真机结果,NOT RUN,archive/rtx/pd-inventory-20261208/experiments.csv

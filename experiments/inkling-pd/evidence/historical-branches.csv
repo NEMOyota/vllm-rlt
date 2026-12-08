@@ -1,0 +1,11 @@
+branch,commit,finding,location
+feat/inkling-1p1d,c3c96d71597aedf065a9d7e78355b733b73a7e97,tmpfs 基线；nemo 保留 bundle,archive/rtx/rlt-1p1d.acWWcL
+feat/inkling-1p1d-nixl,31225cf1293b446771231265bbc1ceaa7d505332,NIXL 初版；nemo 保留 bundle,archive/rtx/rlt-nixl.n5who3
+codex/h100-round3-qualification,41594fadd96623de008831b4a3f88514250f0bfd,Gate 3/4/5 资格工具,https://github.com/NEMOyota/vllm-rlt/tree/codex/h100-round3-qualification
+codex/h100-round4-correctness,1d82941986dbb41b5c6d6f38ea8c829ee888b6b3,并发、注册代次及取消诊断,https://github.com/NEMOyota/vllm-rlt/tree/codex/h100-round4-correctness
+codex/h100-round5-matched-pd-correctness,2221a71add68977dcb8d156e3ed353ab9f296b4b,物理几何与三臂对照,https://github.com/NEMOyota/vllm-rlt/tree/codex/h100-round5-matched-pd-correctness
+codex/native-h100-batch-controls,d1edba0b192c156350b54cc64074de500c1b7038,原生单卡批次对照,https://github.com/NEMOyota/vllm-rlt/tree/codex/native-h100-batch-controls
+diagnose/round5-b2-checkpoint-2221a71,7781f7c842985e2565a50d8a1964310a3e2569f4,0f33d61 槽位修正及后续证据归档,https://github.com/NEMOyota/vllm-rlt/tree/diagnose/round5-b2-checkpoint-2221a71
+experiment/gate5-native-1p1d,635104387e9fee56ca32a38aca010393075985a4,原生 NIXL 性能对照；Lite 运行标识 6351043,https://github.com/NEMOyota/vllm-rlt/tree/experiment/gate5-native-1p1d
+fix/inkling-nixl-hybrid-layout,952f113e6d1c4d4090db0106ebac13e62944751b,Hybrid 页布局修复；本地回归快照 86e1f89,https://github.com/NEMOyota/vllm-rlt/tree/fix/inkling-nixl-hybrid-layout
+qualify/round5-b2-semantic-offline,9757407c0e95783f7c036f893a8942eabc42ba5d,B2 离线语义验收,https://github.com/NEMOyota/vllm-rlt/tree/qualify/round5-b2-semantic-offline

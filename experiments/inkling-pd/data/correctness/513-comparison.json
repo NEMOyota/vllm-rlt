@@ -1,0 +1,141 @@
+{
+  "ref_vs_src": {
+    "count": 96,
+    "equal": 88,
+    "different": [
+      {
+        "name": "model.layers.0.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 8.75
+      },
+      {
+        "name": "model.layers.10.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 6.84375
+      },
+      {
+        "name": "model.layers.12.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 8.625
+      },
+      {
+        "name": "model.layers.14.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 10.3125
+      },
+      {
+        "name": "model.layers.16.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 7.9375
+      },
+      {
+        "name": "model.layers.18.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 10.0
+      },
+      {
+        "name": "model.layers.6.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 10.75
+      },
+      {
+        "name": "model.layers.8.conv_state",
+        "shape": [
+          3,
+          8,
+          1024
+        ],
+        "dtype": "torch.bfloat16",
+        "different": 3072,
+        "total": 24576,
+        "max_abs": 5.40625
+      }
+    ]
+  },
+  "src_vs_dst": {
+    "count": 96,
+    "equal": 96,
+    "different": []
+  },
+  "logits": [
+    {
+      "pos": 512,
+      "exact": true,
+      "max_abs": 0.0,
+      "same_argmax": true
+    },
+    {
+      "pos": 513,
+      "exact": true,
+      "max_abs": 0.0,
+      "same_argmax": true
+    },
+    {
+      "pos": 514,
+      "exact": true,
+      "max_abs": 0.0,
+      "same_argmax": true
+    },
+    {
+      "pos": 515,
+      "exact": true,
+      "max_abs": 0.0,
+      "same_argmax": true
+    },
+    {
+      "pos": 516,
+      "exact": true,
+      "max_abs": 0.0,
+      "same_argmax": true
+    }
+  ]
+}

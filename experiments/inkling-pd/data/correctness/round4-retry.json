@@ -1,0 +1,21 @@
+{
+  "scope": "independent Gate 4 diagnostics",
+  "formal_gate4": "BLOCKED_MISSING_CURRENT_GATE3",
+  "cases": {
+    "natural": {
+      "status": "FAIL",
+      "detail": "natural token divergence [(8, 1), (8, 4)]",
+      "seconds": 140.94
+    },
+    "max_one": {
+      "status": "PASS",
+      "detail": "",
+      "seconds": 139.02
+    },
+    "cancel_inflight": {
+      "status": "BLOCKED",
+      "detail": "no confirmed native overlap after short and extended prompts",
+      "seconds": 114.81
+    }
+  }
+}

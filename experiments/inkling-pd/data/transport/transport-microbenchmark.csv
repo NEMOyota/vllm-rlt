@@ -1,0 +1,6 @@
+hardware,backend,payload_bytes,measurements,warmups,median_us,GB_s,source_path
+H100 SXM,NIXL cuda_ipc/NVLink,4096,10,2,64.49792999774218,0.06350591406799233,archive/h100/h100-pd-nixl/two-control-1796650193-16438/wire-review.json
+H100 SXM,NIXL cuda_ipc/NVLink,65536,10,2,64.08337503671646,1.022667735000712,archive/h100/h100-pd-nixl/two-control-1796650193-16438/wire-review.json
+H100 SXM,NIXL cuda_ipc/NVLink,1048576,10,2,108.6860429495573,9.647752108213735,archive/h100/h100-pd-nixl/two-control-1796650193-16438/wire-review.json
+H100 SXM,NIXL cuda_ipc/NVLink,8388608,10,2,88.70696183294058,94.56538502353443,archive/h100/h100-pd-nixl/two-control-1796650193-16438/wire-review.json
+H100 SXM,NIXL cuda_ipc/NVLink,33554432,10,2,125.69956015795469,266.94152276933454,archive/h100/h100-pd-nixl/two-control-1796650193-16438/wire-review.json

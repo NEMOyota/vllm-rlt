@@ -1,0 +1,12 @@
+{
+  "1": {
+    "owners": 96,
+    "bf16_words": 13762560,
+    "different": 0
+  },
+  "4": {
+    "owners": 96,
+    "bf16_words": 13762560,
+    "different": 0
+  }
+}

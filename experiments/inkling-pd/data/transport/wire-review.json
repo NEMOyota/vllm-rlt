@@ -1,0 +1,47 @@
+{
+  "sizes": [
+    {
+      "bytes": 4096,
+      "median_us": 64.49792999774218,
+      "wall_GB_s": 0.06350591406799233,
+      "measured_reads": 10
+    },
+    {
+      "bytes": 65536,
+      "median_us": 64.08337503671646,
+      "wall_GB_s": 1.022667735000712,
+      "measured_reads": 10
+    },
+    {
+      "bytes": 1048576,
+      "median_us": 108.6860429495573,
+      "wall_GB_s": 9.647752108213735,
+      "measured_reads": 10
+    },
+    {
+      "bytes": 8388608,
+      "median_us": 88.70696183294058,
+      "wall_GB_s": 94.56538502353443,
+      "measured_reads": 10
+    },
+    {
+      "bytes": 33554432,
+      "median_us": 125.69956015795469,
+      "wall_GB_s": 266.94152276933454,
+      "measured_reads": 10
+    }
+  ],
+  "nvlink_delta": {
+    "GPU0_Tx_KiB": 504625,
+    "GPU0_Rx_KiB": 0,
+    "GPU1_Tx_KiB": 0,
+    "GPU1_Rx_KiB": 504624
+  },
+  "idle_5s_delta": {
+    "GPU0_Tx_KiB": 0,
+    "GPU0_Rx_KiB": 0,
+    "GPU1_Tx_KiB": 0,
+    "GPU1_Rx_KiB": 0
+  },
+  "wire_payload_total_bytes_including_warmups": 516734976
+}

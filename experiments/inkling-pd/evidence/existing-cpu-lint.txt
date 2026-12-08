@@ -1,0 +1,35 @@
+tmpfs CPU / final-tests.log
+sssssssssss........                                                      [100%]
+539 passed, 200 skipped in 22.40s
+
+tmpfs mypy / final-mypy.log
+Success: no issues found in 19 source files
+
+NIXL CPU / final-tests.log
+......sssssssssssssssss........                                          [100%]
+551 passed, 200 skipped in 20.72s
+
+NIXL Ruff / lint-final.log
+All checks passed!
+
+NIXL mypy / mypy-final.log
+Success: no issues found in 20 source files
+
+hybrid CPU / full.log
+s..............sssssssssssssssss........                                 [100%]
+560 passed, 200 skipped in 23.30s
+
+hybrid Ruff / ruff.log
+All checks passed!
+
+hybrid mypy / mypy.log
+Success: no issues found in 20 source files
+
+hybrid worker mypy / mypy-worker.log
+Success: no issues found in 1 source file
+
+layout descriptor replay / descriptors.log
+{"layout": "LBNHC", "logical_tp": 2, "views": 96, "result": "PASS", "transport": "recorded CPU copies"}
+{"engine": "P", "groups": 12, "views": 96, "regions": 8, "group_regions": [[0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7]]}
+{"engine": "D", "groups": 12, "views": 96, "regions": 8, "group_regions": [[0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7]]}
+{"layout": "LBHNC", "logical_tp": 2, "views": 96, "result": "PASS", "transport": "recorded CPU copies"}

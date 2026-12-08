@@ -1,0 +1,77 @@
+{
+  "pr_head": "2bec55c6ccf00538d7a01e2cd16d8839b0c09454",
+  "upstream_base": "a6d1f66eada44783c8df02fa4a040b1c9f85dd8f",
+  "historical_common_base": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+  "historical_production_commits": [
+    "c3c96d71597aedf065a9d7e78355b733b73a7e97",
+    "bb6f57f16eb62b85e637f3cf329f4a4953f5eacc",
+    "86e1f897465064f74d287639b8060f3d6d035576",
+    "63db22433a47783b0080d951cba4390b4c6b482f",
+    "54949126123abd0bf77f7aa2338062550bb10318"
+  ],
+  "experiments": {
+    "rtx_tmpfs": "c3c96d71597aedf065a9d7e78355b733b73a7e97",
+    "rtx_native": "vLLM 0.35.0rc0; exact VCS unknown, see image digest in launch evidence",
+    "h100_microbenchmark": "31225cf1293b446771231265bbc1ceaa7d505332",
+    "h100_hybrid_gate1_2_3": "952f113e6d1c4d4090db0106ebac13e62944751b",
+    "h100_round3_tools": "41594fadd96623de008831b4a3f88514250f0bfd",
+    "h100_round3_production": "952f113e6d1c4d4090db0106ebac13e62944751b",
+    "h100_round4_and_5_production": "54949126123abd0bf77f7aa2338062550bb10318",
+    "round5_evidence": "7781f7c842985e2565a50d8a1964310a3e2569f4",
+    "h100_lite_harness": "635104387e9fee56ca32a38aca010393075985a4",
+    "h100_lite_rlt_production": "54949126123abd0bf77f7aa2338062550bb10318"
+  },
+  "model": "Inkling-2 Mini VarLoop",
+  "public_checkpoint_revision": null,
+  "model_file_hashes": "evidence/model-sha256.txt",
+  "vllm": "6b013f57739fd3d7d3d009921b5391b27825cc49",
+  "historical_gpu_runs_on_pr_head": false,
+  "runtime_patch_id_zero_context": "720c49ae6344b7f14868177d773a167bd069f7f4",
+  "archives": [
+    {
+      "name": "round5-2221a71-key-service-logs.tgz",
+      "bytes": 465965,
+      "sha256": "d7b55f8a54c55b23e4345beb1e4f842a063e84fb199a41003634bd26e5b6f7d0"
+    },
+    {
+      "name": "round5-2221a71-I83pbQ-checkpoint.tgz",
+      "bytes": 7720,
+      "sha256": "fb18c03512cb683d28f5f81f2902761d446fbd15a11e44183f55b71de182d005"
+    },
+    {
+      "name": "round5-0f33d61-b2.2EgSOp.tgz",
+      "bytes": 8728938,
+      "sha256": "9bd86dc1c38639fc2fae708ce762669f84dd08e1b7ed5c3fc7a7a54b5a88527e"
+    },
+    {
+      "name": "hybrid-952f113-gate1-evidence-20261207T160544Z.tar.gz",
+      "bytes": 116268,
+      "sha256": "ce6dbd1720a37d3a8ab92d06bd1bb0c592e451bb8f08230a12f4c86a6e361f9a"
+    },
+    {
+      "name": "nixl-stop-diag.u6DIlh.zip",
+      "bytes": 25713,
+      "sha256": "b6f98ef95356d53a9bb020f5db0c305299ad68e5baa9eba49ddf965c74e5c436"
+    },
+    {
+      "name": "round5-0f33d61-sB1SZd-handoff.tgz",
+      "bytes": 89978021,
+      "sha256": "92382f4d1af03d2a53514c6dd57fbc153bcbc06ce6f8ef7bb5eceac9e2f1ac4b"
+    },
+    {
+      "name": "round5-0f33d61-sB1SZd-matched-evidence.tgz",
+      "bytes": 33943846,
+      "sha256": "28145de2ca30d15af0ad2cfc302eb982677790193a32c0dfe9991e343e01318c"
+    },
+    {
+      "name": "gate5-lite-evidence.tar.gz",
+      "bytes": 4731114,
+      "sha256": "3cce9b6c5d6a6eedf38309da6adb2001dfe5ea2333d6c4ed6edbb6f35ce06326"
+    },
+    {
+      "name": "pd-pr-evidence.tar.gz",
+      "bytes": 183481,
+      "sha256": "d8a72013a961c4fcb7c6b96171f7d7f399af55a1554522fbad7f7f2430bd2f9a"
+    }
+  ]
+}

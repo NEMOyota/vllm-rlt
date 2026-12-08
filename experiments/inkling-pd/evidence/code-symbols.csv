@@ -1,0 +1,86 @@
+commit,file,symbol,line,end_line,role
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,ticket_for,20,21,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,history_key,24,25,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,CacheHandoff,29,34,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingHandoffScheduler,37,105,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingHandoffScheduler.__init__,40,67,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingHandoffScheduler._validate_request,69,102,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingHandoffScheduler._check_receipt,104,105,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler,108,214,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler.__init__,111,114,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler._check_receipt,116,121,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler._commit_tokens,123,142,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler._reserve_span,144,167,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler.schedule,169,193,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd.py,InklingPDScheduler.update_from_output,195,214,共有 guard、历史、ticket；tmpfs 调度器
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,Receive,29,36,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,layout_key,39,48,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,compatible_pages,51,63,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler,66,374,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.__init__,69,111,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.get_kv_connector,113,114,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler._validate_request,116,119,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler._check_receipt,121,149,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.add_request,151,173,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler._error,175,182,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler._commit_tokens,184,211,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler._admit_transfers,213,277,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.schedule,279,298,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler._release_finished_request,300,330,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.update_from_output,332,362,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.has_finished_requests,364,367,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_nixl.py,InklingNixlScheduler.shutdown,369,374,NIXL 预约、控制步、收发租约
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,receipt_key,12,14,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,_address,17,20,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,_same_user,23,25,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,_Handler,28,39,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,_Handler.handle,29,39,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,ReceiptAuthority,42,86,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,ReceiptAuthority.__init__,45,53,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,ReceiptAuthority.publish,55,62,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,ReceiptAuthority.validate,64,74,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,ReceiptAuthority.retire,76,79,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,ReceiptAuthority.close,81,86,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/pd_receipt.py,confirm_receipt,89,99,NIXL producer 权威回执
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/pd.py,exchange,18,72,tmpfs rank I/O；NIXL 计划校验
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/pd.py,exchange_batch,75,84,tmpfs rank I/O；NIXL 计划校验
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/pd.py,validate_inkling_pages,87,156,tmpfs rank I/O；NIXL 计划校验
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/model_runner.py,LoopModelRunner.initialize_kv_cache,185,204,MRv2 控制步和 tmpfs 导入导出挂点
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/model_runner.py,LoopModelRunner.execute_model,330,516,MRv2 控制步和 tmpfs 导入导出挂点
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/model_runner.py,LoopModelRunner._exchange_handoffs,518,526,MRv2 控制步和 tmpfs 导入导出挂点
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/worker/model_runner.py,LoopModelRunner.sample_tokens,665,671,MRv2 控制步和 tmpfs 导入导出挂点
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/output.py,LoopSchedulerOutput,14,36,LoopSchedulerOutput.handoffs / LoopModelRunnerOutput.handoff_failed
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/output.py,LoopSchedulerOutput.for_step,26,36,LoopSchedulerOutput.handoffs / LoopModelRunnerOutput.handoff_failed
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/output.py,LoopModelRunnerOutput,40,45,LoopSchedulerOutput.handoffs / LoopModelRunnerOutput.handoff_failed
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/scheduler.py,LoopScheduler.update_from_output,1108,1248,loop 结果提交与清理；PD diff 仅 connector 类型声明
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/scheduler.py,LoopScheduler._commit_tokens,1250,1279,loop 结果提交与清理；PD diff 仅 connector 类型声明
+54949126123abd0bf77f7aa2338062550bb10318,vllm_rlt/core/scheduler.py,LoopScheduler._release_finished_request,1284,1295,loop 结果提交与清理；PD diff 仅 connector 类型声明
+54949126123abd0bf77f7aa2338062550bb10318,examples/inkling_pd/bench.py,generate,14,39,本地可信客户端、首 token 和清理
+54949126123abd0bf77f7aa2338062550bb10318,examples/inkling_pd/bench.py,run_one,42,92,本地可信客户端、首 token 和清理
+54949126123abd0bf77f7aa2338062550bb10318,examples/inkling_pd/bench.py,main,95,128,本地可信客户端、首 token 和清理
+54949126123abd0bf77f7aa2338062550bb10318,examples/inkling_pd/h100/run.py,phase_a,78,114,H100 双/四卡服务及传输见证入口
+54949126123abd0bf77f7aa2338062550bb10318,examples/inkling_pd/h100/run.py,serve,137,244,H100 双/四卡服务及传输见证入口
+54949126123abd0bf77f7aa2338062550bb10318,examples/inkling_pd/h100/run.py,arm_run,247,335,H100 双/四卡服务及传输见证入口
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd.py,runner,10,26,tmpfs 尾页和 ticket 拒绝
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd.py,test_rank_local_logical_positions_and_conv_tail,29,51,tmpfs 尾页和 ticket 拒绝
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd.py,test_decode_ticket_requires_both_shards_and_the_sampled_history,54,83,tmpfs 尾页和 ticket 拒绝
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,pair,18,45,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,acknowledge,48,54,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,export,57,74,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,prepare,77,83,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_unconfirmed_receipt_never_reaches_native_admission,86,108,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_republished_native_metadata_while_waiting,111,134,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_native_pull_lifecycle,138,170,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_missing_completion_never_recycles_pages,173,180,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_validates_every_live_page,183,190,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_rank_failure_waits_for_sibling_and_releases_once,193,219,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_native_rank_mapping,223,232,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_empty_control_step_runs_connector_once_without_forward,235,248,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_registered_pages_follow_the_native_plan,254,310,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_native_replay_keeps_the_ticket_and_reads_native_page_counts,313,331,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_nixl.py,test_non_target_digest_detects_writes_outside_handoff,334,375,原生元数据、rank 完成、错误、布局等 CPU/Mock
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_receipt.py,issuer,10,16,authority 认领、失效、关闭
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_receipt.py,proof,19,22,authority 认领、失效、关闭
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_receipt.py,test_live_generation_and_republication,25,44,authority 认领、失效、关闭
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_receipt.py,test_two_claims_one_owner,47,61,authority 认领、失效、关闭
+54949126123abd0bf77f7aa2338062550bb10318,tests/plugin/test_pd_receipt.py,test_producer_shutdown_invalidates_unused_proof,64,74,authority 认领、失效、关闭

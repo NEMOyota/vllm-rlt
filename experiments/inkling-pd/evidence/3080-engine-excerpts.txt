@@ -1,0 +1,23 @@
+native-1p1d-tp2.aSkKE2/P.log
+(EngineCore pid=396) INFO 12-08 12:23:49 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=396) INFO 12-08 12:25:41 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+native-1p1d-tp2.aSkKE2/D.log
+(EngineCore pid=396) INFO 12-08 12:23:49 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=396) INFO 12-08 12:25:41 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+rlt-1p1d.acWWcL/prefill/engine.log
+(EngineCore pid=232) INFO 12-07 09:12:33 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=232) INFO 12-07 09:14:15 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+(EngineCore pid=233) INFO 12-07 09:16:04 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=233) INFO 12-07 09:16:19 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+(EngineCore pid=232) INFO 12-07 09:36:27 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=232) INFO 12-07 09:36:42 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+rlt-1p1d.acWWcL/decode/engine.log
+(EngineCore pid=232) INFO 12-07 09:12:34 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=232) INFO 12-07 09:14:15 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+(EngineCore pid=232) INFO 12-07 09:16:05 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=232) INFO 12-07 09:16:20 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+(EngineCore pid=232) INFO 12-07 09:36:27 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=232) INFO 12-07 09:36:42 [kv_cache_utils.py:1218] GPU KV cache size: 66,314 tokens, Maximum concurrency for 4,608 tokens per request: 14.39x
+rlt-1p1d.acWWcL/tp4.log
+(EngineCore pid=409) INFO 12-07 09:30:09 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0)
+(EngineCore pid=409) INFO 12-07 09:31:51 [kv_cache_utils.py:1218] GPU KV cache size: 122,666 tokens, Maximum concurrency for 4,608 tokens per request: 26.62x
