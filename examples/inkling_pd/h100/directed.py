@@ -101,14 +101,18 @@ def verify_startup_route(out):
         raise Unobserved("completed READ; inspect raw UCX protocol and NVLink route evidence")
 
 
-def history_replay(p, d, root, out, source):
+def history_replay(p, d, root, out, source, *, prompt_rows=None):
     from bench import generate
     from check import rpc, wait_for_idle
 
     rows = read(source)
     width = len(rows)
-    if width not in (1, 4, 8) or all(r["equal"] for r in rows):
+    if width not in (1, 4, 8) or (prompt_rows is None and all(r["equal"] for r in rows)):
         raise ValueError("requires original divergent Gate 4 wave")
+    if prompt_rows is None:
+        prompt_rows = list(range(width))
+    if len(prompt_rows) != width or len(set(prompt_rows)) != width:
+        raise ValueError("expected one distinct original prompt ID per replay row")
     histories = [r["reference"] for r in rows]
     if [r["request"] for r in rows] != list(range(width)) or any(len(h) != 32 for h in histories):
         raise ValueError("incomplete original token histories")
@@ -120,7 +124,7 @@ def history_replay(p, d, root, out, source):
         try:
 
             def one(i):
-                prompt = [(j * 17 + i * 113) % 10000 + 100 for j in range(128)]
+                prompt = [(j * 17 + prompt_rows[i] * 113) % 10000 + 100 for j in range(128)]
                 tokens = []
                 tag = f"qualhist{i}end"
                 if label == "reference":

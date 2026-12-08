@@ -24,7 +24,7 @@ from matrix import cells
 from service_case import make_plan,replay
 from service_report import summarize
 
-BASE="952f113e6d1c4d4090db0106ebac13e62944751b"
+BASE="63db22433a47783b0080d951cba4390b4c6b482f"
 CONFIG="89650f69a824ff354a3d70476c6eb6e09162ed0f5515d9f6e5f5953a44e87ed7"
 AZURE=HERE/"azure-frozen.json"
 
@@ -151,6 +151,22 @@ def folders(out):
 
 @contextmanager
 def services(arm,path,args,diagnostic=None,budget="equal_memory",audit=False):
+    log=os.environ.get("RLT_ROUND4_PORT_LOG")
+    if not log:
+        with _services(arm,path,args,diagnostic,budget,audit) as session:
+            yield session
+        return
+    from round4_ports import wait_free
+    wait_free(log,args.port,arm,"before",path)
+    try:
+        with _services(arm,path,args,diagnostic,budget,audit) as session:
+            yield session
+    finally:
+        wait_free(log,args.port,arm,"after",path)
+
+
+@contextmanager
+def _services(arm,path,args,diagnostic=None,budget="equal_memory",audit=False):
     from run import ready,serve,launch
     from check import rpc
     import socket

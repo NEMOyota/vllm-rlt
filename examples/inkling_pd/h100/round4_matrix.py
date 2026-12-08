@@ -1,0 +1,130 @@
+"""Diagnostic-only C1/C8 controls on the same checkpoint, inputs, and two services."""
+
+import argparse
+import json
+import os
+import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+from directed import history_replay
+from qualification import preflight, required, services
+from round4_evidence import analyze, logit_metrics
+
+
+def write(path, value):
+    path.write_text(json.dumps(value, indent=2))
+
+
+def run(args):
+    from filelock import FileLock
+
+    out = args.out.resolve(strict=True)
+    if out.name != "h100-pd-round4":
+        raise ValueError("use a distinct h100-pd-round4 qualification directory")
+    with FileLock(str(out / "runner.lock"), timeout=0):
+        required(out, "startup")
+        required(out, "gate3")
+        frozen = json.loads((out / "frozen.json").read_text())
+        if frozen["mode"] != "hardware" or preflight() != frozen["runtime"]:
+            raise ValueError("runtime differs from qualified startup")
+        history = json.loads(args.source.read_bytes())
+        if [x["request"] for x in history] != list(range(8)):
+            raise ValueError("expected the original ordered C8 wave")
+        case = Path(tempfile.mkdtemp(prefix="c8-diagnostic-", dir=out))
+        print(case, flush=True)
+        os.environ["RLT_ROUND4_CAPTURE"] = "1"
+        server_args = SimpleNamespace(
+            port=args.port, diag_bytes=frozen["diag_bytes"], fixed_bytes=frozen["fixed_bytes"]
+        )
+        with services("D", case, server_args, "history") as (p, d, root):
+            from bench import run_one
+            from check import wait_for_idle
+
+            for width, indices in ((1, [7]), (8, list(range(8)))):
+                wave = case / f"c{width}"
+                wave.mkdir()
+                selected = [dict(history[j], request=i) for i, j in enumerate(indices)]
+                source = wave / "input-history.json"
+                write(source, selected)
+                # The observer writes to the service evidence directory. Preserve each
+                # width separately before another call can append to the same logs.
+                for mode in ("single", "pd"):
+
+                    def submit(j):
+                        prompt = [(offset * 17 + j * 113) % 10000 + 100 for offset in range(128)]
+                        return run_one(p, d, root, mode, prompt, 32, j, backend="nixl", tp=1)
+
+                    with ThreadPoolExecutor(width) as pool:
+                        write(wave / f"natural-{mode}.json", list(pool.map(submit, indices)))
+                    wait_for_idle([p, d])
+                history_replay(p, d, root, case, source, prompt_rows=indices)
+                for f in [
+                    *case.glob("fixed-*.jsonl"),
+                    case / "natural-source.json",
+                    case / "first-divergence.json",
+                    case / "round4-capture",
+                ]:
+                    f.rename(wave / f.name)
+                write(wave / "sampler-comparison.json", analyze(wave))
+                report = json.loads((wave / "first-divergence.json").read_text())
+                first = report["first"]
+                if first:
+                    paths = [
+                        wave
+                        / "round4-capture"
+                        / f"{label}-{first[key]['role']}"
+                        / f"logits-{first[key]['row']}-{first[key]['position']}.npy"
+                        for label, key in (("reference", "reference"), ("pd", "pd"))
+                    ]
+                    write(
+                        wave / "first-logit-metrics.json",
+                        logit_metrics(*(np.load(f) for f in paths)),
+                    )
+                ref = json.loads((wave / "natural-single.json").read_text())
+                pd = json.loads((wave / "natural-pd.json").read_text())
+                write(
+                    wave / "natural-comparison.json",
+                    [
+                        dict(prompt_row=j, equal=a["tokens"] == b["tokens"])
+                        for j, a, b in zip(indices, ref, pd, strict=True)
+                    ],
+                )
+        compare_projection(case)
+        return case
+
+
+def compare_projection(case):
+    for wave in (case / "c1", case / "c8"):
+        folder = wave / "round4-capture"
+        controls = {}
+        for name in ("q", "r", "gate", "sink", "k", "v"):
+            a = folder / "reference-prefill"
+            b = folder / "pd-prefill"
+            for label, left, right in (
+                ("matched", a / f"common-full-{name}.npy", b / f"common-full-{name}.npy"),
+                ("batch", a / f"common-full-{name}.npy", a / f"common-singleton-{name}.npy"),
+            ):
+                if not left.exists() or not right.exists():
+                    controls[f"{name}-{label}"] = {
+                        "status": "BLOCKED",
+                        "reason": "missing projected row",
+                    }
+                    continue
+                x, y = (np.load(p).reshape(-1) for p in (left, right))
+                controls[f"{name}-{label}"] = (
+                    logit_metrics(x, y)
+                    if min(x.size, y.size) > 1
+                    else {"fp32_bitwise_equal": bool(np.array_equal(x.view("u4"), y.view("u4")))}
+                )
+        write(wave / "projection-controls.json", controls)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--port", type=int, default=20180)
+    run(parser.parse_args())

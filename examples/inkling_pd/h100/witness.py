@@ -98,12 +98,19 @@ class Observer:
         fn=cls.__call__
         role=os.environ["RLT_PD_ROLE"]
         path=Path(os.environ["RLT_QUAL_OUTPUT"])/f"fixed-{label}-{role}.jsonl"
+        capture = None
+        if os.getenv("RLT_ROUND4_CAPTURE") == "1":
+            from round4_capture import Capture
+            capture = Capture(path.parent, label, role, len(histories) - 1)
         committed = {}
         original_group = r._execute_loop_group
         def record_spans(step, *args, **kwargs):
             # Ordinary CODA sampling happens after _execute_loop_group returns.
             committed.clear()
             committed.update({s.request_id:s.token_end-1 for s in step.spans if s.sample})
+            if capture is not None:
+                with capture.observe_group(r,step):
+                    return original_group(step,*args,**kwargs)
             return original_group(step,*args,**kwargs)
         def sample(obj,logits,batch,*args,**kw):
             output=fn(obj,logits,batch,*args,**kw)
@@ -119,6 +126,8 @@ class Observer:
                         if not 127<=pos<159: raise ValueError("unexpected sampler position")
                         natural=int(output.sampled_token_ids[i,0])
                         value=histories[j][pos-127]
+                        if capture is not None:
+                            capture.sampler(j, pos, i, logits, batch)
                         print(json.dumps(dict(row=j,position=pos,role=role,rid=rid,batch=list(batch.req_ids),
                                               physical=batch.num_tokens_after_padding,sha=digest(logits[i]),
                                               sampled=natural,forced=value)),file=f)

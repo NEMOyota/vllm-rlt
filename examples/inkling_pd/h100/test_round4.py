@@ -1,0 +1,70 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+
+import numpy as np
+import torch
+from round4_capture import locate, slice_inputs
+from round4_evidence import analyze, logit_metrics
+
+
+class TestRound4(unittest.TestCase):
+    def test_deterministic_projection_replay(self):
+        x = torch.arange(16, dtype=torch.float32).reshape(4, 4)
+        weight = torch.eye(4)
+        a, b, c = slice_inputs([x, x, x], 2)
+        self.assertIs(a, b)
+        self.assertIs(a, c)
+        full = torch.nn.functional.linear(x, weight)[2]
+        row = torch.nn.functional.linear(a, weight)[0]
+        self.assertTrue(logit_metrics(full.numpy(), row.numpy())["fp32_bitwise_equal"])
+        spans = [
+            SimpleNamespace(request_id="a", token_start=126, token_end=128, token_count=2),
+            SimpleNamespace(request_id="b", token_start=126, token_end=128, token_count=2),
+        ]
+        self.assertEqual(locate(spans, "b", 127, 4), 3)
+        self.assertIsNone(locate(spans, "b", 127, 5))
+
+    def test_error_with_unchanged_greedy_token(self):
+        a = np.array([8, 7, -2], dtype=np.float32)
+        b = np.array([8, 7.125, -2], dtype=np.float32)
+        m = logit_metrics(a, b)
+        self.assertFalse(m["rounded_bf16_bitwise_equal"])
+        self.assertEqual(m["max_abs"], 0.125)
+        self.assertEqual(m["reference"]["tokens"], m["pd"]["tokens"])
+        self.assertEqual(m["pd"]["margin"], 0.875)
+        with self.assertRaises(ValueError):
+            logit_metrics(a, b[:2])
+
+    def test_fixed_history_coverage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            ids = list(range(32))
+            (p / "natural-source.json").write_text(
+                json.dumps([dict(request=0, reference=ids, received=ids, equal=True)])
+            )
+            for side in ("reference", "pd"):
+                rid = "qualhist0end-" + side
+                with (p / f"fixed-{side}-prefill.jsonl").open("w") as f:
+                    for i in ids:
+                        print(
+                            json.dumps(
+                                dict(
+                                    row=0,
+                                    position=i + 127,
+                                    sha="x",
+                                    forced=i,
+                                    sampled=i,
+                                    rid=rid,
+                                    batch=[rid],
+                                    physical=1,
+                                )
+                            ),
+                            file=f,
+                        )
+            self.assertEqual(analyze(p)["counts"]["same_sampler_geometry"], 32)
+            (p / "fixed-pd-prefill.jsonl").write_text("")
+            with self.assertRaisesRegex(ValueError, "incomplete"):
+                analyze(p)
