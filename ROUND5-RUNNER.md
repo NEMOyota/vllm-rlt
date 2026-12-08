@@ -1,6 +1,6 @@
 # Round 5 · 分阶段实验与验收设计
 
-本轮的比较单位是“同一逻辑请求、同一前缀、同一实测物理计算步”。以下为执行前设计。已完成 Phase A 数据核对和 Phase B0 离线测试；完整录制器、调度回放及双卡实验仍待实现和评审。各阶段单独交付，在阶段门不满足时保留数据并暂停依赖它的实验。
+本轮比较同一逻辑请求、同一前缀、同一实测物理计算步。Phase A 历史数据核对、B0 和 B1 的离线测试已运行。B2 的真机录制器和调度回放适配器尚未就绪。
 
 ## A · 冻结历史与新运行身份
 
@@ -32,7 +32,7 @@ python -m unittest discover -s "$H" -p test_round5_design.py -v
 **三个验收层次。**
 
 1. **B0 · CPU 判别器。** 已用真机归档测试两个陷阱：B/C 的目标步都是 384 tokens 且完整 logits 相同，但请求顺序和采样行不同；D3/E7 的目标步一致，但整波 cohort 不同。另测错误最终采样索引必须被拒。现有 `native_batch_controls.geometry` 只验证一部分输入与采样映射。
-2. **B1 · 完整 manifest 离线测试（待实现）。** 相同观测完整通过；分别只改一个字段：干扰请求集合、行交换、padding、chunk 切分、位置、slot 寿命、块别名、Core 次序、Decode 活跃集合、采样行。每个反例须返回 `UNMATCHED_GEOMETRY` 及首个差异字段。两边同时缺字段也必须拒绝。合法地址重定位应通过；交叉 owner 或过期映射应拒绝。相同几何、故意改变一份离线输出样本时，几何仍匹配，输出比较单独报告差异。
+2. **B1 · 归一化 manifest 离线测试。** `round5_geometry.py PLAN.json CAPTURE.json REPLAY.json` 校验三个输入，返回差异所属运行和字段。输入格式及最小例子见同目录 `test_round5_geometry.py`。CPU 合成用例覆盖分页重定位、槽位复用、活跃集合、行序、分块、位置、三次 Core 顺序、采样行、worker 写入位置及字段缺失。输出摘要独立比较。v1 表示有序稠密 query、私有线性分页及归一化阶段访问，按每组的块大小校验逐 token 写入。真实后端如有其他缓存寻址或稀疏行布局，须先扩展表示并加测试。B2 仍须从实际 worker 采集各项数据、核实来源，独立运行 ID 本身不能证明来源。运行 `python -m unittest discover -s examples/inkling_pd/h100 -p "test_round5*.py" -v` 可复查 B0/B1。
 3. **B2 · 硬件自回放。** 先单卡 native capture→native replay，再分别做 RLT/P 和 D 的真服务自回放。至少覆盖跨 512-token 预算分块、非零采样行、Decode 期间请求退出和槽位复用。每种几何独立重建三次，比较 **计划、首次实测、重放实测** 三方；记录探针开关的自然输出。没有观察到预期的分块/复用即该用例未覆盖。完整性或几何不成立就停在 B，不开始对应的跨臂 parity 比较。
 
 原有 `round4_matrix.py` 的单 token prefill 控制、`native_batch_probe.py` 的请求 0 采样观察及 `round4_capture.py` 的选择性张量捕获可复用。它们各自的 PASS 均不能替代 B2。若 Native 和 RLT 的调度边界无法投射到同一粒度，只报告实际匹配的子操作，整段标 `UNMATCHED_GEOMETRY`。

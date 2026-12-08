@@ -11,8 +11,21 @@
 | 匹配 Decode | 待 B2/D1/D4 | 需同历史和同活跃集合，并比对首次消费状态。 |
 | NIXL 状态完整性 | 部分完成 | 13 个原生 READ 各有正字节数和完成事件；仍须对目标做逐块 KV/Short Conv 的端到端比对。 |
 | 注册代次 | 部分完成 | 既有代码修复及 CPU 回归；缺同一 P 引擎真实重注册后继 READ 证据。 |
-| 在途取消 | BLOCKED | 上次五次尝试均未证明接受取消后 READ 仍在进行。 |
+| 在途取消 | BLOCKED | 重新按 decode 请求 ID 对齐五次尝试。四次在 FINISHED_ABORTED 前已经采到 DONE。剩余一次见下。 |
 | 本版本 Gate 3 | 待运行 | 双卡历史 14/14 属于先前版本。 |
 | Gate 4 / Draft PR | 待验收 | 原 C8 仍失败；B–E 与本版本 Gate 3 的证据未齐。 |
 
 对上述历史 token 和哈希现象的置信度高；目前没有证据把请求 1 或 4 的差异定位到特定内核、传输或生产代码缺陷。[数据来源](ROUND5-REPRODUCTION.md) · [实验与测试设计](ROUND5-RUNNER.md)
+
+### 历史取消时间线
+
+原件为 `h100-gate4-6TRUn9.tgz` 中的 `plugin-retry.qy4BTJ/cancel_inflight/`。对照 `inflight-attempts.json` 和 `events-8767.jsonl`，五次请求长度为 513、513、513、2048、4096。最接近验收的一次为 ticket `7785cb9e93c74b8bac6617b79c1039d2`。同一 decode 进程的单调时钟记录如下。
+
+| 事件 | ns |
+|---|---:|
+| 观察到 PROC | 1764516171032423 |
+| 客户端关闭后观察到 PROC | 1764516180993887 |
+| 调度器记录 FINISHED_ABORTED | 1764516189580017 |
+| 观察到 DONE | 1764516207505342 |
+
+最后一次 PROC 记录早于调度器接受取消约 8.59 ms，DONE 的观测晚约 17.93 ms。实际完成时刻只能限定在两次采样之间。五次中有零次录到接受取消后仍为 PROC。
