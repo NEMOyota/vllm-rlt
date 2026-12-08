@@ -16,7 +16,9 @@ q startup --out "$OUT" --dry-run
 q startup --out "$OUT"
 q gate3 --out "$OUT"
 q gate4 --out "$OUT"
+q native-startup --out "$OUT"
 q gate5 --out "$OUT" --profile Core
+q gate5-reference --out "$OUT"
 q audit-pair --out "$OUT"
 q nixl --out "$OUT" --profile NIXL-diagnostic
 ```
@@ -46,13 +48,14 @@ q nixl --out "$OUT" --profile NIXL-diagnostic
 
 ## Gate 5 与通信诊断
 
-- Core 的 126 个单元包括 B/C/D × 三种负载 × C1/C4/C8 × 三轮的 81 个基础窗口、9 个固定 KV 窗口、9 个 Azure 窗口和 27 个开放环窗口。前两轮同配置可复用服务，第三轮独立启动。Full 保留原 384 个闭环窗口。模型预热与服务启动均由 runner 管理。
+- Core 的 168 个单元包括 B/C/D/E × 三种负载 × C1/C4/C8 × 三轮的 108 个基础窗口、12 个固定 KV 窗口、12 个 Azure 窗口和 36 个开放环窗口。前两轮同配置可复用服务，第三轮独立启动。原 Full 计划保留 384 个闭环窗口。V2 的 A 单卡参考可单独运行。模型预热与服务启动均由 runner 管理。
+- E 在 GPU 0/1 分别运行原生 vLLM Prefill TP1 和 Decode TP1，两端禁用插件，使用原生 NixlConnector。与 D 共用模型、三轮 Core pass、工作负载、资源预算和窗口计时。P 返回的原生交接参数随原 prompt 发送给 D，D 生成所有用户可见 token。每个窗口的 `summary.json` 中，`completed_output_tokens_s` 为成功请求的实际输出 token 数除以从发起窗口到最后一个请求完成的墙钟秒数。这个口径包含 P、交接、排队和 D。启动参数、原生 worker 身份和 D 端 READ 计数及字节增量随结果归档。READ 证据不足的窗口记为 BLOCKED。
 - Azure 使用固定提交中的前 32 条符合长度上限的真实到达时间与输入/输出长度，token 内容按统一规则构造。[原始数据](https://github.com/Azure/AzurePublicDataset/blob/77ed9f007086c68a9780a2091a1259523fef508d/data/AzureLLMInferenceTrace_conv.csv)
 - 开放环以 B 臂短负载 C8 的实测速率中位数为基准，跨臂复用 0.5、1.0、1.1 倍到达计划。客户端保存计划到达、提交、实际发起、排队和完成。配对诊断的 ON 轮另写 `joined.json`，按 ticket、P/D request ID 和 native transfer ID 关联原生 telemetry。
 - NIXL 档位的 20 个单元覆盖 24 MiB 的 1/96 与 132 MiB 的 1/528，连续、单 region 离散、8 region 离散和两次 Gate 3 留下的 12 组真实映射，以及新建/复用 handle。捕获映射保留原端点的 descriptor 顺序和各 region 内相对位移，在诊断进程的独立缓冲区中重放。无真实映射时可先执行合成对照，映射项保留 BLOCKED。所有单元用同一主机 submit→观测 DONE 窗口；`nixl-pairs.json` 保存与单描述符热路径的配对结果。
 - NIXL v1.5.2 在 postXferReq 入口重启句柄计时器。postDuration 记录 post 返回前的耗时，异步 xferDuration 记录随后观测完成时同一计时器的总耗时，同步完成时二者相等。固定 vLLM 将微秒除以 1e6 写入秒制 stats。CPU 描述符构建、handle 创建、submit、完成观测、P 通知及 D 准入另有时间戳。该口径不能单独分离 GPU wire time。[NIXL 计时源码](https://github.com/ai-dynamo/nixl/blob/v1.5.2/src/core/nixl_agent.cpp)
 - 正式 B/C/D 窗口使用各自生产 scheduler，逐请求审计关闭。Observer 在空闲时报告配置。独立 `audit-pair` 运行两个 D 窗口，short C4 各一次，分别独立启动并使用相同预热、实际容量及请求计划。输出两轮吞吐、TTFT/TPOT/ITL 分位数、吞吐比及生成 token 一致性。单对窗口用于估计观测开销，不具有三轮正式测量的统计意义。
-- 固定 KV 对照默认每个角色请求 8 GiB，并验证 extensible KV 已关闭。每角色保存实际 block 数、运行时 token 容量、按实际后备存储去重的显存字节数、组内层名、页宽、块宽、manager 和 GPU 编号；任一固定预算角色或 arm 配置不同都会使阶段失败。
+- 固定 KV 对照默认每个角色请求 8 GiB，并验证 extensible KV 已关闭。每角色保存实际 block 数、运行时 token 容量、按实际后备存储去重的显存字节数、组内层名、页宽、块宽、manager 和 GPU 编号；原组继续核对固定容量是否一致。E 保存实际组布局和有效容量，并使用与 D 相同的每卡预算。
 - 每个共享实例关闭后，将启动 argv、GPU 采样、P/D 原始服务日志、资源、预热和已启用的原始事件日志归档，以 SHA-256 封存。每个依赖窗口同时引用实例摘要。缺少封存记录或文件损坏时，共享该实例的所有窗口都重新执行，旧 attempt 保留。升级本次工具需新的输出目录。
 
 ## 测试与待验证能力

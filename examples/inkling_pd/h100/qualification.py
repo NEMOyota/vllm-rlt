@@ -1,5 +1,6 @@
 """Resumable single-node qualification. Run from the frozen candidate checkout."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -21,7 +22,7 @@ TOOLS=ROOT/"round3-design"
 sys.path.insert(0,str(TOOLS))
 from qualification_cases import ARMS, BOUNDARIES, Unobserved, boundary, cancel_inflight, entries, read, sha, verify_probe
 from matrix import cells
-from service_case import make_plan,replay
+from service_case import ARM_ROUTES,make_plan,replay
 from service_report import summarize
 
 BASE="54949126123abd0bf77f7aa2338062550bb10318"
@@ -30,6 +31,7 @@ AZURE=HERE/"azure-frozen.json"
 
 
 def jobs(gate,profile):
+    if gate=="native-startup": return [dict(kind="native_startup")]
     if gate=="startup": return [dict(kind="startup")]
     if gate=="history": return [dict(kind="history")]
     if gate=="audit-pair":
@@ -46,13 +48,10 @@ def jobs(gate,profile):
     if profile=="Full":
         return [dict(kind="service",budget=b,rep=r,arm=a,shape={"128/128":"short","4096/128":"prefill",
                 "1024/512":"decode","mixed":"mixed"}[s],c=c) for suite,_,b,r,a,s,c,*_ in cells() if suite=="gate5"]
-    rows=[dict(kind="service",budget="equal_memory",arm=a,rep=r,shape=s,c=c)
-          for a in "BCD" for r in (1,2,3) for s in ("short","prefill","decode") for c in (1,4,8)]
-    rows.extend(dict(kind="service",budget="fixed_kv",arm=a,rep=r,shape="prefill",c=4)
-                for a in "BCD" for r in (1,2,3))
-    rows.extend(dict(kind="service",budget="equal_memory",arm=a,rep=r,shape=s,c=64)
-                for a in "BCD" for r in (1,2,3) for s in ("azure","open-low","open-knee","open-high"))
-    return rows
+    matrix = read(ROOT/"GATE5-MATRIX-V2.json")["jobs"]
+    if gate == "gate5-reference":
+        return [dict(r, arm="A") for r in matrix if r["arm"] == "E"]
+    return matrix
 
 
 def atomic(path,data):
@@ -137,7 +136,8 @@ def intact(folder, hashes):
 def required(out,stage):
     manifest=read(out/(stage+".json"))
     expected=jobs(stage,"Core")
-    if not all(valid(manifest.get(identity(j))) for j in expected):
+    checked_sessions = {}
+    if not all(valid(manifest.get(identity(j)), checked_sessions) for j in expected):
         raise Unobserved(stage+" evidence incomplete or altered")
     return manifest
 
@@ -184,7 +184,7 @@ def _services(arm,path,args,diagnostic=None,budget="equal_memory",audit=False):
         stack.enter_context(patch.dict(os.environ,env))
         launch(stack,["nvidia-smi","--query-gpu=timestamp,index,utilization.gpu,memory.used,power.draw",
                       "--format=csv","-lms","250"],path/"gpu.csv",os.environ)
-        mode=dict(A="single",B="dual",C="tmpfs",D="nixl")[arm]
+        mode=dict(A="single",B="dual",C="tmpfs",D="nixl",E="native_nixl")[arm]
         timers=stack.enter_context(ThreadPoolExecutor(2))
         def readiness(url,proc,start):
             ready(url,proc)
@@ -192,18 +192,28 @@ def _services(arm,path,args,diagnostic=None,budget="equal_memory",audit=False):
         ready_times={}
         for i,role in enumerate(("prefill",) if arm=="A" else ("prefill","decode")):
             port=args.port+i
-            for num in ([port,port+100] if arm=="D" else [port]):
+            for num in ([port,port+100] if arm in ("D","E") else [port]):
                 with socket.socket() as probe: probe.bind(("127.0.0.1",num))
             launched[port]=time.monotonic()
             proc=serve(stack,role,mode,1,str(i),root,path,port,bool(diagnostic),False,gate=diagnostic)
             url=f"http://127.0.0.1:{port}"
             peers.append((url,proc))
             ready_times[url]=timers.submit(readiness,url,proc,launched[port])
+        native_devices = set()
         for url,proc in peers:
             elapsed=ready_times[url].result()
             import requests
             port=int(url.rsplit(":",1)[1])
             role="prefill" if port==args.port else "decode"
+            if arm == "E":
+                from gate5_read import check_native_identity
+                native_identity, = rpc(url, method="native_batch_identity")
+                atomic(path/(role+"-native-identity.json"), native_identity)
+                check_native_identity(native_identity)
+                device_uuid = native_identity.get("gpu_uuid")
+                if not device_uuid or device_uuid in native_devices:
+                    raise Unobserved("native 1P1D requires distinct physical GPUs")
+                native_devices.add(device_uuid)
             cfg,=rpc(url,method="qualification_resources")
             metrics=requests.get(url+"/metrics",timeout=10)
             metrics.raise_for_status()
@@ -304,8 +314,16 @@ def check_session(folder, job):
     required_files = ["gpu.csv", "warmup.json"]
     for role in roles:
         required_files.extend([f"{role}.log", f"{role}-resources.json", f"{role}-launch.json"])
-        argv = read(folder/f"{role}-launch.json")["argv"]
-        if (argv[argv.index("--scheduler-cls")+1] == "audit.AuditScheduler") != audited:
+        launch = read(folder/f"{role}-launch.json")
+        argv = launch["argv"]
+        if job["arm"] == "E":
+            required_files.append(f"{role}-native-identity.json")
+            cfg = json.loads(argv[argv.index("--kv-transfer-config")+1])
+            kv_role = "kv_producer" if role == "prefill" else "kv_consumer"
+            if (launch["plugins"] or "--scheduler-cls" in argv or cfg["kv_connector"] != "NixlConnector"
+                    or cfg["kv_role"] != kv_role or cfg["kv_load_failure_policy"] != "fail"):
+                raise ValueError("unexpected native NIXL launch")
+        elif (argv[argv.index("--scheduler-cls")+1] == "audit.AuditScheduler") != audited:
             raise ValueError("recorded scheduler differs from planned audit mode")
         if audited:
             required_files.append(f"{role}-hooks.json")
@@ -348,7 +366,7 @@ def audit_comparison(rows):
 
 def check_fixed_sessions(rows):
     common=None
-    sessions={(Path(r["session"]),r["job"]["arm"]) for r in rows.values() if r["job"]["budget"]=="fixed_kv"}
+    sessions={(Path(r["session"]),r["job"]["arm"]) for r in rows.values() if r["job"]["budget"]=="fixed_kv" and r["job"]["arm"] != "E"}
     for session,arm in sessions:
         for role in (("prefill",) if arm=="A" else ("prefill","decode")):
             f=session/(role+"-resources.json")
@@ -365,7 +383,21 @@ def measure(job,session,path,service_dir,args,out):
     seed=1729+job["rep"]
     shape=job["shape"]
     rate=0.
-    if shape=="azure":
+    if job["arm"] == "E" or args.gate == "gate5-reference":
+        # Reuse D's actual on-disk dispatch plan, including its measured open-loop calibration.
+        d_job = dict(job, arm="D")
+        row = read(out/"gate5.json").get(identity(d_job))
+        if not row or row["status"] != "PASS":
+            raise Unobserved("missing matched D request manifest")
+        request_log = Path(row["folder"])/"requests.jsonl"
+        if sha(request_log) != row["artifacts"].get("requests.jsonl"):
+            raise Unobserved("altered D request manifest")
+        with request_log.open() as stream:
+            manifest = json.loads(next(stream))
+        if manifest["seed"] != seed or manifest["workers"] != job["c"]:
+            raise ValueError("matched D request conditions differ")
+        plan, rate = manifest["requests"], manifest["rate"]
+    elif shape=="azure":
         plan=read(AZURE)["requests"]
         rate=1.0  # service_case schedules these fixed timestamps, without resampling.
     else:
@@ -386,11 +418,27 @@ def measure(job,session,path,service_dir,args,out):
             res.raise_for_status()
             (path/f"{role}-{when}.prom").write_text(res.text)
     metrics("start")
+    wall_start_ns = time.time_ns()
     with (path/"requests.jsonl").open("x") as f:
         failures=replay(plan,a,run_one,f)
+    wall_end_ns = time.time_ns()
     metrics("end")
+    atomic(path/"wall-clock.json", dict(start_ns=wall_start_ns, end_ns=wall_end_ns,
+                                       utc_offset_s=int(datetime.now().astimezone().utcoffset().total_seconds())))
     summary=summarize(path/"requests.jsonl")
     atomic(path/"summary.json",summary)
+    if job["arm"] in ("D", "E") and not failures:
+        from gate5_read import read_delta
+        try:
+            summary["native_nixl"] = read_delta(
+                (path/"d-start.prom").read_text(), (path/"d-end.prom").read_text(), summary["completed"]
+            )
+        except Unobserved as exc:
+            summary["native_nixl_unobserved"] = str(exc)
+            atomic(path/"summary.json",summary)
+            if job["arm"] == "E":
+                raise
+        atomic(path/"summary.json",summary)
     if job.get("audit")=="on":
         records=entries(service_dir)
         client=[json.loads(l) for l in (path/"requests.jsonl").read_text().splitlines()]
@@ -434,15 +482,31 @@ def execute(args):
                 if any(not row["equal"] for row in read(f)): divergent.append(f)
             if not divergent: raise Unobserved("no saved natural generation divergence")
             dependencies["failed_attempt"]=failed["folder"]
+        if args.gate == "gate5-reference":
+            required(out, "gate5")
+            dependencies["gate5"] = sha(out/"gate5.json")
+        if args.gate == "gate5":
+            required(out, "native-startup")
+            dependencies["native-startup"] = sha(out/"native-startup.json")
         if args.gate=="gate3" and not args.mock:
             required(out,"startup")
             dependencies["startup"]=sha(out/"startup.json")
+        evidence = out
+        prior = getattr(args, "prior_qualification", None)
+        if prior:
+            evidence = prior.resolve()
+            if args.gate != "gate5" or evidence == out:
+                raise ValueError("--prior-qualification needs a separate Gate 3/4 evidence directory for gate5")
+            source = read(evidence/"frozen.json")
+            if (any(source.get(k) != frozen[k] for k in ("base","model","mode","fixed_bytes","diag_bytes"))
+                    or source["tool_lock"] not in (frozen["tool_lock"], "532a95844dbcab0a8b99026c1fc57e1aac2576b3580d580ee5a2adca17c02c51")):
+                raise ValueError("incompatible prior qualification evidence")
         if args.gate in ("gate4","gate5","audit-pair"):
-            required(out,"gate3")
-            dependencies["gate3"]=sha(out/"gate3.json")
+            required(evidence,"gate3")
+            dependencies["gate3"]=sha(evidence/"gate3.json")
         if args.gate in ("gate5","audit-pair"):
-            required(out,"gate4")
-            dependencies["gate4"]=sha(out/"gate4.json")
+            required(evidence,"gate4")
+            dependencies["gate4"]=sha(evidence/"gate4.json")
         file=out/(args.gate+".json")
         rows=read(file) if file.exists() else {}
         current=None
@@ -519,16 +583,28 @@ def execute(args):
                             session=held.enter_context(services(job["arm"],service_dir,args,budget=job["budget"],audit=job.get("audit")=="on"))
                             from bench import run_one
                             p,d,root=session
-                            mode={"A":"single","B":"dual","C":"pd","D":"pd"}[job["arm"]]
+                            mode,backend=ARM_ROUTES[job["arm"]]
                             from service_case import SHAPES
                             warm_shapes=SHAPES["mixed"]
                             for ix,(length,n) in enumerate(warm_shapes):
                                 run_one(p,d,root,mode,[(100+j)%10000 for j in range(length)],n,ix,
-                                        backend="nixl" if job["arm"]=="D" else "tmpfs",tp=1)
+                                        backend=backend,tp=1)
                             atomic(service_dir/"warmup.json",warm_shapes)
                             current=sk
                     if args.mock: atomic(path/"mock.json",{"executed":key})
                     else: measure(job,session,path,service_dir,args,out)
+                elif kind == "native_startup":
+                    from gate5_read import smoke
+                    import vllm
+                    source_root = Path(vllm.__file__).parent
+                    expected = read(ROOT/"GATE5-MATRIX-V2.json")["native_source_sha256"]
+                    observed = {name: sha(source_root/name) for name in expected}
+                    atomic(path/"native-source-sha256.json", observed)
+                    if observed != expected:
+                        raise Unobserved("native engine source differs: " + ", ".join(
+                            name for name in expected if observed[name] != expected[name]))
+                    with services("E", path, args) as session:
+                        smoke(*session, path)
                 elif kind in ("history","startup"):
                     from directed import startup,history_replay,verify_startup_route
                     if kind=="startup":
@@ -571,6 +647,9 @@ def execute(args):
 
         finalize()
         if args.gate=="gate5" and not args.mock: check_fixed_sessions(rows)
+        if args.gate in ("gate5","gate5-reference") and args.profile == "Core" and not args.mock:
+            from gate5_compare import write_report
+            write_report(out)
         if args.gate=="audit-pair" and not args.mock:
             atomic(out/"audit-overhead.json", audit_comparison(rows))
         if args.gate=="nixl" and not args.mock:
@@ -592,9 +671,10 @@ def execute(args):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gate",choices=["startup","gate3","gate4","gate5","audit-pair","history","nixl"])
+    parser.add_argument("gate",choices=["startup","gate3","gate4","gate5","gate5-reference","native-startup","audit-pair","history","nixl"])
     parser.add_argument("--profile",choices=["Core","Full","NIXL-diagnostic"],default="Core")
     parser.add_argument("--out",type=Path,required=True)
+    parser.add_argument("--prior-qualification", type=Path, help="read-only compatible Gate 3/4 evidence")
     parser.add_argument("--dry-run",action="store_true")
     parser.add_argument("--mock",action="store_true",help="test orchestration without any device")
     parser.add_argument("--port",type=int,default=19780)
@@ -602,6 +682,7 @@ def main():
     parser.add_argument("--fixed-bytes",type=int,default=8<<30)
     parser.add_argument("--diag-bytes",type=int,default=2<<30)
     args=parser.parse_args()
+    if args.gate in ("gate5-reference", "native-startup") and args.profile != "Core": parser.error("requires Core")
     if (args.gate=="nixl")!=(args.profile=="NIXL-diagnostic"): parser.error("nixl requires NIXL-diagnostic")
     if args.requests<1 or not 0<args.diag_bytes<=4<<30 or args.fixed_bytes<=0: parser.error("invalid budget")
     if os.name=="posix":

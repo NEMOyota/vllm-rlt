@@ -89,8 +89,11 @@ class Tests(unittest.TestCase):
             execute(args)
             self.assertNotEqual(original[k]["folder"],read(out/"gate3.json")[k]["folder"])
             args.gate="gate4"; execute(args)
+            args.gate="gate5"
+            with self.assertRaises(FileNotFoundError): execute(args)
+            args.gate="native-startup"; execute(args)
             args.gate="gate5"; execute(args)
-            self.assertEqual(len(read(out/"gate5.json")),126)
+            self.assertEqual(len(read(out/"gate5.json")),168)
             self.assertEqual(read(out/"gate5-budget.json")["remaining"],0)
             runs=read(out/"gate5.json")
             shared=next(iter(runs.values()))["session"]
@@ -197,7 +200,7 @@ class Tests(unittest.TestCase):
     def test_matrix_and_real_layout_replay(self):
         core=jobs("gate5","Core")
         self.assertEqual(sum(r["budget"]=="equal_memory" and r["shape"] in ("short","decode","prefill")
-                             for r in core),81)
+                             for r in core),108)
         self.assertEqual(len(jobs("gate5","Full")),384)
         wire=jobs("nixl","NIXL-diagnostic")
         self.assertEqual(len(wire),20)

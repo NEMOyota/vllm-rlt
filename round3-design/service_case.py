@@ -13,6 +13,15 @@ SHAPES = {"short": [(128, 128)], "prefill": [(4096, 128)], "decode": [(1024, 512
           "boundary": [(511, 5), (512, 8), (513, 13), (32, 3)]}
 
 
+ARM_ROUTES = {
+    "A": ("single", "tmpfs"),
+    "B": ("dual", "tmpfs"),
+    "C": ("pd", "tmpfs"),
+    "D": ("pd", "nixl"),
+    "E": ("native_pd", "nixl"),
+}
+
+
 def make_plan(shape, count, rate, seed):
     rng = random.Random(seed)
     t = 0.0
@@ -26,8 +35,7 @@ def make_plan(shape, count, rate, seed):
 
 
 def replay(plan, args, call, output):
-    mode = {"A": "single", "B": "dual", "C": "pd", "D": "pd"}[args.arm]
-    backend = "nixl" if args.arm == "D" else "tmpfs"
+    mode, backend = ARM_ROUTES[args.arm]
     prompts = [[(j * 17 + r["index"] * 113) % 10000 + 100 for j in range(r["input"])] for r in plan]
     def emit(obj):
         print(json.dumps(obj), file=output, flush=True)
@@ -70,7 +78,7 @@ if __name__ == "__main__":
     for name in ("p", "d", "arm", "out", "root"):
         kwargs = {"type": Path} if name in ("out", "root") else {}
         if name == "arm":
-            kwargs["choices"] = list("ABCD")
+            kwargs["choices"] = list(ARM_ROUTES)
         ap.add_argument("--"+name, required=True, **kwargs)
     ap.add_argument("--shape", choices=SHAPES, required=True)
     ap.add_argument("--workers", type=int, required=True)

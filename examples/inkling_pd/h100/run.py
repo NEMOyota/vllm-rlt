@@ -138,8 +138,10 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
     scheduler = {"tmpfs": "pd.InklingPDScheduler", "nixl": "pd_nixl.InklingNixlScheduler"}.get(
         arm, "scheduler.LoopScheduler"
     )
+    native = arm == "native_nixl"
+    cli = [sys.executable, "-c", "from vllm.entrypoints.cli.main import main; main()"] if native else ["vllm-rlt"]
     cmd = [
-        "vllm-rlt",
+        *cli,
         "serve",
         os.environ["MODEL_DIR"],
         "--host",
@@ -171,20 +173,20 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
         "bfloat16",
         "--hf-overrides",
         '{"text_config":{"loop_num_passes":3,"loop_share_cache":false}}',
-        "--scheduler-cls",
-        "vllm_rlt.core." + scheduler,
     ]
+    if not native:
+        cmd.extend(["--scheduler-cls", "vllm_rlt.core." + scheduler])
     env = {
         **route_env(),
         "CUDA_VISIBLE_DEVICES": gpus,
-        "VLLM_PLUGINS": "rlt",
+        "VLLM_PLUGINS": "" if native else "rlt",
         "VLLM_KV_CACHE_LAYOUT": os.environ.get("VLLM_KV_CACHE_LAYOUT", "LBNHC"),
         "RLT_PD_ROLE": role,
         "RLT_PD_ROOT": str(root),
         "HF_HUB_OFFLINE": "1",
         "VLLM_NIXL_SIDE_CHANNEL_HOST": "127.0.0.1",
         "VLLM_NIXL_SIDE_CHANNEL_PORT": str(port + 100),
-        "PYTHONPATH": os.pathsep.join(filter(None, (str(HERE), os.environ.get("PYTHONPATH")))),
+        "PYTHONPATH": str(HERE) if native else os.pathsep.join(filter(None, (str(HERE), os.environ.get("PYTHONPATH")))),
         "NCCL_DEBUG": "INFO",
         "NCCL_DEBUG_SUBSYS": "INIT,GRAPH,P2P",
         "NCCL_DEBUG_FILE": str(folder / f"{role}-nccl-%h-%p.log"),
@@ -196,22 +198,22 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
             if gate == "matched" and role == "prefill":
                 cmd[cmd.index("--scheduler-cls")+1] = "round4_batch.MatchedPrefillScheduler"
         if not diag:
-            cmd.extend(["--worker-extension-cls","witness.Observer"])
+            cmd.extend(["--worker-extension-cls", "gate5_native.NativeObserver" if native else "witness.Observer"])
         if os.environ.get("RLT_QUAL_POOL_BYTES"):
             cmd.extend(["--kv-cache-memory-bytes", os.environ["RLT_QUAL_POOL_BYTES"]])
         if gate == "boundary":
             cmd[cmd.index("--max-num-seqs")+1]="1"
             env.update(RLT_QUAL_CANARY="1",RLT_QUAL_TRACK_PAGES="1")
-    if arm == "nixl":
+    if arm in ("nixl", "native_nixl"):
         cfg = dict(
             kv_connector="NixlConnector",
             kv_buffer_device="cuda",
             kv_role="kv_producer" if role == "prefill" else "kv_consumer",
             kv_load_failure_policy="fail",
-            kv_connector_extra_config=dict(
-                backends=["UCX"], rlt_receive_timeout_s=30 if diag else 90
-            ),
+            kv_connector_extra_config=dict(backends=["UCX"]),
         )
+        if not native:
+            cfg["kv_connector_extra_config"]["rlt_receive_timeout_s"] = 30 if diag else 90
         cmd.extend(["--kv-transfer-config", json.dumps(cfg)])
     if diag and gate == "registration" and role == "prefill":
         cmd.append("--enable-sleep-mode")
@@ -237,6 +239,7 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
             {
                 "argv": cmd,
                 "gpu_ids": gpus,
+                "plugins": env["VLLM_PLUGINS"],
                 "layout": env["VLLM_KV_CACHE_LAYOUT"],
                 "ucx_tls": env["UCX_TLS"],
                 "side_port": port + 100,

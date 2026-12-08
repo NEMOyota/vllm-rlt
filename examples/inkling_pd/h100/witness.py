@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import numpy as np
 import torch
+from gate5_resources import ResourceObserver
 from vllm.distributed import get_tensor_model_parallel_rank
 
 from vllm_rlt.core.loop_types import LoopOp
@@ -63,7 +64,7 @@ def untouched_bytes(runner, groups):
                 bytes=sum(r["bytes"] for r in details.values()))
 
 
-class Observer:
+class Observer(ResourceObserver):
     def start_audit(self, detail=False):
         from audit import install_worker
         self._qual_stack = ExitStack()
@@ -71,20 +72,6 @@ class Observer:
         self._qual_handles=install_worker(self._qual_stack, worker, detail)
         return {"native_worker": type(worker).__name__, "api": type(worker.nixl_wrapper).__name__,
                 "role": os.environ["RLT_PD_ROLE"]}
-
-    def qualification_resources(self):
-        r=self.model_runner
-        kv=r.kv_cache_config
-        cfg=r.vllm_config.cache_config
-        # Hybrid allocation records can all describe the same entire backing.
-        stores = {t.untyped_storage().data_ptr(): t.untyped_storage().nbytes()
-                  for t in r.kv_caches_by_layer.values() if t.device == r.device}
-        return dict(role=os.environ["RLT_PD_ROLE"],blocks=kv.num_blocks,
-                    configured_bytes=cfg.kv_cache_memory_bytes,extensible=cfg.enable_extensible_kv_cache,
-                    memory_fraction=cfg.gpu_memory_utilization,
-                    groups=[dict(names=list(g.layer_names),block_size=g.block_size,page_bytes=g.page_size_bytes,
-                                 manager=g.manager_cls.__name__) for g in kv.kv_cache_groups],
-                    backing_sizes=sorted(stores.values()), allocated_bytes=sum(stores.values()))
 
     def fixed_history(self,label,histories,focus=None):
         import re

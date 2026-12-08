@@ -11,7 +11,7 @@ from pathlib import Path
 import requests
 
 
-def generate(endpoint, prompt, count, params, token_times, tokens, *, request_id=None):
+def generate(endpoint, prompt, count, params, token_times, tokens, *, request_id=None, kv_transfer_params=None):
     body = dict(
         model="inkling",
         prompt=prompt,
@@ -22,6 +22,9 @@ def generate(endpoint, prompt, count, params, token_times, tokens, *, request_id
         return_token_ids=True,
         vllm_xargs=params,
     )
+    if kv_transfer_params is not None:
+        body.pop("vllm_xargs")
+        body["kv_transfer_params"] = kv_transfer_params
     if request_id is not None: body["request_id"]=request_id
     with requests.post(
         endpoint + "/v1/completions", json=body, stream=True, timeout=(10, 300)
@@ -37,6 +40,29 @@ def generate(endpoint, prompt, count, params, token_times, tokens, *, request_id
             for token in item["choices"][0].get("token_ids") or ():
                 tokens.append(token)
                 token_times.append(time.monotonic())
+
+
+def native_prefill(endpoint, prompt):
+    # Follow the pinned vLLM NIXL pull proxy protocol. D samples the visible first token.
+    body = dict(model="inkling", prompt=prompt, max_tokens=1, ignore_eos=True,
+                temperature=0, stream=False, return_token_ids=True,
+                kv_transfer_params=dict(do_remote_decode=True, do_remote_prefill=False,
+                                        remote_engine_id=None, remote_block_ids=None,
+                                        remote_host=None, remote_port=None))
+    with requests.post(endpoint + "/v1/completions", json=body, timeout=(10, 300)) as response:
+        response.raise_for_status()
+        transfer = response.json().get("kv_transfer_params")
+    if not isinstance(transfer, dict):
+        raise ValueError("native Prefill returned no NIXL handoff")
+    pages = transfer.get("remote_block_ids")
+    if (transfer.get("do_remote_prefill") is not True or transfer.get("do_remote_decode") is not False
+            or transfer.get("tp_size") != 1 or not transfer.get("remote_engine_id")
+            or not transfer.get("remote_request_id") or not transfer.get("remote_host")
+            or not transfer.get("remote_port") or not 0 < transfer.get("remote_num_tokens", 0) <= len(prompt)
+            or not isinstance(pages, list) or not all(isinstance(g, list) for g in pages)
+            or not any(pages)):
+        raise ValueError("incomplete native TP1 NIXL handoff")
+    return transfer
 
 
 def run_one(p, d, root, mode, prompt, count, row, *, backend="tmpfs", tp=2):
@@ -73,10 +99,19 @@ def run_one(p, d, root, mode, prompt, count, row, *, backend="tmpfs", tp=2):
             transfers = {f.stem: json.loads(f.read_text()) for f in lease.glob("*.json")}
         finally:
             shutil.rmtree(lease, ignore_errors=True)
-    else:
+    elif mode == "native_pd":
+        if tp != 1 or backend != "nixl" or p == d:
+            raise ValueError("native 1P1D requires distinct TP1 NIXL services")
+        transfer = native_prefill(p, prompt)
+        source_group_pages = [len(group) for group in transfer["remote_block_ids"]]
+        ticket = transfer["remote_request_id"]
+        generate(d, prompt, count, None, times, tokens, kv_transfer_params=transfer)
+    elif mode in ("dual", "single"):
         endpoint = d if mode == "dual" and row % 2 else p
         generate(endpoint, prompt, count, None, times, tokens)
         ticket = None
+    else:
+        raise ValueError(f"unknown service mode {mode}")
     if len(tokens) != count:
         raise RuntimeError(f"{mode}: received {len(tokens)} of {count}")
     return dict(

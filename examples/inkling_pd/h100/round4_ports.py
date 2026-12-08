@@ -9,7 +9,7 @@ from pathlib import Path
 
 def service_ports(port, arm):
     ports = [port] if arm == "A" else [port, port + 1]
-    if arm == "D":
+    if arm in ("D", "E"):
         ports += [port + 100, port + 101]
     return ports
 
