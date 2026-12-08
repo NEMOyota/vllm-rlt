@@ -1,0 +1,66 @@
+Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/tmp/rlt-round5-pinned-import/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+test_analysis_groups_observed_layout_and_fails_closed (test_native_batch_controls.NativeBatchTests.test_analysis_groups_observed_layout_and_fails_closed) ... ok
+test_client_sends_frozen_token_ids_and_one_token (test_native_batch_controls.NativeBatchTests.test_client_sends_frozen_token_ids_and_one_token) ... ok
+test_identity_rpc_returns_plain_version_string (test_native_batch_controls.NativeBatchTests.test_identity_rpc_returns_plain_version_string) ... ok
+test_partial_prefill_and_row_reordering (test_native_batch_controls.NativeBatchTests.test_partial_prefill_and_row_reordering) ... ok
+test_probe_is_reversible_and_captures_pre_sampler_logits (test_native_batch_controls.NativeBatchTests.test_probe_is_reversible_and_captures_pre_sampler_logits) ... ok
+test_server_cannot_silently_replace_target_prompt (test_native_batch_controls.NativeBatchTests.test_server_cannot_silently_replace_target_prompt) ... ok
+test_fixed_geometry_checks_each_role_and_shared_launch_evidence (test_qualification.Tests.test_fixed_geometry_checks_each_role_and_shared_launch_evidence) ... ok
+test_fixed_sampler_respects_actual_row_order_and_committed_positions (test_qualification.Tests.test_fixed_sampler_respects_actual_row_order_and_committed_positions) ... ok
+test_gate_dependencies_resume_and_evidence_tamper (test_qualification.Tests.test_gate_dependencies_resume_and_evidence_tamper) ... ok
+test_history_replay_retains_failed_wave_and_finds_first_logits_difference (test_qualification.Tests.test_history_replay_retains_failed_wave_and_finds_first_logits_difference) ... ok
+test_launch_uses_production_scheduler_for_formal_windows (test_qualification.Tests.test_launch_uses_production_scheduler_for_formal_windows) ... ok
+test_matrix_and_real_layout_replay (test_qualification.Tests.test_matrix_and_real_layout_replay) ... ok
+test_native_probe_and_remapped_physical_bytes (test_qualification.Tests.test_native_probe_and_remapped_physical_bytes) ... ok
+test_release_before_done_and_wrong_generation (test_qualification.Tests.test_release_before_done_and_wrong_generation) ... ok
+test_semantic_gate_validates_captures_and_negative_control (test_qualification.Tests.test_semantic_gate_validates_captures_and_negative_control) ... ok
+test_startup_route_needs_observed_read_protocol_and_both_counters (test_qualification.Tests.test_startup_route_needs_observed_read_protocol_and_both_counters) ... ok
+test_worker_only_signals_matching_cancel_request (test_qualification.Tests.test_worker_only_signals_matching_cancel_request) ... ok
+test_worker_read_barrier_and_operator_capture (test_qualification.Tests.test_worker_read_barrier_and_operator_capture) ... ok
+test_deterministic_projection_replay (test_round4.TestRound4.test_deterministic_projection_replay) ... ok
+test_error_with_unchanged_greedy_token (test_round4.TestRound4.test_error_with_unchanged_greedy_token) ... ok
+test_fixed_history_coverage (test_round4.TestRound4.test_fixed_history_coverage) ... ok
+test_matched_wave_requires_geometry_and_full_logit_equality (test_round4.TestRound4.test_matched_wave_requires_geometry_and_full_logit_equality) ... ok
+test_registration_observation_requires_real_change (test_round4.TestRound4.test_registration_observation_requires_real_change) ... ok
+test_abort_sampling_interval (test_round5_analysis.AnalysisTests.test_abort_sampling_interval) ... ok
+test_first_observed_difference_requires_geometry (test_round5_analysis.AnalysisTests.test_first_observed_difference_requires_geometry) ... ok
+test_masked_logits (test_round5_analysis.AnalysisTests.test_masked_logits) ... ok
+test_equal_logits_and_width_do_not_certify_geometry (test_round5_design.Round5DesignTests.test_equal_logits_and_width_do_not_certify_geometry) ... ok
+test_equal_target_step_does_not_certify_whole_wave (test_round5_design.Round5DesignTests.test_equal_target_step_does_not_certify_whole_wave) ... ok
+test_historical_targets (test_round5_design.Round5DesignTests.test_historical_targets) ... ok
+test_wrong_physical_sample_index_rejected (test_round5_design.Round5DesignTests.test_wrong_physical_sample_index_rejected) ... ok
+test_field_specific_rejections (test_round5_geometry.GeometryTests.test_field_specific_rejections) ... ok
+test_independent_run_and_plan (test_round5_geometry.GeometryTests.test_independent_run_and_plan) ... ok
+test_layout_accepts_consistent_physical_relocation_and_reuse (test_round5_geometry.GeometryTests.test_layout_accepts_consistent_physical_relocation_and_reuse) ... ok
+test_missing_even_in_all_three (test_round5_geometry.GeometryTests.test_missing_even_in_all_three) ... ok
+test_output_is_separate (test_round5_geometry.GeometryTests.test_output_is_separate) ... ok
+test_truncated_replay (test_round5_geometry.GeometryTests.test_truncated_replay) ... ok
+test_worker_gather_disagrees_even_when_all_manifests_agree (test_round5_geometry.GeometryTests.test_worker_gather_disagrees_even_when_all_manifests_agree) ... ok
+test_first_boundary_joins_real_row_and_preserves_input_before_mutation (test_round5_handoff_sidecar.LayerTraceTests.test_first_boundary_joins_real_row_and_preserves_input_before_mutation) ... ok
+test_page_relocation_preserves_reuse_across_steps (test_round5_handoff_sidecar.PhysicalReplayTests.test_page_relocation_preserves_reuse_across_steps) ... ok
+test_scheduler_applies_budget_and_keeps_connector_only_steps (test_round5_handoff_sidecar.PhysicalReplayTests.test_scheduler_applies_budget_and_keeps_connector_only_steps) ... NIXL is not available
+NIXL agent config is not available
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+ok
+test_handoff_ties_all_owners_to_exact_read (test_round5_handoff_sidecar.Round5Controls.test_handoff_ties_all_owners_to_exact_read) ... ok
+test_ordered_admission_delegates_once (test_round5_handoff_sidecar.Round5Controls.test_ordered_admission_delegates_once) ... ok
+test_three_arm_mismatch_preserves_first_different_step (test_round5_handoff_sidecar.Round5Controls.test_three_arm_mismatch_preserves_first_different_step) ... ok
+test_logical_rows_survive_different_physical_pages (test_round5_handoff_sidecar.WorkerFixtures.test_logical_rows_survive_different_physical_pages) ... ok
+test_native_snapshots_do_not_need_nixl (test_round5_handoff_sidecar.WorkerFixtures.test_native_snapshots_do_not_need_nixl) ... ok
+test_real_rows_and_nonzero_offsets (test_round5_handoff_sidecar.WorkerFixtures.test_real_rows_and_nonzero_offsets) ... ok
+test_reject_wrong_slot_and_stale_span (test_round5_handoff_sidecar.WorkerFixtures.test_reject_wrong_slot_and_stale_span) ... ok
+test_cohorts (test_round5_native.NativeTests.test_cohorts) ... ok
+test_rebuild_full_attempt_for_requests_one_and_four (test_round5_native.NativeTests.test_rebuild_full_attempt_for_requests_one_and_four) ... ok
+test_scheduler_replays_budget_and_records_actual_allocation (test_round5_native.NativeTests.test_scheduler_replays_budget_and_records_actual_allocation) ... ok
+test_worker_capture_sampling_and_unhook (test_round5_native.NativeTests.test_worker_capture_sampling_and_unhook) ... ok
+
+----------------------------------------------------------------------
+Ran 51 tests in 1.361s
+
+OK

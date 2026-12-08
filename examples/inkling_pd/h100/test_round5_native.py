@@ -70,7 +70,16 @@ class NativeTests(unittest.TestCase):
             }
             save("waves.json", plans)
             save("round5-prompts.json", prompts)
-            save("geometry-model.json", dict(core=[1, 2], layers=3, passes=3, cache_groups=["kv"]))
+            save(
+                "geometry-model.json",
+                dict(
+                    core=[1, 2],
+                    layers=3,
+                    passes=3,
+                    vocab_size=5,
+                    cache_groups=[dict(block_size=256, writes=True, sliding_window=0)],
+                ),
+            )
             visits = [
                 dict(layer=i, pass_index=p) for i, p in [(0, 0), (1, 0), (1, 1), (1, 2), (2, 0)]
             ]
@@ -110,7 +119,19 @@ class NativeTests(unittest.TestCase):
                                 )
                             )
                     table = f"table-{n}.npz"
-                    np.savez(out / table, writes=np.zeros((1, n)), group0=np.zeros((2, 2)))
+                    table = f"{wave}-{t}-tables.npz"
+                    writes = np.array(
+                        [
+                            [
+                                (row + 1) * 256 + v
+                                for i, row in enumerate(rows)
+                                for v in positions[offsets[i] : offsets[i + 1]]
+                            ]
+                        ]
+                    )
+                    np.savez(
+                        out / table, writes=writes, group0=np.array([[row + 1] for row in rows])
+                    )
                     append(
                         "worker.jsonl",
                         dict(
@@ -125,6 +146,7 @@ class NativeTests(unittest.TestCase):
                             ids=[f"nb-{wave}-r{r}end" for r in rows],
                             seq_lens=[pos + 1] * len(rows),
                             gather=gather,
+                            attention={"owners": {"owner": 0}, "plans": [{}]},
                             visits=visits,
                             layouts={
                                 k: dict(
@@ -175,18 +197,28 @@ class NativeTests(unittest.TestCase):
                 config=NS(num_loop_passes=3),
                 _run_layer=layer,
             )
-            tables = (torch.ones(2, 8, dtype=torch.int32),)
-            writes = torch.arange(256)[None, :]
+            tables = (torch.tensor([[1] * 8, [2] * 8], dtype=torch.int32),)
+            writes = (128 + torch.arange(256))[None, :]
 
             def prepare(batch):
                 return tables, writes
 
             runner = NS(
+                model_config=NS(get_vocab_size=lambda: 3),
+                model_state=NS(prepare_attn=lambda: {"owner": NS(num_actual_tokens=256)}),
                 sampler=Sampler(),
                 get_model=lambda: NS(model=inner),
                 prepare_attn=prepare,
                 kv_cache_config=NS(
-                    kv_cache_groups=[NS(layer_names=["owner"], kv_cache_spec="test")]
+                    kv_cache_groups=[
+                        NS(
+                            layer_names=["owner"],
+                            kv_cache_specs={"owner": "test"},
+                            block_size=128,
+                            uses_slot_mapping=True,
+                            sliding_window_reach=0,
+                        )
+                    ]
                 ),
             )
             observer = Round5NativeObserver()
@@ -207,6 +239,7 @@ class NativeTests(unittest.TestCase):
                 cu_num_logits_np=np.array([0, 1, 2]),
             )
             observed_tables, observed_writes = runner.prepare_attn(batch)
+            runner.model_state.prepare_attn()
             self.assertIs(tables, observed_tables)
             self.assertIs(writes, observed_writes)
             for i, p in visits:
@@ -235,9 +268,29 @@ class NativeTests(unittest.TestCase):
                 model,
             )
             self.assertEqual(len(inspect_wave(*args)), 1)
+            tables_path = out / step["tables"]
+            saved = tables_path.read_bytes()
+            corrupt = writes.numpy().copy()
+            corrupt[0, 0] += 1
+            np.savez(tables_path, writes=corrupt, group0=tables[0].numpy())
+            with self.assertRaisesRegex(ValueError, "write slots"):
+                inspect_wave(*args)
+            tables_path.write_bytes(saved)
             step["samples"][0]["token_row"] = 127
             with self.assertRaisesRegex(ValueError, "disagree"):
                 inspect_wave(*args)
             step["visits"].pop()
             with self.assertRaisesRegex(ValueError, "layer sequence"):
                 inspect_wave(*args)
+            (out / "fixed-prefixes.json").write_text(json.dumps([[0], [2]]))
+            batch.req_ids = ["nb-forced-r1end", "nb-forced-r0end"]
+            observer.round5_observe(True)
+            try:
+                runner.prepare_attn(batch)
+                runner.model_state.prepare_attn()
+                result = runner.sampler(logits, batch)
+                self.assertEqual(result.sampled_token_ids.flatten().tolist(), [2, 0])
+            finally:
+                observer.round5_observe(False)
+            captured = json.loads((out / "worker.jsonl").read_text().splitlines()[-1])["samples"]
+            self.assertEqual((captured[0]["chosen"], captured[0]["forced"]), (2, 0))

@@ -17,3 +17,14 @@
 | 请求 4 | 输出索引 5，参考 68583、PD 799 | 旧回放 position 132 两端均自然选 799，然后强制写入参考历史的 68583；32/32 logits 哈希一致 | 旧回放没有捕获触发自然分歧的条件。须重新抓取包含到达、分块、退出与槽位复用的完整自然轨迹。 |
 
 仅当新实测同一请求、同一前缀、同一输出位置出现相应的 token 对，才称“复现历史分歧表型”。即使复现，几何来源仍标为新捕获；若只出现不同 logits 或另一 token 对，单独报告。请求 0 的单卡证据仅作为探针正对照。
+
+## 本轮独立回读
+
+使用仓库内 `examples/inkling_pd/h100/results/native-batch-h100/evidence.zip` 重新提取原始 steps、samples 和完整向量，重建原摘要并逐个验证向量字节哈希。探针开启的 25 波中，请求 0 的 C1 首 token 在 3/3 波为 1418，C4 和 C8 合计 22/22 波为 43083。C1 对 C4 完整向量的最大绝对差为 0.75611162。请求 1 的首 token 在两组各 11 波都为 68014；请求 4 的首 token 在 C8 的 11 波都为 346。原 C4 没有请求 4。这份归档只有输出索引 0，完整 logits 只保存了请求 0。[重算结果](round5-evidence/historical-control.json)
+
+```bash
+H=examples/inkling_pd/h100
+python "$H/round5_archive_review.py" "$H/results/native-batch-h100/evidence.zip" /tmp/round5-native-control.json
+```
+
+原五次取消归档的逐笔观测中，四次 DONE 的采样先于接受取消，最接近的一次 DONE 采样晚 17.93 ms，但最后一次 PROC 返回仍早 8.59 ms。可核实的接受后 PROC 为 0/5。这里使用已提交的逐笔窗口，未将其中任何一次追认为成功。

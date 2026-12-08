@@ -31,7 +31,7 @@ def windows(rows):
         done = one("state", state="DONE", transfer=transfer)
         telemetry = one("telemetry", transfer=transfer)
         if (
-            len({e["pid"] for e in events}) != 1
+            len({e["pid"] for e in events if e.get("transfer") == transfer}) != 1
             or telemetry["bytes"] <= 0
             or done["ns"] < submit["ns"]
         ):

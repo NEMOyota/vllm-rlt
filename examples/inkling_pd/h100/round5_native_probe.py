@@ -1,5 +1,6 @@
 """Diagnostic hooks for the pinned V2 native Inkling TP1 runner."""
 
+import json
 import os
 from contextlib import ExitStack
 from pathlib import Path
@@ -27,8 +28,15 @@ class Round5NativeObserver(NativeBatchObserver):
             core=[core.start, core.stop],
             layers=len(inner.layers),
             passes=inner.config.num_loop_passes,
+            vocab_size=runner.model_config.get_vocab_size(),
             cache_groups=[
-                dict(layers=list(group.layer_names), spec=repr(group.kv_cache_spec))
+                dict(
+                    layers=list(group.layer_names),
+                    block_size=group.block_size,
+                    writes=group.uses_slot_mapping,
+                    sliding_window=group.sliding_window_reach,
+                    specs={name: repr(spec) for name, spec in group.kv_cache_specs.items()},
+                )
                 for group in runner.kv_cache_config.kv_cache_groups
             ],
         )
@@ -50,6 +58,8 @@ class Round5NativeObserver(NativeBatchObserver):
         out = Path(os.environ["NATIVE_BATCH_OUT"])
         step = None
         step_index = 0
+        fixed_file = out / "fixed-prefixes.json"
+        fixed = json.loads(fixed_file.read_text()) if fixed_file.exists() else None
 
         def attention(batch):
             nonlocal step, step_index
@@ -91,6 +101,13 @@ class Round5NativeObserver(NativeBatchObserver):
             step["tables"] = path.name
             return tables, writes
 
+        def plan_metadata(*args, **kwargs):
+            from round5_attention import planner_metadata
+
+            result = original_metadata(*args, **kwargs)
+            step["attention"] = planner_metadata(result)
+            return result
+
         def visit(i, pass_idx, stack, *args, **kwargs):
             owner = inner.layers[i].conv_states[pass_idx]
             step["visits"].append(
@@ -102,6 +119,13 @@ class Round5NativeObserver(NativeBatchObserver):
                     hidden=layout(stack),
                 )
             )
+            if os.environ.get("ROUND5_LAYER_TRACE") == "1":
+                from round5_layers import target_rows, trace_layer
+
+                targets = target_rows(step["order"], step["offsets"], step["positions"])
+                return trace_layer(
+                    layer, out / step["wave"], targets, i, pass_idx, stack, *args, **kwargs
+                )
             return layer(i, pass_idx, stack, *args, **kwargs)
 
         def sampler(obj, logits, batch, *args, **kwargs):
@@ -134,14 +158,58 @@ class Round5NativeObserver(NativeBatchObserver):
                             dtype=str(logits.dtype),
                         )
                     )
+            if os.environ.get("ROUND5_CAPTURE_STATE") == "1":
+                from round5_state import snapshot
+
+                with np.load(out / step["tables"], allow_pickle=False) as tables:
+                    for i, row in enumerate(step["order"]):
+                        if row not in (1, 4) or step["seq_lens"][i] != 128:
+                            continue
+                        mapping = dict(
+                            request=row,
+                            rid=step["ids"][i],
+                            physical_row=i,
+                            state_slot=step["slots"][i],
+                            wave=step["wave"],
+                            step=step["index"],
+                            groups=[
+                                dict(
+                                    blocks=tables[f"group{g}"][
+                                        i, : (128 + group.block_size - 1) // group.block_size
+                                    ].tolist()
+                                )
+                                for g, group in enumerate(runner.kv_cache_config.kv_cache_groups)
+                            ],
+                        )
+                        snapshot(
+                            runner,
+                            mapping,
+                            128,
+                            out / f"state-{step['wave']}-request-{row}",
+                            "native",
+                            False,
+                        )
             result = sample(obj, logits, batch, *args, **kwargs)
             for s in step["samples"]:
                 s["chosen"] = int(result.sampled_token_ids[s["request_row"], 0])
+            if fixed is not None:
+                for i, row in enumerate(step["order"]):
+                    pos = step["positions"][step["gather"][i]]
+                    index = pos - 127
+                    if index < 0:
+                        continue  # partial prompt, no committed sample
+                    value = fixed[row][index]
+                    result.sampled_token_ids[i, 0] = value
+                    for s in step["samples"]:
+                        if s["request"] == row:
+                            s["forced"] = value
             append(out / "worker.jsonl", step)
             step = None
             return result
 
         with ExitStack() as hooks:
+            original_metadata = runner.model_state.prepare_attn
+            hooks.enter_context(patch.object(runner.model_state, "prepare_attn", plan_metadata))
             hooks.enter_context(patch.object(runner, "prepare_attn", attention))
             hooks.enter_context(patch.object(inner, "_run_layer", visit))
             hooks.enter_context(patch.object(type(runner.sampler), "__call__", sampler))

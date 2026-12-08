@@ -1,0 +1,5 @@
+Machine: nemo-server
+Check: four RTX 3080s. Require no listed compute process on the selected GPU, instantaneous utilization 0%, and at least 2048 MiB free before starting the single-device fixture.
+Result returned by the remote idle check:
+SKIP-no-exclusive-idle-3080
+The GPU fixture did not run. The idle check did not stop any services.

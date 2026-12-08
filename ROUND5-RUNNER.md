@@ -1,6 +1,6 @@
 # Round 5 · 分阶段实验与验收设计
 
-本轮比较同一逻辑请求、同一前缀、同一实测物理计算步。Phase A 历史数据核对、B0 和 B1 的离线测试已运行。B2 的真机录制器和调度回放适配器尚未就绪。
+本轮比较同一逻辑请求、同一前缀、同一实测物理计算步。Phase A 历史数据核对、B0 和 B1 的离线测试已运行。B2 已有原生、RLT 单体及 P/D 诊断入口，已做 CPU 回归。独立真机自回放仍待运行。
 
 ## A · 冻结历史与新运行身份
 
@@ -93,4 +93,70 @@ python "$H/round5_cancel.py" "$ROUND4_GATE4_ARCHIVE" \
 
 ## 阶段交付与评审
 
-A 已交历史清单和缺失字段。B1 已完成离线测试，B2 原生入口已通过 CPU 钩子与多步回读测试。下一次单卡运行先看 `chunk` 覆盖和三次重跑的原始记录。双卡前还需联调 RLT 各臂的逐步采集、缓存归一化和语义状态比较。C 交分请求与分阶段矩阵，D 交最早差异区间及张量，E 交真实传输与取消时间线。
+本次续作从 `471c1fb` 开始。下面的命令对应新的采集器。先完成单臂自回放，再解释跨臂输出。层级追踪会同步设备和主机，不能用这些运行评估性能。
+
+### 在已恢复的 H100 上按阶段运行
+
+在本地 SSD 的候选 checkout 中运行。先执行 [Round 4 环境说明](ROUND4-RUNNER.md) 中的 bootstrap、CUDA 环境、已有扩展链接和 `r4` 函数定义，将 `SRC` 和 `QDIR` 改为本次候选目录。原生与插件共用已校验的模型。双卡独占，TP1 eager，P 和 D 各用一张 H100，P/D 的 NIXL 版本和拓扑由 preflight 检查。原生单卡自回放可单独先做。可从已有 `471c1fb` checkout 导入增量包：
+
+```bash
+cd "$SRC"
+git fetch /workspace/archives/round5-matched-pd.bundle refs/heads/codex/h100-round5-matched-pd-correctness
+git switch --detach FETCH_HEAD
+export QDIR="$SRC/examples/inkling_pd/h100"
+export OUT=/workspace/results/round5-$(date -u +%Y%m%dT%H%M%SZ)
+export RLT_ROUND4_PORT_LOG="$OUT/port-release.jsonl"
+mkdir -p "$OUT"
+native() { /opt/rlt-runtime/scripts/select-rlt.sh native python -u "$@"; }
+unset ROUND5_LAYER_TRACE
+native "$QDIR/round5_native.py" collect --case chunk --gpu 0 --out "$OUT/chunk"
+```
+
+确认 `chunk` 的 `native-input-check.json` 为 `NATIVE_INPUTS_REPEAT`，有跨 chunk、非零采样行、槽位复用和三次实际重跑。下面用 Bash 数组接收原生执行器生成的 attempt 名称。每次重试使用新目录。先做原生 N1/N2 自由生成；固定历史另起服务。目标完整 logits、采样器选择和实际发出的 token 分开保存。
+
+```bash
+set -euo pipefail
+for mode in free fixed; do
+  opts=()
+  if [[ $mode == fixed ]]; then opts=(--fixed-history --capture-state); fi
+  for c in n1c4 n2c4 c8; do
+    native "$QDIR/round5_native.py" collect --case "$c" --out "$OUT/$mode/$c" "${opts[@]}"
+  done
+  n1=("$OUT/$mode/n1c4"/round5-native-*)
+  n2=("$OUT/$mode/n2c4"/round5-native-*)
+  n8=("$OUT/$mode/c8"/round5-native-*)
+  native "$QDIR/round5_native_attribution.py" "${n1[@]}" "${n8[@]}" --row 1 > "$OUT/$mode/request-1.json"
+  native "$QDIR/round5_native_attribution.py" "${n2[@]}" "${n8[@]}" --row 4 > "$OUT/$mode/request-4.json"
+done
+```
+
+三臂的固定历史采用原八条 128-token 请求。调度器将真实到达的请求按固定顺序送入原生或 RLT 队列。RLT 自回放只约束下一计算步的 token 预算，并记录实际 span 和 worker 输入；连接器专用步骤自行完成。每个角色复测三次，首个未匹配步写入 `self-replay.json`。P 结束且 KV 留在源端时采集，D 在真实 READ 完成后首次 PRELUDE 读状态前采集。三臂程序验证归档哈希、源票据、目标分配、注册代次、实际 descriptor 对、字节数、整宽逻辑状态和 48 次逐层访问的可选记录。
+
+```bash
+for arm in colocated pd; do
+  opts=(); if [[ $arm == colocated ]]; then opts=(--colocated); fi
+  r4 "$QDIR/round5_pd_wave.py" "$OUT/$arm-free" "${opts[@]}"
+  r4 "$QDIR/round5_pd_wave.py" "$OUT/$arm-cap" --fixed-history "${opts[@]}"
+  for i in 1 2 3; do
+    r4 "$QDIR/round5_pd_wave.py" "$OUT/$arm-rep$i" --fixed-history "${opts[@]}" --replay-from "$OUT/$arm-cap"
+  done
+done
+n8=("$OUT/fixed/c8"/round5-native-*)
+for i in 1 2 3; do
+  r4 "$QDIR/round5_three_arm.py" "${n8[@]}" "$OUT/colocated-rep$i" "$OUT/pd-rep$i" "$OUT/three-arm-$i.json"
+done
+```
+
+`UNMATCHED_GEOMETRY` 的命令返回非零，报告保留首个不同字段。请保留该 attempt，包括返回非零前落盘的事件和张量；单独启动的 E 不依赖这一命令的退出状态。若目标位置重现差异，在新的 `OUT` 下设 `export ROUND5_LAYER_TRACE=1`，重复原生 fixed C8 及两支 fixed RLT 采集和对照，所有臂使用同一追踪设置。采集 127 及 143/132 位的真实 token 行，逐层保存进入/离开时的有效 AttnRes stack、inputs 和可用 bank。48 个访问中遗漏一个即拒绝该对照。输出 `FIRST_OBSERVED_LAYER_DIFFERENCE` 表示最早**已观测**层边界；该层内的融合算子、权重和输入状态仍须定向核实。存档较大，可用本地 SSD 临时结果目录，结束或失败后将整个目录同步到卷。
+
+取消及重注册另起独立双卡服务。下一命令可以在固定历史对照失败后单独执行。仅在目标原生 READ 的 `PROC` 采样起点晚于调度器接受取消、目标未准入、回收与后继请求通过时给出 `CANCEL_PASS`。在健康的后继和资源回收上保留原验收条件。
+
+```bash
+unset ROUND5_LAYER_TRACE
+r4 "$QDIR/round5_cancel_pressure.py" "$OUT/cancel-pressure"
+r4 "$QDIR/round4_registration.py" --out "$OUT"
+r4 "$QDIR/qualification.py" startup --out "$OUT/gates"
+r4 "$QDIR/qualification.py" gate3 --out "$OUT/gates"
+```
+
+各实验的进程由上下文管理器退出并检查端口，关闭 Pod 前核对 `nvidia-smi` 和卷上的日志，再执行 `sync`。Gate 4 依照原有门槛独立判定。跨臂 `RECORDED_INPUTS_AGREE` 只代表已记录的字段相同；算子 dispatch、未记录的 planner 字段、页代次及跨设备重复性仍须对账。本轮没有进入 Gate 5。

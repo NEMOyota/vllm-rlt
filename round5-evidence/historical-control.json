@@ -1,0 +1,90 @@
+{
+  "archive_sha256": "37176583a35f2fd68be3056ae808795da3a2fa4052dea110d59054db7f6456f1",
+  "historical_summary_exact": true,
+  "identity": {
+    "runner": "vllm.v1.worker.gpu.model_runner",
+    "model": "vllm.models.inkling2.nvidia.loop",
+    "model_class": "Inkling2LoopForConditionalGeneration",
+    "inner_class": "Inkling2LoopModel",
+    "passes": 3,
+    "shared_cache": false,
+    "dtype": "torch.bfloat16",
+    "eager": true,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "visible_devices": 1,
+    "capability": [
+      9,
+      0
+    ],
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0"
+  },
+  "prompts_file_sha256": "5b9248971d47e3e14b7e600b5e83888f970ddf8acbd9ff48f8ca3f374ead81f6",
+  "probe_on_controls": {
+    "0": {
+      "1": {
+        "waves": 3,
+        "first_token_counts": {
+          "1418": 3
+        }
+      },
+      "4": {
+        "waves": 11,
+        "first_token_counts": {
+          "43083": 11
+        }
+      },
+      "8": {
+        "waves": 11,
+        "first_token_counts": {
+          "43083": 11
+        }
+      }
+    },
+    "1": {
+      "1": {
+        "waves": 0,
+        "first_token_counts": {}
+      },
+      "4": {
+        "waves": 11,
+        "first_token_counts": {
+          "68014": 11
+        }
+      },
+      "8": {
+        "waves": 11,
+        "first_token_counts": {
+          "68014": 11
+        }
+      }
+    },
+    "4": {
+      "1": {
+        "waves": 0,
+        "first_token_counts": {}
+      },
+      "4": {
+        "waves": 0,
+        "first_token_counts": {}
+      },
+      "8": {
+        "waves": 11,
+        "first_token_counts": {
+          "346": 11
+        }
+      }
+    }
+  },
+  "request0": {
+    "max_abs": 0.7561116218566895,
+    "rel_l2": 0.019278712689760964,
+    "cosine": 0.9998286080061262
+  },
+  "available_output_indices": [
+    0
+  ],
+  "full_logits_request_rows": [
+    0
+  ]
+}

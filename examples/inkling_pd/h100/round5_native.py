@@ -90,6 +90,7 @@ def inspect_wave(out, wave, plan, prompts, batches, schedule, model):
         if r in consumed and 0 <= p - len(prompts[r]) + 1 < len(histories[r])
     }
     found = set()
+    page_ids = {}
     signature = []
     for step, allocations in zip(batches, schedule, strict=True):
         order, offsets = step["order"], step["offsets"]
@@ -150,6 +151,45 @@ def inspect_wave(out, wave, plan, prompts, batches, schedule, model):
                 )
             ):
                 raise ValueError("incomplete worker block tables")
+            # Retain the active prefix. Allocator IDs are process-local, but a single
+            # relocation must preserve aliasing and reuse across the entire wave.
+            cache_rows = []
+            live_pages = set()
+            writes = tables["writes"]
+            if writes.dtype.kind not in "iu" or np.any(writes[:, step["actual"] :] != -1):
+                raise ValueError("invalid slot mapping dtype or padded slots")
+            for g, spec in enumerate(model["cache_groups"]):
+                width = spec["block_size"]
+                table = tables[f"group{g}"]
+                if width <= 0 or table.dtype.kind not in "iu":
+                    raise ValueError("invalid native block table")
+                group_rows = []
+                for i, (lo, hi) in enumerate(zip(offsets[:-1], offsets[1:], strict=True)):
+                    pos = np.asarray(step["positions"][lo:hi])
+                    count = (step["seq_lens"][i] + width - 1) // width
+                    blocks = table[i, :count]
+                    if len(blocks) != count or np.any(blocks < 0):
+                        raise ValueError("short or invalid block table")
+                    required_from = (
+                        max(0, step["seq_lens"][i] - spec["sliding_window"])
+                        if spec["sliding_window"]
+                        else 0
+                    )
+                    if np.any(blocks[required_from // width :] == 0):
+                        raise ValueError("missing live native page")
+                    live = blocks[required_from // width :].tolist()
+                    if len(set(live)) != len(live) or live_pages.intersection(live):
+                        raise ValueError("live native cache page has multiple owners")
+                    live_pages.update(live)
+                    expected_writes = (
+                        blocks[pos // width] * width + pos % width if spec["writes"] else -1
+                    )
+                    if np.any(writes[g, lo:hi] != expected_writes):
+                        raise ValueError("write slots disagree with physical block table")
+                    group_rows.append(
+                        [page_ids.setdefault(int(b), len(page_ids) + 1) if b else 0 for b in blocks]
+                    )
+                cache_rows.append(group_rows)
         for s in step["samples"]:
             row, pos = s["request"], s["position"]
             i, j = s["request_row"], s["logits_row"]
@@ -158,23 +198,25 @@ def inspect_wave(out, wave, plan, prompts, batches, schedule, model):
             if (
                 (row, pos) not in expected
                 or (row, pos) in found
+                or not 0 <= i < len(order)
                 or order[i] != row
                 or j != i
                 or step["gather"][j] != s["token_row"]
                 or step["positions"][s["token_row"]] != pos
-                or vec.ndim != 1
+                or vec.shape != (model["vocab_size"],)
                 or vec.dtype != np.float32
                 or np.isnan(vec).any()
                 or np.isposinf(vec).any()
                 or not np.isfinite(vec).any()
                 or int(vec.argmax()) != s["chosen"]
-                or histories[row][tok] != s["chosen"]
+                or histories[row][tok] != (s["forced"] if plan.get("fixed") else s["chosen"])
             ):
                 raise ValueError("target HTTP token, sampler or full logits disagree")
             found.add((row, pos))
         signature.append(
             dict(
                 order=order,
+                attention=step["attention"],
                 slots=step["slots"],
                 offsets=offsets,
                 actual=step["actual"],
@@ -185,6 +227,7 @@ def inspect_wave(out, wave, plan, prompts, batches, schedule, model):
                 visits=step["visits"],
                 layouts=step["layouts"],
                 allocations=allocations,
+                cache_rows=cache_rows,
             )
         )
     if found != expected or any(
@@ -224,6 +267,10 @@ def analyze(out):
             for r, idx in ((0, 0), (1, 16), (4, 5))
             if r in histories and len(histories[r]) > idx
         }
+        if plan.get("fixed"):
+            frozen = read("fixed-prefixes.json")
+            if any(h != frozen[row][: len(h)] for row, h in histories.items()):
+                raise ValueError("HTTP output differs from frozen history")
         if not plan["probe"]:
             continue
         batches = [s for s in workers if s["wave"] == wave]
@@ -237,6 +284,16 @@ def analyze(out):
         sig = inspect_wave(
             out, wave, plan, prompts, batches, [s["allocations"] for s in wave_schedule], model
         )
+        for step in batches:
+            for sample in step["samples"]:
+                entry = targets[wave][str(sample["request"])]
+                entry.update(
+                    chosen=sample["chosen"],
+                    emitted=histories[sample["request"]][
+                        sample["position"] - len(prompts[sample["request"]]) + 1
+                    ],
+                    file=sample["file"],
+                )
         slot_rows = {}
         for s in batches:
             for slot, row in zip(s["slots"], s["order"], strict=True):
@@ -270,17 +327,29 @@ def analyze(out):
 
 
 class NativeExperiment:
-    def __init__(self, case):
+    def __init__(self, case, capture_state=False, fixed_history=False):
+        self.fixed_history = fixed_history
+        self.capture_state = capture_state
         self.case = case
         self.plan = make_plan(case)
+        if fixed_history:
+            self.plan = {w: dict(v, fixed=True) for w, v in self.plan.items() if v["probe"]}
 
     def configure(self, cmd, env, out, fixed):
-        self.prompts = json.loads((HERE / "results/round5-design/history.json").read_bytes())[
-            "prompts"
-        ]
+        env["ROUND5_CAPTURE_STATE"] = str(int(self.capture_state))
+        history = json.loads((HERE / "results/round5-design/history.json").read_bytes())
+        self.prompts = history["prompts"]
+        if self.fixed_history:
+            if self.case == "chunk":
+                raise ValueError("run the changed-prompt chunk control with natural sampling")
+            save(
+                out / "fixed-prefixes.json",
+                [row["reference"] for row in history["round4_natural"]["8"]],
+            )
         if self.prompts != fixed:
             raise ValueError("historical prompts differ from runner")
         if self.case == "chunk":
+            cmd[cmd.index("--max-num-seqs") + 1] = "4"
             self.prompts[7] = (fixed[7] * 5)[:513]
         save(out / "round5-prompts.json", self.prompts)
         save(out / "waves.json", self.plan)
@@ -321,6 +390,14 @@ if __name__ == "__main__":
         "--case", required=True, choices=["chunk", "n0c1", "n0c4", "n1c4", "n2c4", "c8"]
     )
     start.add_argument("--out", required=True, type=Path)
+    start.add_argument(
+        "--fixed-history",
+        action="store_true",
+        help="isolate sampling under the original C8 reference history",
+    )
+    start.add_argument(
+        "--capture-state", action="store_true", help="save post-prefill state for requests 1 and 4"
+    )
     start.add_argument("--gpu", type=int, default=0)
     start.add_argument("--port", type=int, default=20480)
     sub.add_parser("inspect").add_argument("folder", type=Path)
@@ -329,4 +406,4 @@ if __name__ == "__main__":
         result = analyze(args.folder)
         print(json.dumps(result, indent=2))
         raise SystemExit(int(result["status"] != "NATIVE_INPUTS_REPEAT"))
-    run(args, NativeExperiment(args.case))
+    run(args, NativeExperiment(args.case, args.capture_state, args.fixed_history))
