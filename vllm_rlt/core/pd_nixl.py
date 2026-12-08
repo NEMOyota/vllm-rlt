@@ -5,6 +5,7 @@ import json
 import math
 import os
 import time
+from copy import copy
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -312,9 +313,18 @@ class InklingNixlScheduler(InklingHandoffScheduler):
             return
         self._receives.pop(rid, None)
         if req.kv_transfer_params:
-            self.connector.request_finished_all_groups(
-                req, self._kv_cache_manager.get_block_ids(rid)
-            )
+            if receive is not None and not confirm_receipt(self.root, receive.proof, claim=False):
+                # No READ was submitted. A notification using an obsolete registration
+                # is unsafe too. Let P retire its native lease on expiry.
+                self._native_scheduler._stop_heartbeat(rid)
+            else:
+                # The pinned scheduler queues the request itself for an empty-block
+                # cleanup notification. Its metadata must survive until the next tick.
+                cleanup = copy(req)
+                cleanup.kv_transfer_params = dict(req.kv_transfer_params)
+                self.connector.request_finished_all_groups(
+                    cleanup, self._kv_cache_manager.get_block_ids(rid)
+                )
             req.kv_transfer_params = None
             self._dirty = True
         super()._release_finished_request(state)
