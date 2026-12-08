@@ -251,7 +251,7 @@ These seven windows were from an earlier V2 exploration; the arm `B` in that run
 | 4096/128 | C8 | 32 | 117.22 | 8397.0 |
 | 1024/512 | C1 | 32 | 19.57 | 211.5 |
 
-**Source:** [03-H100-PERFORMANCE.md](evidence/03-H100-PERFORMANCE.md), [h100-lite-comparison.csv](data/h100/h100-lite-comparison.csv), [h100-lite-windows.csv](data/h100/h100-lite-windows.csv), [h100-launch.json](data/h100/h100-launch.json), [h100-dual-colocated-exploratory.csv](data/h100/h100-dual-colocated-exploratory.csv), [lite-version.txt](VERSION-MANIFEST.json).
+**Source:** [03-H100-PERFORMANCE.md](evidence/03-H100-PERFORMANCE.md), [h100-lite-comparison.csv](data/h100/h100-lite-comparison.csv), [h100-lite-windows.csv](data/h100/h100-lite-windows.csv), [h100-launch.json](data/h100/h100-launch.json), [h100-dual-colocated-exploratory.csv](data/h100/h100-dual-colocated-exploratory.csv), [version manifest](VERSION-MANIFEST.json).
 
 ## 4. Transport measurements
 
