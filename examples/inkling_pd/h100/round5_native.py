@@ -238,7 +238,7 @@ def inspect_wave(out, wave, plan, prompts, batches, schedule, model):
     return signature
 
 
-def analyze(out):
+def analyze(out, *, project_wave=None):
     def read(file):
         return json.loads((out / file).read_bytes())
 
@@ -286,6 +286,8 @@ def analyze(out):
         sig = inspect_wave(
             out, wave, plan, prompts, batches, [s["allocations"] for s in wave_schedule], model
         )
+        if project_wave is not None:
+            project_wave(batches, sig)
         for step in batches:
             for sample in step["samples"]:
                 entry = targets[wave][str(sample["request"])]
