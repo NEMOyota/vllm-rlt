@@ -156,10 +156,11 @@ def services(arm,path,args,diagnostic=None,budget="equal_memory",audit=False):
         with _services(arm,path,args,diagnostic,budget,audit) as session:
             yield session
         return
-    from round4_ports import wait_free
+    from round4_ports import record, service_ports, wait_free
     wait_free(log,args.port,arm,"before",path)
     try:
         with _services(arm,path,args,diagnostic,budget,audit) as session:
+            record(log,service_ports(args.port,arm),"listening",path)
             yield session
     finally:
         wait_free(log,args.port,arm,"after",path)

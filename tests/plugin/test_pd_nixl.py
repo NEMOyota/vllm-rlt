@@ -134,6 +134,17 @@ def test_republished_native_metadata_while_waiting(pair, monkeypatch):
     assert not p._issuer.live and not d._receives
 
 
+def test_cancel_before_alloc_preserves_notification_until_native_tick(pair):
+    p, d, _ = pair
+    dest = prepare(pair)
+    d.finish_requests(dest.request_id, RequestStatus.FINISHED_ABORTED)
+    meta = d.schedule().kv_connector_metadata.reqs_to_recv[dest.request_id]
+    assert not meta.awaiting_kvs and not any(meta.local_block_ids)
+    assert not d._receives and not d.has_request(dest.request_id)
+    acknowledge(p, finished_sending={"source"})
+    assert not p._issuer.live
+
+
 @pytest.mark.parametrize("outcome", ["success", "failure", "invalid", "abort", "timeout"])
 def test_native_pull_lifecycle(pair, outcome):
     p, d, _ = pair

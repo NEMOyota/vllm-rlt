@@ -7,11 +7,34 @@ import time
 from pathlib import Path
 
 
-def wait_free(log, port, arm, phase, case):
+def service_ports(port, arm):
     ports = [port] if arm == "A" else [port, port + 1]
     if arm == "D":
         ports += [port + 100, port + 101]
+    return ports
+
+
+def record(log, ports, phase, case, blocked=None):
     query = "( " + " or ".join(f"sport = :{p}" for p in ports) + " )"
+    sockets = subprocess.run(["ss", "-Hantp", query], capture_output=True, text=True, check=True)
+    with Path(log).open("a") as f:
+        print(
+            json.dumps(
+                dict(
+                    utc=time.time(),
+                    case=str(case),
+                    phase=phase,
+                    ports=ports,
+                    blocked=blocked,
+                    sockets=sockets.stdout.splitlines(),
+                )
+            ),
+            file=f,
+        )
+
+
+def wait_free(log, port, arm, phase, case):
+    ports = service_ports(port, arm)
     deadline = time.monotonic() + 130
     old = None
     while True:
@@ -23,23 +46,7 @@ def wait_free(log, port, arm, phase, case):
                 except OSError:
                     blocked.append(p)
         if blocked != old:
-            sockets = subprocess.run(
-                ["ss", "-Hantp", query], capture_output=True, text=True, check=True
-            )
-            with Path(log).open("a") as f:
-                print(
-                    json.dumps(
-                        dict(
-                            utc=time.time(),
-                            case=str(case),
-                            phase=phase,
-                            ports=ports,
-                            blocked=blocked,
-                            sockets=sockets.stdout.splitlines(),
-                        )
-                    ),
-                    file=f,
-                )
+            record(log, ports, phase, case, blocked)
             old = blocked
         if not blocked:
             return

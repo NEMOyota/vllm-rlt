@@ -94,6 +94,7 @@ def run(args):
                 )
         compare_projection(case)
         compare_widths(case)
+        compare_activations(case)
         return case
 
 
@@ -121,6 +122,41 @@ def compare_projection(case):
                     else {"fp32_bitwise_equal": bool(np.array_equal(x.view("u4"), y.view("u4")))}
                 )
         write(wave / "projection-controls.json", controls)
+
+
+def compare_activations(case):
+    for wave in (case / "c1", case / "c8"):
+        dirs = [wave / "round4-capture" / f"{name}-prefill" for name in ("reference", "pd")]
+        sequences = [
+            [json.loads(line) for line in (d / "sequence.jsonl").read_text().splitlines()]
+            if (d / "sequence.jsonl").exists()
+            else []
+            for d in dirs
+        ]
+        a, b = ([r["name"] for r in s] for s in sequences)
+        if not a or a != b or len(set(a)) != len(a):
+            write(
+                wave / "first-observed-activation.json",
+                {
+                    "status": "BLOCKED",
+                    "reason": "missing or different operator sequence",
+                    "reference": a,
+                    "pd": b,
+                },
+            )
+            continue
+        first = None
+        for i, name in enumerate(a):
+            x, y = (np.load(d / f"{name}.npy") for d in dirs)
+            if x.shape != y.shape or not np.array_equal(x.view("u4"), y.view("u4")):
+                first = dict(name=name, reference=sequences[0][i], pd=sequences[1][i])
+                if x.shape == y.shape and x.size >= 2:
+                    metrics = logit_metrics(x.reshape(-1), y.reshape(-1))
+                    first["metrics"] = {
+                        k: v for k, v in metrics.items() if k not in ("reference", "pd")
+                    }
+                break
+        write(wave / "first-observed-activation.json", dict(compared_sequence=a, first=first))
 
 
 def compare_widths(case):

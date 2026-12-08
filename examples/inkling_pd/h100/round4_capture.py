@@ -100,6 +100,7 @@ class Capture:
                 if target.exists():
                     raise ValueError(f"ambiguous second observation of {stem}")
                 save_row(target, value[index])
+                self.log("sequence", name=stem, dtype=str(value.dtype), shape=list(value.shape))
                 self.log(
                     "activations",
                     name=stem,
@@ -131,6 +132,12 @@ class Capture:
                             ("q", "r", "gate", "sink", "k", "v"), result, strict=True
                         ):
                             save_row(self.path / f"{stem}-{name}.npy", tensor[index])
+                            self.log(
+                                "sequence",
+                                name=f"{stem}-{name}",
+                                dtype=str(tensor.dtype),
+                                shape=list(tensor.shape),
+                            )
                         if (
                             layer_id == 0
                             and step.op.name == "PRELUDE"
