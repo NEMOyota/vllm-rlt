@@ -211,6 +211,8 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
             ),
         )
         cmd.extend(["--kv-transfer-config", json.dumps(cfg)])
+    if diag and gate == "registration" and role == "prefill":
+        cmd.append("--enable-sleep-mode")
     if diag:
         env["VLLM_SERVER_DEV_MODE"] = "1"
         env["RLT_QUAL_OUTPUT"] = str(folder.resolve())

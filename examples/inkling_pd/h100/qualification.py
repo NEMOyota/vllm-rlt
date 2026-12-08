@@ -24,7 +24,7 @@ from matrix import cells
 from service_case import make_plan,replay
 from service_report import summarize
 
-BASE="63db22433a47783b0080d951cba4390b4c6b482f"
+BASE="54949126123abd0bf77f7aa2338062550bb10318"
 CONFIG="89650f69a824ff354a3d70476c6eb6e09162ed0f5515d9f6e5f5953a44e87ed7"
 AZURE=HERE/"azure-frozen.json"
 

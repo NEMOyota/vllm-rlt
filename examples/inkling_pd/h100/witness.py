@@ -154,6 +154,18 @@ class Observer:
             host_staging=worker.use_host_buffer,
         )
 
+    def round4_registration(self):
+        worker = self.model_runner._inkling_transfer.kv_connector.connector_worker
+        payload = worker.xfer_handshake_metadata
+        with worker._handshake_lock:
+            peers = {k:len(v) for k,v in worker._remote_agents.items()}
+            pending = len(worker._handshake_futures)
+        return dict(engine=worker.engine_id, peers=peers, pending_handshakes=pending,
+                    ready_callbacks=worker._ready_requests.qsize(),
+                    reported_epochs=dict(worker._remote_registration_generations),
+                    registration_sha=hashlib.sha256(payload.agent_metadata_bytes).hexdigest(),
+                    resources=self.resource_snapshot())
+
     def observe(self, label, length=0, history=None, arm=None):
         if label == "off":
             self._witness_hooks.close()

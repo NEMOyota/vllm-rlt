@@ -93,6 +93,7 @@ def run(args):
                     ],
                 )
         compare_projection(case)
+        compare_widths(case)
         return case
 
 
@@ -120,6 +121,30 @@ def compare_projection(case):
                     else {"fp32_bitwise_equal": bool(np.array_equal(x.view("u4"), y.view("u4")))}
                 )
         write(wave / "projection-controls.json", controls)
+
+
+def compare_widths(case):
+    """Compare the same original prompt (7) and its 32 fixed tokens in all four arms."""
+    arms = [(width, label) for width in (1, 8) for label in ("reference", "pd")]
+    comparisons = {}
+    for i, left in enumerate(arms):
+        for right in arms[i + 1 :]:
+            rows = []
+            for pos in range(127, 159):
+                vectors = []
+                for width, label in (left, right):
+                    role = "decode" if label == "pd" and pos > 127 else "prefill"
+                    path = (
+                        case
+                        / f"c{width}"
+                        / "round4-capture"
+                        / f"{label}-{role}"
+                        / f"logits-{width - 1}-{pos}.npy"
+                    )
+                    vectors.append(np.load(path, allow_pickle=False))
+                rows.append(dict(position=pos, **logit_metrics(*vectors)))
+            comparisons[f"{left[1]}-C{left[0]}__{right[1]}-C{right[0]}"] = rows
+    write(case / "cross-width-logits.json", comparisons)
 
 
 if __name__ == "__main__":
