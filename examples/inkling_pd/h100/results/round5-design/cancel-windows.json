@@ -1,0 +1,52 @@
+[
+  {
+    "request": "cmpl-qualcancel7785cb9e93c74b8bac6617b79c1039d2-0-80ee944e",
+    "transfer": "b8b7e30dab6743e3838e2423d6960a8d",
+    "bytes": 138412032,
+    "abort_ns": 1764516189580017,
+    "done_ns": 1764516207505342,
+    "after_close_samples": [
+      [
+        1764516180669360,
+        1764516180993887
+      ]
+    ],
+    "outcome": "NOT_EXERCISED"
+  },
+  {
+    "request": "cmpl-qualcancela0dc680043ff4319875b3891d97ebcfe-0-847f2106",
+    "transfer": "3347d3c96e9d4d238fa67d80e8c21252",
+    "bytes": 138412032,
+    "abort_ns": 1764517233264567,
+    "done_ns": 1764517216944624,
+    "after_close_samples": [],
+    "outcome": "NOT_EXERCISED"
+  },
+  {
+    "request": "cmpl-qualcancela809f13a3c334ae2a31959b3ae491acb-0-8ad56a71",
+    "transfer": "d03d51c5eb9c4ff3af257dab3a35b8c3",
+    "bytes": 138412032,
+    "abort_ns": 1764518247276305,
+    "done_ns": 1764518229603816,
+    "after_close_samples": [],
+    "outcome": "NOT_EXERCISED"
+  },
+  {
+    "request": "cmpl-qualcancelca442ae38d7a4b698a9dd1116cba4072-0-bfdbd4bb",
+    "transfer": "393735ffcc0349ab884a662e2d8e128f",
+    "bytes": 247463936,
+    "abort_ns": 1764519504530462,
+    "done_ns": 1764519489579594,
+    "after_close_samples": [],
+    "outcome": "NOT_EXERCISED"
+  },
+  {
+    "request": "cmpl-qualcancel234e16c744ae4e1291d82dd07d56b655-0-ad543400",
+    "transfer": "8f5f43a5df394170ba7119ccbfa3323f",
+    "bytes": 314572800,
+    "abort_ns": 1764521057864283,
+    "done_ns": 1764521036852175,
+    "after_close_samples": [],
+    "outcome": "NOT_EXERCISED"
+  }
+]

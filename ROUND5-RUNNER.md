@@ -37,6 +37,23 @@ python -m unittest discover -s "$H" -p test_round5_design.py -v
 
 原有 `round4_matrix.py` 的单 token prefill 控制、`native_batch_probe.py` 的请求 0 采样观察及 `round4_capture.py` 的选择性张量捕获可复用。它们各自的 PASS 均不能替代 B2。若 Native 和 RLT 的调度边界无法投射到同一粒度，只报告实际匹配的子操作，整段标 `UNMATCHED_GEOMETRY`。
 
+### B2 原生采集入口
+
+在已按单卡手册恢复到 SSD 的环境中，从本分支仓库根目录执行。输出根目录放在 Network Volume，每次调用生成独立目录。先只跑 `chunk`。其中请求 7 的 513-token 提示用于验证真实跨步分块，其他请求采用不同生成长度以观察退出和槽位复用。这个合成提示只用于采集器自检。
+
+```bash
+source /opt/rlt-runtime/scripts/bootstrap.sh
+export PATH="$CUDA_HOME/bin:$PATH"
+export LD_LIBRARY_PATH="$CUDA_HOME/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+H="$PWD/examples/inkling_pd/h100"
+/opt/rlt-runtime/scripts/select-rlt.sh native python -u "$H/round5_native.py" collect \
+  --case chunk --out /workspace/results/round5-native --gpu 0 --port 20480
+```
+
+首次采集后检查 `native-input-check.json` 中三次重跑的实际输入、非零目标行、跨步分块和槽位复用。可运行 `python "$H/round5_native.py" inspect "$ATTEMPT"` 离线重建。仅当三次重跑的 worker 输入和层顺序重复且覆盖条件满足，采集器返回 `NATIVE_INPUTS_REPEAT`。结果目录含 `waves.json`、原始 HTTP token、准入事件、scheduler 分配、worker 的实际行、各组原始块表和写入位置、目标 FP32 logits、模型身份和端口记录。探针关闭波次仍使用相同的准入控制。每个用例含一次探针关闭、一次开启采集和三次开启重跑。
+
+原生后续用例参数为 `n0c1`、`n0c4`、`n1c4`、`n2c4` 和 `c8`。N2 的 C4 固定为 0、1、2、4。请求 1、4 分别保留位置 143、132 的完整 logits 与此前实际生成的前缀供核对。原生入口固定准入顺序，在首次采集后冻结各步 token 分配；重跑时施加对应步的总预算，独立核对每个请求的实测分配、顺序和 worker 记录。跨引擎物理页重定位、Short Conv 有效状态和 RLT P/D 对照仍待联调。这一入口成功只验证原生采集子项。
+
 ## C · 最小矩阵
 
 对原生单体、RLT colocated（同一插件、无传输）和 RLT P/D 分别测试。中间一臂用于区分插件执行差异与 PD 特有差异。双 H100 独占，P/D 同时服务于一次传输，各对照臂顺序运行。记录 GPU 型号、权重、dtype、模型类、三次 Core、greedy、eager、vLLM/CUDA/torch、分块预算。必要时在 D 的设备上重复 colocated 控制，排除设备差异。
@@ -58,7 +75,16 @@ N1/N2 和跨臂候选几何每种至少三次成功匹配的独立执行，报�
 
 保留首差张量原 dtype 与独立 FP32 副本，记录 shape、stride、首个不同索引、不同元素数、最大绝对误差、相对 L2、余弦及 BF16 位级结果；对 logits 另存全向量、top-2 与 margin。输入已不同则向上游追溯。只有相同输入上稳定复现、且 RLT 单体与 PD 的对照将差异限定在 PD 环节时，才标 `PD_SPECIFIC_FAIL` 并提出最小修复。
 
+本地可执行 `python "$H/round5_tensor.py" plan.json reference.json observed.json`。计划按执行顺序列出 `tensor_points`，两个观测文件各含同序的 `tensors` 项，每项含 `point`、`kind`、`dtype` 和相对该观测文件的 NPY 路径 `file`。BF16 用原始 uint16 位模式，FP32 logits 使用完整向量。工具先执行三方几何校验，再报告最后一致点、首个不同观测点、首差索引与误差；未观测的融合内核区间须保留为待定位。
+
 ## E · 传输与生命周期
+
+历史取消回读命令如下。同一请求的原生采样开始时间须晚于或等于调度器接受取消的时刻；只有同一 transfer 的采样可用于判断重叠。即使返回 `OVERLAP_OBSERVED`，仍须独立核对后继请求、页和句柄释放及停止输出，才能给整项结论。
+
+```bash
+python "$H/round5_cancel.py" "$ROUND4_GATE4_ARCHIVE" \
+  --member plugin-retry.qy4BTJ/cancel_inflight/events-8767.jsonl
+```
 
 - 每个目标把 ticket、源/宿引擎、请求、注册代次、transfer ID、逻辑块与物理页串联。比对 P 发出前与 D 实际消费前的 KV 及 Short Conv，有效数据、padding、canary 分别记账。核对正字节 READ、DONE、源端租约释放和 D 消费顺序。原 13 次成功 READ 作为背景。
 - 保留 `max_tokens=1`、合法后继和资源归零回归。注册身份用生产端权威代次及实际 metadata 变化核对；离线验证陈旧、未来值和重复票据拒绝。硬件采用真实空闲重注册与合法后继 READ，核对远端 agent、描述符、回调和接收状态。单凭代次数值增加无法判定失败。
@@ -67,4 +93,4 @@ N1/N2 和跨臂候选几何每种至少三次成功匹配的独立执行，报�
 
 ## 阶段交付与评审
 
-A 交历史清单和缺失字段；B 交三臂录制器、诊断专用回放适配器、观测对比器、负例结果和三次硬件自回放；C 交分请求与分阶段矩阵；D 交最早差异区间及张量；E 交真实传输/取消时间线。实现 B 时再随实际命令行接口补充 H100 执行命令。下一次评审点是 B1，首次用卡先做 B2 的最小自回放，B2 通过后再评审 C。
+A 已交历史清单和缺失字段。B1 已完成离线测试，B2 原生入口已通过 CPU 钩子与多步回读测试。下一次单卡运行先看 `chunk` 覆盖和三次重跑的原始记录。双卡前还需联调 RLT 各臂的逐步采集、缓存归一化和语义状态比较。C 交分请求与分阶段矩阵，D 交最早差异区间及张量，E 交真实传输与取消时间线。

@@ -240,7 +240,7 @@ def summarize(out, fixed):
     )
 
 
-def run(args):
+def run(args, experiment=None):
     sys.path.insert(0, str(HERE.parent))
     from check import rpc, wait_for_idle
     from round4_ports import record, wait_free
@@ -249,7 +249,8 @@ def run(args):
     fixed = prompts()
     root = args.out.resolve()
     root.mkdir(parents=True, exist_ok=True)
-    out = Path(tempfile.mkdtemp(prefix="native-batch-", dir=root))
+    prefix = "round5-native-" if experiment else "native-batch-"
+    out = Path(tempfile.mkdtemp(prefix=prefix, dir=root))
     print(out, flush=True)
     save(out / "prompts.json", fixed)
     source = Path(os.environ["MODEL_DIR"]).resolve(strict=True)
@@ -310,13 +311,15 @@ def run(args):
         "native_batch_probe.NativeBatchObserver",
     ]
     url = f"http://127.0.0.1:{args.port}"
+    if experiment:
+        experiment.configure(cmd, env, out, fixed)
     portlog = out / "ports.jsonl"
     save(
         out / "launch.json",
         dict(
             argv=cmd,
             gpu=args.gpu,
-            plan=plan(),
+            plan=experiment.plan if experiment else plan(),
             vllm=version("vllm"),
             checkpoint_files=(HERE / "model-sha256.txt").read_text().splitlines(),
             prompt_sha256=hashlib.sha256((out / "prompts.json").read_bytes()).hexdigest(),
@@ -349,6 +352,9 @@ def run(args):
                 raise ValueError("native model, device or resolved loop settings differ")
             run_wave(url, "warm", 8, fixed)
             wait_for_idle([url])
+            if experiment:
+                experiment.execute(url, out, fixed)
+                return out
             for mode in ("off", "on"):
                 if mode == "on":
                     rpc(url, True, method="native_batch_probe")
