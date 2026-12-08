@@ -6,11 +6,31 @@ from types import SimpleNamespace
 
 import numpy as np
 import torch
+from qualification_cases import Unobserved
 from round4_capture import locate, slice_inputs
 from round4_evidence import analyze, logit_metrics
+from round4_registration import verify
 
 
 class TestRound4(unittest.TestCase):
+    def test_registration_observation_requires_real_change(self):
+        def record(epoch, checksum, seen):
+            return dict(
+                engine="P",
+                generation=epoch,
+                snapshots=[
+                    dict(registration_sha=checksum),
+                    dict(reported_epochs={"P": seen}, peers={"P": 1}),
+                ],
+            )
+
+        before = record(1, "x", 1)
+        verify(before, record(2, "y", 2))
+        with self.assertRaises(Unobserved):
+            verify(before, record(2, "x", 2))
+        with self.assertRaises(AssertionError):
+            verify(before, record(2, "y", 1))
+
     def test_deterministic_projection_replay(self):
         x = torch.arange(16, dtype=torch.float32).reshape(4, 4)
         weight = torch.eye(4)

@@ -86,7 +86,7 @@ class Observer:
                                  manager=g.manager_cls.__name__) for g in kv.kv_cache_groups],
                     backing_sizes=sorted(stores.values()), allocated_bytes=sum(stores.values()))
 
-    def fixed_history(self,label,histories):
+    def fixed_history(self,label,histories,focus=None):
         import re
         from probe_worker import digest
         if label=="off":
@@ -101,7 +101,7 @@ class Observer:
         capture = None
         if os.getenv("RLT_ROUND4_CAPTURE") == "1":
             from round4_capture import Capture
-            capture = Capture(path.parent, label, role, len(histories) - 1)
+            capture = Capture(path.parent, label, role, len(histories) - 1 if focus is None else focus)
         committed = {}
         original_group = r._execute_loop_group
         def record_spans(step, *args, **kwargs):

@@ -43,7 +43,7 @@ def run(args):
             from bench import run_one
             from check import wait_for_idle
 
-            for width, indices in ((1, [7]), (8, list(range(8)))):
+            for width, indices in ((1, [args.focus_row]), (8, list(range(8)))):
                 wave = case / f"c{width}"
                 wave.mkdir()
                 selected = [dict(history[j], request=i) for i, j in enumerate(indices)]
@@ -60,7 +60,9 @@ def run(args):
                     with ThreadPoolExecutor(width) as pool:
                         write(wave / f"natural-{mode}.json", list(pool.map(submit, indices)))
                     wait_for_idle([p, d])
-                history_replay(p, d, root, case, source, prompt_rows=indices)
+                history_replay(
+                    p, d, root, case, source, prompt_rows=indices, focus_row=args.focus_row
+                )
                 for f in [
                     *case.glob("fixed-*.jsonl"),
                     case / "natural-source.json",
@@ -93,8 +95,24 @@ def run(args):
                     ],
                 )
         compare_projection(case)
-        compare_widths(case)
+        compare_widths(case, args.focus_row)
         compare_activations(case)
+        natural = {
+            w: json.loads((case / w / "natural-comparison.json").read_text()) for w in ("c1", "c8")
+        }
+        # A matched layer-0 control alone cannot qualify full-model batch invariance.
+        write(
+            case / "decision.json",
+            dict(
+                focus=args.focus_row,
+                natural="PASS"
+                if all(r["equal"] for rows in natural.values() for r in rows)
+                else "FAIL",
+                matched_end_to_end="BLOCKED",
+                reason="full-model physical kernel geometry is not attested",
+                performance_eligible=False,
+            ),
+        )
         return case
 
 
@@ -159,8 +177,8 @@ def compare_activations(case):
         write(wave / "first-observed-activation.json", dict(compared_sequence=a, first=first))
 
 
-def compare_widths(case):
-    """Compare the same original prompt (7) and its 32 fixed tokens in all four arms."""
+def compare_widths(case, focus_row):
+    """Compare one original prompt and its 32 fixed tokens in all four arms."""
     arms = [(width, label) for width in (1, 8) for label in ("reference", "pd")]
     comparisons = {}
     for i, left in enumerate(arms):
@@ -175,7 +193,7 @@ def compare_widths(case):
                         / f"c{width}"
                         / "round4-capture"
                         / f"{label}-{role}"
-                        / f"logits-{width - 1}-{pos}.npy"
+                        / f"logits-{0 if width == 1 else focus_row}-{pos}.npy"
                     )
                     vectors.append(np.load(path, allow_pickle=False))
                 rows.append(dict(position=pos, **logit_metrics(*vectors)))
@@ -188,4 +206,5 @@ if __name__ == "__main__":
     parser.add_argument("--source", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--port", type=int, default=20180)
+    parser.add_argument("--focus-row", type=int, choices=range(8), default=7)
     run(parser.parse_args())

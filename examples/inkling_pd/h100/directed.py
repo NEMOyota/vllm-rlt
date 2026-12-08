@@ -101,7 +101,7 @@ def verify_startup_route(out):
         raise Unobserved("completed READ; inspect raw UCX protocol and NVLink route evidence")
 
 
-def history_replay(p, d, root, out, source, *, prompt_rows=None):
+def history_replay(p, d, root, out, source, *, prompt_rows=None, focus_row=None):
     from bench import generate
     from check import rpc, wait_for_idle
 
@@ -120,7 +120,8 @@ def history_replay(p, d, root, out, source, *, prompt_rows=None):
     for label in ("reference", "pd"):
         endpoints = [p] if label == "reference" else [p, d]
         for url in endpoints:
-            rpc(url, label, histories, method="fixed_history")
+            focus = [] if focus_row is None else [prompt_rows.index(focus_row)]
+            rpc(url, label, histories, *focus, method="fixed_history")
         try:
 
             def one(i):
