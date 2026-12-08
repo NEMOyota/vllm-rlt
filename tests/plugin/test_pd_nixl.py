@@ -54,26 +54,84 @@ def acknowledge(scheduler, **fields):
     )
 
 
-def prepare(pair):
-    p, d, root = pair
+def export(pair, rid="source"):
+    p, _, root = pair
     ticket = uuid4().hex
     (root / ticket).mkdir()
     prompt = list(range(1, 14))
-    req = request("source", prompt=prompt, max_tokens=1)
+    req = request(rid, prompt=prompt, max_tokens=1)
     req.sampling_params.extra_args = {"rlt_pd_ticket": ticket}
     p.add_request(req)
     for _ in range(20):
         complete(p, p.schedule(), 42)
         if req.is_finished():
             break
-    assert req.is_finished() and p.has_request("source")
+    assert req.is_finished() and p.has_request(rid)
     assert p.schedule().kv_connector_metadata.reqs_to_send
-    params = json.loads(next((root / ticket).glob("sample-*")).read_text())["transfer"]
+    receipt = next((root / ticket).glob("sample-*"))
+    params = json.loads(receipt.read_text())["transfer"]
     assert params["remote_num_tokens"] == len(prompt)
-    dest = request("dest", prompt=prompt + [42])
+    return ticket, prompt + [42], receipt
+
+
+def prepare(pair):
+    _, d, _ = pair
+    ticket, tokens, _ = export(pair)
+    dest = request("dest", prompt=tokens)
     dest.sampling_params.extra_args = {"rlt_pd_ticket": ticket}
     d.add_request(dest)
     return dest
+
+
+def test_unconfirmed_receipt_never_reaches_native_admission(pair):
+    from vllm.exceptions import VLLMValidationError
+
+    p, d, _ = pair
+    ticket, tokens, path = export(pair)
+    original = path.read_text()
+    rec = json.loads(original)
+    rec["transfer"]["remote_registration_generation"] += 1
+    path.write_text(json.dumps(rec))
+    req = request("wrong", prompt=tokens)
+    req.sampling_params.extra_args = {"rlt_pd_ticket": ticket}
+    with pytest.raises(VLLMValidationError):
+        d._check_receipt(req, path.parent, tokens)
+    assert not d._receives and not d._native_scheduler._reqs_need_recv
+    assert req.kv_transfer_params is None
+    path.write_text(original)
+    dest = request("correct", prompt=tokens)
+    dest.sampling_params.extra_args = {"rlt_pd_ticket": ticket}
+    d.add_request(dest)
+    assert d.schedule().kv_connector_metadata.reqs_to_recv["correct"].awaiting_kvs
+    acknowledge(d, finished_recving={"correct"})
+    acknowledge(p, finished_sending={"source"})
+    assert not p._issuer.live and not d._receives
+
+
+def test_republished_native_metadata_while_waiting(pair, monkeypatch):
+    from vllm.distributed.kv_transfer.kv_connector.v1.nixl.metadata import NixlHandshakePayload
+
+    p, d, _ = pair
+    old = prepare(pair)
+    native = p._native_scheduler
+    generation = native._registration_generation
+    # Exercise the real encoder and epoch publisher; this scheduler test has no agents.
+    with monkeypatch.context() as m:
+        m.setattr(native, "_nixl_handshake_listener_t", object())
+        payload = {(0, 0): NixlHandshakePayload("cpu-control", b"new-registration")}
+        native.set_xfer_handshake_metadata(payload)
+        native.set_xfer_handshake_metadata(payload)
+    assert native._registration_generation == generation + 1
+    control = d.schedule()
+    assert not control.kv_connector_metadata.reqs_to_recv
+    assert old.is_finished() and not d._receives and not d.has_request(old.request_id)
+    assert not any(d._kv_cache_manager.get_block_ids(old.request_id))
+    acknowledge(p, finished_sending={"source"})
+    successor = prepare(pair)
+    assert d.schedule().kv_connector_metadata.reqs_to_recv[successor.request_id].awaiting_kvs
+    acknowledge(d, finished_recving={successor.request_id})
+    acknowledge(p, finished_sending={"source"})
+    assert not p._issuer.live and not d._receives
 
 
 @pytest.mark.parametrize("outcome", ["success", "failure", "invalid", "abort", "timeout"])
@@ -291,12 +349,17 @@ def test_non_target_digest_detects_writes_outside_handoff():
     runner.kv_caches_by_layer["c"] = other
     runner.kv_cache_config.transfer_groups.append(SimpleNamespace(kv_cache_specs={"c": spec}))
     native = SimpleNamespace(
-        engine_id="D", tp_rank=0, region_num_blocks=[5, 5],
+        engine_id="D",
+        tp_rank=0,
+        region_num_blocks=[5, 5],
         kv_caches_base_addr={"D": [[cache.data_ptr(), other.data_ptr()]]},
-        block_len_per_layer=[16, 16], block_stride_per_layer=[16, 16],
+        block_len_per_layer=[16, 16],
+        block_stride_per_layer=[16, 16],
         _group_region_indices=[[0], [0], [1]],
     )
-    runner._inkling_transfer = SimpleNamespace(kv_connector=SimpleNamespace(connector_worker=native))
+    runner._inkling_transfer = SimpleNamespace(
+        kv_connector=SimpleNamespace(connector_worker=native)
+    )
     blocks = ([2], [3], [1])
     baseline = untouched_bytes(runner, blocks)
     assert baseline["bytes"] == 7 * 16
