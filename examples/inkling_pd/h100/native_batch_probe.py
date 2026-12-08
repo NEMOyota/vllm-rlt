@@ -42,7 +42,7 @@ class NativeBatchObserver:
             visible_devices=torch.cuda.device_count(),
             gpu_uuid=str(torch.cuda.get_device_properties(0).uuid),
             capability=list(torch.cuda.get_device_capability()),
-            torch=torch.__version__,
+            torch=str(torch.__version__),
             cuda=torch.version.cuda,
         )
 

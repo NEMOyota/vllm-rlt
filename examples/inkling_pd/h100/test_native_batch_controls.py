@@ -32,6 +32,25 @@ def make_step(wave, order, start, end):
 
 
 class NativeBatchTests(unittest.TestCase):
+    def test_identity_rpc_returns_plain_version_string(self):
+        recorder = NativeBatchObserver()
+        model = SimpleNamespace(
+            model=SimpleNamespace(config=SimpleNamespace(num_loop_passes=3, loop_share_cache=False))
+        )
+        recorder.model_runner = SimpleNamespace(
+            get_model=lambda: model,
+            model_config=SimpleNamespace(dtype=torch.bfloat16, enforce_eager=True),
+        )
+        with (
+            patch("torch.cuda.get_device_name", return_value="H100"),
+            patch("torch.cuda.device_count", return_value=1),
+            patch("torch.cuda.get_device_properties", return_value=SimpleNamespace(uuid="gpu")),
+            patch("torch.cuda.get_device_capability", return_value=(9, 0)),
+        ):
+            value = recorder.native_batch_identity()["torch"]
+        self.assertIs(type(value), str)
+        self.assertEqual(value, str(torch.__version__))
+
     def test_client_sends_frozen_token_ids_and_one_token(self):
         bodies = []
 
