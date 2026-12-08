@@ -193,6 +193,8 @@ def serve(stack, role, arm, tp, gpus, root, folder, port, diag, profile, gate=No
         env.update(VLLM_SERVER_DEV_MODE="1",RLT_QUAL_OUTPUT=str(folder.resolve()))
         if arm == "nixl" and os.environ.get("RLT_QUAL_AUDIT")=="1":
             cmd[cmd.index("--scheduler-cls")+1] = "audit.AuditScheduler"
+            if gate == "matched" and role == "prefill":
+                cmd[cmd.index("--scheduler-cls")+1] = "round4_batch.MatchedPrefillScheduler"
         if not diag:
             cmd.extend(["--worker-extension-cls","witness.Observer"])
         if os.environ.get("RLT_QUAL_POOL_BYTES"):

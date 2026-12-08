@@ -30,6 +30,26 @@ def snapshot(p, d):
         time.sleep(0.2)
 
 
+def read_evidence(rows, ticket):
+    requests = [r for r in rows if r["event"] == "request" and r.get("ticket") == ticket]
+    ids = {r["rid"] for r in requests if r["role"] == "decode"}
+    events = [r for r in rows if r.get("rid") in ids and r["role"] == "decode"]
+    producers = {r["rid"] for r in requests if r["role"] == "prefill"}
+    done = {r["transfer"] for r in events if r.get("state") == "DONE"}
+    submit = {r["transfer"] for r in events if r["event"] == "submit"}
+    reads = {r["transfer"] for r in events if r["event"] == "telemetry" and r["bytes"] > 0}
+    if (
+        len(requests) != 2
+        or {r["role"] for r in requests} != {"prefill", "decode"}
+        or not reads
+        or reads != done
+        or reads != submit
+        or {r.get("producer") for r in events if r["event"] == "submit"} != producers
+    ):
+        raise Unobserved("missing ticket-linked native READ evidence")
+    return dict(ticket=ticket, requests=requests, transfers=sorted(reads))
+
+
 def transfer(p, d, root, folder):
     from bench import generate
     from check import wait_for_idle
@@ -46,28 +66,11 @@ def transfer(p, d, root, folder):
         desc = json.loads(receipt.read_bytes())["transfer"]
         generate(d, prompt + tokens, 1, {"rlt_pd_ticket": ticket}, [], tokens)
         wait_for_idle([p, d])
-        rows = entries(folder)
-        requests_for_ticket = [
-            r for r in rows if r["event"] == "request" and r.get("ticket") == ticket
-        ]
-        ids = {r["rid"] for r in requests_for_ticket if r["role"] == "decode"}
-        events = [r for r in rows if r.get("rid") in ids and r["role"] == "decode"]
-        done = {r["transfer"] for r in events if r.get("state") == "DONE"}
-        submit = {r["transfer"] for r in events if r["event"] == "submit"}
-        reads = {r["transfer"] for r in events if r["event"] == "telemetry" and r["bytes"] > 0}
-        if (
-            len(requests_for_ticket) != 2
-            or {r["role"] for r in requests_for_ticket} != {"prefill", "decode"}
-            or not reads
-            or not reads <= (done & submit)
-        ):
-            raise Unobserved("missing ticket-linked native READ evidence")
+        evidence = read_evidence(entries(folder), ticket)
         if len(tokens) != 2 or tokens != ref:
             raise AssertionError("post-registration tokens differ from colocated control")
         return dict(
-            ticket=ticket,
-            requests=requests_for_ticket,
-            transfers=sorted(reads),
+            **evidence,
             tokens=tokens,
             engine=desc["remote_engine_id"],
             generation=desc["remote_registration_generation"],

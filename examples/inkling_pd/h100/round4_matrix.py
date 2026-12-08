@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import tempfile
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
@@ -11,11 +12,149 @@ from types import SimpleNamespace
 import numpy as np
 from directed import history_replay
 from qualification import preflight, required, services
-from round4_evidence import analyze, logit_metrics
+from round4_evidence import analyze, logical_id, logit_metrics
 
 
 def write(path, value):
     path.write_text(json.dumps(value, indent=2))
+
+
+def matched_observations(folder, focus):
+    def load(name):
+        return [json.loads(s) for s in (folder / (name + ".jsonl")).read_text().splitlines()]
+
+    geometry = {}
+    for sample in load("geometry"):
+        row = sample["row"]
+        sample["order"] = [logical_id(rid) for rid in sample["order"]]
+        fields = {
+            "tokens",
+            "padded",
+            "dtype",
+            "logits_indices",
+            "token_ids",
+            "positions",
+            "seq_counts",
+        }
+        if (
+            not fields <= sample.keys()
+            or sample["tokens"] > sample["padded"]
+            or not (
+                len(sample["token_ids"])
+                == len(sample["positions"])
+                == sample["tokens"]
+                == sum(sample["seq_counts"])
+                and len(sample["logits_indices"]) == 8
+            )
+        ):
+            raise ValueError("incomplete physical sampler geometry")
+        if (
+            row in geometry
+            or sample["position"] != 127
+            or sample["order"] != list(range(8))
+            or sample["order"][sample["index"]] != row
+        ):
+            raise ValueError("one ordered eight-row physical sampling batch was not observed")
+        geometry[row] = sample
+    if set(geometry) != set(range(8)):
+        raise ValueError("incomplete matched sampling wave")
+    groups = load("groups")
+    core = set()
+    for group in groups:
+        for span in group["spans"]:
+            span["request"] = logical_id(span["request"])
+            if group["op"] == "CORE" and span["request"] == focus:
+                core.add(span["depth"])
+    if {g["op"] for g in groups} != {"PRELUDE", "CORE", "CODA"} or len(core) != 3:
+        raise ValueError("incomplete group trace for the focus row")
+    return geometry, groups
+
+
+def compare_matched(folder, focus):
+    arms = [folder / "round4-capture" / f"{label}-prefill" for label in ("reference", "pd")]
+    try:
+        a, b = (matched_observations(path, focus) for path in arms)
+        if a != b:
+            raise ValueError("physical sampling geometry or ordered scheduler spans differ")
+        metrics = [
+            logit_metrics(
+                *(np.load(path / f"logits-{i}-127.npy", allow_pickle=False) for path in arms)
+            )
+            for i in range(8)
+        ]
+    except (FileNotFoundError, ValueError) as exc:
+        return dict(status="BLOCKED", reason=str(exc))
+    return dict(
+        status="PASS" if all(x["fp32_bitwise_equal"] for x in metrics) else "FAIL",
+        position=127,
+        metrics=metrics,
+    )
+
+
+def matched_prefill(folder, args, history, focus):
+    from bench import generate
+    from check import rpc, wait_for_idle
+    from qualification_cases import Unobserved, entries
+    from round4_registration import read_evidence
+
+    folder.mkdir()
+    report = {}
+    try:
+        with services("D", folder, args, "matched") as (p, d, root):
+            histories = [r["reference"] for r in history]
+            tickets = [uuid.uuid4().hex for _ in history]
+            prompts = [[(j * 17 + i * 113) % 10000 + 100 for j in range(128)] for i in range(8)]
+            for ticket in tickets:
+                (root / ticket).mkdir(mode=0o700)
+            write(
+                folder / "inputs.json",
+                dict(
+                    prompts=prompts,
+                    tickets=tickets,
+                    max_tokens=1,
+                    temperature=0,
+                    histories=histories,
+                ),
+            )
+            for label in ("reference", "pd"):
+                rpc(p, label, histories, focus, method="fixed_history")
+                try:
+
+                    def one(i):
+                        tokens = []
+                        params = {"rlt_pd_ticket": tickets[i]} if label == "pd" else None
+                        tag = f"round4pair-{label}-qualhist{i}end"
+                        generate(p, prompts[i], 1, params, [], tokens, request_id=tag)
+                        if tokens != histories[i][:1]:
+                            raise AssertionError("fixed first token mismatch")
+                        return tokens
+
+                    with ThreadPoolExecutor(8) as pool:
+                        first = list(pool.map(one, range(8)))
+                finally:
+                    rpc(p, "off", [], method="fixed_history")
+
+            def decode(i):
+                tokens = []
+                generate(d, prompts[i] + first[i], 1, {"rlt_pd_ticket": tickets[i]}, [], tokens)
+                if len(tokens) != 1:
+                    raise AssertionError("missing decode token")
+                return tokens[0]
+
+            with ThreadPoolExecutor(8) as pool:
+                report["decode_tokens"] = list(pool.map(decode, range(8)))
+            wait_for_idle([p, d])
+            rows = entries(folder)
+            report["reads"] = [read_evidence(rows, t) for t in tickets]
+        report.update(compare_matched(folder, focus))
+    except Unobserved as exc:
+        report.update(status="BLOCKED", reason=str(exc))
+    except Exception as exc:
+        report.update(status="FAIL", reason=str(exc))
+        raise
+    finally:
+        write(folder / "decision.json", report)
+    return report["status"]
 
 
 def run(args):
@@ -97,6 +236,7 @@ def run(args):
         compare_projection(case)
         compare_widths(case, args.focus_row)
         compare_activations(case)
+        matched = matched_prefill(case / "matched-prefill", server_args, history, args.focus_row)
         natural = {
             w: json.loads((case / w / "natural-comparison.json").read_text()) for w in ("c1", "c8")
         }
@@ -108,8 +248,8 @@ def run(args):
                 natural="PASS"
                 if all(r["equal"] for rows in natural.values() for r in rows)
                 else "FAIL",
-                matched_end_to_end="BLOCKED",
-                reason="full-model physical kernel geometry is not attested",
+                matched_prefill=matched,
+                full_trajectory_kernel_attribution="BLOCKED",
                 performance_eligible=False,
             ),
         )

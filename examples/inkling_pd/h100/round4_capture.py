@@ -83,7 +83,6 @@ class Capture:
         ):
             yield
             return
-        self.log("groups", op=step.op.name, spans=[span_record(s) for s in step.spans])
         layers = runner.get_model().model.layers
         with ExitStack() as stack:
 
@@ -176,6 +175,7 @@ class Capture:
 
                     stack.enter_context(patch.object(obj, method, capture))
             yield
+            self.log("groups", op=step.op.name, spans=[span_record(s) for s in step.ordered_spans])
 
     def replay(self, project, inputs, index):
         # Both roles execute the same P-side prefix projection and same operands.
