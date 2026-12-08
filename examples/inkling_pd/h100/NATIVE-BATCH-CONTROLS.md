@@ -1,5 +1,7 @@
 # 单 H100 原生 Inkling 批次对照
 
+[首轮单卡实测结果和完整 logits](results/native-batch-h100/README.md)
+
 目标是判断相同的 Request 0 在不同批次中生成的首 token 和完整 logits 是否变化。运行器使用固定版原生 vLLM，在同一张 H100 上启动一个 TP1 服务。启动后从实际 worker 校验模型类、三个 Core pass、独立缓存、BF16 和 eager。模型清单的每个文件都须通过 SHA-256 校验。
 
 | 组 | 客户端并发 | 固定请求 | 每种探针状态下的次数 |
