@@ -338,8 +338,8 @@ def run(args):
                 or identity["visible_devices"] != 1
                 or identity["capability"] != [9, 0]
                 or "H100" not in identity["gpu"]
-                or not identity["model"].startswith("vllm.")
-                or identity["model_class"] != "Inkling2ForConditionalGeneration"
+                or identity["model"] != "vllm.models.inkling2.nvidia.loop"
+                or identity["model_class"] != "Inkling2LoopForConditionalGeneration"
                 or identity["inner_class"] != "Inkling2LoopModel"
                 or identity["passes"] != 3
                 or identity["shared_cache"]
