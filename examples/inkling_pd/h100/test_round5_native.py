@@ -188,7 +188,21 @@ class NativeTests(unittest.TestCase):
             owner = NS(prefix="owner", kv_cache=torch.zeros(4, 2, dtype=torch.bfloat16))
             visits = [(0, 0), (1, 0), (1, 1), (1, 2), (2, 0)]
 
-            def layer(*args):
+            class Metadata:
+                num_actual_tokens = 256
+                scheduler_metadata = torch.tensor([3, 0, 3774])
+
+            meta = Metadata()
+            inkling = NS(
+                Inkling2AttentionMetadata=Metadata,
+                rel_decode_attention=lambda **kw: None,
+                rel_attention=lambda **kw: None,
+            )
+
+            def layer(i, depth, *args):
+                if (i, depth) == (1, 2):
+                    self.assertEqual(meta.scheduler_metadata[0], 3)
+                inkling.rel_decode_attention(num_splits=1)
                 return 7
 
             inner = NS(
@@ -205,7 +219,10 @@ class NativeTests(unittest.TestCase):
 
             runner = NS(
                 model_config=NS(get_vocab_size=lambda: 3),
-                model_state=NS(prepare_attn=lambda: {"owner": NS(num_actual_tokens=256)}),
+                model_state=NS(prepare_attn=lambda: {"owner": meta}),
+                req_states=NS(
+                    max_num_reqs=2, free_indices=[0, 1], req_id_to_index={}, index_to_req_id={}
+                ),
                 sampler=Sampler(),
                 get_model=lambda: NS(model=inner),
                 prepare_attn=prepare,
@@ -223,8 +240,21 @@ class NativeTests(unittest.TestCase):
             )
             observer = Round5NativeObserver()
             observer.model_runner = runner
-            observer.round5_observe(True)
+
+            def allocate(req_id):
+                state = runner.req_states
+                idx = state.free_indices.pop()
+                state.req_id_to_index[req_id] = idx
+                state.index_to_req_id[idx] = req_id
+
+            runner.req_states.add_request = allocate
+            (out / "waves.json").write_text(json.dumps({"test": {}}))
+            with patch.dict(sys.modules, {"vllm.models.inkling2.nvidia": NS(attention=inkling)}):
+                observer.round5_observe(True, "test")
             ids = ["nb-test-r1end", "nb-test-r0end"]
+            for rid in ids:
+                runner.req_states.add_request(rid)
+            self.assertEqual(json.loads((out / "test-initial-slots.json").read_text()), [0, 1])
             fixed = [list(range(128)), list(range(20, 148))]
             batch = NS(
                 req_ids=ids,
@@ -250,6 +280,11 @@ class NativeTests(unittest.TestCase):
             self.assertIs(runner.prepare_attn, prepare)
             self.assertIs(inner._run_layer, layer)
             step = json.loads((out / "worker.jsonl").read_bytes())
+            reads = [e for e in step["attention_consumers"] if e["event"] == "read"]
+            self.assertEqual(reads, [dict(event="read", visit=[1, 2], plan=0)])
+            self.assertEqual(
+                sum(e["event"] == "kernel" for e in step["attention_consumers"]), len(visits)
+            )
             self.assertEqual(step["samples"][0]["request_row"], 1)
             np.testing.assert_array_equal(
                 np.load(out / step["samples"][0]["file"]), logits[1].numpy()

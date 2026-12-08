@@ -25,6 +25,21 @@ from qualification_cases import entries
 from round5_replay import compare_replay, verify_seal
 
 
+def count_read_segments(ordered, geometry):
+    """NIXL 1.5.2 make_prepped_xfer, TP1 with one strided run per region."""
+    previous = None
+    segments = total = 0
+    for pair in ordered:
+        src, dst = pair
+        src_region, dst_region, length, src_stride, dst_stride = geometry[pair]
+        dense = src_stride == dst_stride == length
+        if previous != (src - 1, dst - 1, src_region, dst_region, length, True) or not dense:
+            segments += 1
+        previous = (src, dst, src_region, dst_region, length, dense)
+        total += length
+    return segments, total
+
+
 def compare_pair(folder, row, ticket):
     inputs = [folder / f"round5-{role}" / f"request-{row}" for role in ("prefill", "decode")]
     source, dest = [json.loads((p / "map.json").read_text()) for p in inputs]
@@ -53,6 +68,7 @@ def compare_pair(folder, row, ticket):
     if not any(e["event"] == "finished_recving" and e["ns"] <= dest["ns"] for e in events):
         raise ValueError("no completed receive before first decode")
     pairs = Counter()
+    geometry = {}
     bytes_expected = 0
     mismatches = {}
     with (
@@ -89,43 +105,62 @@ def compare_pair(folder, row, ticket):
                 if ids[-len(info["descriptors"]) :] != info["descriptors"]:
                     raise ValueError("descriptor tail does not match actual live state")
                 mapped.append(ids)
-            pairs.update(zip(*mapped, strict=True))
+            if any(info.get("block_stride_bytes", 0) < info["page_bytes"] for info in (m, n)):
+                raise ValueError(
+                    "missing or invalid physical block stride for segment verification"
+                )
+            for pair in zip(*mapped, strict=True):
+                pairs[pair] += 1
+                geometry[pair] = (
+                    m["region_start"],
+                    n["region_start"],
+                    m["page_bytes"],
+                    m["block_stride_bytes"],
+                    n["block_stride_bytes"],
+                )
             bytes_expected += m["page_bytes"] * len(local)
             count = int((x.view(torch.int16) != y.view(torch.int16)).sum())
             if count:
                 mismatches[name] = count
     observed = Counter()
-    tids = set()
+    handles = {}
     for event in events:
         if event["event"] == "handle":
-            if event["producer"] != source["row"]["rid"] or event["transfer"] in tids:
+            if event["producer"] != source["row"]["rid"] or event["transfer"] in handles:
                 raise ValueError("ambiguous source/handle")
-            tids.add(event["transfer"])
-            observed.update(zip(event["remote"], event["local"], strict=True))
-    if not tids or pairs != observed or any(v != 1 for v in pairs.values()):
+            ordered = list(zip(event["remote"], event["local"], strict=True))
+            handles[event["transfer"]] = ordered
+            observed.update(ordered)
+    if not handles or pairs != observed or any(v != 1 for v in pairs.values()):
         raise ValueError("actual READ differs from physical descriptor map")
     total = 0
     desc_count = 0
-    for transfer in tids:
+    for transfer, ordered in handles.items():
         part = [e for e in events if e.get("transfer") == transfer]
         (submit,) = [e for e in part if e["event"] == "submit"]
         (done,) = [e for e in part if e["event"] == "state" and e["state"] == "DONE"]
         (stats,) = [e for e in part if e["event"] == "telemetry"]
         if not source["ns"] <= submit["ns"] <= done["ns"] <= dest["ns"] or stats["bytes"] <= 0:
             raise ValueError("READ outside valid interval")
+        segments, size = count_read_segments(ordered, geometry)
+        if (stats["count"], stats["bytes"]) != (segments, size):
+            raise ValueError(
+                "native per-handle segment count or byte count disagrees with mapped pages"
+            )
         total += stats["bytes"]
         desc_count += stats["count"]
-    if total != bytes_expected or desc_count != sum(pairs.values()):
+    if total != bytes_expected:
         raise ValueError("native telemetry disagrees with mapped pages")
     return dict(
         row=row,
         ticket=ticket,
         logical_states=96,
         word_mismatches=mismatches,
-        transfers=sorted(tids),
+        transfers=sorted(handles),
         registration_generation=plan["generation"],
         bytes=total,
         descriptor_count=desc_count,
+        submitted_descriptor_pairs=sum(pairs.values()),
     )
 
 

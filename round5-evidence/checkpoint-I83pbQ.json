@@ -1,0 +1,413 @@
+{
+  "handoffs": [
+    {
+      "row": 0,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 1,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 2,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 3,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 4,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 5,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 6,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    },
+    {
+      "row": 7,
+      "submitted": 144,
+      "consecutive_id_runs": 96,
+      "telemetry": 96,
+      "bytes": 37748736,
+      "output_tokens": 32
+    }
+  ],
+  "targets": {
+    "1": {
+      "output_index": 16,
+      "position": 143,
+      "prefix_matches": true,
+      "native_chosen": 220,
+      "pd_chosen": 150644,
+      "pd_forced": 220,
+      "native_order": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "pd_order": [
+        4,
+        6,
+        5,
+        1,
+        3,
+        2,
+        0,
+        7
+      ],
+      "native_padded": 4,
+      "pd_padded": 8,
+      "pd_greedy_differences": [
+        16
+      ]
+    },
+    "4": {
+      "output_index": 5,
+      "position": 132,
+      "prefix_matches": true,
+      "native_chosen": 68583,
+      "pd_chosen": 799,
+      "pd_forced": 68583,
+      "native_order": [
+        1,
+        4,
+        5,
+        6
+      ],
+      "pd_order": [
+        4,
+        6,
+        5,
+        1,
+        3,
+        2,
+        0,
+        7
+      ],
+      "native_padded": 4,
+      "pd_padded": 8,
+      "pd_greedy_differences": [
+        5,
+        19,
+        28
+      ]
+    }
+  },
+  "replays": {
+    "chunkrep1": {
+      "steps": 35,
+      "slot_step_differences": 35,
+      "slot_mapping": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "planner": [
+        {
+          "step": 34,
+          "rows": [
+            6
+          ],
+          "positions": [
+            158
+          ],
+          "seq_lens": [
+            159
+          ],
+          "indices": [
+            {
+              "plan": 0,
+              "changed": [
+                2,
+                6
+              ],
+              "expected": [
+                3,
+                0,
+                3774,
+                0,
+                8,
+                0,
+                3582,
+                0,
+                0
+              ],
+              "actual": [
+                3,
+                0,
+                1806,
+                0,
+                8,
+                0,
+                1598,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "chunk_split": true,
+        "nonzero_target_row": true,
+        "slot_reuse": true
+      },
+      "http_tokens_match": true
+    },
+    "chunkrep2": {
+      "steps": 35,
+      "slot_step_differences": 0,
+      "slot_mapping": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "planner": [
+        {
+          "step": 34,
+          "rows": [
+            6
+          ],
+          "positions": [
+            158
+          ],
+          "seq_lens": [
+            159
+          ],
+          "indices": [
+            {
+              "plan": 0,
+              "changed": [
+                2,
+                6
+              ],
+              "expected": [
+                3,
+                0,
+                3774,
+                0,
+                8,
+                0,
+                3582,
+                0,
+                0
+              ],
+              "actual": [
+                3,
+                0,
+                4094,
+                0,
+                8,
+                0,
+                4814,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "chunk_split": true,
+        "nonzero_target_row": true,
+        "slot_reuse": true
+      },
+      "http_tokens_match": true
+    },
+    "chunkrep3": {
+      "steps": 35,
+      "slot_step_differences": 35,
+      "slot_mapping": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "planner": [
+        {
+          "step": 34,
+          "rows": [
+            6
+          ],
+          "positions": [
+            158
+          ],
+          "seq_lens": [
+            159
+          ],
+          "indices": [
+            {
+              "plan": 0,
+              "changed": [
+                2,
+                6
+              ],
+              "expected": [
+                3,
+                0,
+                3774,
+                0,
+                8,
+                0,
+                3582,
+                0,
+                0
+              ],
+              "actual": [
+                3,
+                0,
+                3550,
+                0,
+                8,
+                0,
+                3038,
+                0,
+                0
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "chunk_split": true,
+        "nonzero_target_row": true,
+        "slot_reuse": true
+      },
+      "http_tokens_match": true
+    }
+  },
+  "state_word_counts_from_previous_device_readback": [
+    {
+      "request": 1,
+      "original_error": "native telemetry disagrees with mapped pages",
+      "ticket": "66f69b46df6142269fc465c4f2489e9a",
+      "transfers": [
+        "c731720eb8da4aa796a7fb4994b41876"
+      ],
+      "expected_bytes": 37748736,
+      "telemetry_bytes": 37748736,
+      "mapped_desc": 144,
+      "telemetry_desc": 96,
+      "mapped_pairs_equal": true,
+      "owner_count": 96,
+      "word_mismatches": {},
+      "groups": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 2,
+        "7": 2,
+        "8": 2,
+        "9": 2,
+        "10": 2,
+        "11": 2
+      }
+    },
+    {
+      "request": 4,
+      "original_error": "native telemetry disagrees with mapped pages",
+      "ticket": "b3357967748c410eb8a426f62f2b9950",
+      "transfers": [
+        "28aeb347691944c89aeece514acaf7f3"
+      ],
+      "expected_bytes": 37748736,
+      "telemetry_bytes": 37748736,
+      "mapped_desc": 144,
+      "telemetry_desc": 96,
+      "mapped_pairs_equal": true,
+      "owner_count": 96,
+      "word_mismatches": {},
+      "groups": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 2,
+        "7": 2,
+        "8": 2,
+        "9": 2,
+        "10": 2,
+        "11": 2
+      }
+    }
+  ],
+  "raw_state_files_available": false,
+  "raw_table_files_available": false
+}

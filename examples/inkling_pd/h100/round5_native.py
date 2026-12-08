@@ -217,6 +217,7 @@ def inspect_wave(out, wave, plan, prompts, batches, schedule, model):
             dict(
                 order=order,
                 attention=step["attention"],
+                attention_consumers=step.get("attention_consumers"),
                 slots=step["slots"],
                 offsets=offsets,
                 actual=step["actual"],
@@ -253,6 +254,7 @@ def analyze(out):
     admissions = records("admission.jsonl")
     capture = None
     comparisons = {}
+    differences = {}
     coverage = {}
     targets = {}
     for wave, plan in plans.items():
@@ -310,9 +312,19 @@ def analyze(out):
             capture = sig
         else:
             comparisons[wave] = sig == capture
+            differences[wave] = [
+                dict(step=i, fields=[k for k in a if a[k] != b[k]])
+                for i, (a, b) in enumerate(zip(capture, sig))
+                if a != b
+            ]
+            if len(sig) != len(capture):
+                differences[wave].append(
+                    dict(field="step_count", capture=len(capture), replay=len(sig))
+                )
     covered = all(all(c.values()) for w, c in coverage.items() if w.startswith("chunk"))
     return dict(
         replays_match_recorded_inputs=comparisons,
+        step_differences=differences,
         coverage=coverage,
         targets=targets,
         status="NATIVE_INPUTS_REPEAT"
@@ -363,7 +375,7 @@ class NativeExperiment:
         save(out / "geometry-model.json", model)
         for wave, plan in self.plan.items():
             if plan["probe"]:
-                rpc(url, True, method="round5_observe")
+                rpc(url, True, wave, method="round5_observe")
             try:
                 save(out / f"{wave}.json", send_wave(url, wave, plan, self.prompts))
                 wait_for_idle([url])

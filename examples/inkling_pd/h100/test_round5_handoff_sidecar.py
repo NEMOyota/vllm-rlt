@@ -169,6 +169,7 @@ class Round5Controls(unittest.TestCase):
                         descriptors=[i + delta],
                         region_start=i + delta - 1,
                         region_blocks=2,
+                        block_stride_bytes=2,
                         transfer_group=i // 8,
                         first=127,
                         end=128,
@@ -347,3 +348,47 @@ class PhysicalReplayTests(unittest.TestCase):
             self.assertEqual(
                 json.loads(scheduler.schedule_path.read_text())["spans"][0]["request"], 1
             )
+
+
+class CheckpointRegressions(unittest.TestCase):
+    def test_read_segments_follow_both_native_runs_per_handle(self):
+        from round5_pd_wave import count_read_segments
+
+        pairs = [
+            (s, d) for s, d in zip((1, 2, 3, 4, 5, 6, 7), (8, 9, 10, 11, 13, 14, 15), strict=True)
+        ]
+        geometry = {p: (0, 0, 4, 4, 4) for p in pairs}
+        self.assertEqual(count_read_segments(pairs, geometry), (2, 28))
+        geometry[pairs[1]] = (0, 0, 4, 4, 8)
+        self.assertEqual(count_read_segments(pairs, geometry), (4, 28))
+        geometry[pairs[3]] = (3, 11, 4, 4, 4)
+        self.assertEqual(count_read_segments(pairs, geometry), (5, 28))
+        self.assertEqual(count_read_segments(pairs[:1], geometry), (1, 4))
+
+    def test_144_pages_grouped_in_96_native_segments(self):
+        from round5_pd_wave import count_read_segments
+
+        pairs, geometry = [], {}
+        size = 256 * 1024
+        for owner in range(96):
+            start = 4096 * (owner % 8)
+            for block in range(1 + int(owner < 48)):
+                src = start + 10 * owner + 1 + block
+                dst = start + 10 * owner + 6 + block
+                pairs.append((src, dst))
+                geometry[src, dst] = (start, start, size, size, size)
+        self.assertEqual(len(pairs), 144)
+        self.assertEqual(count_read_segments(pairs, geometry), (96, 36 << 20))
+
+    def test_idle_slot_restore_retains_physical_indices_and_refuses_live_state(self):
+        from round5_native_probe import replay_idle_slots
+
+        pool = NS(max_num_reqs=4, req_id_to_index={}, index_to_req_id={}, free_indices=[2, 0, 3, 1])
+        recorded = [1, 0, 3, 2]
+        self.assertEqual(replay_idle_slots(pool, recorded), [2, 0, 3, 1])
+        self.assertEqual(pool.free_indices, recorded)
+        with self.assertRaises(ValueError):
+            replay_idle_slots(pool, [0, 1, 1, 2])
+        pool.index_to_req_id[2] = "active"
+        with self.assertRaises(ValueError):
+            replay_idle_slots(pool, recorded)

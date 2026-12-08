@@ -61,6 +61,7 @@ def gather_state(runner, row, frontier, *, native_descriptors=True):
             layout[name] = dict(
                 group=group_id,
                 page_bytes=spec.page_size_bytes,
+                block_stride_bytes=view.stride(0) * view.element_size(),
                 descriptors=descriptors,
                 region_start=starts[region] if native_descriptors else None,
                 region_blocks=worker.region_num_blocks[region] if native_descriptors else None,

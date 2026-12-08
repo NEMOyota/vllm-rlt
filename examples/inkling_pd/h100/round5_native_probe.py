@@ -19,6 +19,19 @@ def layout(tensor):
     )
 
 
+def replay_idle_slots(states, capture):
+    """Restore only the order of a completely free allocator in an isolated wave."""
+    before = list(states.free_indices)
+    pool = list(range(states.max_num_reqs))
+    if states.req_id_to_index or states.index_to_req_id or sorted(before) != pool:
+        raise ValueError("native request slots not drained at wave boundary")
+    if capture is not None:
+        if sorted(capture) != pool:
+            raise ValueError("incompatible captured free slots")
+        states.free_indices[:] = capture
+    return before
+
+
 class Round5NativeObserver(NativeBatchObserver):
     def round5_model_geometry(self):
         runner = self.model_runner
@@ -41,7 +54,7 @@ class Round5NativeObserver(NativeBatchObserver):
             ],
         )
 
-    def round5_observe(self, on):
+    def round5_observe(self, on, wave=None):
         if not on:
             self._round5_stack.close()
             del self._round5_stack
@@ -60,6 +73,9 @@ class Round5NativeObserver(NativeBatchObserver):
         step_index = 0
         fixed_file = out / "fixed-prefixes.json"
         fixed = json.loads(fixed_file.read_text()) if fixed_file.exists() else None
+
+        active_visit = None
+        metadata_ids = {}
 
         def attention(batch):
             nonlocal step, step_index
@@ -106,9 +122,21 @@ class Round5NativeObserver(NativeBatchObserver):
 
             result = original_metadata(*args, **kwargs)
             step["attention"] = planner_metadata(result)
+            metadata_ids.clear()
+            metadata_ids.update({id(m): step["attention"]["owners"][k] for k, m in result.items()})
+            if wave is not None:
+                step["attention_consumers"] = []
             return result
 
         def visit(i, pass_idx, stack, *args, **kwargs):
+            nonlocal active_visit
+            active_visit = (i, pass_idx)
+            try:
+                return observe_layer(i, pass_idx, stack, *args, **kwargs)
+            finally:
+                active_visit = None
+
+        def observe_layer(i, pass_idx, stack, *args, **kwargs):
             owner = inner.layers[i].conv_states[pass_idx]
             step["visits"].append(
                 dict(
@@ -208,6 +236,83 @@ class Round5NativeObserver(NativeBatchObserver):
             return result
 
         with ExitStack() as hooks:
+            if wave is not None:
+                from vllm.models.inkling2.nvidia import attention as inkling
+
+                plans = json.loads((out / "waves.json").read_bytes())
+                replay = plans[wave].get("replay_from")
+                states = runner.req_states
+                allocate = states.add_request
+                first = True
+
+                def add_request(req_id, *args, **kwargs):
+                    nonlocal first
+                    if request_key(req_id)[0] != wave:
+                        raise ValueError("unexpected allocation in isolated wave")
+                    if first:
+                        captured = (
+                            json.loads((out / f"{replay}-initial-slots.json").read_text())
+                            if replay
+                            else None
+                        )
+                        before = replay_idle_slots(states, captured)
+                        (out / f"{wave}-initial-slots.json").write_text(
+                            json.dumps(states.free_indices)
+                        )
+                        append(
+                            out / "slot-events.jsonl",
+                            dict(
+                                wave=wave,
+                                event="boundary",
+                                before=before,
+                                after=list(states.free_indices),
+                            ),
+                        )
+                        first = False
+                    result = allocate(req_id, *args, **kwargs)
+                    append(
+                        out / "slot-events.jsonl",
+                        dict(
+                            wave=wave,
+                            event="allocate",
+                            request=req_id,
+                            slot=states.req_id_to_index[req_id],
+                        ),
+                    )
+                    return result
+
+                original_get = inkling.Inkling2AttentionMetadata.__getattribute__
+
+                def attr(obj, name):
+                    if name == "scheduler_metadata" and active_visit is not None:
+                        step["attention_consumers"].append(
+                            dict(event="read", visit=active_visit, plan=metadata_ids.get(id(obj)))
+                        )
+                    return original_get(obj, name)
+
+                def probe_kernel(name, fn):
+                    def observed(*args, **kwargs):
+                        if active_visit is not None:
+                            step["attention_consumers"].append(
+                                dict(
+                                    event="kernel",
+                                    visit=active_visit,
+                                    kernel=name,
+                                    num_splits=kwargs.get("num_splits"),
+                                )
+                            )
+                        return fn(*args, **kwargs)
+
+                    return observed
+
+                hooks.enter_context(patch.object(states, "add_request", add_request))
+                hooks.enter_context(
+                    patch.object(inkling.Inkling2AttentionMetadata, "__getattribute__", attr)
+                )
+                for name in ("rel_decode_attention", "rel_attention"):
+                    hooks.enter_context(
+                        patch.object(inkling, name, probe_kernel(name, getattr(inkling, name)))
+                    )
             original_metadata = runner.model_state.prepare_attn
             hooks.enter_context(patch.object(runner.model_state, "prepare_attn", plan_metadata))
             hooks.enter_context(patch.object(runner, "prepare_attn", attention))
