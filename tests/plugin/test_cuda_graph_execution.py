@@ -19,7 +19,11 @@ def test_block_verify_graphs_respect_the_decode_token_limit(monkeypatch):
 
     monkeypatch.setattr(torch.cuda, "Stream", object)
     config = SimpleNamespace(
-        additional_config={"rlt_self_speculation": True, "rlt_speculative_tokens": 8},
+        additional_config={
+            "rlt_self_speculation": True,
+            "rlt_speculative_tokens": 8,
+            "rlt_tp_decode_padding": True,
+        },
         compilation_config=SimpleNamespace(
             decode_cudagraph_capture_request_sizes=[1, 2, 4, 8],
             prefill_cudagraph_capture_token_sizes=[8, 16, 32, 64],
@@ -30,6 +34,7 @@ def test_block_verify_graphs_respect_the_decode_token_limit(monkeypatch):
         model_config=SimpleNamespace(max_model_len=200),
     )
     graphs = LoopCudaGraphManager(config, CUDAGraphMode.FULL_AND_PIECEWISE)
+    assert not graphs._request_tp_decode_padding
     assert graphs.verify_sizes == (1, 2, 4)
     assert {9, 18, 36} <= graphs.sizes
     assert 72 not in graphs.sizes
@@ -37,6 +42,10 @@ def test_block_verify_graphs_respect_the_decode_token_limit(monkeypatch):
     graphs.full_verify_sizes = (1, 4)
     assert graphs.get_padded_verify_num_reqs(2) == 4
     assert graphs.get_padded_verify_num_reqs(5) is None
+
+    config.additional_config = {"rlt_tp_decode_padding": True}
+    ordinary = LoopCudaGraphManager(config, CUDAGraphMode.FULL_AND_PIECEWISE)
+    assert ordinary._request_tp_decode_padding
 
 
 def test_block_verification_reads_device_slots_and_masks_short_requests(monkeypatch):
@@ -925,10 +934,12 @@ def test_inkling_tp_padding_qualifies_model_and_cache_owners(case):
     from vllm.models.inkling.nvidia.sconv_swa_attn import InklingSconvBackend
     from vllm.models.inkling2.nvidia.attention import Inkling2AttentionBackend
 
-    from vllm_rlt.core.loop_types import LoopLayout
     from vllm_rlt.models.inkling2.model_state import LoopInklingModelState
 
     text = SimpleNamespace(
+        model_type="inkling2_loop_text",
+        loop_config={"is_varloop": case != "layout"},
+        num_loop_passes=3,
         num_hidden_layers=24,
         hidden_size=2048 if case == "width" else 2304,
         loop_share_cache=case == "shared_kv",
@@ -938,7 +949,8 @@ def test_inkling_tp_padding_qualifies_model_and_cache_owners(case):
     state.vllm_config = SimpleNamespace(model_config=SimpleNamespace(hf_text_config=text))
     backends = [Inkling2AttentionBackend, object if case == "backend" else InklingSconvBackend]
     runner = SimpleNamespace(attn_groups=[[SimpleNamespace(backend=b)] for b in backends])
-    layout = LoopLayout(3, True, True, case != "layout")
+    layout = LoopLayout.from_model_config(state.vllm_config.model_config)
+    assert layout.self_speculation
     assert state.supports_tp_decode_padding(runner, layout) is (case == "qualified")
 
 

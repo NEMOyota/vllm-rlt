@@ -48,7 +48,11 @@ class LoopInklingModelState(DefaultModelState):
         backends = {g.backend for groups in runner.attn_groups for g in groups}
         # This is the qualification envelope, not a GEMM divisibility rule.
         return (
-            layout == LoopLayout(3, True, True, True)
+            layout.num_loops == 3
+            and layout.has_prelude
+            and layout.has_coda
+            and layout.variable_depth
+            and not layout.early_exit
             and not text.loop_share_cache
             and (text.num_hidden_layers, text.hidden_size, text.loop_core_layers)
             == (24, 2304, range(6, 18))
