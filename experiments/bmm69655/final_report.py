@@ -33,6 +33,14 @@ for flag in (0, 1):
 lines.append(
     f"7. Serving: {len(f)}/330 formal windows and {len(paired)}/22 complete five-arm cells across two budgets. Medians use all three formal rounds per arm. See serving-comparison.csv; the ratios compare matched workload medians."
 )
+for budget in ("fixed", "memory"):
+    completed = [x for x in paired if x["budget"] == budget]
+    if not completed:
+        continue
+    ratios = [float(x["retention"]) for x in completed]
+    lines.append(
+        f"   - {budget}: C1/C0 throughput retention ranges from {min(ratios):.1%} to {max(ratios):.1%} across {len(completed)} complete workloads. These are three-round medians, with no statistical significance assumption."
+    )
 if paired:
     lines += [
         "",

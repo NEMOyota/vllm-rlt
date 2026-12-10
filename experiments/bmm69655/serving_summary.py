@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 import statistics
 import sys
 from collections import defaultdict
@@ -42,6 +43,24 @@ with (dest / "serving-comparison.csv").open("w") as f:
 resources = []
 for p in sorted((root / "serving").glob("*/effective.json")):
     arm = p.parent.name
+    engine_log = p.parent / "engine.log"
+    tokens = (
+        re.findall(r"GPU KV cache size: ([0-9,]+) tokens", engine_log.read_text(errors="replace"))
+        if engine_log.exists()
+        else []
+    )
+    from collections import Counter
+
+    jit = (
+        Counter(
+            re.findall(
+                r"kernel JIT compilation during inference: ([\w.]+)",
+                engine_log.read_text(errors="replace"),
+            )
+        )
+        if engine_log.exists()
+        else {}
+    )
     for rank in json.loads(p.read_text()):
         rid = rank["rank"]
         di = p.parent / f"route-r{rid}.json"
@@ -55,8 +74,10 @@ for p in sorted((root / "serving").glob("*/effective.json")):
         resources.append(
             dict(
                 instance=arm,
+                jit_warnings_instance=dict(jit),
                 rank=rid,
                 blocks=rank["blocks"],
+                effective_kv_tokens=int(tokens[-1].replace(",", "")) if tokens else None,
                 groups=rank["groups"],
                 graphs=rank["graph_count"],
                 capture=rank["capture_samples"],

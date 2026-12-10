@@ -1,0 +1,111 @@
+{
+  "checks": [
+    {
+      "instance": "fixed-A0",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "fixed-B0",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "fixed-B1",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "fixed-C0",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "fixed-C1",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "memory-A0",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "memory-B0",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "memory-B1",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "memory-C0",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    },
+    {
+      "instance": "memory-C1",
+      "formal_windows": 33,
+      "requests": 1119,
+      "output_tokens": 40097
+    }
+  ],
+  "planned_request_hashes": {
+    "('fixed', 1, -1)": "d5c4e2c3ad2513ad111acda11687c55e0357ff4cccfeb78b6d24a5db71a81de1",
+    "('fixed', 4, -1)": "a5b0a42751fa6c1cd08733bb8a3ca10592a3d678cece4e6ba1551e6356d33e8e",
+    "('mixed', 8, -1)": "f37c30e8a22bc682a0b437c2a3bc1e8982752a321a0ae9edd8caa00b7f57af67",
+    "('dynamic', 16, -1)": "6abd0cb376b896896a64381c5d38a2e70ee663f7e91a3c257d32f2f4ee9e91c1",
+    "('dynamic', 32, -1)": "4687eaf0e2cd17f02dacb66cbc4b9001bb3d247486f1a8393f1624983fef281f",
+    "('dynamic', 64, -1)": "ddf664346bfd67a9dce0d284b63aa2707eb58fd6239ebe8c34895d1feb4bf6fc",
+    "('dynamic', 128, -1)": "472aed73bd1b045c3cd515cb5b964c049b37b6f0c6f58dfb645c0bc4c39c7aef",
+    "('azure', 8, -1)": "59d707ba83824ba2c63ce51ed556e0b0c72fc7f3ed0c6d6c5e3374fe542cec0a",
+    "('azure', 16, -1)": "a68d7e8526603d987802af36290f832b60efde755c8495a6b9413a9e1e222256",
+    "('azure', 32, -1)": "0d1316e989e64c77dde12ab6137053d12b617cbba5ed7aefc0a62e51aeb16e07",
+    "('azure', 64, -1)": "631bff81ab2dce0be75df419072d45f2dc72e0deeee50de94a8458de97cb49ea",
+    "('fixed', 1, 0)": "d5c4e2c3ad2513ad111acda11687c55e0357ff4cccfeb78b6d24a5db71a81de1",
+    "('fixed', 4, 0)": "a5b0a42751fa6c1cd08733bb8a3ca10592a3d678cece4e6ba1551e6356d33e8e",
+    "('mixed', 8, 0)": "f37c30e8a22bc682a0b437c2a3bc1e8982752a321a0ae9edd8caa00b7f57af67",
+    "('dynamic', 16, 0)": "6abd0cb376b896896a64381c5d38a2e70ee663f7e91a3c257d32f2f4ee9e91c1",
+    "('dynamic', 32, 0)": "4687eaf0e2cd17f02dacb66cbc4b9001bb3d247486f1a8393f1624983fef281f",
+    "('dynamic', 64, 0)": "ddf664346bfd67a9dce0d284b63aa2707eb58fd6239ebe8c34895d1feb4bf6fc",
+    "('dynamic', 128, 0)": "472aed73bd1b045c3cd515cb5b964c049b37b6f0c6f58dfb645c0bc4c39c7aef",
+    "('azure', 8, 0)": "97c9644ae359cc6d19037894a8ef596d1e19597e9c04815e3de32fbe012a5ba7",
+    "('azure', 16, 0)": "5d495f53fcc9cfb3dfe13a9eb07668fd4a28bf2727eb7eef50c9b5fe256ed3c2",
+    "('azure', 32, 0)": "c4572f11166eeb8581b41978f9b09d299830d877de0d6453c28e1d32231e11b8",
+    "('azure', 64, 0)": "04f8680314e93f9f2176b00d8b3a1a6efb7a558aa062c1b0c93df76e462fc2e6",
+    "('fixed', 1, 1)": "d5c4e2c3ad2513ad111acda11687c55e0357ff4cccfeb78b6d24a5db71a81de1",
+    "('fixed', 4, 1)": "a5b0a42751fa6c1cd08733bb8a3ca10592a3d678cece4e6ba1551e6356d33e8e",
+    "('mixed', 8, 1)": "f37c30e8a22bc682a0b437c2a3bc1e8982752a321a0ae9edd8caa00b7f57af67",
+    "('dynamic', 16, 1)": "6abd0cb376b896896a64381c5d38a2e70ee663f7e91a3c257d32f2f4ee9e91c1",
+    "('dynamic', 32, 1)": "4687eaf0e2cd17f02dacb66cbc4b9001bb3d247486f1a8393f1624983fef281f",
+    "('dynamic', 64, 1)": "ddf664346bfd67a9dce0d284b63aa2707eb58fd6239ebe8c34895d1feb4bf6fc",
+    "('dynamic', 128, 1)": "472aed73bd1b045c3cd515cb5b964c049b37b6f0c6f58dfb645c0bc4c39c7aef",
+    "('azure', 8, 1)": "2c951226b9e8e7be39f870230e6521b41dadeed2c048be2aa31e9a7be4ceff99",
+    "('azure', 16, 1)": "b3fd6ce6414f15c48f2e582a10b51f0570c73fca3a4833fd77576f854f7de87c",
+    "('azure', 32, 1)": "0f1421dc00db41745990ea3aa9971a94781773864c0fe00ff6fb5661158a9060",
+    "('azure', 64, 1)": "a8392646eff0dad0305fff68d3ad7cc09c307b471068cca025ecb544a3975fc2",
+    "('fixed', 1, 2)": "d5c4e2c3ad2513ad111acda11687c55e0357ff4cccfeb78b6d24a5db71a81de1",
+    "('fixed', 4, 2)": "a5b0a42751fa6c1cd08733bb8a3ca10592a3d678cece4e6ba1551e6356d33e8e",
+    "('mixed', 8, 2)": "f37c30e8a22bc682a0b437c2a3bc1e8982752a321a0ae9edd8caa00b7f57af67",
+    "('dynamic', 16, 2)": "6abd0cb376b896896a64381c5d38a2e70ee663f7e91a3c257d32f2f4ee9e91c1",
+    "('dynamic', 32, 2)": "4687eaf0e2cd17f02dacb66cbc4b9001bb3d247486f1a8393f1624983fef281f",
+    "('dynamic', 64, 2)": "ddf664346bfd67a9dce0d284b63aa2707eb58fd6239ebe8c34895d1feb4bf6fc",
+    "('dynamic', 128, 2)": "472aed73bd1b045c3cd515cb5b964c049b37b6f0c6f58dfb645c0bc4c39c7aef",
+    "('azure', 8, 2)": "bbf11576639d8222063a5e519e6fafb61fb920653c4628dcbb20d63de9265961",
+    "('azure', 16, 2)": "8e5aaf700929a56453afbeeb6410b17de424224bccf4179c73c97b8a823eb0ca",
+    "('azure', 32, 2)": "2af13849fbe302763af04e986c3ae2942fce9dfdbd0d844da661134d2abb6fac",
+    "('azure', 64, 2)": "91fed5ba2220dd19929126544759ab0bdce47de25a953d46de2ebbd442174241"
+  },
+  "note": "Prompt IDs and target Azure offsets reconstructed from shared frozen client, not wire-captured. Actual arrival timestamps remain in raw windows."
+}

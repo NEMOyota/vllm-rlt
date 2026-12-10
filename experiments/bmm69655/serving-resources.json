@@ -1,0 +1,4472 @@
+[
+  {
+    "instance": "fixed-A0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_gate_sink_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 9.398706076957751,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 13541,
+    "diag_decode_calls": 157,
+    "diag_graph": 81,
+    "diag_eager": 76
+  },
+  {
+    "instance": "fixed-A0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_gate_sink_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 9.404117584985215,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 13541,
+    "diag_decode_calls": 157,
+    "diag_graph": 81,
+    "diag_eager": 76
+  },
+  {
+    "instance": "fixed-B0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 34.68800265999744,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 15589,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-B0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 34.69360782497097,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 15589,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-B1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 37.14080900402041,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 15589,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-B1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 37.10888271796284,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 15589,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-C0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_gate_sink_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 9.40405107702827,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 13541,
+    "diag_decode_calls": 152,
+    "diag_graph": 152,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-C0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_gate_sink_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 9.40197857003659,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 13541,
+    "diag_decode_calls": 152,
+    "diag_graph": 152,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-C1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "bmm_kernel.": 1,
+      "_gate_sink_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 10.536131446016952,
+        "bytes": 220200960
+      }
+    ],
+    "gpu_peak_mib": 13539,
+    "diag_decode_calls": 155,
+    "diag_graph": 155,
+    "diag_eager": 0
+  },
+  {
+    "instance": "fixed-C1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "bmm_kernel.": 1,
+      "_gate_sink_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 3072,
+    "effective_kv_tokens": 13919,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 10.583544531022198,
+        "bytes": 220200960
+      }
+    ],
+    "gpu_peak_mib": 13539,
+    "diag_decode_calls": 155,
+    "diag_graph": 155,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-A0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 7376,
+    "effective_kv_tokens": 33420,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 7.57614811201347,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 18171,
+    "diag_decode_calls": 155,
+    "diag_graph": 80,
+    "diag_eager": 75
+  },
+  {
+    "instance": "memory-A0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 7376,
+    "effective_kv_tokens": 33420,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 7.5463785019819625,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 18171,
+    "diag_decode_calls": 155,
+    "diag_graph": 80,
+    "diag_eager": 75
+  },
+  {
+    "instance": "memory-B0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_attention_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 5360,
+    "effective_kv_tokens": 24286,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 32.62745360995177,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 18039,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-B0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_attention_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 5360,
+    "effective_kv_tokens": 24286,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 32.64321468700655,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 18039,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-B1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_attention_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 5360,
+    "effective_kv_tokens": 24286,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 35.42339438101044,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 18285,
+    "diag_decode_calls": 155,
+    "diag_graph": 155,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-B1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_rel_attention_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 5360,
+    "effective_kv_tokens": 24286,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 655,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 35.413585308997426,
+        "bytes": 2329935872
+      }
+    ],
+    "gpu_peak_mib": 18285,
+    "diag_decode_calls": 155,
+    "diag_graph": 155,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-C0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 7376,
+    "effective_kv_tokens": 33420,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 7.602129700011574,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 18019,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-C0",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 7376,
+    "effective_kv_tokens": 33420,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 7.614411243994255,
+        "bytes": 222298112
+      }
+    ],
+    "gpu_peak_mib": 18019,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-C1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "bmm_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 0,
+    "blocks": 7376,
+    "effective_kv_tokens": 33420,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 8.770706918032374,
+        "bytes": 220200960
+      }
+    ],
+    "gpu_peak_mib": 18221,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  },
+  {
+    "instance": "memory-C1",
+    "jit_warnings_instance": {
+      "_copy_graph_inputs.": 1,
+      "_seq_metadata_kernel.": 1,
+      "_sconv_kernel.": 1,
+      "_attn_res_kernel.": 1,
+      "_k_group_kernel.": 1,
+      "_select_kernel.": 1,
+      "_combine_kernel.": 1,
+      "bmm_kernel.": 1,
+      "_rel_decode_combine_kernel.": 1,
+      "_rel_attention_kernel.": 1
+    },
+    "rank": 1,
+    "blocks": 7376,
+    "effective_kv_tokens": 33420,
+    "groups": [
+      {
+        "names": [
+          "model.layers.0.conv_state",
+          "model.layers.6.conv_state",
+          "model.layers.8.conv_state",
+          "model.layers.10.conv_state",
+          "model.layers.12.conv_state",
+          "model.layers.14.conv_state",
+          "model.layers.16.conv_state",
+          "model.layers.18.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.conv_state",
+          "model.layers.6.conv_state.pass1",
+          "model.layers.8.conv_state.pass1",
+          "model.layers.10.conv_state.pass1",
+          "model.layers.12.conv_state.pass1",
+          "model.layers.14.conv_state.pass1",
+          "model.layers.16.conv_state.pass1",
+          "model.layers.19.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.conv_state",
+          "model.layers.6.conv_state.pass2",
+          "model.layers.8.conv_state.pass2",
+          "model.layers.10.conv_state.pass2",
+          "model.layers.12.conv_state.pass2",
+          "model.layers.14.conv_state.pass2",
+          "model.layers.16.conv_state.pass2",
+          "model.layers.20.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.conv_state",
+          "model.layers.7.conv_state",
+          "model.layers.9.conv_state",
+          "model.layers.11.conv_state",
+          "model.layers.13.conv_state",
+          "model.layers.15.conv_state",
+          "model.layers.17.conv_state",
+          "model.layers.21.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.conv_state",
+          "model.layers.7.conv_state.pass1",
+          "model.layers.9.conv_state.pass1",
+          "model.layers.11.conv_state.pass1",
+          "model.layers.13.conv_state.pass1",
+          "model.layers.15.conv_state.pass1",
+          "model.layers.17.conv_state.pass1",
+          "model.layers.22.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.conv_state",
+          "model.layers.7.conv_state.pass2",
+          "model.layers.9.conv_state.pass2",
+          "model.layers.11.conv_state.pass2",
+          "model.layers.13.conv_state.pass2",
+          "model.layers.15.conv_state.pass2",
+          "model.layers.17.conv_state.pass2",
+          "model.layers.23.conv_state"
+        ],
+        "block": 8,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=4, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.0.attn",
+          "model.layers.6.attn.pass1",
+          "model.layers.7.attn",
+          "model.layers.9.attn.pass2",
+          "model.layers.12.attn.pass1",
+          "model.layers.13.attn",
+          "model.layers.15.attn.pass2",
+          "model.layers.18.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.1.attn",
+          "model.layers.6.attn.pass2",
+          "model.layers.8.attn.pass1",
+          "model.layers.9.attn",
+          "model.layers.12.attn.pass2",
+          "model.layers.14.attn.pass1",
+          "model.layers.15.attn",
+          "model.layers.19.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.2.attn",
+          "model.layers.6.attn",
+          "model.layers.8.attn.pass2",
+          "model.layers.10.attn.pass1",
+          "model.layers.12.attn",
+          "model.layers.14.attn.pass2",
+          "model.layers.16.attn.pass1",
+          "model.layers.20.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.3.attn",
+          "model.layers.7.attn.pass1",
+          "model.layers.8.attn",
+          "model.layers.10.attn.pass2",
+          "model.layers.13.attn.pass1",
+          "model.layers.14.attn",
+          "model.layers.16.attn.pass2",
+          "model.layers.21.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.4.attn",
+          "model.layers.7.attn.pass2",
+          "model.layers.9.attn.pass1",
+          "model.layers.10.attn",
+          "model.layers.13.attn.pass2",
+          "model.layers.15.attn.pass1",
+          "model.layers.16.attn",
+          "model.layers.22.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "SlidingWindowManager",
+        "params": "SlidingWindowManager.Params(sliding_window=1024, extra_retained_tokens=0, bounded_replay=False, rebuilt_by_replay=False)"
+      },
+      {
+        "names": [
+          "model.layers.5.attn",
+          "model.layers.11.attn.pass1",
+          "model.layers.11.attn.pass2",
+          "model.layers.11.attn",
+          "model.layers.17.attn.pass1",
+          "model.layers.17.attn.pass2",
+          "model.layers.17.attn",
+          "model.layers.23.attn"
+        ],
+        "block": 64,
+        "page": 1048576,
+        "policy": "FullAttentionManager",
+        "params": "SingleTypeKVCacheManager.Params()"
+      }
+    ],
+    "graphs": 55,
+    "capture": [
+      {
+        "profile_only": false,
+        "seconds": 8.75166219001403,
+        "bytes": 220200960
+      }
+    ],
+    "gpu_peak_mib": 18221,
+    "diag_decode_calls": 157,
+    "diag_graph": 157,
+    "diag_eager": 0
+  }
+]

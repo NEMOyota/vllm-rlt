@@ -1,0 +1,5 @@
+index, name, driver_version, pci.bus_id, memory.total [MiB], compute_cap
+0, NVIDIA GeForce RTX 3080, 595.112.07, 00000000:01:00.0, 20480 MiB, 8.6
+1, NVIDIA GeForce RTX 3080, 595.112.07, 00000000:41:00.0, 20480 MiB, 8.6
+2, NVIDIA GeForce RTX 3080, 595.112.07, 00000000:81:00.0, 20480 MiB, 8.6
+3, NVIDIA GeForce RTX 3080, 595.112.07, 00000000:C1:00.0, 20480 MiB, 8.6
