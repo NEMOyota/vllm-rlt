@@ -1,0 +1,680 @@
+{
+  "D": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-D-async-200/374a3b36/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "U": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-U-async-200/9c122cc2/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "A": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-A-async-200/70221f65/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "C": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-C-async-200/a9ecef95/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "A-U": {
+    "greedy": [
+      null,
+      null,
+      null
+    ],
+    "fixed": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "physical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "logical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    }
+  },
+  "A-C": {
+    "greedy": [
+      null,
+      null,
+      null
+    ],
+    "fixed": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "physical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "logical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    }
+  },
+  "A-D": {
+    "kv_conv": {
+      "count": 2880,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "logits": {
+      "count": 12,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "greedy": [
+      null,
+      null,
+      null
+    ]
+  },
+  "D-eager": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-D-async-200-eager/8423f815/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "U-eager": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-U-async-200-eager/b785e22f/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "A-eager": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-A-async-200-eager/eebd9108/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "C-eager": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/tp1-tp1-C-async-200-eager/966a0c87/data",
+    "enabled": false,
+    "greedy": [
+      [
+        149879,
+        151194,
+        149884,
+        154710,
+        149876,
+        150377,
+        171948,
+        13
+      ],
+      [
+        13,
+        68014,
+        31485,
+        154710,
+        68014,
+        38522,
+        174941,
+        198
+      ],
+      [
+        149879,
+        150103,
+        149880,
+        150396,
+        30,
+        154710,
+        149876,
+        150377
+      ]
+    ],
+    "fixed": [
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      [
+        42,
+        42,
+        42,
+        42,
+        42
+      ]
+    ]
+  },
+  "A-U-eager": {
+    "greedy": [
+      null,
+      null,
+      null
+    ],
+    "fixed": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "physical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "logical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    }
+  },
+  "A-C-eager": {
+    "greedy": [
+      null,
+      null,
+      null
+    ],
+    "fixed": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "physical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "logical": {
+      "count": 3024,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    }
+  },
+  "A-D-eager": {
+    "kv_conv": {
+      "count": 2880,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "logits": {
+      "count": 12,
+      "missing": 0,
+      "different": 0,
+      "first_differences": [],
+      "first_missing": []
+    },
+    "greedy": [
+      null,
+      null,
+      null
+    ]
+  }
+}

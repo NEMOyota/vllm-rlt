@@ -24,3 +24,6 @@ EXP06-cold-vs-warm,RTX3080 TP2,FAIL,Cold vs hit differed on 4023 arrays/rank in 
 EXP07-regression,CPU,PASS,569 passed and 200 skipped; mutation caught regression; two/four-process Gloo passed
 EXP07-quality,CPU,PASS,Ruff and Mypy and clang-format and docs/examples checks passed
 EXP07-pr-upstream,Git,BLOCKED,Public PR lacks eligibility fix; trial merge with upstream 7085121b conflicts in cuda_graph.py
+EXP06-TP1-reference,RTX3080 TP1,PASS,Native/upstream/default/opt-in in graph and eager; opt-in disabled at TP1; 3024/3024 state arrays for each matched plugin comparison
+EXP06-prefix-physical-cold,RTX3080 TP2,PASS,Cold B/C pair matched 1105 comparable arrays/rank; 1174 unpaired
+EXP06-prefix-physical-hit,RTX3080 TP2,FAIL,466 differences per rank with cache hits including repeat; first upstream execution geometry mismatch at stage 16

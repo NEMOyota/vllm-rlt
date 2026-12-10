@@ -36,9 +36,24 @@ def timeline(p, label, rank):
     return result
 
 
-def locate(left, right, label, rank):
+def locate(left, right, label, rank, tracked_only=False):
     a, b = (timeline(p, label, rank) for p in (left, right))
-    split = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b)))
+
+    def signature(e):
+        if not tracked_only:
+            return e
+        return (
+            e["op"],
+            e["physical"],
+            e["path"],
+            e["variant"],
+            tuple((i, *s) for i, s in enumerate(e["spans"]) if s[1] < s[0]),
+        )
+
+    split = next(
+        (i for i, (x, y) in enumerate(zip(a, b)) if signature(x) != signature(y)),
+        min(len(a), len(b)),
+    )
 
     def index(trace):
         keys = defaultdict(list)
@@ -69,7 +84,7 @@ def locate(left, right, label, rank):
             if len(where) != 1 or len(kb.get(k, [])) != 1:
                 continue
             i, j = where[0], kb[k][0]
-            matched = a[i] == b[j]
+            matched = signature(a[i]) == signature(b[j])
             if result["first_any"] and (not matched or result["first_same_current"]):
                 continue
             differences = []
@@ -108,6 +123,11 @@ if __name__ == "__main__":
     p.add_argument("left", type=Path)
     p.add_argument("right", type=Path)
     p.add_argument("--label", default="Recovery")
+    p.add_argument("--tracked-only", action="store_true")
     a = p.parse_args()
     n = len(json.loads((a.left / "ranks.json").read_text()))
-    print(json.dumps([locate(a.left, a.right, a.label, i) for i in range(n)], indent=2))
+    print(
+        json.dumps(
+            [locate(a.left, a.right, a.label, i, a.tracked_only) for i in range(n)], indent=2
+        )
+    )
