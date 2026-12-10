@@ -31,3 +31,12 @@ EXP05-post-release-reuse,RTX3080 TP2,PASS,Same B/C submission boundary; old slot
 EXP05-placeholder,RTX3080 TP2 / CPU,FAIL,Aborted request removed with one output placeholder in both arms; CPU normal control passed and abort reproduced 1 vs 0
 EXP06-tp1-tp2-logits,RTX3080 TP1→TP2,FAIL,11 of 12 full logits exceed registered relative L2 limit 0.02; max 0.09170; 10/12 top-1 and 3/3 free sequences match
 EXP03-tp4-matched-cancel,RTX3080 TP4,PASS,Same canceled/natural completion boundary and survivor/replacement outputs in both arms; fixed-history state and logits agree on all four ranks
+EXP02-tp4-calibration,RTX3080 TP4,PASS,168 blocks admitted the single; eight 8/88 requests caused eviction after 57 committed tokens and 149 later required stage replays
+EXP06-tp1-tp4-logits,RTX3080 TP1→TP4,FAIL,8 of 12 full logits exceed registered relative L2 limit 0.02; max 0.16016; 10/12 top-1 and 3/3 free sequences match
+EXP02-tp4-async-tight,RTX3080 TP4,PASS,B and C each evicted one running victim; C had 149 later required replays; matching stage subset and all eight freely generated sequences agree
+EXP02-tp4-sync168-occurrence,RTX3080 TP4,BLOCKED,B/C tight runs evicted zero requests in sync mode at 168 blocks
+EXP02-tp4-sync168-numerics,RTX3080 TP4,FAIL,Request 0 differed at token index 68 despite zero evictions; 575 sampled arrays/rank differ after earlier shape change
+EXP02-tp4-roomy,RTX3080 TP4,PASS,No evictions and all 18120 sampled arrays/rank and free tokens matched B/C in sync and async
+EXP02-tp4-sync100-occurrence,RTX3080 TP4,PASS,Formal B and C each evicted the same member after one committed token; both resubmitted; C then recorded 15 required replays
+EXP02-tp4-sync100-numerics,RTX3080 TP4,FAIL,Two of eight free outputs differed at indices 36 and 32; 2949 different sampled arrays per rank; earlier physical trajectory differed
+EXP02-tp4-sync4x44-roomy,RTX3080 TP4,PASS,Matched all eight B/C free outputs and 8040 arrays per rank in 3072-block control; zero evictions or unpaired arrays

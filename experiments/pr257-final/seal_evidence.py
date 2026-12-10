@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 
@@ -111,6 +112,22 @@ def main():
         write(directory / "configuration.json", configs)
         write(directory / "resources.json", resources)
         write(directory / "combined-log-index.json", logs)
+        # These streams belong to the archive verification. The original workers
+        # combined stdout/stderr at capture time; their full streams stay at source.
+        with (
+            (directory / "stdout.log").open("wb") as stdout,
+            (directory / "stderr.log").open("wb") as stderr,
+        ):
+            for rec in logs:
+                origin = base if rec["path"].startswith("report/") else a.raw
+                subprocess.run(
+                    ["sha256sum", "--check", "-"],
+                    input=f"{rec['sha256']}  {rec['path']}\n".encode(),
+                    cwd=origin,
+                    stdout=stdout,
+                    stderr=stderr,
+                    check=True,
+                )
         write(directory / "assertions.json", cases)
         attachments = [
             q for q in (a.report / "evidence").glob("*.json") if q.name.startswith(f"{eid}-")
@@ -126,7 +143,9 @@ def main():
             + "\n".join(
                 f"* {r['case']} ({r['platform']}), **{r['status']}**. {r['scope']}" for r in cases
             )
-            + "\n\nIndices refer to raw files. Empty indices have no evidence.\n"
+            + "\n\nIndices refer to original files. stdout.log and stderr.log record the archive's "
+            "hash verification of the indexed logs. GPU workers captured stdout and stderr "
+            "in a single original stream. Empty indices have no evidence.\n"
         )
     # Includes per-attempt checksums, the report tree and all compact observations.
     files = sorted(f for f in base.rglob("*") if f.is_file())

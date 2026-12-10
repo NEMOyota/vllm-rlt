@@ -109,7 +109,7 @@ def main():
         if args.kind == "natural"
         else "256",
         "--max-num-seqs",
-        "128" if old else "8",
+        "128" if old else str(max(8, args.live)) if args.kind == "natural" else "8",
         "--max-num-batched-tokens",
         "512" if old else "256",
         "--gpu-memory-utilization",

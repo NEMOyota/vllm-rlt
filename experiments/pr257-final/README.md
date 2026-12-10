@@ -2,6 +2,8 @@
 
 Freeze the plugin at `8388958292cc0fad05e630ef9bfb8dc3550108a2`. The public PR head is `74cbb736`. Its parent-side control for default behavior is `704326a1`. The eligibility change affects model-state qualification and its regression test. The 3080 Phase B (52/56 at 75313cc) and H100 TP2 (6/6 at 8388958) are historical evidence.
 
+The [final report](FINAL-CORRECTNESS-REPORT.md), [assertion matrix](QUALIFICATION-MATRIX.csv) and [review blockers](PR257-REVIEW-READINESS.md) record the executed cases. Use the [archive inventory](ARCHIVE.md) to locate the per-attempt logs, tensors and checksums.
+
 ## Execution plan
 
 |ID|Placement|Experiment and required evidence|
@@ -42,7 +44,7 @@ python "$here/h100.py" EXP01 --kit /opt/rlt-runtime/final-qualification-kit \
 
 On a restored H100, the local SSD source, model and extension hashes must match the candidate. Remove `--dry-run` to execute. EXP04 uses two devices and its own isolated service; EXP06 uses a two-device preflight before running the TP1 services on the first device. EXP05 takes `--blocks` and `--calibration` pointing to EXP02's successful 3080 calibration. It compares B and C, records natural-victim events, five-row cancellation and late receipt ordering. Review per-pass state, reuse and reference evidence before signing off the whole lifecycle gate.
 
-For the 3080 host, `prepare-rtx.sh NEW_DIRECTORY` exports candidate/base and the historic clients. `nemo-stage.sh DIRECTORY 2 history` reserves only the plugin pair; `2 calibration` reserves the native pair. The site-specific wrapper knows the original two services and restores the original public endpoints. Run the compatibility stage and an isolated TP2 fail-stop after the numerical stages. A dropped connection should be followed by checking reservation logs and both original endpoints. The image must contain the pinned SM86 runtime. Diagnostic CUDA-GDB attaches only inside the experiment container's private PID namespace. Each attempt retains engine logs and request data; a client exit code alone is insufficient for acceptance.
+For the 3080 host, `prepare-rtx.sh NEW_DIRECTORY` exports candidate/base and the historic clients. `nemo-stage.sh DIRECTORY 2 history` reserves only the plugin pair; `2 calibration` reserves the native pair. The site-specific wrapper knows the original two services and restores the original public endpoints. Run the compatibility stage and an isolated TP2 fail-stop after the numerical stages. For TP4, the accepted tight configuration is 168 blocks (4-token Short Conv pages) versus 100 blocks on TP2 (8-token pages). Both use eight 8/88 requests. A dropped connection should be followed by checking reservation logs and both original endpoints. The image must contain the pinned SM86 runtime. Diagnostic CUDA-GDB attaches only inside the experiment container's private PID namespace. Each attempt retains engine logs and request data; a client exit code alone is insufficient for acceptance.
 
 ## Interpreting artifacts
 
@@ -57,3 +59,7 @@ Use paired_results.py with the raw root and TP degree for comparisons. The selec
 To resume a single unfinished RTX attempt in isolation, use the same reservation wrapper, e.g. `bash tools/nemo-stage.sh "$root" 2 single natural C --sync --blocks 100 --prompt-length 8 --output-length 88 --live 8`. This creates a fresh attempt ID. The comparative analysis lists the exact attempt selected for each arm.
 
 Per-attempt BLOCKED can indicate that the raw single service alone cannot satisfy a paired assertion. The top-level matrix records independent matched checks. File-level tensor comparisons require identical shape, dtype and bytes, including signed zeros, of the archived arrays. Model hooks materialize selected GPU tensors as FP32; such comparisons cover those snapshots. Unreferenced-page canaries hash the actual byte view. The separate cross-degree logit study uses its preregistered floating-point threshold.
+
+Use archive.sh after restoring services to build a compact digest-indexed bundle on nemo-server. Raw tensors, engine streams and failed attempts remain in the recorded RTX root. The compact archive carries SHA-256 manifests for the original files and its own checksums.
+
+The first 168-block TP4 synchronous plan gave no evictions. Reproduce the independently calibrated supplement with `bash tools/nemo-stage.sh "$root" 4 tp4-sync-pressure`. The 138-block 8/64 probe also admitted all requests without an eviction. The free 4/44 plan at 100 blocks produced a real committed victim and subsequent required stages. Pair the supplementary runs with `python tools/paired_results.py "$root" 4 sync-pressure`.

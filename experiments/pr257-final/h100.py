@@ -176,7 +176,7 @@ def main():
                     comparison = compare(left, right, "Recovery")
                     (out / f"matched-{pool}.json").write_text(json.dumps(comparison, indent=2))
                     if not comparison or any(
-                        not r["matched_equal"] or r["different"] for r in comparison
+                        not r["matched_equal"] or r["different"] or r["missing"] for r in comparison
                     ):
                         failures.append((pool, "missing or different matched recovery states"))
                 else:

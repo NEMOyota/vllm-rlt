@@ -128,6 +128,23 @@ elif [[ $stage == tp4-final || $stage == tp4-recovery ]]; then
   done
   [[ -s $log/frozen-blocks ]] || failures=$((failures + 1))
   echo "$failures" >"$log/case-failures"
+elif [[ $stage == tp4-sync-pressure ]]; then
+  [[ $tp == 4 ]]
+  for probe in "138 8 64 8" "100 4 44 8" "138 8 64 12"; do
+    read -r tight plen olen live <<< "$probe"
+    extra=(--sync --prompt-length "$plen" --output-length "$olen" --live "$live")
+    run natural C --blocks "$tight" "${extra[@]}" || continue
+    d=$(ls -td "$root"/runs/natural-tp4-C-sync-"$tight"-p"$plen"-o"$olen"-c"$live"/* | head -1)
+    python3 tools/verify_trace.py capacity "$d/data" > "$d/calibration.json" || continue
+    if python3 -c "import sys,json;r=json.load(open(sys.argv[1]));assert any(v['committed'] and v['post_history_replays'] for v in r['victims'])" "$d/calibration.json"; then
+      echo "$tight" > "$log/sync-frozen-blocks"
+      cp "$d/calibration.json" "$log/sync-frozen-plan.json"
+      for arm in B C; do
+        for blocks in "$tight" 3072; do run natural "$arm" --blocks "$blocks" "${extra[@]}" || continue; done
+      done
+      break
+    fi
+  done
 elif [[ $stage == prefix-control ]]; then
   for extra_case in "depth C" "prefix-physical B" "prefix-physical C" "async-cancel B" "async-cancel C"; do
     read -r kind arm <<< "$extra_case"

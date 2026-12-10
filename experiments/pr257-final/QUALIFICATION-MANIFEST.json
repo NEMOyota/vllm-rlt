@@ -8,7 +8,11 @@
   "vllm": "6b013f57739fd3d7d3d009921b5391b27825cc49",
   "model": "thinkingmachines/TML-d24-varloop-research",
   "checkpoint": "657b53ba5da7baefe9ff15dca5cd25f5bd3dbaa2",
-  "loop": {"passes": 3, "shared_cache": false, "dtype": "bfloat16"},
+  "loop": {
+    "passes": 3,
+    "shared_cache": false,
+    "dtype": "bfloat16"
+  },
   "phase_b": "75313ccb7a9b009984a991626372c8c02fad57d2",
   "phase_b_archive": "ae8a2040e9ef27668c54003eda5dc3d5fc419c5a",
   "h100_tool_revision": "ddd9603bf4237c38d3086e5b0942ce02325402d4",
@@ -16,7 +20,43 @@
   "rtx_archive": "nemo-server:/home/nemo/experiments/pr257-final.ml6Bng",
   "historical_h100_tp2_review": "nemo-server:/home/nemo/experiments/h100-8388958.jRJRLz/review.tgz",
   "historical_rtx": "nemo-server:/home/nemo/experiments/rlt-padding-B-final.53dstg/acceptance.json",
-  "historical_counts": {"rtx_3080": [52,56], "h100_tp2_correctness_configs": [6,6]},
-  "hardware": {"nemo-server":"4 x RTX 3080 20 GiB", "h100_this_run":"no reachable node"},
-  "performance_windows": 0
+  "historical_counts": {
+    "rtx_3080": [
+      52,
+      56
+    ],
+    "h100_tp2_correctness_configs": [
+      6,
+      6
+    ]
+  },
+  "hardware": {
+    "nemo-server": "4 x RTX 3080 20 GiB",
+    "h100_this_run": "no reachable node"
+  },
+  "performance_windows": 0,
+  "tight_pool_blocks": {
+    "RTX3080_TP2": 100,
+    "RTX3080_TP4": 168
+  },
+  "roomy_pool_blocks": 3072,
+  "historical_criteria": {
+    "original_RTX_history": "52/56",
+    "rerun": "four original strict failures reproduced"
+  },
+  "experiment_source_scope": "experimental scripts, reports and compact evidence under experiments/pr257-final",
+  "sync_supplement": {
+    "tp": 4,
+    "blocks": 100,
+    "roomy_blocks": 3072,
+    "prompt": 4,
+    "output": 44,
+    "requests": 8,
+    "selection": "Natural committed eviction followed by required padded replay in the synchronous 3080 service."
+  },
+  "natural_formal_windows": {
+    "base": 16,
+    "tp4_sync_supplement": 4,
+    "total": 20
+  }
 }

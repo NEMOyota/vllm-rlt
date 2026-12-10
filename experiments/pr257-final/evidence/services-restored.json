@@ -1,0 +1,28 @@
+{
+  "utc": "2026-12-10T09:18:31.122633+00:00",
+  "containers": [
+    "inkling-tp2-rsz7yh",
+    "rlt-tp2-4uqsvg-stage-plugin"
+  ],
+  "ports": {
+    "32769": {
+      "health": 200,
+      "completion": 200,
+      "token_ids": [
+        220,
+        16
+      ]
+    },
+    "32777": {
+      "health": 200,
+      "completion": 200,
+      "token_ids": [
+        220,
+        16
+      ]
+    }
+  },
+  "experiment_inference_containers": [],
+  "reservation": "reservation-tp4.BajhpI",
+  "restore_rc": 0
+}

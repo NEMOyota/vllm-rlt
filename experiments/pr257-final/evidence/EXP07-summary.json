@@ -1,0 +1,13 @@
+{
+  "production_cpu": {"passed": 569, "skipped": 200, "failed": 0},
+  "qualification_harness": {"passed": 16, "failed": 0},
+  "cuda_graph_directed": {"passed": 137},
+  "eligibility_fixed": {"passed": 5},
+  "eligibility_reverted": {"passed": 4, "failed_as_expected": 1},
+  "async_abort_placeholder_separate": {"control_passed": 1, "abort_failed": 1, "expected_at_release": 0, "observed": 1},
+  "gloo_world_sizes": [2, 4],
+  "mypy_files": 18,
+  "ruff": "PASS",
+  "docs_and_examples": "PASS",
+  "production_delta_from_8388958": 0
+}

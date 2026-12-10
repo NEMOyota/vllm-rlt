@@ -20,7 +20,7 @@ mkdir "$target/reservations"
 for location in "$raw"/reservation-*/; do
   dest="$target/reservations/$(basename "$location")"
   mkdir "$dest"
-  for entry in cases.exit cases.log restore.rc restoration.log frozen-blocks case-failures restored-*.json; do
+  for entry in cases.exit cases.log restore.rc restoration.log frozen-blocks sync-frozen-blocks sync-frozen-plan.json case-failures restored-*.json; do
     for file in "$location"/$entry; do
       [[ ! -f "$file" ]] || cp "$file" "$dest/"
     done

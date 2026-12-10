@@ -1,0 +1,14 @@
+{
+  "plan": {
+    "prompt": 8,
+    "output": 88,
+    "live": 8
+  },
+  "victims": [
+    {
+      "request": "cmpl-naturals7-0-8cefbf9c",
+      "committed": 57,
+      "post_history_replays": 149
+    }
+  ]
+}

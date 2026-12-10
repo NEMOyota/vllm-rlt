@@ -1,0 +1,680 @@
+{
+  "sync-168": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-sync-168-p8-o88-c8/b6c8ce38/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-sync-168-p8-o88-c8/42ca5a4b/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "first_token_difference": [
+      68,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 172,
+          "conv0": 2069,
+          "conv1": 2069,
+          "conv2": 2069,
+          "conv3": 2064,
+          "kv": 2069,
+          "stack": 217,
+          "bank": 86,
+          "logits": 19
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 108,
+          "conv0": 1278,
+          "conv1": 1278,
+          "conv2": 1278,
+          "conv3": 1278,
+          "kv": 1278,
+          "logits": 27,
+          "stack": 132,
+          "bank": 54
+        },
+        "different_count": 575,
+        "first_keys": [
+          "8-80-prelude-0-row1:layer0.conv3",
+          "8-80-prelude-0-row1:layer1.conv0",
+          "8-80-prelude-0-row1:layer1.conv1",
+          "8-80-prelude-0-row1:layer1.conv2",
+          "8-80-prelude-0-row1:layer1.conv3",
+          "8-80-prelude-0-row1:layer1.kv",
+          "8-80-prelude-0-row1:layer2.conv0",
+          "8-80-prelude-0-row1:layer2.conv1"
+        ]
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 172,
+          "conv0": 2069,
+          "conv1": 2069,
+          "conv2": 2069,
+          "conv3": 2064,
+          "kv": 2069,
+          "stack": 217,
+          "bank": 86,
+          "logits": 19
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 108,
+          "conv0": 1278,
+          "conv1": 1278,
+          "conv2": 1278,
+          "conv3": 1278,
+          "kv": 1278,
+          "logits": 27,
+          "stack": 132,
+          "bank": 54
+        },
+        "different_count": 575,
+        "first_keys": [
+          "8-80-prelude-0-row1:layer0.conv3",
+          "8-80-prelude-0-row1:layer1.conv0",
+          "8-80-prelude-0-row1:layer1.conv1",
+          "8-80-prelude-0-row1:layer1.conv2",
+          "8-80-prelude-0-row1:layer1.conv3",
+          "8-80-prelude-0-row1:layer1.kv",
+          "8-80-prelude-0-row1:layer2.conv0",
+          "8-80-prelude-0-row1:layer2.conv1"
+        ]
+      },
+      {
+        "rank": 2,
+        "equal": {
+          "inputs": 172,
+          "conv0": 2069,
+          "conv1": 2069,
+          "conv2": 2069,
+          "conv3": 2064,
+          "kv": 2069,
+          "stack": 217,
+          "bank": 86,
+          "logits": 19
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 108,
+          "conv0": 1278,
+          "conv1": 1278,
+          "conv2": 1278,
+          "conv3": 1278,
+          "kv": 1278,
+          "logits": 27,
+          "stack": 132,
+          "bank": 54
+        },
+        "different_count": 575,
+        "first_keys": [
+          "8-80-prelude-0-row1:layer0.conv3",
+          "8-80-prelude-0-row1:layer1.conv0",
+          "8-80-prelude-0-row1:layer1.conv1",
+          "8-80-prelude-0-row1:layer1.conv2",
+          "8-80-prelude-0-row1:layer1.conv3",
+          "8-80-prelude-0-row1:layer1.kv",
+          "8-80-prelude-0-row1:layer2.conv0",
+          "8-80-prelude-0-row1:layer2.conv1"
+        ]
+      },
+      {
+        "rank": 3,
+        "equal": {
+          "inputs": 172,
+          "conv0": 2069,
+          "conv1": 2069,
+          "conv2": 2069,
+          "conv3": 2064,
+          "kv": 2069,
+          "stack": 217,
+          "bank": 86,
+          "logits": 19
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 108,
+          "conv0": 1278,
+          "conv1": 1278,
+          "conv2": 1278,
+          "conv3": 1278,
+          "kv": 1278,
+          "logits": 27,
+          "stack": 132,
+          "bank": 54
+        },
+        "different_count": 575,
+        "first_keys": [
+          "8-80-prelude-0-row1:layer0.conv3",
+          "8-80-prelude-0-row1:layer1.conv0",
+          "8-80-prelude-0-row1:layer1.conv1",
+          "8-80-prelude-0-row1:layer1.conv2",
+          "8-80-prelude-0-row1:layer1.conv3",
+          "8-80-prelude-0-row1:layer1.kv",
+          "8-80-prelude-0-row1:layer2.conv0",
+          "8-80-prelude-0-row1:layer2.conv1"
+        ]
+      }
+    ]
+  },
+  "sync-3072": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-sync-3072-p8-o88-c8/a4ed8d7b/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-sync-3072-p8-o88-c8/53755b28/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 2,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 3,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      }
+    ]
+  },
+  "sync-B-tight-v-roomy": [
+    68,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "sync-C-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "async-168": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-async-168-p8-o88-c8/2c41e619/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-async-168-p8-o88-c8/745ef84e/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [
+        {
+          "request": "cmpl-naturals7-0-95366d58",
+          "committed_prefix_equal": true,
+          "committed": 57,
+          "pending": 0,
+          "post_history_replays": 0,
+          "resubmission_audited": true
+        }
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [
+        {
+          "request": "cmpl-naturals7-0-8750ab80",
+          "committed_prefix_equal": true,
+          "committed": 57,
+          "pending": 0,
+          "post_history_replays": 149,
+          "resubmission_audited": true
+        }
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 160,
+          "conv0": 1944,
+          "conv1": 1944,
+          "conv2": 1944,
+          "conv3": 1944,
+          "kv": 1944,
+          "stack": 204,
+          "bank": 80,
+          "logits": 16
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 116,
+          "conv0": 1374,
+          "conv1": 1374,
+          "conv2": 1374,
+          "conv3": 1374,
+          "kv": 1374,
+          "logits": 31,
+          "stack": 142,
+          "bank": 58
+        },
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 160,
+          "conv0": 1944,
+          "conv1": 1944,
+          "conv2": 1944,
+          "conv3": 1944,
+          "kv": 1944,
+          "stack": 204,
+          "bank": 80,
+          "logits": 16
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 116,
+          "conv0": 1374,
+          "conv1": 1374,
+          "conv2": 1374,
+          "conv3": 1374,
+          "kv": 1374,
+          "logits": 31,
+          "stack": 142,
+          "bank": 58
+        },
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 2,
+        "equal": {
+          "inputs": 160,
+          "conv0": 1944,
+          "conv1": 1944,
+          "conv2": 1944,
+          "conv3": 1944,
+          "kv": 1944,
+          "stack": 204,
+          "bank": 80,
+          "logits": 16
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 116,
+          "conv0": 1374,
+          "conv1": 1374,
+          "conv2": 1374,
+          "conv3": 1374,
+          "kv": 1374,
+          "logits": 31,
+          "stack": 142,
+          "bank": 58
+        },
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 3,
+        "equal": {
+          "inputs": 160,
+          "conv0": 1944,
+          "conv1": 1944,
+          "conv2": 1944,
+          "conv3": 1944,
+          "kv": 1944,
+          "stack": 204,
+          "bank": 80,
+          "logits": 16
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 116,
+          "conv0": 1374,
+          "conv1": 1374,
+          "conv2": 1374,
+          "conv3": 1374,
+          "kv": 1374,
+          "logits": 31,
+          "stack": 142,
+          "bank": 58
+        },
+        "different_count": 0,
+        "first_keys": []
+      }
+    ]
+  },
+  "async-3072": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-async-3072-p8-o88-c8/9034a7a1/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-async-3072-p8-o88-c8/7e0ac7ae/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "release_witness": {
+        "requests": 8,
+        "remaining": 0
+      }
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 2,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 3,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      }
+    ]
+  },
+  "async-B-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "async-C-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+}
