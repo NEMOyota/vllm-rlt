@@ -1,0 +1,375 @@
+{
+  "pairs": [
+    {
+      "pair": "small-padded",
+      "entry_hashes_match": true,
+      "observations": 14830,
+      "unequal": 7185,
+      "first": {
+        "stage": 38,
+        "layer": 6,
+        "op": "mlpblend.down0",
+        "per_rank": {
+          "0": {
+            "request_positions": [
+              [
+                "0",
+                14
+              ],
+              [
+                "1",
+                14
+              ],
+              [
+                "3",
+                11
+              ],
+              [
+                "4",
+                11
+              ],
+              [
+                "5",
+                8
+              ],
+              [
+                "6",
+                8
+              ]
+            ],
+            "neq": 117,
+            "total": 384,
+            "max_abs": 0.015625,
+            "nan": 0,
+            "inf": 0
+          },
+          "1": {
+            "request_positions": [
+              [
+                "0",
+                14
+              ],
+              [
+                "1",
+                14
+              ],
+              [
+                "3",
+                11
+              ],
+              [
+                "4",
+                11
+              ],
+              [
+                "5",
+                8
+              ],
+              [
+                "6",
+                8
+              ]
+            ],
+            "neq": 117,
+            "total": 384,
+            "max_abs": 0.015625,
+            "nan": 0,
+            "inf": 0
+          }
+        }
+      }
+    },
+    {
+      "pair": "small-large",
+      "entry_hashes_match": true,
+      "observations": 14830,
+      "unequal": 7185,
+      "first": {
+        "stage": 38,
+        "layer": 6,
+        "op": "mlpblend.down0",
+        "per_rank": {
+          "0": {
+            "request_positions": [
+              [
+                "0",
+                14
+              ],
+              [
+                "1",
+                14
+              ],
+              [
+                "3",
+                11
+              ],
+              [
+                "4",
+                11
+              ],
+              [
+                "5",
+                8
+              ],
+              [
+                "6",
+                8
+              ]
+            ],
+            "neq": 117,
+            "total": 384,
+            "max_abs": 0.015625,
+            "nan": 0,
+            "inf": 0
+          },
+          "1": {
+            "request_positions": [
+              [
+                "0",
+                14
+              ],
+              [
+                "1",
+                14
+              ],
+              [
+                "3",
+                11
+              ],
+              [
+                "4",
+                11
+              ],
+              [
+                "5",
+                8
+              ],
+              [
+                "6",
+                8
+              ]
+            ],
+            "neq": 117,
+            "total": 384,
+            "max_abs": 0.015625,
+            "nan": 0,
+            "inf": 0
+          }
+        }
+      }
+    },
+    {
+      "pair": "padded-large",
+      "entry_hashes_match": true,
+      "observations": 14832,
+      "unequal": 0,
+      "first": null
+    },
+    {
+      "pair": "up-small-vs-small",
+      "entry_hashes_match": true,
+      "observations": 14832,
+      "unequal": 0,
+      "first": null
+    },
+    {
+      "pair": "up-large-vs-large",
+      "entry_hashes_match": true,
+      "observations": 14832,
+      "unequal": 0,
+      "first": null
+    },
+    {
+      "pair": "up-small-vs-up-large",
+      "entry_hashes_match": true,
+      "observations": 14830,
+      "unequal": 7185,
+      "first": {
+        "stage": 38,
+        "layer": 6,
+        "op": "mlpblend.down0",
+        "per_rank": {
+          "0": {
+            "request_positions": [
+              [
+                "0",
+                14
+              ],
+              [
+                "1",
+                14
+              ],
+              [
+                "3",
+                11
+              ],
+              [
+                "4",
+                11
+              ],
+              [
+                "5",
+                8
+              ],
+              [
+                "6",
+                8
+              ]
+            ],
+            "neq": 117,
+            "total": 384,
+            "max_abs": 0.015625,
+            "nan": 0,
+            "inf": 0
+          },
+          "1": {
+            "request_positions": [
+              [
+                "0",
+                14
+              ],
+              [
+                "1",
+                14
+              ],
+              [
+                "3",
+                11
+              ],
+              [
+                "4",
+                11
+              ],
+              [
+                "5",
+                8
+              ],
+              [
+                "6",
+                8
+              ]
+            ],
+            "neq": 117,
+            "total": 384,
+            "max_abs": 0.015625,
+            "nan": 0,
+            "inf": 0
+          }
+        }
+      }
+    }
+  ],
+  "replicas": {
+    "large": {
+      "ids": [
+        "6bb7882f",
+        "63d0e269",
+        "7da8642d"
+      ],
+      "all_output_hashes_present": true,
+      "same": [
+        true,
+        true,
+        true
+      ],
+      "hashes": [
+        [
+          "7ca3c0064a73f6141dd443ee0130eefb832550c0be4577b41dfdfe14fb617a40",
+          "ac6707f7621f3ac181932557282aa1ba6c21b058c31e224f80c831cfcb43a22f",
+          "acb93f98f59641f2e4df8ecdcc504fbe0f84fd26a41e1718d796958cf2b43e1e"
+        ],
+        [
+          "7ca3c0064a73f6141dd443ee0130eefb832550c0be4577b41dfdfe14fb617a40",
+          "ac6707f7621f3ac181932557282aa1ba6c21b058c31e224f80c831cfcb43a22f",
+          "acb93f98f59641f2e4df8ecdcc504fbe0f84fd26a41e1718d796958cf2b43e1e"
+        ]
+      ]
+    },
+    "small": {
+      "ids": [
+        "7a36ad39",
+        "67c098b6",
+        "a8ce5cb9"
+      ],
+      "all_output_hashes_present": true,
+      "same": [
+        true,
+        true,
+        true
+      ],
+      "hashes": [
+        [
+          "603da85c641d779f4ce541085b3cfd36907020b8010176a10bba7d1011c7ccfd",
+          "f50379d5eb335d308201c17a102bcc0591d248e844ddb8e6de14bd8fe114d0cd",
+          "dc6234efe57d3693f5d00dc998b80380063c6abe3725b387eba7d64090206ce6"
+        ],
+        [
+          "603da85c641d779f4ce541085b3cfd36907020b8010176a10bba7d1011c7ccfd",
+          "f50379d5eb335d308201c17a102bcc0591d248e844ddb8e6de14bd8fe114d0cd",
+          "dc6234efe57d3693f5d00dc998b80380063c6abe3725b387eba7d64090206ce6"
+        ]
+      ]
+    },
+    "padded": {
+      "ids": [
+        "5f8049f7",
+        "b997fca2",
+        "05a9cc1f"
+      ],
+      "all_output_hashes_present": true,
+      "same": [
+        true,
+        true,
+        true
+      ],
+      "hashes": [
+        [
+          "603da85c641d779f4ce541085b3cfd36907020b8010176a10bba7d1011c7ccfd",
+          "f50379d5eb335d308201c17a102bcc0591d248e844ddb8e6de14bd8fe114d0cd",
+          "0e3f0e73414ebf26ae8d1c24864e42d591fee5403fda5c58626478f90702070c"
+        ],
+        [
+          "603da85c641d779f4ce541085b3cfd36907020b8010176a10bba7d1011c7ccfd",
+          "f50379d5eb335d308201c17a102bcc0591d248e844ddb8e6de14bd8fe114d0cd",
+          "0e3f0e73414ebf26ae8d1c24864e42d591fee5403fda5c58626478f90702070c"
+        ]
+      ]
+    }
+  },
+  "isolation": {
+    "all_observed_forbidden_bytes": 0,
+    "padding_tail_slots": true
+  },
+  "historical_checkpoint": {
+    "matched": 16,
+    "total": 16
+  },
+  "victim_recovery": {
+    "0": {
+      "position": 9,
+      "owners": 96,
+      "different": []
+    },
+    "1": {
+      "position": 9,
+      "owners": 96,
+      "different": []
+    }
+  },
+  "evictions": {
+    "witnesses": 5,
+    "ids": [
+      "7"
+    ]
+  },
+  "free_first_token_difference": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    55,
+    null,
+    null
+  ]
+}

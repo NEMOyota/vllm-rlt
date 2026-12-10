@@ -1,0 +1,4904 @@
+{
+  "arms": {
+    "B": {
+      "0": {
+        "run": "a8ce5cb9",
+        "pos": 9,
+        "victim": "cmpl-qualC8s7-0-a1bd8538",
+        "readmission": {
+          "stage": 531,
+          "rows": [
+            [
+              "cmpl-qualC8s7-0-a1bd8538",
+              0,
+              9,
+              0,
+              true
+            ]
+          ]
+        },
+        "page_ids": {
+          "model.layers.0.attn": [
+            1
+          ],
+          "model.layers.0.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.1.attn": [
+            2
+          ],
+          "model.layers.1.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.2.attn": [
+            3
+          ],
+          "model.layers.2.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.3.attn": [
+            4
+          ],
+          "model.layers.3.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.4.attn": [
+            5
+          ],
+          "model.layers.4.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.5.attn": [
+            6
+          ],
+          "model.layers.5.conv_state": [
+            7,
+            30
+          ],
+          "model.layers.6.attn": [
+            3
+          ],
+          "model.layers.6.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.6.attn.pass1": [
+            1
+          ],
+          "model.layers.6.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.6.attn.pass2": [
+            2
+          ],
+          "model.layers.6.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.7.attn": [
+            1
+          ],
+          "model.layers.7.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.7.attn.pass1": [
+            4
+          ],
+          "model.layers.7.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.7.attn.pass2": [
+            5
+          ],
+          "model.layers.7.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.8.attn": [
+            4
+          ],
+          "model.layers.8.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.8.attn.pass1": [
+            2
+          ],
+          "model.layers.8.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.8.attn.pass2": [
+            3
+          ],
+          "model.layers.8.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.9.attn": [
+            2
+          ],
+          "model.layers.9.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.9.attn.pass1": [
+            5
+          ],
+          "model.layers.9.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.9.attn.pass2": [
+            1
+          ],
+          "model.layers.9.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.10.attn": [
+            5
+          ],
+          "model.layers.10.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.10.attn.pass1": [
+            3
+          ],
+          "model.layers.10.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.10.attn.pass2": [
+            4
+          ],
+          "model.layers.10.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.11.attn": [
+            6
+          ],
+          "model.layers.11.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.11.attn.pass1": [
+            6
+          ],
+          "model.layers.11.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.11.attn.pass2": [
+            6
+          ],
+          "model.layers.11.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.12.attn": [
+            3
+          ],
+          "model.layers.12.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.12.attn.pass1": [
+            1
+          ],
+          "model.layers.12.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.12.attn.pass2": [
+            2
+          ],
+          "model.layers.12.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.13.attn": [
+            1
+          ],
+          "model.layers.13.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.13.attn.pass1": [
+            4
+          ],
+          "model.layers.13.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.13.attn.pass2": [
+            5
+          ],
+          "model.layers.13.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.14.attn": [
+            4
+          ],
+          "model.layers.14.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.14.attn.pass1": [
+            2
+          ],
+          "model.layers.14.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.14.attn.pass2": [
+            3
+          ],
+          "model.layers.14.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.15.attn": [
+            2
+          ],
+          "model.layers.15.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.15.attn.pass1": [
+            5
+          ],
+          "model.layers.15.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.15.attn.pass2": [
+            1
+          ],
+          "model.layers.15.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.16.attn": [
+            5
+          ],
+          "model.layers.16.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.16.attn.pass1": [
+            3
+          ],
+          "model.layers.16.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.16.attn.pass2": [
+            4
+          ],
+          "model.layers.16.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.17.attn": [
+            6
+          ],
+          "model.layers.17.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.17.attn.pass1": [
+            6
+          ],
+          "model.layers.17.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.17.attn.pass2": [
+            6
+          ],
+          "model.layers.17.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.18.attn": [
+            1
+          ],
+          "model.layers.18.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.19.attn": [
+            2
+          ],
+          "model.layers.19.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.20.attn": [
+            3
+          ],
+          "model.layers.20.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.21.attn": [
+            4
+          ],
+          "model.layers.21.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.22.attn": [
+            5
+          ],
+          "model.layers.22.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.23.attn": [
+            6
+          ],
+          "model.layers.23.conv_state": [
+            7,
+            30
+          ]
+        },
+        "valid": {
+          "model.layers.0.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "6021c2b49b4f95d55ddab614d456772ad065d0eb7ab8e39b0f54404688cb2cee"
+          },
+          "model.layers.0.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "5682b9d1086cd0923b2438cb50dd9d33d95e3b37e7fc4f4dbe91f9f817b4cc62"
+          },
+          "model.layers.1.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "2550d4ce069798ff28a119fada9b50cc16e757e97c36aa87c4a86c5ae33b9485"
+          },
+          "model.layers.1.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "9b6b26d28c5250bedeefe2746b7e8708d9e4ca08f33db1be93173edb12b4e687"
+          },
+          "model.layers.2.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "be1c676c8300c4b5d83f5a1378cc9a06511d17d2fb05e10e1e7af624570e67c2"
+          },
+          "model.layers.2.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4b76bc5abdb9522988dd57638ee7630d960903d5160983238bb05562247c0d01"
+          },
+          "model.layers.3.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "7f518306032ac2ba53f38e78c8e4bd871d7d8ea1e0b1bbe7e8a2fb9ae2a73ab5"
+          },
+          "model.layers.3.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "10168f062774ba18e101476346584626d5cbefc678bab5dae45cdc382b1957f2"
+          },
+          "model.layers.4.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "770db95ed7d29dc2683f2400cf259c5fb9d35d3c1113228da0547979597e6f07"
+          },
+          "model.layers.4.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "438edcd2e8a445150f38a41b4121f453cabd71eefeb9c76ab3710b30bbedf5cc"
+          },
+          "model.layers.5.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "184dd37405c60148a60ce3c31a5651034d2ff6fed5d87a820eeb877802ad5149"
+          },
+          "model.layers.5.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c884bf6eebf96d45f29a9645741ad0a70630d6727bc4c6a09e404d250d0b16a4"
+          },
+          "model.layers.6.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "135c21255982647588024a2943f32996319bfbcc70d5e173eedf096cddd40725"
+          },
+          "model.layers.6.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d5f64cb7f2dba1f461e7761a2b2b3d145a1fedcb06d2c77117bf99e52854c732"
+          },
+          "model.layers.6.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "60c59add55f842a69008dd872588bc05f2821c0828d513b58588e31f246dbb34"
+          },
+          "model.layers.6.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b178287fa436729e86c77b5dbb90c5a37c0c1bd023cbbffdff4a688cfcb12e98"
+          },
+          "model.layers.6.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "7078d8d77e73b5ed21bd247a908239885dac6a34888035c2649efe65769943e2"
+          },
+          "model.layers.6.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "e87b75fd9637e052ccd7c71a173d6338624d19159ae7f32a5c4ceb08673e9d0e"
+          },
+          "model.layers.7.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "eef89a50dbcbd38ae9f6b2ac2f6746ddbf230d1635169c89e363f9d1860a464b"
+          },
+          "model.layers.7.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7ab82d2383298106c05adf1d7600d182d30985019a065e97cc2bf41ee8bd1161"
+          },
+          "model.layers.7.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0b8b3ecc433cd2bafc26e43b9d581f544a97ca29844db14657a9c3af34e0f248"
+          },
+          "model.layers.7.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "da6bd88dd6dc575fe31d6658f8e784a57fbb2af2f4ebaa71f4ae4b09e4fb846b"
+          },
+          "model.layers.7.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "419a92621f21eb0b498047961284c1d217c38d756733d3cfedd94898b7cf3200"
+          },
+          "model.layers.7.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7c0da72914d59025979bcf620e52ddbc01e4d86a0a740a2a71cb617ddb02f834"
+          },
+          "model.layers.8.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "8ee30f04b1a86cd4be0890bb4564bd15b088dd6b58e1421e3d1ce9056301235b"
+          },
+          "model.layers.8.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4264422c8800748b2d13a159f085834f795e08cc7f95cd62b2c683bf0c12e05e"
+          },
+          "model.layers.8.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "f3763d56786fa4f6a36bfca25479ea4e7590e4222f3bcb26f215d99df9eae1a3"
+          },
+          "model.layers.8.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "12d9b23859425ebe5d80faa17b081339d0d3829de84e3cf43c0efc078ceff0b0"
+          },
+          "model.layers.8.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3909bcf14c6bd65fb26e9482244ad24d30dd66c9edbdb50296fbff627f0fbbe1"
+          },
+          "model.layers.8.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "25ffcbffbf5c43b8039ad744758a4b5660ad6106435c0579278630630898055c"
+          },
+          "model.layers.9.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0a35c414b1bd5c8ec091607e106f89c4512f0ded94cec1f8ad04d34eebddeab2"
+          },
+          "model.layers.9.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1674d3c77bfb4b4906ac15510e9ff5965a325a3562c530822e8d3a259cec4026"
+          },
+          "model.layers.9.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "34ad66bfe6d4e87e05648b9b7bbca63c207d742216dd23c05afc4223dac8a3f8"
+          },
+          "model.layers.9.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "2f39ffd6d6fc5e325f0a61f8c1e1eef0a80a2f1abba0cf1e3e8d8f0810dee215"
+          },
+          "model.layers.9.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "101d4cfc2e6951bd146c9e25e7b0c14b5c146f94787434ffc33521ed4cb236e0"
+          },
+          "model.layers.9.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a9198493dd192554d82ac153114c7ff03fd88c6aff0815635c42b3c3f1134555"
+          },
+          "model.layers.10.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "f2da2fffc23d5cf30b85ccdf09287b4aec8f8f05cf95db5335c91d8b8462cb67"
+          },
+          "model.layers.10.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7bca4d10b9a7f99198a575c8d56945dd1258b4fb3de2fec78cb5c9008dbffd82"
+          },
+          "model.layers.10.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "df8d8f71ba74ba78c90aaaa4673b79de5a27f65cf3725450ccc78f6751ea0f0f"
+          },
+          "model.layers.10.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c8fcb58310addf70c98b861ed62240f9782f398dc969f0c02572af445de8d7f6"
+          },
+          "model.layers.10.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "d03a3af7c0f2237cbba057805e8199d7765f1f4bcc89d03b8fc334bcc3507ce0"
+          },
+          "model.layers.10.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "79ddf0fcbc2dbc224b5ea129b3594f37f47e30b8f69bbce627d5db620f4f69d4"
+          },
+          "model.layers.11.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "d5bdbbdbe6171cf8b54d8144ea9feafdd2c18289515484923318623f8e2062b9"
+          },
+          "model.layers.11.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "db8df720aedb41fbf864a835735adbcf8a47a31c8b2aed87b28937b0e5704f8e"
+          },
+          "model.layers.11.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "9a7d2711b18d666dbf96188b008f98f78f0e8d15f76525bf12c9007bf4596c0b"
+          },
+          "model.layers.11.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "2282473f81265532b0072fae8ec80cb2a7cfa626a1206a30777044c3ea7aaf07"
+          },
+          "model.layers.11.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5aad3878bd1a7b0d70a22f6bbb201a14afdaa7107217f7a850f4aee958279cc4"
+          },
+          "model.layers.11.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "34dc91b058306c5fa337ccffa40a63411bb05c5dae5060c16092b08fd9326a5a"
+          },
+          "model.layers.12.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "976fe4b51c0d2073bae4d616c241610f0c272db0a97c74f666b984d1efbd110e"
+          },
+          "model.layers.12.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b310a735b3609cab49fa243e809a23c928f95dcec54b75b8eaf2d77d033910cd"
+          },
+          "model.layers.12.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3f8313034542cec1069077ed690be987f1f404496e31eb16819e71950b173e77"
+          },
+          "model.layers.12.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "250374712fe1369f07e705b80f9b7a7df532c234eeab91f9f1d5a163687b4c75"
+          },
+          "model.layers.12.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "729742738edca7ea59a66ebffe917190359c59848fc0b7224e0426161c917d66"
+          },
+          "model.layers.12.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "8502f5d3fbe71ec8b94971b6b93096244c869494dae66b2043fe690c31179fe1"
+          },
+          "model.layers.13.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1ab9861b406fc7686fc3f95a5ffb9fac70c8e046f71243d6bec7b76ac337b852"
+          },
+          "model.layers.13.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7e90fe73366c7cf76c061f6ac3dcfbf9efb93dfe030bcb83380abd7257c6b196"
+          },
+          "model.layers.13.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "8876872a9a6e1be67df48f1c03325e19b5fc2886defdb641489edd83540e4750"
+          },
+          "model.layers.13.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1e6fb36778456ae01ff8cc8468a123e58307c8192f3f54d373a272b03544a86c"
+          },
+          "model.layers.13.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "35a7bdca0e9e896920142656ac5458c02d58f442803a6f83ee41c805b7a3b79f"
+          },
+          "model.layers.13.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "88b32249d5b919ac1b16745fe4ca6efe63c17f79abfec44beb5e1b64bbec0985"
+          },
+          "model.layers.14.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0dd913f8e5f4f067ef99e9bf38dff5c4d339791673143972bc5cbfb035dae3cc"
+          },
+          "model.layers.14.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b5159454986cb5facb8e7faf579802a869b402c4e97d22f820f39e0da9779d19"
+          },
+          "model.layers.14.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "f90f5408c071e64e3621ef8d19f80d535b8dcea98dd88268c49fa15bbf59dfda"
+          },
+          "model.layers.14.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d6aeee2ab312857ff628b4b8ab35d5eea0b95a4d4e4cd0b627c67d7df3719621"
+          },
+          "model.layers.14.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fe4a54468dfae329f0bab3b91f77cce8881cff73e57c8266d8eb188f57e51043"
+          },
+          "model.layers.14.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "cbfd07644fc4350b77868c573cb789316afea5ccbca539063969d0dee3a929e3"
+          },
+          "model.layers.15.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "526252c639a75e5bb3ac7ba150cd7edb6bcbaa4780141acb4fe47569926b522e"
+          },
+          "model.layers.15.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "dd4cad86c38872bdc513c9a690bf7649fb7a1e93c186e02ac95cc4b70ca40c5d"
+          },
+          "model.layers.15.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "b3f1ea1767ea553b793a7df164080213ccd8ebdf115a7ed122e73449f771fc33"
+          },
+          "model.layers.15.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "859b347474ca754ae6f5466d9c215a53390433f56e2ddd4ddb08f93a8f00d887"
+          },
+          "model.layers.15.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1573a736f76958980dae926d74e5d09abf1893fd336fd054efb452f5ce02bf28"
+          },
+          "model.layers.15.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "779ea4f99fe520d0b688555907a5894c27231dc73caaa33fa458e658ea52d782"
+          },
+          "model.layers.16.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "883b39d031557cc8ec4ab9a395c78d1c4b13f8c0d5e82699ce9ad719a9576c04"
+          },
+          "model.layers.16.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "f23430cf3a61a8936a34afc1efdc8177a250dc668e1a3ca89dd234311144475d"
+          },
+          "model.layers.16.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0c049771ed2234aab9afb6c27c5651046fa57fa1cb50848d41b913dd28667263"
+          },
+          "model.layers.16.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "bb85c079c096a3bf66069f80e3bf99253a4e8437f6e2f1dbb62fab273dfab69a"
+          },
+          "model.layers.16.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "c85045f378b9f270a5142ef08b1284a74b3e37702905e8727b5f178eb3b0ebac"
+          },
+          "model.layers.16.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "6b22dd9ba4422e467a93dafdadb06ac196c70cfb1130704e0c8e5a82d830c7d5"
+          },
+          "model.layers.17.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fd4a0ff49dd8c50c548c66815d309c5c0bc6d625894dd8eaf8b0f5aa6920bfcf"
+          },
+          "model.layers.17.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d1c4a3fa145e80c35c6fac3a7a9dd8477eaeeaa3bffb23cf0ed37fb782bb0142"
+          },
+          "model.layers.17.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "14dc746a7fb824917bd8777e17edbcf9d0ac27aea2d976bf8c96538e199cf20f"
+          },
+          "model.layers.17.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "642e9a4a766e6fb38f681189bd640f2d99f562138a6eab99fb97ad2fe2d888b1"
+          },
+          "model.layers.17.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fbe845c0dad56f3ade944cf989d0181031f010a8be021f7b073769e4c5a95de8"
+          },
+          "model.layers.17.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7b7abc41071b0794f2463b0bbfa2e0f7bc3d8d416d824a9fffefa67c50d135cd"
+          },
+          "model.layers.18.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "63e5b39cc465d023249918b0c88d21fe66a71ed8330bdbae3b7050c554cd166a"
+          },
+          "model.layers.18.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "df959227cbd01c615c65cebd7bcbaf531477571255ed003010995920fdda5a0b"
+          },
+          "model.layers.19.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "02cd0916d36326623751a04f61d6b26db4539209f6f4c4fbc6148bbf975b4be3"
+          },
+          "model.layers.19.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "15a6811c1fe69d9faadad61ff79e38d40c3d7dcce5ed598331390c8fe0a49d28"
+          },
+          "model.layers.20.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cd2112b0342ba654d0399a0f939775eb8c689551c2696484536400fc1f3c5a4d"
+          },
+          "model.layers.20.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "ef0c3d5b4d22b7e0ce4c576369fb94b3ffe537bad3268a273932504fe3837dbe"
+          },
+          "model.layers.21.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "6ac1ae145208b908a2303758b34617a0643ea374feb14e3391612f4a596ccf72"
+          },
+          "model.layers.21.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "9d6d15b4fc119788acdf4ad18c097776a58742f5d66f85f4c8013a520eb9420e"
+          },
+          "model.layers.22.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "94f9f8b444026b5adac8bcad382081c019467f62ff3c4c5b682274f514d99974"
+          },
+          "model.layers.22.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "8e9e8909db170c02370583c1e05351bad4a4ea4b768d3e025e44541c434b260a"
+          },
+          "model.layers.23.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a38bed4050c8112bc4a372ffaa0e4c0eb56c44fe7df264ff84e55e5b53a60497"
+          },
+          "model.layers.23.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "33fda52793a09899640354b8b14b9550ac6d39904c22c7c7d7196ec3b57c439d"
+          }
+        }
+      },
+      "1": {
+        "run": "a8ce5cb9",
+        "pos": 9,
+        "victim": "cmpl-qualC8s7-0-a1bd8538",
+        "readmission": {
+          "stage": 531,
+          "rows": [
+            [
+              "cmpl-qualC8s7-0-a1bd8538",
+              0,
+              9,
+              0,
+              true
+            ]
+          ]
+        },
+        "page_ids": {
+          "model.layers.0.attn": [
+            1
+          ],
+          "model.layers.0.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.1.attn": [
+            2
+          ],
+          "model.layers.1.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.2.attn": [
+            3
+          ],
+          "model.layers.2.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.3.attn": [
+            4
+          ],
+          "model.layers.3.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.4.attn": [
+            5
+          ],
+          "model.layers.4.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.5.attn": [
+            6
+          ],
+          "model.layers.5.conv_state": [
+            7,
+            30
+          ],
+          "model.layers.6.attn": [
+            3
+          ],
+          "model.layers.6.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.6.attn.pass1": [
+            1
+          ],
+          "model.layers.6.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.6.attn.pass2": [
+            2
+          ],
+          "model.layers.6.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.7.attn": [
+            1
+          ],
+          "model.layers.7.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.7.attn.pass1": [
+            4
+          ],
+          "model.layers.7.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.7.attn.pass2": [
+            5
+          ],
+          "model.layers.7.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.8.attn": [
+            4
+          ],
+          "model.layers.8.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.8.attn.pass1": [
+            2
+          ],
+          "model.layers.8.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.8.attn.pass2": [
+            3
+          ],
+          "model.layers.8.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.9.attn": [
+            2
+          ],
+          "model.layers.9.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.9.attn.pass1": [
+            5
+          ],
+          "model.layers.9.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.9.attn.pass2": [
+            1
+          ],
+          "model.layers.9.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.10.attn": [
+            5
+          ],
+          "model.layers.10.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.10.attn.pass1": [
+            3
+          ],
+          "model.layers.10.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.10.attn.pass2": [
+            4
+          ],
+          "model.layers.10.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.11.attn": [
+            6
+          ],
+          "model.layers.11.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.11.attn.pass1": [
+            6
+          ],
+          "model.layers.11.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.11.attn.pass2": [
+            6
+          ],
+          "model.layers.11.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.12.attn": [
+            3
+          ],
+          "model.layers.12.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.12.attn.pass1": [
+            1
+          ],
+          "model.layers.12.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.12.attn.pass2": [
+            2
+          ],
+          "model.layers.12.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.13.attn": [
+            1
+          ],
+          "model.layers.13.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.13.attn.pass1": [
+            4
+          ],
+          "model.layers.13.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.13.attn.pass2": [
+            5
+          ],
+          "model.layers.13.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.14.attn": [
+            4
+          ],
+          "model.layers.14.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.14.attn.pass1": [
+            2
+          ],
+          "model.layers.14.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.14.attn.pass2": [
+            3
+          ],
+          "model.layers.14.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.15.attn": [
+            2
+          ],
+          "model.layers.15.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.15.attn.pass1": [
+            5
+          ],
+          "model.layers.15.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.15.attn.pass2": [
+            1
+          ],
+          "model.layers.15.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.16.attn": [
+            5
+          ],
+          "model.layers.16.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.16.attn.pass1": [
+            3
+          ],
+          "model.layers.16.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.16.attn.pass2": [
+            4
+          ],
+          "model.layers.16.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.17.attn": [
+            6
+          ],
+          "model.layers.17.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.17.attn.pass1": [
+            6
+          ],
+          "model.layers.17.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.17.attn.pass2": [
+            6
+          ],
+          "model.layers.17.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.18.attn": [
+            1
+          ],
+          "model.layers.18.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.19.attn": [
+            2
+          ],
+          "model.layers.19.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.20.attn": [
+            3
+          ],
+          "model.layers.20.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.21.attn": [
+            4
+          ],
+          "model.layers.21.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.22.attn": [
+            5
+          ],
+          "model.layers.22.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.23.attn": [
+            6
+          ],
+          "model.layers.23.conv_state": [
+            7,
+            30
+          ]
+        },
+        "valid": {
+          "model.layers.0.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "ea5f23dd0f078168a2c6aef10c4b09f816b98b409c60eb0f19dada97555331da"
+          },
+          "model.layers.0.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a29aea39599c1c37b81b3e9f2a3672362f33360885005b44a09875652e9aee65"
+          },
+          "model.layers.1.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5f7b5d356627965c0eb05e8849d1f881567375636c49ed8ab5b5c14599fd1b86"
+          },
+          "model.layers.1.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "0f0f008b81d7ab92d15694d705906ddbbc199cac0df27d64c10173465e518809"
+          },
+          "model.layers.2.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a4207dbcc94e5e9f1f69ad021e1f259cc5aa8cfaf88f8db20a64e2b359071553"
+          },
+          "model.layers.2.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "76cda772d7fc3293cb1ee62f841b7fdee07c21cb097b1427adf7ad71f2f50732"
+          },
+          "model.layers.3.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fbf38ba61ee2cb28c655eeb0b4389e43a6d7936f2e5506ee7ebf71fb1df28610"
+          },
+          "model.layers.3.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d5eec3af8e33ae69b7b6fcc02f24560651eddbe034a0c46914d8515d4a1c93d7"
+          },
+          "model.layers.4.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "758294e26900bad0a6fbfe4c00d1bf156420361db7bfed34fe2aa9502ece319b"
+          },
+          "model.layers.4.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "788d4ccfb0d6274c87755240464e70879b2a4e66782a59f041a0c75a469405a1"
+          },
+          "model.layers.5.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "4dc40e1b8b0a6acff46b50948a3bea0a5642dc1a8b4d8a9b0ae385e0ec2edc9e"
+          },
+          "model.layers.5.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7a05850f659f0b2aa4c84c29b5d86084504ef5b39cab46e51e4c96b0fefb9eac"
+          },
+          "model.layers.6.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "8c23c24c8562491bd2541eee7875875a7b0d9177d89c5be7ca88c78d2e927510"
+          },
+          "model.layers.6.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "6295fa9c0843e712f93468ed4df564dfc45a8a5867610141e5c0480ff2477d39"
+          },
+          "model.layers.6.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e2c391cc85bb39ad55a94682c534ab3fec28f608f4b106ab4fef881b3c0a9de0"
+          },
+          "model.layers.6.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "8cf5500df0d77ff382570880c13c4e928e6b333745529b7e4e0902644ec99369"
+          },
+          "model.layers.6.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e376603b8478fc52a969237310e990432a9f88e9082d4a4916b38c7086338f03"
+          },
+          "model.layers.6.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a7943715a0a8d6a6e2c247c07ee16400256418760d76a7d816ee9a5b4b4f599e"
+          },
+          "model.layers.7.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3a223dc8d8cc8838dcb347e2503523f0d56b16bcb3f382a9fd0d24e8e2a9090a"
+          },
+          "model.layers.7.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "9b2b52b4281885d77532a7576efc539a04e366c36a16ed6d127f451ca40f47e3"
+          },
+          "model.layers.7.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a602941a0c8c6160bb7e1e5088d7b839ac0e015778a5085d655b737c4d764ae9"
+          },
+          "model.layers.7.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d577afba6e1095d97e958c9c6ca743019a4547497fff7fd712bde733e6c00f9d"
+          },
+          "model.layers.7.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "c59c115587963cabf1085f1b54dc7eb83bf55859c8abb85c4e2129c5d046f455"
+          },
+          "model.layers.7.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "299abc5b3daaa646cae961706d5ddab59bddfd9002a1cd76dc393298c77b655b"
+          },
+          "model.layers.8.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "628a00268ffe5aef5b344ab03b36d766b306bb37018bc86c866bc1649685ea96"
+          },
+          "model.layers.8.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "dc7264bf5daa9d534a5c859ff09b190b13cfe14e7b75f3af232b35cd1c4330a9"
+          },
+          "model.layers.8.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "134f2193c484136b0b939b567769f4ba05f5b1d71aa11496db740185173cfb10"
+          },
+          "model.layers.8.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "34bf30e55702309dab3fe4d2ef3e0b90b221503fd68bd657ae23eb3bcc8b6d7d"
+          },
+          "model.layers.8.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "934e54316101c77133eaf301fcc4d1b410be93de56bcf9cda073bbbebeadc43a"
+          },
+          "model.layers.8.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "cad1913688c3a51b713aac05ec6908c074f6853bd19aae1a14b69bda329cb3cb"
+          },
+          "model.layers.9.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5eb06c36cad9847ae1111dd0611b18efcf9cc7ecf3794e6bf638ba232501abbe"
+          },
+          "model.layers.9.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "6d8438b1743341785f2f9e0debe2ffcb9a15b88ed4630edc5f2a84850fed0c4f"
+          },
+          "model.layers.9.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a99d754fff886e9ee306521bdd2931cf7466793b0768a64c2973da34dcfa41de"
+          },
+          "model.layers.9.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d86c27d7b88f2d06d4488ea901740dedf0473fee403af1f7fd95edbe8e78e9c3"
+          },
+          "model.layers.9.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "55c3f96b794dea1ac86d8395be04709c29375c7183a8b0bbf481066d21ce6b35"
+          },
+          "model.layers.9.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "622506038f03334d84aab17a4fe2e5a1f89470c9ebac6880e9a2b865b4666738"
+          },
+          "model.layers.10.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5c9f56ef210000bb6d38ddbec28d6dd1a40590c24ae97290edf7a5ea4be2d34e"
+          },
+          "model.layers.10.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1c189616577a20441cbc87621a091bd3afbf3e11c5371760e6926b49370e57bc"
+          },
+          "model.layers.10.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cb322bad9db41343ef5b3e6b8bf36b9e4f8fd2ba3617ceb4a0266030d2618275"
+          },
+          "model.layers.10.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4ec31d39f9993f58dd6f2649b9488892d722ae065642eb877ef5cdbb57a645b5"
+          },
+          "model.layers.10.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "68b90072334f5518861a6dc9997ec2a2bdfcedda8bb71bf2ff74a055c946c87f"
+          },
+          "model.layers.10.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "2837b181f877fb73956e922bc8e56eca1bfaa5516a0cf6d331f65ae5670ae9b8"
+          },
+          "model.layers.11.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "4c0aa0ff0c18f35f37a959cc87eb846687f3bfc9a6fe72533831d829c6a497df"
+          },
+          "model.layers.11.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "3ecb9d7fc01479e17bc91d64e0be1dacfb7711e1cc39006cf82c45009ea02694"
+          },
+          "model.layers.11.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "dca67096a1580bab7a57c509c09ec02865b869769f4145af825bb803b088f1d3"
+          },
+          "model.layers.11.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "25ab8f08361804ea1ac91ed918009a1de73e6a1aad3c77761d6ca6999a36e02a"
+          },
+          "model.layers.11.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "9bc7fcc4ab509f784d1e79205915d81977f0fa910d09bb9d486d33a85740512b"
+          },
+          "model.layers.11.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1d3053ae094998e703b56a851075da89c747bedb6851dee970850e48a0c1b2ee"
+          },
+          "model.layers.12.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e26c6ad29b4ed743d4abd4af66b7e83199482559d6f6c127e2e2d0dffb32ba94"
+          },
+          "model.layers.12.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4bcf92814bd9a57989084fcea5d185801c72aa52bd6185a07a1de258fffb6fe7"
+          },
+          "model.layers.12.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3cc8039b64a9db0fd3f1290e2fbd83ac972c0941a0719a069d42e8665e034275"
+          },
+          "model.layers.12.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "76ba7975b1dd85f9c9c8faad42a2e2337df68aad245a5f19a02c08d77af305a7"
+          },
+          "model.layers.12.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "4cace69466e6cb2e65dfb2a21781c04786835585a501be7bb8ba9943debae471"
+          },
+          "model.layers.12.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "61d3b3dc9b3c9aea87a6e466e8ecbc018eecb46cb817b07705705afb7a912638"
+          },
+          "model.layers.13.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "896f2561006cc10193fb5a56727cf634b69f1b1912f17e2c997a3828e9b008ac"
+          },
+          "model.layers.13.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "564f4da3c06b13cb4500f3757569b20c840a3d8654bcd07b3d6e40dc9cc9b344"
+          },
+          "model.layers.13.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "55e37bbb9bb1c7ed6426136ef37ee4c00479f2c187cb22c7b16c4cf506276151"
+          },
+          "model.layers.13.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "f93d9ec5ee48c2a7c65d80edc503a38a218a5381cecb22a026be85fee1280e0f"
+          },
+          "model.layers.13.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "54421a651737242c9dad762b29f2b146de57b1648fb8e143cd9661b8f6f18c87"
+          },
+          "model.layers.13.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "5b3d08952165fabdbbfdf573723c1a856b10faab33303170d9e0dde6adde862e"
+          },
+          "model.layers.14.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cea192f76467962a635c7f948726cb9eb23c60ed9600091c4412de034aa6065b"
+          },
+          "model.layers.14.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "5d26f170ca9de656e6aed7364bcdf63993a70417561a6bfe39d3f1f5ea5e3740"
+          },
+          "model.layers.14.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "9c3573c18e5e9e6e55a60585df8aea0595c010ae13d976a34eda3baf4ed55f16"
+          },
+          "model.layers.14.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "47b1d4023b4c100c2e118957455f893d645e538694dc8acde887175e4ffd9494"
+          },
+          "model.layers.14.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "d3be8a954a2bb103b0fedafeca6a23454f50215c4ce3de31e4e7a416d81378d1"
+          },
+          "model.layers.14.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "023077c7747ab891aa328bf5850703eecb2d12dc3074caa866f76e7a0b000b30"
+          },
+          "model.layers.15.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5c836691b7b72291dcfb0b8b2900b594a6fb76ad36f091c0fd9861571824c8ec"
+          },
+          "model.layers.15.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d7e1a34362d702ce2dd8a4bc5f658e5d4f8773b9807ceefedcd34cf50841d4d1"
+          },
+          "model.layers.15.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "c71b15c1f72560b2602925226ea1a85dba4ae244bcb211c89b3dc17641377a45"
+          },
+          "model.layers.15.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "e27f7f840e3e420ad328b8a228e3e57f527636bfbf7e04fe5aa1cdddd43b3869"
+          },
+          "model.layers.15.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cd7973e92868b085a2881848b3e5ef50cd7c3abed39b731e8a7417c68efe26ba"
+          },
+          "model.layers.15.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c380848213ec071d2916fc06a70989283af5816bcb6b9956ffe66c53deb594e3"
+          },
+          "model.layers.16.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "191b3261d05e19ad582855714860f8a28fad931fd36ccbccf495cf723c81579e"
+          },
+          "model.layers.16.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "0a105c3f114608d60b01a43af301d5191513948f2fcc6fd6d8e0ff28edb6522a"
+          },
+          "model.layers.16.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1cecf347cdb5f65b777eb727cb3c34cb13ec1c6a5a7c80d67a8719be892e6e77"
+          },
+          "model.layers.16.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "aec26b6ce23b2ba0b3cb4dcb1d2a05959595ba5033052feec55017197f54404c"
+          },
+          "model.layers.16.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a692bded65f8dc42ea623c72d347edcb19c8c49a75e93b5b3bad47528b6881a8"
+          },
+          "model.layers.16.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a25a96d15831991fff284e2d275b1048d1ca6f9ec5915e326dd0a2818190f4b3"
+          },
+          "model.layers.17.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "15023f11912877f5e223071f0fb094c6756834b1204f5d1dddae511e19c129d5"
+          },
+          "model.layers.17.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b712fe1d74a97f73dc550873353be3208adaee72e6dcde2c4f1bb226072bbe00"
+          },
+          "model.layers.17.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "52a19d8b61e0b20c3bf9b5af5529003332683345cdf65c9eda9cd4dc23776147"
+          },
+          "model.layers.17.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "88e91bac997b6d58f9993649bd38995c4bb4568e182267aec775355a602a928c"
+          },
+          "model.layers.17.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "442fef8c70a87a9dbce0c616d69f34fd03fa988835e97dd27524fecc8c7c2557"
+          },
+          "model.layers.17.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "fc68e89d12bc8e159bdc4816b1825141eaaf126f6f0019ed6f81baa7d574ae28"
+          },
+          "model.layers.18.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e4b11b3f97bb8d3418aea3ae35c9811c5e1011f6c12afff00310b8241231fcdc"
+          },
+          "model.layers.18.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b0bfa1553555e971f7c05627f003b6a443cacec05152aff5a7504541f338ac5d"
+          },
+          "model.layers.19.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1850b8019864cd66448cc9325aa8a61a2643c626e1b6e31a2e0cae64e8d433ae"
+          },
+          "model.layers.19.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c8db11e00d4e12078f0704d457d01647700fbf54a5c6fa62e52486158935a05f"
+          },
+          "model.layers.20.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "41b103954a80b0fd29ac464c12ec85df8262a4374cde156d1b89bafb4b39d499"
+          },
+          "model.layers.20.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "017ee161080726cb538150bf9f5adb3894f18196c7221329d78a66ad05905c0f"
+          },
+          "model.layers.21.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "dfe628b16c0437e7a52d0991273f7bf5ccf5da72923046cc6cb9aa96ade9abce"
+          },
+          "model.layers.21.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "bb4ae2ed1ae20e1a95ebb4824c19544cbd132d3ccd77a1c8c3791e7fb30d8ddd"
+          },
+          "model.layers.22.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "dced3520806ff7861bb8cac0c97f7bb59c375df6c84a2465ee312d6933a63b26"
+          },
+          "model.layers.22.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "3d9b52da87f2427cab081d3fca75d97f31f9be7fd541f49f8d671238f0c7d0b1"
+          },
+          "model.layers.23.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "416a6c65c68cb72bc9bd45eae42db533f08e8773c233b70b41bf370ca44c3a5e"
+          },
+          "model.layers.23.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a84cf19bded19765b28cc5e9c967f3bf9f329af0f4509d24c41f0bf9a20053e5"
+          }
+        }
+      }
+    },
+    "C": {
+      "0": {
+        "run": "5f8049f7",
+        "pos": 9,
+        "victim": "cmpl-qualC8s7-0-8c15722e",
+        "readmission": {
+          "stage": 531,
+          "rows": [
+            [
+              "cmpl-qualC8s7-0-8c15722e",
+              0,
+              9,
+              0,
+              true
+            ]
+          ]
+        },
+        "page_ids": {
+          "model.layers.0.attn": [
+            1
+          ],
+          "model.layers.0.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.1.attn": [
+            2
+          ],
+          "model.layers.1.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.2.attn": [
+            3
+          ],
+          "model.layers.2.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.3.attn": [
+            4
+          ],
+          "model.layers.3.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.4.attn": [
+            5
+          ],
+          "model.layers.4.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.5.attn": [
+            6
+          ],
+          "model.layers.5.conv_state": [
+            7,
+            30
+          ],
+          "model.layers.6.attn": [
+            3
+          ],
+          "model.layers.6.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.6.attn.pass1": [
+            1
+          ],
+          "model.layers.6.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.6.attn.pass2": [
+            2
+          ],
+          "model.layers.6.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.7.attn": [
+            1
+          ],
+          "model.layers.7.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.7.attn.pass1": [
+            4
+          ],
+          "model.layers.7.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.7.attn.pass2": [
+            5
+          ],
+          "model.layers.7.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.8.attn": [
+            4
+          ],
+          "model.layers.8.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.8.attn.pass1": [
+            2
+          ],
+          "model.layers.8.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.8.attn.pass2": [
+            3
+          ],
+          "model.layers.8.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.9.attn": [
+            2
+          ],
+          "model.layers.9.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.9.attn.pass1": [
+            5
+          ],
+          "model.layers.9.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.9.attn.pass2": [
+            1
+          ],
+          "model.layers.9.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.10.attn": [
+            5
+          ],
+          "model.layers.10.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.10.attn.pass1": [
+            3
+          ],
+          "model.layers.10.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.10.attn.pass2": [
+            4
+          ],
+          "model.layers.10.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.11.attn": [
+            6
+          ],
+          "model.layers.11.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.11.attn.pass1": [
+            6
+          ],
+          "model.layers.11.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.11.attn.pass2": [
+            6
+          ],
+          "model.layers.11.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.12.attn": [
+            3
+          ],
+          "model.layers.12.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.12.attn.pass1": [
+            1
+          ],
+          "model.layers.12.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.12.attn.pass2": [
+            2
+          ],
+          "model.layers.12.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.13.attn": [
+            1
+          ],
+          "model.layers.13.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.13.attn.pass1": [
+            4
+          ],
+          "model.layers.13.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.13.attn.pass2": [
+            5
+          ],
+          "model.layers.13.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.14.attn": [
+            4
+          ],
+          "model.layers.14.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.14.attn.pass1": [
+            2
+          ],
+          "model.layers.14.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.14.attn.pass2": [
+            3
+          ],
+          "model.layers.14.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.15.attn": [
+            2
+          ],
+          "model.layers.15.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.15.attn.pass1": [
+            5
+          ],
+          "model.layers.15.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.15.attn.pass2": [
+            1
+          ],
+          "model.layers.15.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.16.attn": [
+            5
+          ],
+          "model.layers.16.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.16.attn.pass1": [
+            3
+          ],
+          "model.layers.16.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.16.attn.pass2": [
+            4
+          ],
+          "model.layers.16.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.17.attn": [
+            6
+          ],
+          "model.layers.17.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.17.attn.pass1": [
+            6
+          ],
+          "model.layers.17.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.17.attn.pass2": [
+            6
+          ],
+          "model.layers.17.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.18.attn": [
+            1
+          ],
+          "model.layers.18.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.19.attn": [
+            2
+          ],
+          "model.layers.19.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.20.attn": [
+            3
+          ],
+          "model.layers.20.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.21.attn": [
+            4
+          ],
+          "model.layers.21.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.22.attn": [
+            5
+          ],
+          "model.layers.22.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.23.attn": [
+            6
+          ],
+          "model.layers.23.conv_state": [
+            7,
+            30
+          ]
+        },
+        "valid": {
+          "model.layers.0.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "6021c2b49b4f95d55ddab614d456772ad065d0eb7ab8e39b0f54404688cb2cee"
+          },
+          "model.layers.0.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "5682b9d1086cd0923b2438cb50dd9d33d95e3b37e7fc4f4dbe91f9f817b4cc62"
+          },
+          "model.layers.1.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "2550d4ce069798ff28a119fada9b50cc16e757e97c36aa87c4a86c5ae33b9485"
+          },
+          "model.layers.1.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "9b6b26d28c5250bedeefe2746b7e8708d9e4ca08f33db1be93173edb12b4e687"
+          },
+          "model.layers.2.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "be1c676c8300c4b5d83f5a1378cc9a06511d17d2fb05e10e1e7af624570e67c2"
+          },
+          "model.layers.2.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4b76bc5abdb9522988dd57638ee7630d960903d5160983238bb05562247c0d01"
+          },
+          "model.layers.3.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "7f518306032ac2ba53f38e78c8e4bd871d7d8ea1e0b1bbe7e8a2fb9ae2a73ab5"
+          },
+          "model.layers.3.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "10168f062774ba18e101476346584626d5cbefc678bab5dae45cdc382b1957f2"
+          },
+          "model.layers.4.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "770db95ed7d29dc2683f2400cf259c5fb9d35d3c1113228da0547979597e6f07"
+          },
+          "model.layers.4.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "438edcd2e8a445150f38a41b4121f453cabd71eefeb9c76ab3710b30bbedf5cc"
+          },
+          "model.layers.5.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "184dd37405c60148a60ce3c31a5651034d2ff6fed5d87a820eeb877802ad5149"
+          },
+          "model.layers.5.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c884bf6eebf96d45f29a9645741ad0a70630d6727bc4c6a09e404d250d0b16a4"
+          },
+          "model.layers.6.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "135c21255982647588024a2943f32996319bfbcc70d5e173eedf096cddd40725"
+          },
+          "model.layers.6.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d5f64cb7f2dba1f461e7761a2b2b3d145a1fedcb06d2c77117bf99e52854c732"
+          },
+          "model.layers.6.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "60c59add55f842a69008dd872588bc05f2821c0828d513b58588e31f246dbb34"
+          },
+          "model.layers.6.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b178287fa436729e86c77b5dbb90c5a37c0c1bd023cbbffdff4a688cfcb12e98"
+          },
+          "model.layers.6.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "7078d8d77e73b5ed21bd247a908239885dac6a34888035c2649efe65769943e2"
+          },
+          "model.layers.6.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "e87b75fd9637e052ccd7c71a173d6338624d19159ae7f32a5c4ceb08673e9d0e"
+          },
+          "model.layers.7.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "eef89a50dbcbd38ae9f6b2ac2f6746ddbf230d1635169c89e363f9d1860a464b"
+          },
+          "model.layers.7.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7ab82d2383298106c05adf1d7600d182d30985019a065e97cc2bf41ee8bd1161"
+          },
+          "model.layers.7.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0b8b3ecc433cd2bafc26e43b9d581f544a97ca29844db14657a9c3af34e0f248"
+          },
+          "model.layers.7.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "da6bd88dd6dc575fe31d6658f8e784a57fbb2af2f4ebaa71f4ae4b09e4fb846b"
+          },
+          "model.layers.7.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "419a92621f21eb0b498047961284c1d217c38d756733d3cfedd94898b7cf3200"
+          },
+          "model.layers.7.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7c0da72914d59025979bcf620e52ddbc01e4d86a0a740a2a71cb617ddb02f834"
+          },
+          "model.layers.8.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "8ee30f04b1a86cd4be0890bb4564bd15b088dd6b58e1421e3d1ce9056301235b"
+          },
+          "model.layers.8.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4264422c8800748b2d13a159f085834f795e08cc7f95cd62b2c683bf0c12e05e"
+          },
+          "model.layers.8.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "f3763d56786fa4f6a36bfca25479ea4e7590e4222f3bcb26f215d99df9eae1a3"
+          },
+          "model.layers.8.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "12d9b23859425ebe5d80faa17b081339d0d3829de84e3cf43c0efc078ceff0b0"
+          },
+          "model.layers.8.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3909bcf14c6bd65fb26e9482244ad24d30dd66c9edbdb50296fbff627f0fbbe1"
+          },
+          "model.layers.8.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "25ffcbffbf5c43b8039ad744758a4b5660ad6106435c0579278630630898055c"
+          },
+          "model.layers.9.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0a35c414b1bd5c8ec091607e106f89c4512f0ded94cec1f8ad04d34eebddeab2"
+          },
+          "model.layers.9.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1674d3c77bfb4b4906ac15510e9ff5965a325a3562c530822e8d3a259cec4026"
+          },
+          "model.layers.9.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "34ad66bfe6d4e87e05648b9b7bbca63c207d742216dd23c05afc4223dac8a3f8"
+          },
+          "model.layers.9.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "2f39ffd6d6fc5e325f0a61f8c1e1eef0a80a2f1abba0cf1e3e8d8f0810dee215"
+          },
+          "model.layers.9.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "101d4cfc2e6951bd146c9e25e7b0c14b5c146f94787434ffc33521ed4cb236e0"
+          },
+          "model.layers.9.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a9198493dd192554d82ac153114c7ff03fd88c6aff0815635c42b3c3f1134555"
+          },
+          "model.layers.10.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "f2da2fffc23d5cf30b85ccdf09287b4aec8f8f05cf95db5335c91d8b8462cb67"
+          },
+          "model.layers.10.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7bca4d10b9a7f99198a575c8d56945dd1258b4fb3de2fec78cb5c9008dbffd82"
+          },
+          "model.layers.10.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "df8d8f71ba74ba78c90aaaa4673b79de5a27f65cf3725450ccc78f6751ea0f0f"
+          },
+          "model.layers.10.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c8fcb58310addf70c98b861ed62240f9782f398dc969f0c02572af445de8d7f6"
+          },
+          "model.layers.10.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "d03a3af7c0f2237cbba057805e8199d7765f1f4bcc89d03b8fc334bcc3507ce0"
+          },
+          "model.layers.10.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "79ddf0fcbc2dbc224b5ea129b3594f37f47e30b8f69bbce627d5db620f4f69d4"
+          },
+          "model.layers.11.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "d5bdbbdbe6171cf8b54d8144ea9feafdd2c18289515484923318623f8e2062b9"
+          },
+          "model.layers.11.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "db8df720aedb41fbf864a835735adbcf8a47a31c8b2aed87b28937b0e5704f8e"
+          },
+          "model.layers.11.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "9a7d2711b18d666dbf96188b008f98f78f0e8d15f76525bf12c9007bf4596c0b"
+          },
+          "model.layers.11.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "2282473f81265532b0072fae8ec80cb2a7cfa626a1206a30777044c3ea7aaf07"
+          },
+          "model.layers.11.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5aad3878bd1a7b0d70a22f6bbb201a14afdaa7107217f7a850f4aee958279cc4"
+          },
+          "model.layers.11.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "34dc91b058306c5fa337ccffa40a63411bb05c5dae5060c16092b08fd9326a5a"
+          },
+          "model.layers.12.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "976fe4b51c0d2073bae4d616c241610f0c272db0a97c74f666b984d1efbd110e"
+          },
+          "model.layers.12.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b310a735b3609cab49fa243e809a23c928f95dcec54b75b8eaf2d77d033910cd"
+          },
+          "model.layers.12.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3f8313034542cec1069077ed690be987f1f404496e31eb16819e71950b173e77"
+          },
+          "model.layers.12.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "250374712fe1369f07e705b80f9b7a7df532c234eeab91f9f1d5a163687b4c75"
+          },
+          "model.layers.12.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "729742738edca7ea59a66ebffe917190359c59848fc0b7224e0426161c917d66"
+          },
+          "model.layers.12.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "8502f5d3fbe71ec8b94971b6b93096244c869494dae66b2043fe690c31179fe1"
+          },
+          "model.layers.13.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1ab9861b406fc7686fc3f95a5ffb9fac70c8e046f71243d6bec7b76ac337b852"
+          },
+          "model.layers.13.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7e90fe73366c7cf76c061f6ac3dcfbf9efb93dfe030bcb83380abd7257c6b196"
+          },
+          "model.layers.13.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "8876872a9a6e1be67df48f1c03325e19b5fc2886defdb641489edd83540e4750"
+          },
+          "model.layers.13.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1e6fb36778456ae01ff8cc8468a123e58307c8192f3f54d373a272b03544a86c"
+          },
+          "model.layers.13.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "35a7bdca0e9e896920142656ac5458c02d58f442803a6f83ee41c805b7a3b79f"
+          },
+          "model.layers.13.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "88b32249d5b919ac1b16745fe4ca6efe63c17f79abfec44beb5e1b64bbec0985"
+          },
+          "model.layers.14.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0dd913f8e5f4f067ef99e9bf38dff5c4d339791673143972bc5cbfb035dae3cc"
+          },
+          "model.layers.14.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b5159454986cb5facb8e7faf579802a869b402c4e97d22f820f39e0da9779d19"
+          },
+          "model.layers.14.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "f90f5408c071e64e3621ef8d19f80d535b8dcea98dd88268c49fa15bbf59dfda"
+          },
+          "model.layers.14.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d6aeee2ab312857ff628b4b8ab35d5eea0b95a4d4e4cd0b627c67d7df3719621"
+          },
+          "model.layers.14.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fe4a54468dfae329f0bab3b91f77cce8881cff73e57c8266d8eb188f57e51043"
+          },
+          "model.layers.14.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "cbfd07644fc4350b77868c573cb789316afea5ccbca539063969d0dee3a929e3"
+          },
+          "model.layers.15.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "526252c639a75e5bb3ac7ba150cd7edb6bcbaa4780141acb4fe47569926b522e"
+          },
+          "model.layers.15.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "dd4cad86c38872bdc513c9a690bf7649fb7a1e93c186e02ac95cc4b70ca40c5d"
+          },
+          "model.layers.15.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "b3f1ea1767ea553b793a7df164080213ccd8ebdf115a7ed122e73449f771fc33"
+          },
+          "model.layers.15.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "859b347474ca754ae6f5466d9c215a53390433f56e2ddd4ddb08f93a8f00d887"
+          },
+          "model.layers.15.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1573a736f76958980dae926d74e5d09abf1893fd336fd054efb452f5ce02bf28"
+          },
+          "model.layers.15.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "779ea4f99fe520d0b688555907a5894c27231dc73caaa33fa458e658ea52d782"
+          },
+          "model.layers.16.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "883b39d031557cc8ec4ab9a395c78d1c4b13f8c0d5e82699ce9ad719a9576c04"
+          },
+          "model.layers.16.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "f23430cf3a61a8936a34afc1efdc8177a250dc668e1a3ca89dd234311144475d"
+          },
+          "model.layers.16.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "0c049771ed2234aab9afb6c27c5651046fa57fa1cb50848d41b913dd28667263"
+          },
+          "model.layers.16.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "bb85c079c096a3bf66069f80e3bf99253a4e8437f6e2f1dbb62fab273dfab69a"
+          },
+          "model.layers.16.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "c85045f378b9f270a5142ef08b1284a74b3e37702905e8727b5f178eb3b0ebac"
+          },
+          "model.layers.16.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "6b22dd9ba4422e467a93dafdadb06ac196c70cfb1130704e0c8e5a82d830c7d5"
+          },
+          "model.layers.17.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fd4a0ff49dd8c50c548c66815d309c5c0bc6d625894dd8eaf8b0f5aa6920bfcf"
+          },
+          "model.layers.17.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d1c4a3fa145e80c35c6fac3a7a9dd8477eaeeaa3bffb23cf0ed37fb782bb0142"
+          },
+          "model.layers.17.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "14dc746a7fb824917bd8777e17edbcf9d0ac27aea2d976bf8c96538e199cf20f"
+          },
+          "model.layers.17.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "642e9a4a766e6fb38f681189bd640f2d99f562138a6eab99fb97ad2fe2d888b1"
+          },
+          "model.layers.17.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fbe845c0dad56f3ade944cf989d0181031f010a8be021f7b073769e4c5a95de8"
+          },
+          "model.layers.17.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7b7abc41071b0794f2463b0bbfa2e0f7bc3d8d416d824a9fffefa67c50d135cd"
+          },
+          "model.layers.18.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "63e5b39cc465d023249918b0c88d21fe66a71ed8330bdbae3b7050c554cd166a"
+          },
+          "model.layers.18.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "df959227cbd01c615c65cebd7bcbaf531477571255ed003010995920fdda5a0b"
+          },
+          "model.layers.19.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "02cd0916d36326623751a04f61d6b26db4539209f6f4c4fbc6148bbf975b4be3"
+          },
+          "model.layers.19.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "15a6811c1fe69d9faadad61ff79e38d40c3d7dcce5ed598331390c8fe0a49d28"
+          },
+          "model.layers.20.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cd2112b0342ba654d0399a0f939775eb8c689551c2696484536400fc1f3c5a4d"
+          },
+          "model.layers.20.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "ef0c3d5b4d22b7e0ce4c576369fb94b3ffe537bad3268a273932504fe3837dbe"
+          },
+          "model.layers.21.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "6ac1ae145208b908a2303758b34617a0643ea374feb14e3391612f4a596ccf72"
+          },
+          "model.layers.21.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "9d6d15b4fc119788acdf4ad18c097776a58742f5d66f85f4c8013a520eb9420e"
+          },
+          "model.layers.22.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "94f9f8b444026b5adac8bcad382081c019467f62ff3c4c5b682274f514d99974"
+          },
+          "model.layers.22.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "8e9e8909db170c02370583c1e05351bad4a4ea4b768d3e025e44541c434b260a"
+          },
+          "model.layers.23.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a38bed4050c8112bc4a372ffaa0e4c0eb56c44fe7df264ff84e55e5b53a60497"
+          },
+          "model.layers.23.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "33fda52793a09899640354b8b14b9550ac6d39904c22c7c7d7196ec3b57c439d"
+          }
+        }
+      },
+      "1": {
+        "run": "5f8049f7",
+        "pos": 9,
+        "victim": "cmpl-qualC8s7-0-8c15722e",
+        "readmission": {
+          "stage": 531,
+          "rows": [
+            [
+              "cmpl-qualC8s7-0-8c15722e",
+              0,
+              9,
+              0,
+              true
+            ]
+          ]
+        },
+        "page_ids": {
+          "model.layers.0.attn": [
+            1
+          ],
+          "model.layers.0.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.1.attn": [
+            2
+          ],
+          "model.layers.1.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.2.attn": [
+            3
+          ],
+          "model.layers.2.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.3.attn": [
+            4
+          ],
+          "model.layers.3.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.4.attn": [
+            5
+          ],
+          "model.layers.4.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.5.attn": [
+            6
+          ],
+          "model.layers.5.conv_state": [
+            7,
+            30
+          ],
+          "model.layers.6.attn": [
+            3
+          ],
+          "model.layers.6.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.6.attn.pass1": [
+            1
+          ],
+          "model.layers.6.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.6.attn.pass2": [
+            2
+          ],
+          "model.layers.6.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.7.attn": [
+            1
+          ],
+          "model.layers.7.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.7.attn.pass1": [
+            4
+          ],
+          "model.layers.7.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.7.attn.pass2": [
+            5
+          ],
+          "model.layers.7.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.8.attn": [
+            4
+          ],
+          "model.layers.8.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.8.attn.pass1": [
+            2
+          ],
+          "model.layers.8.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.8.attn.pass2": [
+            3
+          ],
+          "model.layers.8.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.9.attn": [
+            2
+          ],
+          "model.layers.9.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.9.attn.pass1": [
+            5
+          ],
+          "model.layers.9.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.9.attn.pass2": [
+            1
+          ],
+          "model.layers.9.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.10.attn": [
+            5
+          ],
+          "model.layers.10.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.10.attn.pass1": [
+            3
+          ],
+          "model.layers.10.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.10.attn.pass2": [
+            4
+          ],
+          "model.layers.10.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.11.attn": [
+            6
+          ],
+          "model.layers.11.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.11.attn.pass1": [
+            6
+          ],
+          "model.layers.11.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.11.attn.pass2": [
+            6
+          ],
+          "model.layers.11.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.12.attn": [
+            3
+          ],
+          "model.layers.12.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.12.attn.pass1": [
+            1
+          ],
+          "model.layers.12.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.12.attn.pass2": [
+            2
+          ],
+          "model.layers.12.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.13.attn": [
+            1
+          ],
+          "model.layers.13.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.13.attn.pass1": [
+            4
+          ],
+          "model.layers.13.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.13.attn.pass2": [
+            5
+          ],
+          "model.layers.13.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.14.attn": [
+            4
+          ],
+          "model.layers.14.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.14.attn.pass1": [
+            2
+          ],
+          "model.layers.14.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.14.attn.pass2": [
+            3
+          ],
+          "model.layers.14.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.15.attn": [
+            2
+          ],
+          "model.layers.15.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.15.attn.pass1": [
+            5
+          ],
+          "model.layers.15.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.15.attn.pass2": [
+            1
+          ],
+          "model.layers.15.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.16.attn": [
+            5
+          ],
+          "model.layers.16.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.16.attn.pass1": [
+            3
+          ],
+          "model.layers.16.conv_state.pass1": [
+            11,
+            26
+          ],
+          "model.layers.16.attn.pass2": [
+            4
+          ],
+          "model.layers.16.conv_state.pass2": [
+            10,
+            27
+          ],
+          "model.layers.17.attn": [
+            6
+          ],
+          "model.layers.17.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.17.attn.pass1": [
+            6
+          ],
+          "model.layers.17.conv_state.pass1": [
+            8,
+            29
+          ],
+          "model.layers.17.attn.pass2": [
+            6
+          ],
+          "model.layers.17.conv_state.pass2": [
+            7,
+            30
+          ],
+          "model.layers.18.attn": [
+            1
+          ],
+          "model.layers.18.conv_state": [
+            12,
+            25
+          ],
+          "model.layers.19.attn": [
+            2
+          ],
+          "model.layers.19.conv_state": [
+            11,
+            26
+          ],
+          "model.layers.20.attn": [
+            3
+          ],
+          "model.layers.20.conv_state": [
+            10,
+            27
+          ],
+          "model.layers.21.attn": [
+            4
+          ],
+          "model.layers.21.conv_state": [
+            9,
+            28
+          ],
+          "model.layers.22.attn": [
+            5
+          ],
+          "model.layers.22.conv_state": [
+            8,
+            29
+          ],
+          "model.layers.23.attn": [
+            6
+          ],
+          "model.layers.23.conv_state": [
+            7,
+            30
+          ]
+        },
+        "valid": {
+          "model.layers.0.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "ea5f23dd0f078168a2c6aef10c4b09f816b98b409c60eb0f19dada97555331da"
+          },
+          "model.layers.0.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a29aea39599c1c37b81b3e9f2a3672362f33360885005b44a09875652e9aee65"
+          },
+          "model.layers.1.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5f7b5d356627965c0eb05e8849d1f881567375636c49ed8ab5b5c14599fd1b86"
+          },
+          "model.layers.1.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "0f0f008b81d7ab92d15694d705906ddbbc199cac0df27d64c10173465e518809"
+          },
+          "model.layers.2.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a4207dbcc94e5e9f1f69ad021e1f259cc5aa8cfaf88f8db20a64e2b359071553"
+          },
+          "model.layers.2.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "76cda772d7fc3293cb1ee62f841b7fdee07c21cb097b1427adf7ad71f2f50732"
+          },
+          "model.layers.3.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "fbf38ba61ee2cb28c655eeb0b4389e43a6d7936f2e5506ee7ebf71fb1df28610"
+          },
+          "model.layers.3.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d5eec3af8e33ae69b7b6fcc02f24560651eddbe034a0c46914d8515d4a1c93d7"
+          },
+          "model.layers.4.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "758294e26900bad0a6fbfe4c00d1bf156420361db7bfed34fe2aa9502ece319b"
+          },
+          "model.layers.4.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "788d4ccfb0d6274c87755240464e70879b2a4e66782a59f041a0c75a469405a1"
+          },
+          "model.layers.5.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "4dc40e1b8b0a6acff46b50948a3bea0a5642dc1a8b4d8a9b0ae385e0ec2edc9e"
+          },
+          "model.layers.5.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "7a05850f659f0b2aa4c84c29b5d86084504ef5b39cab46e51e4c96b0fefb9eac"
+          },
+          "model.layers.6.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "8c23c24c8562491bd2541eee7875875a7b0d9177d89c5be7ca88c78d2e927510"
+          },
+          "model.layers.6.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "6295fa9c0843e712f93468ed4df564dfc45a8a5867610141e5c0480ff2477d39"
+          },
+          "model.layers.6.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e2c391cc85bb39ad55a94682c534ab3fec28f608f4b106ab4fef881b3c0a9de0"
+          },
+          "model.layers.6.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "8cf5500df0d77ff382570880c13c4e928e6b333745529b7e4e0902644ec99369"
+          },
+          "model.layers.6.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e376603b8478fc52a969237310e990432a9f88e9082d4a4916b38c7086338f03"
+          },
+          "model.layers.6.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a7943715a0a8d6a6e2c247c07ee16400256418760d76a7d816ee9a5b4b4f599e"
+          },
+          "model.layers.7.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3a223dc8d8cc8838dcb347e2503523f0d56b16bcb3f382a9fd0d24e8e2a9090a"
+          },
+          "model.layers.7.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "9b2b52b4281885d77532a7576efc539a04e366c36a16ed6d127f451ca40f47e3"
+          },
+          "model.layers.7.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a602941a0c8c6160bb7e1e5088d7b839ac0e015778a5085d655b737c4d764ae9"
+          },
+          "model.layers.7.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d577afba6e1095d97e958c9c6ca743019a4547497fff7fd712bde733e6c00f9d"
+          },
+          "model.layers.7.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "c59c115587963cabf1085f1b54dc7eb83bf55859c8abb85c4e2129c5d046f455"
+          },
+          "model.layers.7.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "299abc5b3daaa646cae961706d5ddab59bddfd9002a1cd76dc393298c77b655b"
+          },
+          "model.layers.8.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "628a00268ffe5aef5b344ab03b36d766b306bb37018bc86c866bc1649685ea96"
+          },
+          "model.layers.8.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "dc7264bf5daa9d534a5c859ff09b190b13cfe14e7b75f3af232b35cd1c4330a9"
+          },
+          "model.layers.8.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "134f2193c484136b0b939b567769f4ba05f5b1d71aa11496db740185173cfb10"
+          },
+          "model.layers.8.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "34bf30e55702309dab3fe4d2ef3e0b90b221503fd68bd657ae23eb3bcc8b6d7d"
+          },
+          "model.layers.8.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "934e54316101c77133eaf301fcc4d1b410be93de56bcf9cda073bbbebeadc43a"
+          },
+          "model.layers.8.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "cad1913688c3a51b713aac05ec6908c074f6853bd19aae1a14b69bda329cb3cb"
+          },
+          "model.layers.9.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5eb06c36cad9847ae1111dd0611b18efcf9cc7ecf3794e6bf638ba232501abbe"
+          },
+          "model.layers.9.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "6d8438b1743341785f2f9e0debe2ffcb9a15b88ed4630edc5f2a84850fed0c4f"
+          },
+          "model.layers.9.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a99d754fff886e9ee306521bdd2931cf7466793b0768a64c2973da34dcfa41de"
+          },
+          "model.layers.9.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d86c27d7b88f2d06d4488ea901740dedf0473fee403af1f7fd95edbe8e78e9c3"
+          },
+          "model.layers.9.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "55c3f96b794dea1ac86d8395be04709c29375c7183a8b0bbf481066d21ce6b35"
+          },
+          "model.layers.9.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "622506038f03334d84aab17a4fe2e5a1f89470c9ebac6880e9a2b865b4666738"
+          },
+          "model.layers.10.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5c9f56ef210000bb6d38ddbec28d6dd1a40590c24ae97290edf7a5ea4be2d34e"
+          },
+          "model.layers.10.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1c189616577a20441cbc87621a091bd3afbf3e11c5371760e6926b49370e57bc"
+          },
+          "model.layers.10.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cb322bad9db41343ef5b3e6b8bf36b9e4f8fd2ba3617ceb4a0266030d2618275"
+          },
+          "model.layers.10.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4ec31d39f9993f58dd6f2649b9488892d722ae065642eb877ef5cdbb57a645b5"
+          },
+          "model.layers.10.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "68b90072334f5518861a6dc9997ec2a2bdfcedda8bb71bf2ff74a055c946c87f"
+          },
+          "model.layers.10.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "2837b181f877fb73956e922bc8e56eca1bfaa5516a0cf6d331f65ae5670ae9b8"
+          },
+          "model.layers.11.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "4c0aa0ff0c18f35f37a959cc87eb846687f3bfc9a6fe72533831d829c6a497df"
+          },
+          "model.layers.11.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "3ecb9d7fc01479e17bc91d64e0be1dacfb7711e1cc39006cf82c45009ea02694"
+          },
+          "model.layers.11.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "dca67096a1580bab7a57c509c09ec02865b869769f4145af825bb803b088f1d3"
+          },
+          "model.layers.11.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "25ab8f08361804ea1ac91ed918009a1de73e6a1aad3c77761d6ca6999a36e02a"
+          },
+          "model.layers.11.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "9bc7fcc4ab509f784d1e79205915d81977f0fa910d09bb9d486d33a85740512b"
+          },
+          "model.layers.11.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "1d3053ae094998e703b56a851075da89c747bedb6851dee970850e48a0c1b2ee"
+          },
+          "model.layers.12.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e26c6ad29b4ed743d4abd4af66b7e83199482559d6f6c127e2e2d0dffb32ba94"
+          },
+          "model.layers.12.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "4bcf92814bd9a57989084fcea5d185801c72aa52bd6185a07a1de258fffb6fe7"
+          },
+          "model.layers.12.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "3cc8039b64a9db0fd3f1290e2fbd83ac972c0941a0719a069d42e8665e034275"
+          },
+          "model.layers.12.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "76ba7975b1dd85f9c9c8faad42a2e2337df68aad245a5f19a02c08d77af305a7"
+          },
+          "model.layers.12.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "4cace69466e6cb2e65dfb2a21781c04786835585a501be7bb8ba9943debae471"
+          },
+          "model.layers.12.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "61d3b3dc9b3c9aea87a6e466e8ecbc018eecb46cb817b07705705afb7a912638"
+          },
+          "model.layers.13.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "896f2561006cc10193fb5a56727cf634b69f1b1912f17e2c997a3828e9b008ac"
+          },
+          "model.layers.13.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "564f4da3c06b13cb4500f3757569b20c840a3d8654bcd07b3d6e40dc9cc9b344"
+          },
+          "model.layers.13.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "55e37bbb9bb1c7ed6426136ef37ee4c00479f2c187cb22c7b16c4cf506276151"
+          },
+          "model.layers.13.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "f93d9ec5ee48c2a7c65d80edc503a38a218a5381cecb22a026be85fee1280e0f"
+          },
+          "model.layers.13.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "54421a651737242c9dad762b29f2b146de57b1648fb8e143cd9661b8f6f18c87"
+          },
+          "model.layers.13.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "5b3d08952165fabdbbfdf573723c1a856b10faab33303170d9e0dde6adde862e"
+          },
+          "model.layers.14.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cea192f76467962a635c7f948726cb9eb23c60ed9600091c4412de034aa6065b"
+          },
+          "model.layers.14.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "5d26f170ca9de656e6aed7364bcdf63993a70417561a6bfe39d3f1f5ea5e3740"
+          },
+          "model.layers.14.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "9c3573c18e5e9e6e55a60585df8aea0595c010ae13d976a34eda3baf4ed55f16"
+          },
+          "model.layers.14.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "47b1d4023b4c100c2e118957455f893d645e538694dc8acde887175e4ffd9494"
+          },
+          "model.layers.14.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "d3be8a954a2bb103b0fedafeca6a23454f50215c4ce3de31e4e7a416d81378d1"
+          },
+          "model.layers.14.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "023077c7747ab891aa328bf5850703eecb2d12dc3074caa866f76e7a0b000b30"
+          },
+          "model.layers.15.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "5c836691b7b72291dcfb0b8b2900b594a6fb76ad36f091c0fd9861571824c8ec"
+          },
+          "model.layers.15.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "d7e1a34362d702ce2dd8a4bc5f658e5d4f8773b9807ceefedcd34cf50841d4d1"
+          },
+          "model.layers.15.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "c71b15c1f72560b2602925226ea1a85dba4ae244bcb211c89b3dc17641377a45"
+          },
+          "model.layers.15.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "e27f7f840e3e420ad328b8a228e3e57f527636bfbf7e04fe5aa1cdddd43b3869"
+          },
+          "model.layers.15.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "cd7973e92868b085a2881848b3e5ef50cd7c3abed39b731e8a7417c68efe26ba"
+          },
+          "model.layers.15.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c380848213ec071d2916fc06a70989283af5816bcb6b9956ffe66c53deb594e3"
+          },
+          "model.layers.16.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "191b3261d05e19ad582855714860f8a28fad931fd36ccbccf495cf723c81579e"
+          },
+          "model.layers.16.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "0a105c3f114608d60b01a43af301d5191513948f2fcc6fd6d8e0ff28edb6522a"
+          },
+          "model.layers.16.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1cecf347cdb5f65b777eb727cb3c34cb13ec1c6a5a7c80d67a8719be892e6e77"
+          },
+          "model.layers.16.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "aec26b6ce23b2ba0b3cb4dcb1d2a05959595ba5033052feec55017197f54404c"
+          },
+          "model.layers.16.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "a692bded65f8dc42ea623c72d347edcb19c8c49a75e93b5b3bad47528b6881a8"
+          },
+          "model.layers.16.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a25a96d15831991fff284e2d275b1048d1ca6f9ec5915e326dd0a2818190f4b3"
+          },
+          "model.layers.17.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "15023f11912877f5e223071f0fb094c6756834b1204f5d1dddae511e19c129d5"
+          },
+          "model.layers.17.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b712fe1d74a97f73dc550873353be3208adaee72e6dcde2c4f1bb226072bbe00"
+          },
+          "model.layers.17.attn.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "52a19d8b61e0b20c3bf9b5af5529003332683345cdf65c9eda9cd4dc23776147"
+          },
+          "model.layers.17.conv_state.pass1": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "88e91bac997b6d58f9993649bd38995c4bb4568e182267aec775355a602a928c"
+          },
+          "model.layers.17.attn.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "442fef8c70a87a9dbce0c616d69f34fd03fa988835e97dd27524fecc8c7c2557"
+          },
+          "model.layers.17.conv_state.pass2": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "fc68e89d12bc8e159bdc4816b1825141eaaf126f6f0019ed6f81baa7d574ae28"
+          },
+          "model.layers.18.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "e4b11b3f97bb8d3418aea3ae35c9811c5e1011f6c12afff00310b8241231fcdc"
+          },
+          "model.layers.18.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "b0bfa1553555e971f7c05627f003b6a443cacec05152aff5a7504541f338ac5d"
+          },
+          "model.layers.19.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "1850b8019864cd66448cc9325aa8a61a2643c626e1b6e31a2e0cae64e8d433ae"
+          },
+          "model.layers.19.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "c8db11e00d4e12078f0704d457d01647700fbf54a5c6fa62e52486158935a05f"
+          },
+          "model.layers.20.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "41b103954a80b0fd29ac464c12ec85df8262a4374cde156d1b89bafb4b39d499"
+          },
+          "model.layers.20.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "017ee161080726cb538150bf9f5adb3894f18196c7221329d78a66ad05905c0f"
+          },
+          "model.layers.21.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "dfe628b16c0437e7a52d0991273f7bf5ccf5da72923046cc6cb9aa96ade9abce"
+          },
+          "model.layers.21.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "bb4ae2ed1ae20e1a95ebb4824c19544cbd132d3ccd77a1c8c3791e7fb30d8ddd"
+          },
+          "model.layers.22.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "dced3520806ff7861bb8cac0c97f7bb59c375df6c84a2465ee312d6933a63b26"
+          },
+          "model.layers.22.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "3d9b52da87f2427cab081d3fca75d97f31f9be7fd541f49f8d671238f0c7d0b1"
+          },
+          "model.layers.23.attn": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              9,
+              4,
+              256
+            ],
+            "sha256": "416a6c65c68cb72bc9bd45eae42db533f08e8773c233b70b41bf370ca44c3a5e"
+          },
+          "model.layers.23.conv_state": {
+            "dtype": "torch.bfloat16",
+            "shape": [
+              3,
+              4,
+              2048
+            ],
+            "sha256": "a84cf19bded19765b28cc5e9c967f3bf9f329af0f4509d24c41f0bf9a20053e5"
+          }
+        }
+      }
+    }
+  },
+  "summary": {
+    "0": {
+      "position": 9,
+      "owners": 96,
+      "different": []
+    },
+    "1": {
+      "position": 9,
+      "owners": 96,
+      "different": []
+    }
+  }
+}

@@ -1,0 +1,4738 @@
+[
+  {
+    "attempt": "a1d527f9",
+    "arm": "large",
+    "rank": 0,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-bcd1f7a0",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-ae17eeeb",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-bde5a9c6",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-b0fedc3e",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-96d85b06",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bdc5dc95",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s2-0-9f3e043f",
+        1,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s7-0-b165e2f4",
+        1,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/large-s38-r0.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          8,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "a1d527f9",
+    "arm": "large",
+    "rank": 1,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-bcd1f7a0",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-ae17eeeb",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-bde5a9c6",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-b0fedc3e",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-96d85b06",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bdc5dc95",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s2-0-9f3e043f",
+        1,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s7-0-b165e2f4",
+        1,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/large-s38-r1.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          8,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "b822cf4a",
+    "arm": "small",
+    "rank": 0,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-919c3eef",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-9172efa8",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-bf984e29",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-86fbfeac",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bcb1f254",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-9e8fc90e",
+        8,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/small-s38-r0.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          6,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "b822cf4a",
+    "arm": "small",
+    "rank": 1,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-919c3eef",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-9172efa8",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-bf984e29",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-86fbfeac",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bcb1f254",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-9e8fc90e",
+        8,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/small-s38-r1.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          6,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "1a5bfa69",
+    "arm": "padded",
+    "rank": 0,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-96c28be7",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-ab112af2",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-bc80877a",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-987df019",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bbb805b3",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-b450f83d",
+        8,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/padded-s38-r0.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          8,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "1a5bfa69",
+    "arm": "padded",
+    "rank": 1,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-96c28be7",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-ab112af2",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-bc80877a",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-987df019",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bbb805b3",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-b450f83d",
+        8,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/padded-s38-r1.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          8,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "af4bc417",
+    "arm": "upstream-small",
+    "rank": 0,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-acaf63f7",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-a0a180d2",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-a88f33ae",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-ace11a5a",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-ba34e7d3",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-a79ddf54",
+        8,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/upstream-small-s38-r0.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          6,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "af4bc417",
+    "arm": "upstream-small",
+    "rank": 1,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-acaf63f7",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-a0a180d2",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-a88f33ae",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-ace11a5a",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-ba34e7d3",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-a79ddf54",
+        8,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/upstream-small-s38-r1.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          6,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          6,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          6,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          6,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          6,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          6,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          6,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          6,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          6,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          6,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "82dc6683",
+    "arm": "upstream-large",
+    "rank": 0,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-ba900342",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-b787369a",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-87da80ba",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-ae316efc",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-a3a902d0",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-b1f4740e",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s2-0-8ce9ac72",
+        1,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s7-0-a9f70317",
+        1,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/upstream-large-s38-r0.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          8,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "82dc6683",
+    "arm": "upstream-large",
+    "rank": 1,
+    "stage": 38,
+    "rows": [
+      [
+        "cmpl-qualC8s0-0-ba900342",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s1-0-b787369a",
+        14,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s3-0-87da80ba",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s4-0-ae316efc",
+        11,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-a3a902d0",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-b1f4740e",
+        8,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s2-0-8ce9ac72",
+        1,
+        1,
+        1,
+        false
+      ],
+      [
+        "cmpl-qualC8s7-0-a9f70317",
+        1,
+        1,
+        1,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp2/upstream-large-s38-r1.pt",
+    "tensors": {
+      "6/embedding": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.q": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.k": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/norm.v": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/proj.q": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.r": [
+        "torch.bfloat16",
+        [
+          8,
+          192
+        ]
+      ],
+      "6/proj.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/proj.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/proj.k": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/proj.v": [
+        "torch.bfloat16",
+        [
+          8,
+          512
+        ]
+      ],
+      "6/decode.q": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          128
+        ]
+      ],
+      "6/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          8,
+          12,
+          65
+        ]
+      ],
+      "6/decode.gate": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/decode.sinks": [
+        "torch.bfloat16",
+        [
+          8,
+          12
+        ]
+      ],
+      "6/attention.out": [
+        "torch.bfloat16",
+        [
+          8,
+          1536
+        ]
+      ],
+      "6/o_proj.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.in": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/router.ids": [
+        "torch.int32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/router.weights": [
+        "torch.float32",
+        [
+          8,
+          8
+        ]
+      ],
+      "6/expert.w13": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/expert.w2": [
+        "torch.bfloat16",
+        [
+          8,
+          18432
+        ]
+      ],
+      "6/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlp.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.out": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.residual": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg1": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.dest2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.msg2": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair1": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.pair2": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down1": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.down2": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/attnblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.up2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain1": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.gain2": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/attnblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out1": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/attnblend.out2": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv2.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.dest0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.msg0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/mlpblend.pair0": [
+        "torch.bfloat16",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.down0": [
+        "torch.bfloat16",
+        [
+          8,
+          64
+        ]
+      ],
+      "6/mlpblend.up0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.gain0": [
+        "torch.float32",
+        [
+          8,
+          4608
+        ]
+      ],
+      "6/mlpblend.out0": [
+        "torch.bfloat16",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/conv3.mix0": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ],
+      "6/layer0.next": [
+        "torch.float32",
+        [
+          8,
+          2304
+        ]
+      ]
+    }
+  }
+]

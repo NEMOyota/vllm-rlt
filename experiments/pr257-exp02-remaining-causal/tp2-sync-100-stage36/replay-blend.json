@@ -1,0 +1,1298 @@
+[
+  {
+    "rank": 0,
+    "arm": "B",
+    "mode": "eager",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "B",
+    "mode": "eager",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "B",
+    "mode": "eager",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "B",
+    "mode": "graph",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "B",
+    "mode": "graph",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "B",
+    "mode": "graph",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "C",
+    "mode": "eager",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "C",
+    "mode": "eager",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "C",
+    "mode": "eager",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "C",
+    "mode": "graph",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "C",
+    "mode": "graph",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "C",
+    "mode": "graph",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "L",
+    "mode": "eager",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "L",
+    "mode": "eager",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "L",
+    "mode": "eager",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "L",
+    "mode": "graph",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "L",
+    "mode": "graph",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "arm": "L",
+    "mode": "graph",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "pair": "BC",
+    "mode": "eager",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "pair": "BC",
+    "mode": "graph",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "pair": "BL",
+    "mode": "eager",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "pair": "BL",
+    "mode": "graph",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "pair": "CL",
+    "mode": "eager",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 0,
+    "pair": "CL",
+    "mode": "graph",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "B",
+    "mode": "eager",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "B",
+    "mode": "eager",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "B",
+    "mode": "eager",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "B",
+    "mode": "graph",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "B",
+    "mode": "graph",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "B",
+    "mode": "graph",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "C",
+    "mode": "eager",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "C",
+    "mode": "eager",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "C",
+    "mode": "eager",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "C",
+    "mode": "graph",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "C",
+    "mode": "graph",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "C",
+    "mode": "graph",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "L",
+    "mode": "eager",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "L",
+    "mode": "eager",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "L",
+    "mode": "eager",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "L",
+    "mode": "graph",
+    "rep": 0,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "L",
+    "mode": "graph",
+    "rep": 1,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "arm": "L",
+    "mode": "graph",
+    "rep": 2,
+    "vs_model": {
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "pair": "BC",
+    "mode": "eager",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "pair": "BC",
+    "mode": "graph",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "pair": "BL",
+    "mode": "eager",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "pair": "BL",
+    "mode": "graph",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 117,
+        "max_abs": 0.015625,
+        "mean_abs": 0.001121093868277967
+      },
+      "mlpblend.gain0": {
+        "neq": 27648,
+        "max_abs": 0.024123191833496094,
+        "mean_abs": 0.001634074142202735
+      },
+      "mlpblend.out0": {
+        "neq": 3033,
+        "max_abs": 0.0078125,
+        "mean_abs": 0.00025096608442254364
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "pair": "CL",
+    "mode": "eager",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  },
+  {
+    "rank": 1,
+    "pair": "CL",
+    "mode": "graph",
+    "input": {
+      "mlpblend.dest0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.msg0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    },
+    "op": {
+      "mlpblend.pair0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.down0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.gain0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      },
+      "mlpblend.out0": {
+        "neq": 0,
+        "max_abs": 0.0,
+        "mean_abs": 0.0
+      }
+    }
+  }
+]

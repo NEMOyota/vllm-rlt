@@ -1,0 +1,338 @@
+{
+  "B": [
+    {
+      "wave": "free",
+      "victim": {
+        "ts": 352436086977730,
+        "request": "cmpl-naturals7-0-a2853e50",
+        "ids": [
+          149878,
+          152652,
+          154706,
+          149881,
+          149876
+        ],
+        "computed": 4,
+        "emitted": 1,
+        "prior_preemptions": 0,
+        "inflight": 0,
+        "blocks": [
+          [
+            85
+          ],
+          [
+            86
+          ],
+          [
+            87
+          ],
+          [
+            88
+          ],
+          [
+            89
+          ],
+          [
+            90
+          ],
+          [
+            91
+          ],
+          [
+            92
+          ],
+          [
+            93
+          ],
+          [
+            94
+          ],
+          [
+            95
+          ],
+          [
+            96
+          ]
+        ],
+        "spans": [],
+        "after_blocks": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "after_computed": 0,
+        "after_preemptions": 1,
+        "after_status": "PREEMPTED",
+        "history_preserved": true
+      },
+      "stages_before_eviction": null,
+      "first_fixed_resubmission": null,
+      "refcount_history": "not exported"
+    },
+    {
+      "wave": "fixed",
+      "victim": {
+        "ts": 352438911204835,
+        "request": "cmpl-qualC8s7-0-8f330980",
+        "ids": [
+          149878,
+          152652,
+          154706,
+          149881,
+          42
+        ],
+        "computed": 4,
+        "emitted": 1,
+        "prior_preemptions": 0,
+        "inflight": 0,
+        "blocks": [
+          [
+            22
+          ],
+          [
+            75
+          ],
+          [
+            23
+          ],
+          [
+            74
+          ],
+          [
+            24
+          ],
+          [
+            73
+          ],
+          [
+            30
+          ],
+          [
+            93
+          ],
+          [
+            29
+          ],
+          [
+            92
+          ],
+          [
+            28
+          ],
+          [
+            91
+          ]
+        ],
+        "spans": [],
+        "after_blocks": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "after_computed": 0,
+        "after_preemptions": 1,
+        "after_status": "PREEMPTED",
+        "history_preserved": true
+      },
+      "stages_before_eviction": 5,
+      "first_fixed_resubmission": [
+        540,
+        "prelude",
+        [
+          "cmpl-qualC8s7-0-8f330980",
+          0,
+          5,
+          0,
+          true
+        ]
+      ],
+      "refcount_history": "not exported"
+    }
+  ],
+  "C": [
+    {
+      "wave": "free",
+      "victim": {
+        "ts": 352665943567012,
+        "request": "cmpl-naturals7-0-859aa91a",
+        "ids": [
+          149878,
+          152652,
+          154706,
+          149881,
+          149876
+        ],
+        "computed": 4,
+        "emitted": 1,
+        "prior_preemptions": 0,
+        "inflight": 0,
+        "blocks": [
+          [
+            85
+          ],
+          [
+            86
+          ],
+          [
+            87
+          ],
+          [
+            88
+          ],
+          [
+            89
+          ],
+          [
+            90
+          ],
+          [
+            91
+          ],
+          [
+            92
+          ],
+          [
+            93
+          ],
+          [
+            94
+          ],
+          [
+            95
+          ],
+          [
+            96
+          ]
+        ],
+        "spans": [],
+        "after_blocks": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "after_computed": 0,
+        "after_preemptions": 1,
+        "after_status": "PREEMPTED",
+        "history_preserved": true
+      },
+      "stages_before_eviction": null,
+      "first_fixed_resubmission": null,
+      "refcount_history": "not exported"
+    },
+    {
+      "wave": "fixed",
+      "victim": {
+        "ts": 352668887820567,
+        "request": "cmpl-qualC8s7-0-84735767",
+        "ids": [
+          149878,
+          152652,
+          154706,
+          149881,
+          42
+        ],
+        "computed": 4,
+        "emitted": 1,
+        "prior_preemptions": 0,
+        "inflight": 0,
+        "blocks": [
+          [
+            22
+          ],
+          [
+            75
+          ],
+          [
+            23
+          ],
+          [
+            74
+          ],
+          [
+            24
+          ],
+          [
+            73
+          ],
+          [
+            30
+          ],
+          [
+            93
+          ],
+          [
+            29
+          ],
+          [
+            92
+          ],
+          [
+            28
+          ],
+          [
+            91
+          ]
+        ],
+        "spans": [],
+        "after_blocks": [
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          [],
+          []
+        ],
+        "after_computed": 0,
+        "after_preemptions": 1,
+        "after_status": "PREEMPTED",
+        "history_preserved": true
+      },
+      "stages_before_eviction": 5,
+      "first_fixed_resubmission": [
+        540,
+        "prelude",
+        [
+          "cmpl-qualC8s7-0-84735767",
+          0,
+          5,
+          0,
+          true
+        ]
+      ],
+      "refcount_history": "not exported"
+    }
+  ]
+}

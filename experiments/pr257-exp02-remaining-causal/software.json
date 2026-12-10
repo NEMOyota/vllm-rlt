@@ -1,0 +1,11 @@
+{
+  "torch": "2.14.0+cu130",
+  "vllm": "0.35.0rc0",
+  "cuda": "13.0",
+  "nccl": [
+    2,
+    30,
+    7
+  ],
+  "bf16_reduced_precision_reduction": true
+}
