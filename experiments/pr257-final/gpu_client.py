@@ -156,4 +156,17 @@ else:
             write("width_outputs", [width, wave("width" + str(width), width, 32, 6)])
         finally:
             observe("off")
+if arm == "C" and (
+    kind == "async-cancel"
+    or (
+        kind == "natural"
+        and os.environ["QUAL_TP"] == "4"
+        and (data / "ranks.json").exists()
+        and json.loads((data / "ranks.json").read_text())[0]["blocks"] == 3072
+    )
+):
+    from state_wave import fixed
+
+    write("tp-reference-fixed", fixed(namespace, "TPReference", 3, [32] * 4, [5] * 4))
+    write("tp-reference-greedy", wave("tpcompare", 3, 32, 8))
 write("drain", metric())
