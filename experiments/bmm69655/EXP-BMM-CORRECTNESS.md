@@ -15,3 +15,5 @@ Each of both ranks supplied its own weights and three input geometries. Three ea
 The default-backend K2 call raised a PyTorch RuntimeError requiring cuBLASLt. Its failure log is preserved. K3 and K4 agreed on the raw outputs including both ranks; live-row FP64 comparisons are exported separately from the physical-buffer metrics. The CSV identifies signed-zero bit differences and counts nonfinite output values.
 
 The 768 additional cases cover every M from 1 through 128, B=1/3, three seeds, real target rows, varying random neighbors, non-contiguous activation stride and transposed weights. Each compared K3/K4, a moved target against the M=1 reference, eager against graph, and replay after changing static input contents. All five mismatch counters were zero in all cases. These tests cover the down projection only. No FP32-output up kernel was introduced.
+
+For the six live rows, K4 and K3 each differed from the FP64 result rounded once to BF16 in 3/384 values at every geometry. K0 had 3 differences at M=6 and 116 at M=8. K1 had 3 at M=6 and 0 at M=8. This separates width invariance from numerical accuracy relative to a high-precision reference.

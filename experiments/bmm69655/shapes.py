@@ -9,9 +9,15 @@ old, new = backend("K3"), backend("K4")
 data = torch.load(RAW / "small-s38-r0.pt", weights_only=True, map_location="cpu")
 rows = data["taps"]["6/mlpblend.pair0"].cuda()
 weights = data["weights"]["down"].cuda()
+
+
+def bits(x, y):
+    return int((x.view(torch.int16) != y.view(torch.int16)).sum())
+
+
 log = []
 for batch in (1, 3):
-    weight = weights[-batch:].transpose(1, 2)
+    weight = (weights[3:4] if batch == 1 else weights[:3]).transpose(1, 2)
     for seed in (257, 258, 259):
         torch.manual_seed(seed)
         buf = torch.randn(batch, 128, 9216, device="cuda", dtype=torch.bfloat16)[:, :, ::2]
@@ -27,14 +33,14 @@ for batch in (1, 3):
             with torch.cuda.graph(graph):
                 z = new(x, weight)
             graph.replay()
-            d1 = int((a != b).sum())
-            d2 = int((b[:, pos : pos + 1] != oracle).sum())
-            d3 = int((b != z).sum())
+            d1 = bits(a, b)
+            d2 = bits(b[:, pos : pos + 1], oracle)
+            d3 = bits(b, z)
             x.neg_()
             x[:, m - 1 : m].copy_(target)
             graph.replay()
             bb = old(x, weight)
-            d4 = int((bb != z).sum())
-            d5 = int((z[:, -1:] != oracle).sum())
+            d4 = bits(bb, z)
+            d5 = bits(z[:, -1:], oracle)
             log.append([batch, seed, m, pos, d1, d2, d3, d4, d5])
         (OUT / "shapes.json").write_text(json.dumps(log))
