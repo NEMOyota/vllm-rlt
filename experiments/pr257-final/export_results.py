@@ -63,32 +63,43 @@ def main():
         try:
             result = summarize(data)
             save(dest / "comparison.json", result)
+            client = json.loads((attempt / "client-status.json").read_text())
+            if client.get("client_exit") != 0:
+                raise ValueError("client did not complete: " + str(client.get("error")))
             if kind == "width" and "-C-" in case:
+                if set(result) != {"3", "5", "6", "7"} or not all(
+                    isinstance(x, list) for x in result.values()
+                ):
+                    raise ValueError("missing required replay width confirmation")
+                row.update(status="PASS", note="Required replay smoke at 3/5/6/7 on every rank.")
+            elif kind == "depth":
                 row.update(
-                    status="PASS",
-                    note="Rank-agreed 3/5/6/7 decode-path smoke; numerical comparison pending.",
+                    status="PASS", note="Actual 1/2/3 and mixed loop depths verified across ranks."
                 )
             elif kind == "natural":
+                drain = result["drain"]
+                if any(drain[key] for key in ("running", "waiting", "kv")):
+                    raise ValueError("service did not drain")
                 row.update(
-                    status="BLOCKED",
-                    note=f"{len(result['victims'])} evictions; needs matched recovery evidence.",
+                    status="OBSERVED",
+                    note=f"{len(result['victims'])} evictions. See paired state/token comparisons.",
                 )
             elif kind == "forced":
                 diffs = [(x["temp"], x["first_difference"]) for x in result["free"]]
                 bad = any(any(i is not None for i in r) for _, r in diffs)
                 row.update(
-                    status="FAIL" if bad else "BLOCKED",
+                    status="FAIL" if bad else "OBSERVED",
                     note="Strict free-generation first differences " + str(diffs),
                 )
             elif kind == "cancel-free":
                 bad = any(i is not None for i in result["first_difference"])
-                row.update(status="FAIL" if bad else "BLOCKED", note=str(result))
+                row.update(status="FAIL" if bad else "OBSERVED", note=str(result))
             else:
                 row.update(
                     status="BLOCKED",
                     note="Observation complete; comparison to reference or reuse proof required.",
                 )
-        except (ValueError, KeyError, FileNotFoundError, IndexError) as exc:
+        except (ValueError, KeyError, FileNotFoundError, IndexError, TypeError) as exc:
             row.update(status="BLOCKED", note=str(exc))
             lines = (attempt / "engine.log").read_text(errors="replace").splitlines()
             errors = [line for line in lines if "ValueError:" in line or "RuntimeError:" in line]

@@ -114,9 +114,10 @@ elif [[ $stage == tp4-final ]]; then
   done
   echo "$failures" >"$log/case-failures"
 elif [[ $stage == prefix-control ]]; then
-  run depth C
-  run prefix-physical B
-  run prefix-physical C
+  for extra_case in "depth C" "prefix-physical B" "prefix-physical C" "async-cancel B" "async-cancel C"; do
+    read -r kind arm <<< "$extra_case"
+    run "$kind" "$arm" || continue
+  done
 elif [[ $stage == tp1 ]]; then
   devices=${devices%%,*}
   for eager in graph eager; do

@@ -1,0 +1,274 @@
+{
+  "inputs": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/forced-tp4-A-async-3072/37e2d791/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/forced-tp4-C-async-3072/d4336aa6/data"
+  ],
+  "free": {
+    "A": [
+      {
+        "temp": 0,
+        "victims": [
+          [
+            "cmpl-preempttest0s0-0-bae6b9ca",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest0s1-0-be80e007",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest0s2-0-b15e2457",
+            5,
+            68
+          ]
+        ],
+        "first_difference": [
+          null,
+          12,
+          null
+        ]
+      },
+      {
+        "temp": 0.85,
+        "victims": [
+          [
+            "cmpl-preempttest85s0-0-8533d224",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest85s1-0-9930eca1",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest85s2-0-b1774c33",
+            5,
+            68
+          ]
+        ],
+        "first_difference": [
+          null,
+          14,
+          6
+        ]
+      }
+    ],
+    "C": [
+      {
+        "temp": 0,
+        "victims": [
+          [
+            "cmpl-preempttest0s0-0-9db8d14b",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest0s1-0-88ba4b27",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest0s2-0-ba555b4f",
+            5,
+            68
+          ]
+        ],
+        "first_difference": [
+          null,
+          12,
+          null
+        ]
+      },
+      {
+        "temp": 0.85,
+        "victims": [
+          [
+            "cmpl-preempttest85s0-0-b07fc656",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest85s1-0-816023a7",
+            5,
+            68
+          ],
+          [
+            "cmpl-preempttest85s2-0-ae4a9e0a",
+            5,
+            68
+          ]
+        ],
+        "first_difference": [
+          null,
+          14,
+          77
+        ]
+      }
+    ]
+  },
+  "matched": [
+    {
+      "temp": 0,
+      "rank": 0,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 0,
+      "rank": 1,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 0,
+      "rank": 2,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 0,
+      "rank": 3,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 85,
+      "rank": 0,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 85,
+      "rank": 1,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 85,
+      "rank": 2,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    },
+    {
+      "temp": 85,
+      "rank": 3,
+      "recompute-states": {
+        "count": 181,
+        "missing": [],
+        "different": []
+      },
+      "history": {
+        "count": 39,
+        "missing": [],
+        "different": []
+      },
+      "same_prefill_geometry": true,
+      "sample_rows": [
+        288,
+        288
+      ],
+      "same_candidates": true
+    }
+  ]
+}

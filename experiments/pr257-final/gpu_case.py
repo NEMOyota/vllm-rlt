@@ -213,6 +213,10 @@ def main():
     status = {
         "case": case,
         "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+        "execution_source": {
+            "U": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+            "D": "vllm@6b013f57739fd3d7d3d009921b5391b27825cc49",
+        }.get(args.arm, "8388958292cc0fad05e630ef9bfb8dc3550108a2"),
         "started": started,
     }
     try:

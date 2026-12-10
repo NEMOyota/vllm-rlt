@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from case_summary import first, forced, prefix
+from case_summary import first, forced, prefix, summarize, tensor_diff
 from cross_forced import compare as forced_pair
 from default_compare import check as default_pair
 from first_difference import examine
@@ -78,6 +78,31 @@ def analyze(root, tp, kind):
             free={k: forced(v)["free"] for k, v in zip("AC", (a, c))},
             matched=forced_pair(a, c),
         )
+    if kind == "cancel":
+        a, c = pair(kind, "sync", arms="AC")
+        result = {"inputs": [str(a), str(c)]}
+        for arm, data in zip("AC", (a, c)):
+            f = case("cancel-free", arm)
+            result[arm] = dict(free=summarize(f), free_input=str(f), matched=summarize(data))
+            result[arm]["fixed_control"] = []
+            for rank in range(tp):
+                core = {}
+                for prefix_name in ("history", "recompute-states"):
+                    core[prefix_name] = tensor_diff(
+                        *(
+                            data / f"{prefix_name}-{label}-r{rank}.npz"
+                            for label in ("fixedabort", "fixednatural")
+                        )
+                    )
+                core["same_prefill"] = read(
+                    data / f"recompute-geometry-fixedabort-r{rank}.json"
+                ) == read(data / f"recompute-geometry-fixednatural-r{rank}.json")
+                core["rank"] = rank
+                result[arm]["fixed_control"].append(core)
+        result["same_base_history"] = read(a / "cancel-reference.json") == read(
+            c / "cancel-reference.json"
+        )
+        return result
     if kind == "async-cancel":
         res = {}
         obs = []
@@ -135,6 +160,23 @@ def analyze(root, tp, kind):
                     greedy=rows(d / "free.jsonl")[-1],
                     fixed=rows(d / "fixed.jsonl")[-1],
                 )
+            import sys
+
+            sys.path.insert(0, str(root / "tools/experiments/h100-tp2-qualification"))
+            from validate import compare_files
+
+            ref = by_arm["A"] / "padPhysical-states-r0.npz"
+
+            def summary(left, right, subset=None):
+                r = compare_files(left, right, subset)
+                return dict(
+                    count=r["count"],
+                    missing=len(r["missing"]),
+                    different=len(r["different"]),
+                    first_differences=r["different"][:8],
+                    first_missing=r["missing"][:8],
+                )
+
             for other in "UC":
                 result[f"A-{other}{suffix}"] = dict(
                     greedy=difference(
@@ -143,8 +185,19 @@ def analyze(root, tp, kind):
                     fixed=difference(
                         result["A" + suffix]["fixed"], result[other + suffix]["fixed"]
                     ),
-                    states=compact_states(by_arm["A"], by_arm[other], "Physical"),
+                    physical=summary(ref, by_arm[other] / ref.name),
+                    logical=summary(
+                        by_arm["A"] / "padExact-states-r0.npz",
+                        by_arm[other] / "padExact-states-r0.npz",
+                    ),
                 )
+            result["A-D" + suffix] = dict(
+                kv_conv=summary(ref, by_arm["D"] / "native-states-r0.npz", lambda k: ":layer" in k),
+                logits=summary(
+                    ref, by_arm["D"] / "native-Physical-r0.npz", lambda k: k.endswith(":logits")
+                ),
+                greedy=difference(result["A" + suffix]["greedy"], result["D" + suffix]["greedy"]),
+            )
         return result
     raise ValueError(kind)
 
@@ -159,6 +212,7 @@ if __name__ == "__main__":
             "natural",
             "forced",
             "async-cancel",
+            "cancel",
             "default",
             "prefix",
             "prefix-physical",

@@ -63,6 +63,8 @@ def natural(data):
         raise ValueError("incomplete wave or unserviceable individual")
     import re
 
+    submissions = data / "victim-submissions.jsonl"
+    scheduled = rows(submissions) if submissions.is_file() else None
     result = []
     for r in reqs:
         rid = r["request"]
@@ -76,6 +78,25 @@ def natural(data):
             and rid in e["req"]
             and e["pos"][e["req"].index(rid)] >= len(r["ids"])
         ]
+        if r.get("after_computed") != 0 or (
+            "history_preserved" in r and not r["history_preserved"]
+        ):
+            raise ValueError("incorrect eviction reset or lost token history")
+        if "after_preemptions" in r and (
+            r["after_preemptions"] != r["prior_preemptions"] + 1 or r["after_status"] != "PREEMPTED"
+        ):
+            raise ValueError("missing request preemption transition")
+        if scheduled is not None:
+            keys = {
+                (record["op"], span["pos"], span["depth"])
+                for record in scheduled
+                if record["ns"] > r["ts"]
+                for span in record["spans"]
+                if span["request"] == rid and not span["prefill"]
+            }
+            later = [
+                e for e in later if (e["op"], e["pos"][e["req"].index(rid)], e["depth"]) in keys
+            ]
         index = int(re.search(r"naturals(\d+)-", rid)[1])
         history = r["ids"][plan["prompt"] :]
         if history != outputs[-1][index][: r["emitted"]]:
@@ -87,6 +108,7 @@ def natural(data):
                 committed=r["emitted"],
                 pending=r["inflight"],
                 post_history_replays=len(later),
+                resubmission_audited=scheduled is not None,
             )
         )
     return dict(
@@ -168,7 +190,13 @@ def cancellation(data):
                     cancel=abort,
                     receipt=late,
                     release=released,
-                    delivery_audited=any(r["event"] == "delivered" for r in log),
+                    delivery_audited=any(
+                        r["event"] == "delivered"
+                        and r["ns"] > abort["ns"]
+                        and r["ids"]
+                        and r["request"] != abort["request"]
+                        for r in log
+                    ),
                 )
     raise ValueError("missing matching 5→8 replay, late receipt or ordered release")
 

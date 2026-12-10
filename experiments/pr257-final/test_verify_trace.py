@@ -57,3 +57,25 @@ def test_receipt_order(tmp_path, late, expected):
     else:
         with pytest.raises(ValueError, match="pending"):
             cancellation(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "name,slot,expected", [("replacement", 4, True), ("replacement", 1, False), ("other", 4, False)]
+)
+def test_reuse_requires_new_request_after_release(tmp_path, name, slot, expected):
+    from verify_trace import cancellation_reuse
+
+    (tmp_path / "ranks.json").write_text('[{"rank":0}]')
+    ownership = [
+        ["victim", 64, 4, 33, 8, 100],
+        [name, 64, slot, 64, 8, 100],
+        ["afterreuse-early", 64, 4, 33, 8, 100],
+    ]
+    (tmp_path / "reuse-r0.json").write_text(json.dumps(ownership))
+    events = [
+        dict(event="submit", spans=[[name, 0, 0, True]], ns=42),
+        dict(event="submit", spans=[["afterreuse-early", 0, 0, True]], ns=1),
+    ]
+    (tmp_path / "receipts.jsonl").write_text("\n".join(map(json.dumps, events)))
+    report = cancellation_reuse(tmp_path, dict(release=dict(request="victim", ns=12)))
+    assert bool(report[0]["reuse"]) == expected
