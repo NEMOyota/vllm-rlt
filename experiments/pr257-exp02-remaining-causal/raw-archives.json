@@ -1,0 +1,48 @@
+[
+  {
+    "file": "TP2-RAW-FIRST-OPERATOR.tgz",
+    "size": 64669659,
+    "sha256": "6f5600ed924798a453bcf52dc3fc77ea5878ba69ca12ff7ba1c3d767ae4d1d62",
+    "members": [
+      "raw-tp2/padded-s38-r0.pt",
+      "raw-tp2/small-s38-r0.pt",
+      "raw-tp2/upstream-small-s38-r0.pt",
+      "raw-tp2/upstream-small-s38-r1.pt",
+      "raw-tp2/large-s38-r1.pt",
+      "raw-tp2/padded-s38-r1.pt",
+      "raw-tp2/upstream-large-s38-r0.pt",
+      "raw-tp2/small-s38-r1.pt",
+      "raw-tp2/upstream-large-s38-r1.pt",
+      "raw-tp2/large-s38-r0.pt"
+    ],
+    "server": "nemo-server:/home/nemo/experiments/remaining.dmiFu3/TP2-RAW-FIRST-OPERATOR.tgz"
+  },
+  {
+    "file": "TP4-RAW-FIRST-OPERATOR.tgz",
+    "size": 4750643,
+    "sha256": "3b0a59ab2568451cd2076e073bdd5f1ed4472ef029c428fc76f1b4d9107f6123",
+    "members": [
+      "raw-tp4/small-s127-r0.pt",
+      "raw-tp4/padded-s127-r3.pt",
+      "raw-tp4/upstream-small-s127-r0.pt",
+      "raw-tp4/upstream-large-s127-r3.pt",
+      "raw-tp4/padded-s127-r0.pt",
+      "raw-tp4/padded-s127-r1.pt",
+      "raw-tp4/small-s127-r2.pt",
+      "raw-tp4/upstream-small-s127-r1.pt",
+      "raw-tp4/upstream-large-s127-r1.pt",
+      "raw-tp4/large-s127-r0.pt",
+      "raw-tp4/upstream-small-s127-r3.pt",
+      "raw-tp4/large-s127-r1.pt",
+      "raw-tp4/upstream-small-s127-r2.pt",
+      "raw-tp4/large-s127-r3.pt",
+      "raw-tp4/upstream-large-s127-r0.pt",
+      "raw-tp4/small-s127-r1.pt",
+      "raw-tp4/padded-s127-r2.pt",
+      "raw-tp4/large-s127-r2.pt",
+      "raw-tp4/small-s127-r3.pt",
+      "raw-tp4/upstream-large-s127-r2.pt"
+    ],
+    "server": "nemo-server:/home/nemo/experiments/remaining.dmiFu3/TP4-RAW-FIRST-OPERATOR.tgz"
+  }
+]

@@ -1,0 +1,431 @@
+[
+  {
+    "role": "small",
+    "rank": 3,
+    "shape": [
+      3,
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "payload_bytes": 13824,
+    "nccl_version": "2.30.7"
+  },
+  {
+    "role": "small",
+    "mode": "eager",
+    "rep": 0,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5790,
+      "max_abs": 0.00390625
+    },
+    "vs_rounded": {
+      "neq": 2346,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "small",
+    "mode": "eager",
+    "rep": 1,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5790,
+      "max_abs": 0.00390625
+    },
+    "vs_rounded": {
+      "neq": 2346,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "small",
+    "mode": "eager",
+    "rep": 2,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5790,
+      "max_abs": 0.00390625
+    },
+    "vs_rounded": {
+      "neq": 2346,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "small",
+    "mode": "graph",
+    "rep": 0,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5790,
+      "max_abs": 0.00390625
+    },
+    "vs_rounded": {
+      "neq": 2346,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "small",
+    "mode": "graph",
+    "rep": 1,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5790,
+      "max_abs": 0.00390625
+    },
+    "vs_rounded": {
+      "neq": 2346,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "small",
+    "mode": "graph",
+    "rep": 2,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5790,
+      "max_abs": 0.00390625
+    },
+    "vs_rounded": {
+      "neq": 2346,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "large",
+    "rank": 3,
+    "shape": [
+      4,
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "payload_bytes": 18432,
+    "nccl_version": "2.30.7"
+  },
+  {
+    "role": "large",
+    "mode": "eager",
+    "rep": 0,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "large",
+    "mode": "eager",
+    "rep": 1,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "large",
+    "mode": "eager",
+    "rep": 2,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "large",
+    "mode": "graph",
+    "rep": 0,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "large",
+    "mode": "graph",
+    "rep": 1,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "large",
+    "mode": "graph",
+    "rep": 2,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "padded",
+    "rank": 3,
+    "shape": [
+      4,
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "payload_bytes": 18432,
+    "nccl_version": "2.30.7"
+  },
+  {
+    "role": "padded",
+    "mode": "eager",
+    "rep": 0,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "padded",
+    "mode": "eager",
+    "rep": 1,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "padded",
+    "mode": "eager",
+    "rep": 2,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "padded",
+    "mode": "graph",
+    "rep": 0,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "padded",
+    "mode": "graph",
+    "rep": 1,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "role": "padded",
+    "mode": "graph",
+    "rep": 2,
+    "vs_engine": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "vs_fp64": {
+      "neq": 5780,
+      "max_abs": 0.003173828125
+    },
+    "vs_rounded": {
+      "neq": 2333,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "pair": [
+      "small",
+      "large"
+    ],
+    "mode": "eager",
+    "input": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "output": {
+      "neq": 1537,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "pair": [
+      "small",
+      "large"
+    ],
+    "mode": "graph",
+    "input": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "output": {
+      "neq": 1537,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "pair": [
+      "small",
+      "padded"
+    ],
+    "mode": "eager",
+    "input": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "output": {
+      "neq": 1537,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "pair": [
+      "small",
+      "padded"
+    ],
+    "mode": "graph",
+    "input": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "output": {
+      "neq": 1537,
+      "max_abs": 0.00390625
+    }
+  },
+  {
+    "pair": [
+      "large",
+      "padded"
+    ],
+    "mode": "eager",
+    "input": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "output": {
+      "neq": 0,
+      "max_abs": 0.0
+    }
+  },
+  {
+    "pair": [
+      "large",
+      "padded"
+    ],
+    "mode": "graph",
+    "input": {
+      "neq": 0,
+      "max_abs": 0.0
+    },
+    "output": {
+      "neq": 0,
+      "max_abs": 0.0
+    }
+  }
+]

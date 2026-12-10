@@ -1,0 +1,4 @@
+0 natural B --sync --blocks 100 --prompt-length 8 --output-length 88 --live 8
+0 natural B --sync --blocks 384 --prompt-length 8 --output-length 88 --live 8
+0 natural C --sync --blocks 100 --prompt-length 8 --output-length 88 --live 8
+0 natural B --sync --blocks 384 --prompt-length 8 --output-length 88 --live 8

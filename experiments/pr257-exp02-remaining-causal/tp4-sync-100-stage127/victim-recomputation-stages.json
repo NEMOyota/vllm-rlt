@@ -1,0 +1,2122 @@
+[
+  {
+    "file": "recompute-s540-r0.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 16128,
+          "max_abs": 0.0
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 3887,
+          "elements": 16128,
+          "max_abs": 0.09375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s540-r1.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 16128,
+          "max_abs": 0.0
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 3887,
+          "elements": 16128,
+          "max_abs": 0.09375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s540-r2.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 16128,
+          "max_abs": 0.0
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 3887,
+          "elements": 16128,
+          "max_abs": 0.09375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s540-r3.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 16128,
+          "max_abs": 0.0
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 3887,
+          "elements": 16128,
+          "max_abs": 0.09375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s541-r0.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12993,
+          "elements": 64512,
+          "max_abs": 5.0625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4526,
+          "elements": 16128,
+          "max_abs": 0.3671875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s541-r1.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12993,
+          "elements": 64512,
+          "max_abs": 5.0625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4526,
+          "elements": 16128,
+          "max_abs": 0.3671875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s541-r2.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12993,
+          "elements": 64512,
+          "max_abs": 5.0625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4526,
+          "elements": 16128,
+          "max_abs": 0.3671875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s541-r3.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        0,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        0,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        0,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12993,
+          "elements": 64512,
+          "max_abs": 5.0625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4526,
+          "elements": 16128,
+          "max_abs": 0.3671875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s542-r0.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        1,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        1,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        1,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12955,
+          "elements": 64512,
+          "max_abs": 5.4375
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4494,
+          "elements": 16128,
+          "max_abs": 0.60107421875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s542-r1.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        1,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        1,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        1,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12955,
+          "elements": 64512,
+          "max_abs": 5.4375
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4494,
+          "elements": 16128,
+          "max_abs": 0.60107421875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s542-r2.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        1,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        1,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        1,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12955,
+          "elements": 64512,
+          "max_abs": 5.4375
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4494,
+          "elements": 16128,
+          "max_abs": 0.60107421875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s542-r3.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        1,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        1,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        1,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12955,
+          "elements": 64512,
+          "max_abs": 5.4375
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4494,
+          "elements": 16128,
+          "max_abs": 0.60107421875
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s543-r0.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4525,
+          "elements": 16128,
+          "max_abs": 0.375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s543-r1.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4525,
+          "elements": 16128,
+          "max_abs": 0.375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s543-r2.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4525,
+          "elements": 16128,
+          "max_abs": 0.375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s543-r3.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            2,
+            7,
+            2304
+          ],
+          "neq": 3905,
+          "elements": 32256,
+          "max_abs": 1.0
+        },
+        "victim": {
+          "shape": [
+            2,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 23040,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4525,
+          "elements": 16128,
+          "max_abs": 0.375
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s544-r0.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            0,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        },
+        "victim": {
+          "shape": [
+            0,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4445,
+          "elements": 16128,
+          "max_abs": 0.697265625
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s544-r1.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            0,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        },
+        "victim": {
+          "shape": [
+            0,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4445,
+          "elements": 16128,
+          "max_abs": 0.697265625
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s544-r2.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            0,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        },
+        "victim": {
+          "shape": [
+            0,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4445,
+          "elements": 16128,
+          "max_abs": 0.697265625
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  },
+  {
+    "file": "recompute-s544-r3.pt",
+    "rows": [
+      [
+        "5",
+        43,
+        1,
+        2,
+        false
+      ],
+      [
+        "6",
+        40,
+        1,
+        2,
+        false
+      ],
+      [
+        "7",
+        0,
+        5,
+        2,
+        true
+      ]
+    ],
+    "widths": [
+      7,
+      7
+    ],
+    "modes": [
+      "PIECEWISE",
+      "PIECEWISE"
+    ],
+    "fallback": [
+      true,
+      true
+    ],
+    "stats": {
+      "input_stack": {
+        "all": {
+          "shape": [
+            4,
+            7,
+            2304
+          ],
+          "neq": 12957,
+          "elements": 64512,
+          "max_abs": 6.640625
+        },
+        "victim": {
+          "shape": [
+            4,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 46080,
+          "max_abs": 0.0
+        }
+      },
+      "output_stack": {
+        "all": {
+          "shape": [
+            0,
+            7,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        },
+        "victim": {
+          "shape": [
+            0,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 0,
+          "max_abs": null
+        }
+      },
+      "output": {
+        "all": {
+          "shape": [
+            1,
+            7,
+            2304
+          ],
+          "neq": 4445,
+          "elements": 16128,
+          "max_abs": 0.697265625
+        },
+        "victim": {
+          "shape": [
+            1,
+            5,
+            2304
+          ],
+          "neq": 0,
+          "elements": 11520,
+          "max_abs": 0.0
+        }
+      }
+    }
+  }
+]

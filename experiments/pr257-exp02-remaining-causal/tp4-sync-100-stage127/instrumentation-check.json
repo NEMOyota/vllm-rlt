@@ -1,0 +1,71 @@
+{
+  "small": {
+    "38ee0c68": {
+      "against": "61385c9e",
+      "ranks": 4,
+      "stages": 48,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    },
+    "cfc951e4": {
+      "against": "61385c9e",
+      "ranks": 4,
+      "stages": 48,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    },
+    "726136ea": {
+      "against": "61385c9e",
+      "ranks": 4,
+      "stages": 48,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    }
+  },
+  "large": {
+    "16f53d95": {
+      "against": "1ac44f53",
+      "ranks": 4,
+      "stages": 1,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    },
+    "ba5d34e9": {
+      "against": "1ac44f53",
+      "ranks": 4,
+      "stages": 1,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    },
+    "214a53de": {
+      "against": "1ac44f53",
+      "ranks": 4,
+      "stages": 1,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    }
+  },
+  "padded": {
+    "8b184a85": {
+      "against": "3e1a194c",
+      "ranks": 4,
+      "stages": 48,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    },
+    "6dfd3493": {
+      "against": "3e1a194c",
+      "ranks": 4,
+      "stages": 48,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    },
+    "16f261ed": {
+      "against": "3e1a194c",
+      "ranks": 4,
+      "stages": 48,
+      "differences": [],
+      "returned_output_hash_unavailable": []
+    }
+  }
+}

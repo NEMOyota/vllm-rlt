@@ -1,0 +1,322 @@
+[
+  {
+    "arm": "B",
+    "rank": 0,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 0,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 0,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 0,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 1,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 1,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 1,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 1,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 2,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 2,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 2,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 2,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 3,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 3,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 3,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "B",
+    "rank": 3,
+    "attempt": "61385c9e",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 0,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 0,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 0,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 0,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 1,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 1,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 1,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 1,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 2,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 2,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 2,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 2,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 3,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv2.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 3,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row1:layer0.conv3.npy",
+    "member": 1,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 3,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv2.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  },
+  {
+    "arm": "C",
+    "rank": 3,
+    "attempt": "3e1a194c",
+    "key": "8-16-prelude-0-row3:layer0.conv3.npy",
+    "member": 3,
+    "stage": 174,
+    "neq": 0,
+    "max_abs": 0.0
+  }
+]

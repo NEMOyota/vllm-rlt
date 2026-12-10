@@ -1,0 +1,234 @@
+{
+  "38ee0c68": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "cfc951e4": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "61385c9e": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "726136ea": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "8b184a85": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "3e1a194c": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "6dfd3493": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  },
+  "16f261ed": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 2,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      },
+      {
+        "rank": 3,
+        "stages": 175,
+        "identical": 175,
+        "first_difference": null
+      }
+    ]
+  }
+}

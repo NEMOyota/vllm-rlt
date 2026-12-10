@@ -2,7 +2,7 @@ import torch, re, json
 from pathlib import Path
 
 
-def snapshot(model, md, rank, rows, j, path):
+def snapshot(model, md, rank, rows, j, path, stem="victim-recovered"):
     groups = {
         n: g
         for g in json.load(open(path / "ranks.json"))[rank]["groups"]
@@ -27,5 +27,5 @@ def snapshot(model, md, rank, rows, j, path):
                 pages[k] = pg.unique().tolist()
     torch.save(
         dict(rows=rows, victim=j, pos=pos, values=values, pages=pages),
-        path / f"victim-recovered-{rank}.pt",
+        path / f"{stem}-{rank}.pt",
     )

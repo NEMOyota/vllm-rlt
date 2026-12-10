@@ -1,0 +1,212 @@
+[
+  {
+    "rank": 0,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "4",
+    "pos": 15,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 248,
+    "n": 2304,
+    "rate": 0.1076388888888889,
+    "max_abs": 0.00390625,
+    "mean_abs": 7.462501525878906e-05,
+    "rel_l2": 0.001843654221000465,
+    "first": 1730,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 0,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "5",
+    "pos": 12,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 507,
+    "n": 2304,
+    "rate": 0.22005208333333334,
+    "max_abs": 0.00390625,
+    "mean_abs": 0.00016046232647365995,
+    "rel_l2": 0.0027412431868325364,
+    "first": 1159,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 0,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "6",
+    "pos": 11,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 782,
+    "n": 2304,
+    "rate": 0.3394097222222222,
+    "max_abs": 0.00390625,
+    "mean_abs": 0.00023765696419609917,
+    "rel_l2": 0.0031747208100457768,
+    "first": 577,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 1,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "4",
+    "pos": 15,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 248,
+    "n": 2304,
+    "rate": 0.1076388888888889,
+    "max_abs": 0.00390625,
+    "mean_abs": 7.462501525878906e-05,
+    "rel_l2": 0.001843654221000465,
+    "first": 1730,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 1,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "5",
+    "pos": 12,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 507,
+    "n": 2304,
+    "rate": 0.22005208333333334,
+    "max_abs": 0.00390625,
+    "mean_abs": 0.00016046232647365995,
+    "rel_l2": 0.0027412431868325364,
+    "first": 1159,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 1,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "6",
+    "pos": 11,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 782,
+    "n": 2304,
+    "rate": 0.3394097222222222,
+    "max_abs": 0.00390625,
+    "mean_abs": 0.00023765696419609917,
+    "rel_l2": 0.0031747208100457768,
+    "first": 577,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 2,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "4",
+    "pos": 15,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 248,
+    "n": 2304,
+    "rate": 0.1076388888888889,
+    "max_abs": 0.00390625,
+    "mean_abs": 7.462501525878906e-05,
+    "rel_l2": 0.001843654221000465,
+    "first": 1730,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 2,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "5",
+    "pos": 12,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 507,
+    "n": 2304,
+    "rate": 0.22005208333333334,
+    "max_abs": 0.00390625,
+    "mean_abs": 0.00016046232647365995,
+    "rel_l2": 0.0027412431868325364,
+    "first": 1159,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 2,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "6",
+    "pos": 11,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 782,
+    "n": 2304,
+    "rate": 0.3394097222222222,
+    "max_abs": 0.00390625,
+    "mean_abs": 0.00023765696419609917,
+    "rel_l2": 0.0031747208100457768,
+    "first": 577,
+    "nan": 0,
+    "inf": 0
+  },
+  {
+    "rank": 3,
+    "stage": 127,
+    "layer": 0,
+    "op": "conv2.reduced",
+    "request": "4",
+    "pos": 15,
+    "shape": [
+      2304
+    ],
+    "dtype": "torch.bfloat16",
+    "neq": 248,
+    "n": 2304,
+    "rate": 0.1076388888888889,
+    "max_abs": 0.00390625,
+    "mean_abs": 7.462501525878906e-05,
+    "rel_l2": 0.001843654221000465,
+    "first": 1730,
+    "nan": 0,
+    "inf": 0
+  }
+]

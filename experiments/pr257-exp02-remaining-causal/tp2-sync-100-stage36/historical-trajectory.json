@@ -1,0 +1,172 @@
+{
+  "1ab9b533": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "7a36ad39": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "b822cf4a": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "67c098b6": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "a8ce5cb9": {
+    "role": "small",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "fa421a75": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "5f8049f7": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "b997fca2": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "05a9cc1f": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  },
+  "1a5bfa69": {
+    "role": "padded",
+    "checks": [
+      {
+        "rank": 0,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      },
+      {
+        "rank": 1,
+        "stages": 39,
+        "identical": 39,
+        "first_difference": null
+      }
+    ]
+  }
+}

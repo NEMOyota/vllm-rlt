@@ -122,6 +122,21 @@ def main():
     for file in history.iterdir():
         if file.is_file():
             (out / file.name).symlink_to(file)
+    prior_victim = any((root / "runs" / case).glob("*/data/victim-recovered-0.pt"))
+    trace_victim = (
+        args.arm in ("B", "C")
+        and os.getenv("TRACE_LAYER") == "0"
+        and os.getenv("EXACT_LARGE") != "1"
+    )
+    follow = 0
+    if trace_victim and not prior_victim:
+        follow = 1
+    elif (
+        trace_victim
+        and tp == 4
+        and not any((root / "runs" / case).glob("*/data/victim-pos8-0.pt"))
+    ):
+        follow = 2
     container = f"q257-{out.name}"
     src = root / ("base" if args.arm == "U" else "src")
     old = args.kind in ("forced", "cancel", "cancel-free")
@@ -255,15 +270,7 @@ def main():
         "-e",
         "DEEP=" + os.getenv("DEEP", "0"),
         "-e",
-        "FOLLOW_VICTIM="
-        + str(
-            int(
-                args.arm in ("B", "C")
-                and os.getenv("TRACE_LAYER") == "0"
-                and os.getenv("EXACT_LARGE") != "1"
-                and not any((root / "runs" / case).glob("*/data/victim-recovered-0.pt"))
-            )
-        ),
+        "FOLLOW_VICTIM=" + str(follow),
         "-e",
         f"TP_N={tp}",
         "-e",

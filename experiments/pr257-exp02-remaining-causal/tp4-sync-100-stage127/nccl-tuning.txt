@@ -1,0 +1,3 @@
+      6 AllReduce: 13824 Bytes -> Algo RING proto LL channel{Lo..Hi}={0..0}
+     12 AllReduce: 18432 Bytes -> Algo RING proto LL channel{Lo..Hi}={0..0}
+      1 AllReduce: 4 Bytes -> Algo RING proto LL channel{Lo..Hi}={0..0}

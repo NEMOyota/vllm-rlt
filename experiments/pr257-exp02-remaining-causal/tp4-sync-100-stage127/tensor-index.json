@@ -1,0 +1,5078 @@
+[
+  {
+    "attempt": "61385c9e",
+    "arm": "small",
+    "rank": 0,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-817f60f6",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-87eb6c50",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-9e9f4971",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/small-s127-r0.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "61385c9e",
+    "arm": "small",
+    "rank": 1,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-817f60f6",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-87eb6c50",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-9e9f4971",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/small-s127-r1.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "61385c9e",
+    "arm": "small",
+    "rank": 2,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-817f60f6",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-87eb6c50",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-9e9f4971",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/small-s127-r2.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "61385c9e",
+    "arm": "small",
+    "rank": 3,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-817f60f6",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-87eb6c50",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-9e9f4971",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/small-s127-r3.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "3e1a194c",
+    "arm": "padded",
+    "rank": 0,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-b2fe1e90",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-aeeafef3",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bc804f65",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/padded-s127-r0.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "3e1a194c",
+    "arm": "padded",
+    "rank": 1,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-b2fe1e90",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-aeeafef3",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bc804f65",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/padded-s127-r1.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "3e1a194c",
+    "arm": "padded",
+    "rank": 2,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-b2fe1e90",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-aeeafef3",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bc804f65",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/padded-s127-r2.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "3e1a194c",
+    "arm": "padded",
+    "rank": 3,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-b2fe1e90",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-aeeafef3",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bc804f65",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/padded-s127-r3.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "1ac44f53",
+    "arm": "large",
+    "rank": 0,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-aa6cc83e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-8eea3d48",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-a1616438",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bc4178b8",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/large-s127-r0.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "1ac44f53",
+    "arm": "large",
+    "rank": 1,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-aa6cc83e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-8eea3d48",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-a1616438",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bc4178b8",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/large-s127-r1.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "1ac44f53",
+    "arm": "large",
+    "rank": 2,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-aa6cc83e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-8eea3d48",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-a1616438",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bc4178b8",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/large-s127-r2.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "1ac44f53",
+    "arm": "large",
+    "rank": 3,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-aa6cc83e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-8eea3d48",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-a1616438",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bc4178b8",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/large-s127-r3.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "5caac96c",
+    "arm": "upstream-small",
+    "rank": 0,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-9c6370ee",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-a88e10eb",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bad0abe3",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-small-s127-r0.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "5caac96c",
+    "arm": "upstream-small",
+    "rank": 1,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-9c6370ee",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-a88e10eb",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bad0abe3",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-small-s127-r1.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "5caac96c",
+    "arm": "upstream-small",
+    "rank": 2,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-9c6370ee",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-a88e10eb",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bad0abe3",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-small-s127-r2.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "5caac96c",
+    "arm": "upstream-small",
+    "rank": 3,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-9c6370ee",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-a88e10eb",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-bad0abe3",
+        11,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-small-s127-r3.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          3,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          3,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          3,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          3,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          3,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          3,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          3,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          3,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "a0b4df47",
+    "arm": "upstream-large",
+    "rank": 0,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-bb01bc9e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bae74d17",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-84eeff9c",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bbee6ac3",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-large-s127-r0.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "a0b4df47",
+    "arm": "upstream-large",
+    "rank": 1,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-bb01bc9e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bae74d17",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-84eeff9c",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bbee6ac3",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-large-s127-r1.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "a0b4df47",
+    "arm": "upstream-large",
+    "rank": 2,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-bb01bc9e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bae74d17",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-84eeff9c",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bbee6ac3",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-large-s127-r2.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  },
+  {
+    "attempt": "a0b4df47",
+    "arm": "upstream-large",
+    "rank": 3,
+    "stage": 127,
+    "rows": [
+      [
+        "cmpl-qualC8s4-0-bb01bc9e",
+        15,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s5-0-bae74d17",
+        12,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s6-0-84eeff9c",
+        11,
+        1,
+        0,
+        false
+      ],
+      [
+        "cmpl-qualC8s0-0-bbee6ac3",
+        1,
+        1,
+        0,
+        false
+      ]
+    ],
+    "raw_file": "/home/nemo/experiments/remaining.dmiFu3/raw-tp4/upstream-large-s127-r3.pt",
+    "tensors": {
+      "0/embedding": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.q": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.k": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/norm.v": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/proj.q": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.r": [
+        "torch.bfloat16",
+        [
+          4,
+          96
+        ]
+      ],
+      "0/proj.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/proj.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/proj.k": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/proj.v": [
+        "torch.bfloat16",
+        [
+          4,
+          256
+        ]
+      ],
+      "0/decode.q": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          128
+        ]
+      ],
+      "0/decode.rel.keys0_64": [
+        "torch.bfloat16",
+        [
+          4,
+          6,
+          65
+        ]
+      ],
+      "0/decode.gate": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/decode.sinks": [
+        "torch.bfloat16",
+        [
+          4,
+          6
+        ]
+      ],
+      "0/attention.out": [
+        "torch.bfloat16",
+        [
+          4,
+          768
+        ]
+      ],
+      "0/o_proj.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv2.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.in": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/router.ids": [
+        "torch.int32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/router.weights": [
+        "torch.float32",
+        [
+          4,
+          8
+        ]
+      ],
+      "0/expert.w13": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/expert.w2": [
+        "torch.bfloat16",
+        [
+          4,
+          18432
+        ]
+      ],
+      "0/pre_moe_sum": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/mlp.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.reduced": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.out": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/conv3.mix0": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.residual": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ],
+      "0/layer0.next": [
+        "torch.bfloat16",
+        [
+          4,
+          2304
+        ]
+      ]
+    }
+  }
+]

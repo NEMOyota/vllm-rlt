@@ -43,7 +43,7 @@ class Worker(Plugin):
             st = len(timeline)
             op = step.op.value
             timeline.append([op, rows, w])
-            if st > end and os.getenv("FOLLOW_VICTIM") == "1":
+            if st > end and os.getenv("FOLLOW_VICTIM") in ("1", "2"):
                 victims = [j for j, row in enumerate(rows) if "qualC8s7-" in row[0]]
                 if op == "prelude" and victims and rows[victims[0]][-1]:
                     (d / f"readmit-{rank}.json").write_text(
@@ -58,19 +58,113 @@ class Worker(Plugin):
                     try:
                         from recovered import snapshot
 
+                        member = victims[0]
+                        pos = rows[member][1]
+                        series = os.getenv("FOLLOW_VICTIM") == "2"
                         snapshot(
                             model,
                             get_forward_context().attn_metadata,
                             rank,
                             rows,
-                            victims[0],
+                            member,
                             d,
+                            stem=f"victim-pos{pos}" if series else "victim-recovered",
                         )
+                        if series and pos < 8:
+                            out = orig(variant, step, fn, *xs, **kw)
+                            with (d / f"victim-decode-{rank}.jsonl").open("a") as f:
+                                print(
+                                    json.dumps(
+                                        dict(
+                                            stage=st,
+                                            op=op,
+                                            rows=rows,
+                                            width=w,
+                                            required=getattr(
+                                                step, "requires_tp_replay", False
+                                            ),
+                                        )
+                                    ),
+                                    file=f,
+                                )
+                            return out
                     except Exception:
                         (d / f"error-{rank}.txt").write_text(traceback.format_exc())
                     (d / f"end-{rank}").touch()
                     time.sleep(100)
                     raise RuntimeError("bounded victim endpoint")
+                if (
+                    os.getenv("FOLLOW_VICTIM") == "2"
+                    and victims
+                    and not rows[victims[0]][-1]
+                    and (d / f"readmit-{rank}.json").exists()
+                ):
+                    out = orig(variant, step, fn, *xs, **kw)
+                    with (d / f"victim-decode-{rank}.jsonl").open("a") as f:
+                        print(
+                            json.dumps(
+                                dict(
+                                    stage=st,
+                                    op=op,
+                                    rows=rows,
+                                    width=w,
+                                    required=getattr(step, "requires_tp_replay", False),
+                                )
+                            ),
+                            file=f,
+                        )
+                    return out
+                if (
+                    n == 4
+                    and victims
+                    and rows[victims[0]][-1]
+                    and (d / f"readmit-{rank}.json").exists()
+                ):
+                    j = victims[0]
+                    start_row = sum(row[2] for row in rows[:j])
+                    end_row = start_row + rows[j][2]
+                    live = sum(row[2] for row in rows)
+
+                    def selected(v, lo, hi):
+                        if not torch.is_tensor(v):
+                            return None
+                        return (
+                            v[:, lo:hi].detach().cpu()
+                            if v.ndim >= 3
+                            else v[lo:hi].detach().cpu()
+                        )
+
+                    pre = xs[0][: kw["stack_input_blocks"], :live].detach().cpu()
+                    flags = []
+
+                    def eager_victim(*args, **kwargs):
+                        flags.append(True)
+                        return fn(*args, **kwargs)
+
+                    out = orig(variant, step, eager_victim, *xs, **kw)
+                    stack = (
+                        step.graph_stack
+                        if getattr(step, "graph_stack", None) is not None
+                        else xs[0]
+                    )
+                    post = stack[: kw["stack_output_blocks"], :live].detach().cpu()
+                    torch.save(
+                        dict(
+                            stage=st,
+                            op=op,
+                            rows=rows,
+                            width=w,
+                            mode=str(kw["mode"]),
+                            fallback=bool(flags),
+                            victim_row=j,
+                            span=[start_row, end_row],
+                            input_stack=pre,
+                            output_stack=post,
+                            output=selected(out, 0, live),
+                        ),
+                        d / f"recompute-s{st}-r{rank}.pt",
+                    )
+                    return out
                 return orig(variant, step, fn, *xs, **kw)
             if large:
                 if not offsets and op == "prelude" and not any(r[-1] for r in rows):
@@ -318,7 +412,7 @@ class Worker(Plugin):
                 (d / f"error-{rank}.txt").write_text(traceback.format_exc())
             (d / f"timeline-{rank}.json").write_text(json.dumps(timeline))
             if (
-                os.getenv("FOLLOW_VICTIM") == "1"
+                os.getenv("FOLLOW_VICTIM") in ("1", "2")
                 and not (d / f"error-{rank}.txt").exists()
             ):
                 return out
