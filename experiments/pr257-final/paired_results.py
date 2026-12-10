@@ -127,6 +127,12 @@ def analyze(root, tp, kind):
             replacement=first(x["replacement"], y["replacement"]),
             partial=[len(x["partial"]), len(y["partial"])],
         )
+        left, right = pair(kind)
+        if all((p / "reuse_fixed.jsonl").exists() for p in (left, right)):
+            res["after_reuse_states"] = compact_states(left, right, "AfterReuse")
+            res["after_reuse_greedy"] = difference(
+                rows(left / "reuse_outputs.jsonl")[-1], rows(right / "reuse_outputs.jsonl")[-1]
+            )
         return res
     if kind == "default":
         u, a = pair("width", arms="UA")

@@ -58,7 +58,13 @@ run() {
   # If startup failed, diagnose and repair the runner before occupying GPUs longer.
   [[ $rc = 0 ]]
 }
-if [[ $stage == *calibration ]]; then
+if [[ $stage == single ]]; then
+  shift 3
+  [[ $# -ge 2 ]] || exit 2
+  # gpu_case appends the reservation-owned root, image and device selection.
+  if [[ $1 == tp1 && $tp == 2 ]]; then devices=${devices%%,*}; fi
+  run "$@"
+elif [[ $stage == *calibration ]]; then
   budgets=(156 146 140); extra=(); suffix=''
   if [[ $stage == short-calibration ]]; then
     budgets=(100 98 96); extra=(--prompt-length 8 --output-length 88 --live 8); suffix=-p8-o88-c8
@@ -119,11 +125,17 @@ elif [[ $stage == prefix-control ]]; then
     run "$kind" "$arm" || continue
   done
 elif [[ $stage == tp1 ]]; then
-  devices=${devices%%,*}
-  for eager in graph eager; do
-    flags=(); [[ $eager != eager ]] || flags=(--eager)
+  run_reference() (
+    devices=$1
+    local flags=()
+    [[ $2 != eager ]] || flags=(--eager)
     for arm in D U A C; do run tp1 "$arm" --blocks 200 "${flags[@]}" || continue; done
-  done
+  )
+  # Independent numerical references. Each process owns a distinct reserved card.
+  run_reference "${devices%%,*}" graph & graph_pid=$!
+  run_reference "${devices##*,}" eager & eager_pid=$!
+  wait "$graph_pid"
+  wait "$eager_pid"
 elif [[ $stage == compatibility ]]; then
   run width U
   run width A

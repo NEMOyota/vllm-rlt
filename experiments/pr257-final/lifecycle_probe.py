@@ -30,6 +30,7 @@ class Capture:
             self._victims = set()
         self._victims.add(req.request_id)
         result = super()._preempt_request(state)
+        row["after_blocks"] = self._kv_cache_manager.get_block_ids(req.request_id)
         row["after_computed"] = req.num_computed_tokens
         row["after_preemptions"] = req.num_preemptions
         row["after_status"] = req.status.name
@@ -53,6 +54,11 @@ class Capture:
                             depth=s.depth,
                             prefill=s.prefill,
                             chunk=s.chunk_id,
+                            blocks=(
+                                self._kv_cache_manager.get_block_ids(s.request_id)
+                                if s.prefill and out.op.value == "prelude"
+                                else None
+                            ),
                         )
                     )
             if observed:
@@ -62,6 +68,26 @@ class Capture:
                         file=f,
                     )
         return out
+
+    def _release_finished_request(self, state):
+        req = state.request
+        present = req.request_id in self._request_states
+        result = super()._release_finished_request(state)
+        if present and req.request_id not in self._request_states:
+            row = dict(
+                ns=time.monotonic_ns(),
+                request=req.request_id,
+                history=len(req.all_token_ids),
+                emitted=req.num_output_tokens,
+                placeholders=req.num_output_placeholders,
+                inflight=state.num_in_flight_spans,
+                remaining=len(self._request_states),
+                final_blocks=self._kv_cache_manager.get_block_ids(req.request_id),
+            )
+            with (Path(os.environ["QUAL_DATA"]) / "lifecycle-releases.jsonl").open("a") as f:
+                print(json.dumps(row), file=f)
+            getattr(self, "_victims", set()).discard(req.request_id)
+        return result
 
 
 class Sync(Capture, LoopScheduler):

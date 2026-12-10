@@ -71,6 +71,9 @@ def run(client):
             8,
         )
         client["write"]("reuse_outputs", later)
+        from state_wave import fixed
+
+        client["write"]("reuse_fixed", fixed(client, "AfterReuse", 8, [64] * 8, [5] * 8))
     finally:
         client["control"]("disarm_cancel")
         client["observe"]("off")

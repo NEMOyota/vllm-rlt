@@ -82,6 +82,8 @@ def natural(data):
             "history_preserved" in r and not r["history_preserved"]
         ):
             raise ValueError("incorrect eviction reset or lost token history")
+        if any(r.get("after_blocks", [])):
+            raise ValueError("eviction retained request-owned pages")
         if "after_preemptions" in r and (
             r["after_preemptions"] != r["prior_preemptions"] + 1 or r["after_status"] != "PREEMPTED"
         ):
@@ -111,9 +113,18 @@ def natural(data):
                 resubmission_audited=scheduled is not None,
             )
         )
-    return dict(
-        plan=plan, victims=result, drain=drained, peak_proof_required="allocation-driven trace"
-    )
+    release_path = data / "lifecycle-releases.jsonl"
+    releases = None
+    if release_path.is_file():
+        observed = [r for r in rows(release_path) if "-naturals" in r["request"]]
+        if len(observed) != plan["live"] or len({r["request"] for r in observed}) != plan["live"]:
+            raise ValueError("missing or duplicate release")
+        if any(r["placeholders"] or r["inflight"] or any(r["final_blocks"]) for r in observed):
+            raise ValueError("release retained tokens, unfinished work or request-owned KV")
+        releases = dict(requests=len(observed), remaining=observed[-1]["remaining"])
+        if releases["remaining"]:
+            raise ValueError("wave did not drain request states")
+    return dict(plan=plan, victims=result, drain=drained, release_witness=releases)
 
 
 def cancellation(data):
@@ -220,7 +231,9 @@ def cancellation_reuse(data, observation):
         _, _, slot, loc, size, _ = old[0]
         reuse = []
         for rid, _, new_slot, new_loc, new_size, _ in owners:
-            if ("afterreuse" in rid or "replacement" in rid) and first.get(rid, 0) >= release["ns"]:
+            if ("afterreuse" in rid or "replacement" in rid or "qualC8s" in rid) and first.get(
+                rid, 0
+            ) >= release["ns"]:
                 same_slot = slot == new_slot
                 same_page = (
                     loc >= 0

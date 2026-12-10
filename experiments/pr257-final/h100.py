@@ -190,6 +190,13 @@ def main():
                             json.loads((data / "reuse_outputs.jsonl").read_text()),
                         ]
 
+                    state = compare(left, right, "AfterReuse")
+                    (out / "matched-after-reuse.json").write_text(json.dumps(state, indent=2))
+                    if not state or any(
+                        not r["matched_equal"] or r["different"] or r["missing"] or r["unmatched"]
+                        for r in state
+                    ):
+                        raise ValueError("incomplete or different post-reuse fixed-history states")
                     if end(left) != end(right):
                         raise ValueError("B/C cancellation boundary or output mismatch")
             return

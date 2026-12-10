@@ -198,3 +198,12 @@ index 7839258..707173f 100644
 @@ -257 +260 @@ def rng_rows(root):
 -        if {j for rank, j in seen} != {0, 1, 2} or any(
 +        if set(seen) != {(r, j) for r in range(tp) for j in range(3)} or any(
+--- a/history/audit_sched.py
++++ b/history/audit_sched.py
+@@ -44 +44,5 @@
+-                    (root/'cancel-ready').write_text(json.dumps([s.request.num_output_tokens for s in survivors]))
++                    ready=root/'cancel-ready'
++                    if not ready.exists():
++                        temporary=ready.with_suffix('.tmp')
++                        temporary.write_text(json.dumps([s.request.num_output_tokens for s in survivors]))
++                        temporary.replace(ready)

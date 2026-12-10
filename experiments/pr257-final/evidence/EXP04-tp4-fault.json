@@ -1,0 +1,17 @@
+{
+  "tp": 4,
+  "fault_rank": 3,
+  "kernel": "*      0      -   0 27215 Active 0x000000000000000001 (1,1,1) (512,1,1) ncclDevKernel_AllReduce_Sum_bf16_RING_LL()",
+  "after_fault_seconds": 18.296665906906128,
+  "idle_mib": [
+    15,
+    15,
+    15,
+    15
+  ],
+  "restart_seconds": 42.05387457204051,
+  "cleanup_warnings": [
+    "/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 3 leaked semaphore objects to clean up at shutdown",
+    "/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 5 leaked shared_memory objects to clean up at shutdown"
+  ]
+}
