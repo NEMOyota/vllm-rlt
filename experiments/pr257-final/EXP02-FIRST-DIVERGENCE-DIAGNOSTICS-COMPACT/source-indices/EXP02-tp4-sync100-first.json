@@ -1,0 +1,1682 @@
+[
+  {
+    "rank": 0,
+    "steps": [
+      766,
+      766
+    ],
+    "equal_prefix_steps": 127,
+    "first_geometry": [
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 3,
+        "path": "graph",
+        "variant": "FULL"
+      },
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 4,
+        "path": "graph",
+        "variant": "FULL"
+      }
+    ],
+    "first_any": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 148,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 149,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 307,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 170,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 157,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 314,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 166,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 168,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 330,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 171,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 206,
+          "max_abs": 0.05029296875
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 369,
+          "max_abs": 0.076171875
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 192,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 194,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 387,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    },
+    "first_same_current": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 148,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 149,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 307,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 170,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 157,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 314,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 166,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 168,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 330,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 171,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 206,
+          "max_abs": 0.05029296875
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 369,
+          "max_abs": 0.076171875
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 192,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 194,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 387,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "rank": 1,
+    "steps": [
+      766,
+      766
+    ],
+    "equal_prefix_steps": 127,
+    "first_geometry": [
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 3,
+        "path": "graph",
+        "variant": "FULL"
+      },
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 4,
+        "path": "graph",
+        "variant": "FULL"
+      }
+    ],
+    "first_any": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 148,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 134,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 287,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 171,
+          "max_abs": 0.021484375
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 176,
+          "max_abs": 0.021484375
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 338,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 183,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 182,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 365,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 188,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 198,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 366,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 177,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 186,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 334,
+          "max_abs": 0.0390625
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    },
+    "first_same_current": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 148,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 134,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 287,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 171,
+          "max_abs": 0.021484375
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 176,
+          "max_abs": 0.021484375
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 338,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 183,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 182,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 365,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 188,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 198,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 366,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 177,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 186,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 334,
+          "max_abs": 0.0390625
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "rank": 2,
+    "steps": [
+      766,
+      766
+    ],
+    "equal_prefix_steps": 127,
+    "first_geometry": [
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 3,
+        "path": "graph",
+        "variant": "FULL"
+      },
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 4,
+        "path": "graph",
+        "variant": "FULL"
+      }
+    ],
+    "first_any": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 137,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 124,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 250,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 181,
+          "max_abs": 0.0166015625
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 169,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 347,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 185,
+          "max_abs": 0.017578125
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 192,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 354,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 181,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 203,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 368,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 198,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 200,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 397,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    },
+    "first_same_current": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 137,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 124,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 250,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 181,
+          "max_abs": 0.0166015625
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 169,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 347,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 185,
+          "max_abs": 0.017578125
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 192,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 354,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 181,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 203,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 368,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 198,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 200,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 397,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    }
+  },
+  {
+    "rank": 3,
+    "steps": [
+      766,
+      766
+    ],
+    "equal_prefix_steps": 127,
+    "first_geometry": [
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 3,
+        "path": "graph",
+        "variant": "FULL"
+      },
+      {
+        "op": "prelude",
+        "spans": [
+          [
+            8,
+            4,
+            15,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            5,
+            12,
+            1,
+            0,
+            false
+          ],
+          [
+            8,
+            6,
+            11,
+            1,
+            0,
+            false
+          ]
+        ],
+        "physical": 4,
+        "path": "graph",
+        "variant": "FULL"
+      }
+    ],
+    "first_any": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 144,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 135,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 263,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 153,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 309,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 188,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 190,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 367,
+          "max_abs": 0.0390625
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 183,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 189,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 356,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 182,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 189,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 402,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    },
+    "first_same_current": {
+      "key": "8-16-prelude-0-row1",
+      "steps": [
+        174,
+        174
+      ],
+      "equal_current": true,
+      "prior_geometry_identical": false,
+      "fields": [
+        {
+          "field": "layer0.conv3",
+          "size": 2304,
+          "count": 1176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv0",
+          "size": 256,
+          "count": 144,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv1",
+          "size": 256,
+          "count": 135,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer1.conv2",
+          "size": 2304,
+          "count": 1354,
+          "max_abs": 0.00390625
+        },
+        {
+          "field": "layer1.conv3",
+          "size": 2304,
+          "count": 1479,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer1.kv",
+          "size": 512,
+          "count": 263,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv0",
+          "size": 256,
+          "count": 176,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv1",
+          "size": 256,
+          "count": 153,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer2.conv2",
+          "size": 2304,
+          "count": 1616,
+          "max_abs": 0.0068359375
+        },
+        {
+          "field": "layer2.conv3",
+          "size": 2304,
+          "count": 1660,
+          "max_abs": 0.033203125
+        },
+        {
+          "field": "layer2.kv",
+          "size": 512,
+          "count": 309,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv0",
+          "size": 256,
+          "count": 188,
+          "max_abs": 0.015625
+        },
+        {
+          "field": "layer3.conv1",
+          "size": 256,
+          "count": 190,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer3.conv2",
+          "size": 2304,
+          "count": 1836,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer3.conv3",
+          "size": 2304,
+          "count": 1925,
+          "max_abs": 0.046875
+        },
+        {
+          "field": "layer3.kv",
+          "size": 512,
+          "count": 367,
+          "max_abs": 0.0390625
+        },
+        {
+          "field": "layer4.conv0",
+          "size": 256,
+          "count": 183,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer4.conv1",
+          "size": 256,
+          "count": 189,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer4.conv2",
+          "size": 2304,
+          "count": 1759,
+          "max_abs": 0.01171875
+        },
+        {
+          "field": "layer4.conv3",
+          "size": 2304,
+          "count": 1831,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "layer4.kv",
+          "size": 512,
+          "count": 356,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv0",
+          "size": 256,
+          "count": 182,
+          "max_abs": 0.03125
+        },
+        {
+          "field": "layer5.conv1",
+          "size": 256,
+          "count": 189,
+          "max_abs": 0.0234375
+        },
+        {
+          "field": "layer5.conv2",
+          "size": 2304,
+          "count": 1753,
+          "max_abs": 0.0078125
+        },
+        {
+          "field": "layer5.conv3",
+          "size": 2304,
+          "count": 1778,
+          "max_abs": 0.09375
+        },
+        {
+          "field": "layer5.kv",
+          "size": 512,
+          "count": 402,
+          "max_abs": 0.0625
+        },
+        {
+          "field": "stack",
+          "size": 4608,
+          "count": 1720,
+          "max_abs": 1.0
+        }
+      ]
+    }
+  }
+]

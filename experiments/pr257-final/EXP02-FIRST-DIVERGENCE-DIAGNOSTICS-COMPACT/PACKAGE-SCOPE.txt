@@ -1,0 +1,1 @@
+Window tensors and all indexed metadata, traces and engine logs. Full rank state NPZs are retained in the full archive and at the source paths with SHA-256 in MANIFEST.json.

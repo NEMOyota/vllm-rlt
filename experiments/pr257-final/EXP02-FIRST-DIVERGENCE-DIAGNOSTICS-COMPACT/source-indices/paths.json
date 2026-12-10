@@ -1,0 +1,22 @@
+{
+  "tp4-sync-168": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-sync-168-p8-o88-c8/b6c8ce38/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-sync-168-p8-o88-c8/42ca5a4b/data"
+  ],
+  "tp2-sync-100": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-B-sync-100-p8-o88-c8/b4b6f15c/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-C-sync-100-p8-o88-c8/db699c07/data"
+  ],
+  "tp4-sync-100": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-sync-100-p4-o44-c8/9d63df98/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-sync-100-p4-o44-c8/59a71103/data"
+  ],
+  "tp2-async-100": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-B-async-100-p8-o88-c8/e82c37fd/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-C-async-100-p8-o88-c8/1070c247/data"
+  ],
+  "tp4-async-168": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-B-async-168-p8-o88-c8/2c41e619/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp4-C-async-168-p8-o88-c8/745ef84e/data"
+  ]
+}
