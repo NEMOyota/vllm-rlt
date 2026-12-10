@@ -1,0 +1,458 @@
+{
+  "B": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/async-cancel-tp2-B-async-3072/3ae75011/data",
+    "observation": {
+      "submit": {
+        "event": "submit",
+        "ns": 350540681851143,
+        "output": 137496754750288,
+        "op": "coda",
+        "spans": [
+          [
+            "cmpl-cancelwaves1-0-ad023882",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwaves0-0-a49ec41f",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwaves3-0-872d52ef",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwaves2-0-be0bbb35",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwave-s4-0-ab1c6c94",
+            67,
+            2,
+            false
+          ]
+        ]
+      },
+      "cancel": {
+        "event": "finish",
+        "ns": 350540690580606,
+        "request": "cmpl-cancelwave-s4-0-ab1c6c94",
+        "status": "FINISHED_ABORTED",
+        "inflight": 2,
+        "blocks": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            263
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            262
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            261
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            260
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            259
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            258
+          ],
+          [
+            265,
+            257
+          ],
+          [
+            266,
+            255
+          ],
+          [
+            267,
+            254
+          ],
+          [
+            268,
+            253
+          ],
+          [
+            269,
+            252
+          ],
+          [
+            270,
+            251
+          ]
+        ]
+      },
+      "receipt": {
+        "event": "receipt",
+        "ns": 350540695645362,
+        "output": 137496754750288
+      },
+      "release": {
+        "event": "release",
+        "ns": 350540696789570,
+        "request": "cmpl-cancelwave-s4-0-ab1c6c94",
+        "inflight": 0,
+        "placeholders": 1
+      },
+      "delivery_audited": true
+    },
+    "reuse": [
+      {
+        "rank": 0,
+        "victim_slot": 4,
+        "victim_page": 263,
+        "reuse": [
+          {
+            "request": "cmpl-afterreuses5-0-85404aea",
+            "slot": true,
+            "page": false
+          },
+          {
+            "request": "cmpl-qualC8s2-0-bf070a82",
+            "slot": true,
+            "page": false
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "victim_slot": 4,
+        "victim_page": 263,
+        "reuse": [
+          {
+            "request": "cmpl-afterreuses5-0-85404aea",
+            "slot": true,
+            "page": false
+          },
+          {
+            "request": "cmpl-qualC8s2-0-bf070a82",
+            "slot": true,
+            "page": false
+          }
+        ]
+      }
+    ],
+    "drain": {
+      "running": 0.0,
+      "waiting": 0.0,
+      "kv": 0.0,
+      "preempt": 0.0
+    }
+  },
+  "C": {
+    "input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/async-cancel-tp2-C-async-3072/d431ad43/data",
+    "observation": {
+      "submit": {
+        "event": "submit",
+        "ns": 350651445343708,
+        "output": 137288497124160,
+        "op": "coda",
+        "spans": [
+          [
+            "cmpl-cancelwaves0-0-a03fb932",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwaves1-0-985fcf8e",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwaves2-0-8d9a0064",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwaves3-0-9d2ea55d",
+            68,
+            2,
+            false
+          ],
+          [
+            "cmpl-cancelwave-s4-0-9e6fd066",
+            67,
+            2,
+            false
+          ]
+        ]
+      },
+      "cancel": {
+        "event": "finish",
+        "ns": 350651450696297,
+        "request": "cmpl-cancelwave-s4-0-9e6fd066",
+        "status": "FINISHED_ABORTED",
+        "inflight": 2,
+        "blocks": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            263
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            262
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            261
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            260
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            259
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            258
+          ],
+          [
+            265,
+            257
+          ],
+          [
+            266,
+            255
+          ],
+          [
+            267,
+            254
+          ],
+          [
+            268,
+            253
+          ],
+          [
+            269,
+            252
+          ],
+          [
+            270,
+            251
+          ]
+        ]
+      },
+      "receipt": {
+        "event": "receipt",
+        "ns": 350651458825370,
+        "output": 137288497124160
+      },
+      "release": {
+        "event": "release",
+        "ns": 350651459997157,
+        "request": "cmpl-cancelwave-s4-0-9e6fd066",
+        "inflight": 0,
+        "placeholders": 1
+      },
+      "delivery_audited": true
+    },
+    "reuse": [
+      {
+        "rank": 0,
+        "victim_slot": 4,
+        "victim_page": 263,
+        "reuse": [
+          {
+            "request": "cmpl-afterreuses5-0-b45bdff6",
+            "slot": true,
+            "page": false
+          },
+          {
+            "request": "cmpl-qualC8s2-0-8204f306",
+            "slot": true,
+            "page": false
+          }
+        ]
+      },
+      {
+        "rank": 1,
+        "victim_slot": 4,
+        "victim_page": 263,
+        "reuse": [
+          {
+            "request": "cmpl-afterreuses5-0-b45bdff6",
+            "slot": true,
+            "page": false
+          },
+          {
+            "request": "cmpl-qualC8s2-0-8204f306",
+            "slot": true,
+            "page": false
+          }
+        ]
+      }
+    ],
+    "drain": {
+      "running": 0.0,
+      "waiting": 0.0,
+      "kv": 0.0,
+      "preempt": 0.0
+    }
+  },
+  "compare": {
+    "same_boundary": true,
+    "survivors": [
+      null,
+      null,
+      null,
+      null
+    ],
+    "replacement": null,
+    "partial": [
+      1,
+      1
+    ]
+  },
+  "after_reuse_states": [
+    {
+      "rank": 0,
+      "equal": {
+        "inputs": 128,
+        "conv0": 1536,
+        "conv1": 1536,
+        "conv2": 1536,
+        "conv3": 1536,
+        "kv": 1536,
+        "logits": 32,
+        "stack": 160,
+        "bank": 64
+      },
+      "missing": {},
+      "unmatched": {},
+      "different_count": 0,
+      "first_keys": []
+    },
+    {
+      "rank": 1,
+      "equal": {
+        "inputs": 128,
+        "conv0": 1536,
+        "conv1": 1536,
+        "conv2": 1536,
+        "conv3": 1536,
+        "kv": 1536,
+        "logits": 32,
+        "stack": 160,
+        "bank": 64
+      },
+      "missing": {},
+      "unmatched": {},
+      "different_count": 0,
+      "first_keys": []
+    }
+  ],
+  "after_reuse_greedy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+  ]
+}

@@ -111,7 +111,7 @@ elif [[ $stage == tp4-final || $stage == tp4-recovery ]]; then
     extra=(--prompt-length "$plen" --output-length "$olen" --live 8)
     run natural C --blocks "$n" "${extra[@]}" || continue
     d=$(ls -td "$root"/runs/natural-tp4-C-async-"$n"-p"$plen"-o"$olen"-c8/* | head -1)
-    python3 tools/verify_trace.py natural "$d/data" > "$d/calibration.json" || continue
+    python3 tools/verify_trace.py capacity "$d/data" > "$d/calibration.json" || continue
     if python3 -c "import sys,json;r=json.load(open(sys.argv[1]));assert any(v['committed'] and v['post_history_replays'] for v in r['victims'])" "$d/calibration.json"; then
       echo "$n" >"$log/frozen-blocks"
       cp "$d/calibration.json" "$log/frozen-plan.json"

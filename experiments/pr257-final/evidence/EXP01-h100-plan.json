@@ -1,0 +1,58 @@
+{
+  "status": "DRY_RUN",
+  "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+  "devices": [
+    "0",
+    "1",
+    "2",
+    "3"
+  ],
+  "service_count": 7,
+  "jobs": [
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "A",
+      "tp": 4
+    },
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "B",
+      "tp": 4
+    },
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "C",
+      "tp": 4
+    },
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "D",
+      "tp": 4
+    },
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "U",
+      "tp": 4
+    },
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "B",
+      "tp": 4,
+      "kind": "sync"
+    },
+    {
+      "gate": "correctness",
+      "budget": "memory",
+      "arm": "C",
+      "tp": 4,
+      "kind": "sync"
+    }
+  ],
+  "note": "H100 hardware execution unavailable. EXP05 dry-run KV budget is illustrative and requires local calibration."
+}

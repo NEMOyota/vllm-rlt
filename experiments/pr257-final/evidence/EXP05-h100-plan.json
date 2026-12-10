@@ -1,0 +1,96 @@
+{
+  "status": "DRY_RUN",
+  "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+  "devices": [
+    "0",
+    "1"
+  ],
+  "service_count": 6,
+  "jobs": [
+    {
+      "gate": "final-lifecycle",
+      "budget": "memory",
+      "arm": "B",
+      "tp": 2,
+      "blocks": 100,
+      "scenario": "natural",
+      "pool": "tight",
+      "workload": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      }
+    },
+    {
+      "gate": "final-lifecycle",
+      "budget": "memory",
+      "arm": "C",
+      "tp": 2,
+      "blocks": 100,
+      "scenario": "natural",
+      "pool": "tight",
+      "workload": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      }
+    },
+    {
+      "gate": "final-lifecycle",
+      "budget": "memory",
+      "arm": "B",
+      "tp": 2,
+      "blocks": 3072,
+      "scenario": "natural",
+      "pool": "roomy",
+      "workload": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      }
+    },
+    {
+      "gate": "final-lifecycle",
+      "budget": "memory",
+      "arm": "C",
+      "tp": 2,
+      "blocks": 3072,
+      "scenario": "natural",
+      "pool": "roomy",
+      "workload": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      }
+    },
+    {
+      "gate": "final-lifecycle",
+      "budget": "memory",
+      "arm": "B",
+      "tp": 2,
+      "blocks": 3072,
+      "scenario": "async-cancel",
+      "pool": "roomy",
+      "workload": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      }
+    },
+    {
+      "gate": "final-lifecycle",
+      "budget": "memory",
+      "arm": "C",
+      "tp": 2,
+      "blocks": 3072,
+      "scenario": "async-cancel",
+      "pool": "roomy",
+      "workload": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      }
+    }
+  ],
+  "note": "H100 hardware execution unavailable. EXP05 dry-run KV budget is illustrative and requires local calibration."
+}

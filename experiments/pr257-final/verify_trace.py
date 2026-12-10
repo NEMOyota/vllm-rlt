@@ -45,6 +45,32 @@ def widths(data):
     return result
 
 
+def capacity_probe(data):
+    """Freeze by event coverage; keep the subsequent numerical assertions independent."""
+    workload = rows(data / "natural-plan.jsonl")[-1]
+    single = rows(data / "individual.jsonl")[-1]
+    if len(single) != 1 or len(single[0]) != workload["output"]:
+        raise ValueError("individual request did not complete")
+    evictions = data / "natural-preempt.jsonl"
+    events = rows(evictions) if evictions.is_file() else []
+    trace = plans(data, "natural")
+    victims = []
+    for event in events:
+        rid = event["request"]
+        if "-naturals" not in rid:
+            continue
+        n = sum(
+            1
+            for e in trace
+            if e["required"]
+            and e["path"] == "graph"
+            and rid in e["req"]
+            and e["pos"][e["req"].index(rid)] >= len(event["ids"])
+        )
+        victims.append(dict(request=rid, committed=event["emitted"], post_history_replays=n))
+    return dict(plan=workload, victims=victims)
+
+
 def natural(data):
     reqs = rows(data / "natural-preempt.jsonl") if (data / "natural-preempt.jsonl").exists() else []
     trace = plans(data, "natural")
@@ -249,12 +275,17 @@ def cancellation_reuse(data, observation):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(__doc__)
-    p.add_argument("action", choices=("widths", "natural", "cancellation"))
+    p.add_argument("action", choices=("widths", "natural", "capacity", "cancellation"))
     p.add_argument("data", type=Path)
     a = p.parse_args()
     print(
         json.dumps(
-            {"widths": widths, "natural": natural, "cancellation": cancellation}[a.action](a.data),
+            {
+                "widths": widths,
+                "natural": natural,
+                "capacity": capacity_probe,
+                "cancellation": cancellation,
+            }[a.action](a.data),
             indent=2,
         )
     )

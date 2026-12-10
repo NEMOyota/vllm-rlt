@@ -1,0 +1,18 @@
+{
+  "status": "DRY_RUN",
+  "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+  "devices": [
+    "0",
+    "1"
+  ],
+  "service_count": 1,
+  "jobs": [
+    {
+      "gate": "fail-stop",
+      "budget": "memory",
+      "arm": "C",
+      "tp": 2
+    }
+  ],
+  "note": "H100 hardware execution unavailable. EXP05 dry-run KV budget is illustrative and requires local calibration."
+}

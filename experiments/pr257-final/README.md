@@ -31,7 +31,9 @@ Full qualification requires the assertions in every row. A successful request, p
 Materialize the historical kit from the fork before working offline. The following commands create new directories.
 
 ```bash
-git fetch origin experiment/rtx3080-phase-b-qualification
+git fetch --no-tags origin ddd9603bf4237c38d3086e5b0942ce02325402d4
+git fetch --no-tags origin 8388958292cc0fad05e630ef9bfb8dc3550108a2
+git fetch --no-tags origin 704326a12f8a5ca5fc2cd3bdcbd04456931534d5
 here=experiments/pr257-final
 bash "$here/prepare-kit.sh" /opt/rlt-runtime/final-qualification-kit
 python "$here/h100.py" EXP01 --kit /opt/rlt-runtime/final-qualification-kit \
@@ -52,4 +54,4 @@ For site-specific RTX execution, freeze a fresh run root with prepare-rtx.sh. Th
 
 Use paired_results.py with the raw root and TP degree for comparisons. The selected paths identify the latest completed attempts; interrupted and earlier attempts remain individually listed by export_results.py. first_recovery.py locates the first sampled differing field alongside the first preceding difference in the physical execution trajectory. It cannot identify an unobserved causal operator.
 
-To resume a single unfinished RTX attempt in isolation, use the same reservation wrapper, e.g. `bash tools/nemo-stage.sh "$root" 4 single natural C --sync --blocks 100 --prompt-length 8 --output-length 88 --live 8`. This creates a fresh attempt ID. The comparative analysis lists the exact attempt selected for each arm.
+To resume a single unfinished RTX attempt in isolation, use the same reservation wrapper, e.g. `bash tools/nemo-stage.sh "$root" 2 single natural C --sync --blocks 100 --prompt-length 8 --output-length 88 --live 8`. This creates a fresh attempt ID. The comparative analysis lists the exact attempt selected for each arm.

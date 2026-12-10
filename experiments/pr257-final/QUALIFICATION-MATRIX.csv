@@ -27,3 +27,6 @@ EXP07-pr-upstream,Git,BLOCKED,Public PR lacks eligibility fix; trial merge with 
 EXP06-TP1-reference,RTX3080 TP1,PASS,Native/upstream/default/opt-in in graph and eager; opt-in disabled at TP1; 3024/3024 state arrays for each matched plugin comparison
 EXP06-prefix-physical-cold,RTX3080 TP2,PASS,Cold B/C pair matched 1105 comparable arrays/rank; 1174 unpaired
 EXP06-prefix-physical-hit,RTX3080 TP2,FAIL,466 differences per rank with cache hits including repeat; first upstream execution geometry mismatch at stage 16
+EXP05-post-release-reuse,RTX3080 TP2,PASS,Same B/C submission boundary; old slot reassigned on both ranks; 8064 post-reuse states/rank equal; no late valid output
+EXP05-placeholder,RTX3080 TP2 / CPU,FAIL,Aborted request removed with one output placeholder in both arms; CPU normal control passed and abort reproduced 1 vs 0
+EXP06-tp1-tp2-logits,RTX3080 TP1→TP2,FAIL,11 of 12 full logits exceed registered relative L2 limit 0.02; max 0.09170; 10/12 top-1 and 3/3 free sequences match
