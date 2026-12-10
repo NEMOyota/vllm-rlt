@@ -1,0 +1,9 @@
+# Source and execution path
+
+The experiment starts at RLT 8388958292cc0fad05e630ef9bfb8dc3550108a2. The production PR and the installed vLLM tree are unchanged. The K4 module extracts the BMM kernel, wrapper and block-size resolver from vLLM caa1f515b05381754146a8a7db68a2012f903431 (Apache-2.0). The pinned vLLM module used for K3 matches the raw file from 6b013f57739fd3d7d3d009921b5391b27825cc49 byte-for-byte (SHA-256 94d52b1461bfb8982cc9fa7f1b7fb33b5b97cba4d033c52d534a138af79fa85c).
+
+Inkling2LoopDecoderLayer.blend is provided by vLLM. The isolated container mounts the copy made with controller.patch. Set RLT_EXPERIMENT_BMM69655=1 at service start to select K4 only in the original torch.bmm branch of the controller down projection. The default calls native BMM. The up projection calls the original torch.bmm with out_dtype=torch.float32. The SM12x-specific path is unchanged. Both arms use independent service processes; global batch invariance is off.
+
+The controller receives a normalized BF16 pair with dimensions (streams, tokens, 4608), and transposed BF16 down weights (streams, 4608, 64). Down emits BF16. Up multiplies by transposed BF16 weights (streams, 64, 4608) with FP32 output. The Triton kernel accumulates in FP32. The captured MLP stream has B=1. The attention group has B=3. The widths are token rows, so a prefill batch need not have one token row per request. The focused captures cover TP2 and stages 36–38. No empirical TP1/TP4 shape histogram is inferred from these captures.
+
+K0 uses the original PyTorch backend, K1 disables reduced precision reduction and permits split-K, K2 forbids both. PyTorch rejects K2 on the default backend. K2-Lt explicitly switches to cuBLASLt in a separate process. K2-Lt must be labeled as a change in both precision policy and backend. K3 uses the installed BI BMM, K4 uses the extracted upstream implementation. No split-K or custom small GEMM was developed.

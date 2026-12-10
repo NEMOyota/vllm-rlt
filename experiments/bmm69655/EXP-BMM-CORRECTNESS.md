@@ -1,0 +1,17 @@
+# Operator correctness on RTX 3080 SM86
+
+The original archive and every unpacked PT file were verified. The six target members are 0, 1, 3, 4, 5 and 6 at token positions 14, 14, 11, 11, 8 and 8. The large control used a diagnostic pool of 384 blocks in the historical capture. Small and padded use 100. Every comparison checks identical live inputs and weights before execution.
+
+Each of both ranks supplied its own weights and three input geometries. Three eager calls and three independent graph captures/replays per geometry reproduced the following live mismatch counts (384 elements per comparison).
+
+| Implementation | Exact 6 vs exact 8 | Exact 6 vs padded 8 | Exact 8 vs padded 8 |
+|---|---:|---:|---:|
+| K0 PyTorch default | 117 | 117 | 0 |
+| K1 reduction disabled, split-K allowed | 3 | 3 | 0 |
+| K2-Lt alternative backend, both disabled | 0 | 0 | 0 |
+| K3 pinned BI BMM | 0 | 0 | 0 |
+| K4 vLLM #69655 | 0 | 0 | 0 |
+
+The default-backend K2 call raised a PyTorch RuntimeError requiring cuBLASLt. Its failure log is preserved. K3 and K4 agreed on the raw outputs including both ranks; live-row FP64 comparisons are exported separately from the physical-buffer metrics. The CSV identifies signed-zero bit differences and counts nonfinite output values.
+
+The 768 additional cases cover every M from 1 through 128, B=1/3, three seeds, real target rows, varying random neighbors, non-contiguous activation stride and transposed weights. Each compared K3/K4, a moved target against the M=1 reference, eager against graph, and replay after changing static input contents. All five mismatch counters were zero in all cases. These tests cover the down projection only. No FP32-output up kernel was introduced.

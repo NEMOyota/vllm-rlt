@@ -1,0 +1,16 @@
+{
+  "gpu": "NVIDIA GeForce RTX 3080",
+  "sm": [
+    8,
+    6
+  ],
+  "torch": "2.14.0+cu130",
+  "triton": "3.8.0",
+  "vllm": "0.35.0rc0",
+  "cuda": "13.0",
+  "archive_sha256": "6f5600ed924798a453bcf52dc3fc77ea5878ba69ca12ff7ba1c3d767ae4d1d62",
+  "base": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+  "old": "6b013f57739fd3d7d3d009921b5391b27825cc49",
+  "new": "caa1f515b05381754146a8a7db68a2012f903431",
+  "source_sha256": "d0f700da8eaa6e753fe3fe00ab5c122c3475e7ce7f1ab28ef0ee9c7d91208ab3"
+}
