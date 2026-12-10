@@ -16,7 +16,8 @@
           "committed_prefix_equal": true,
           "committed": 1,
           "pending": 0,
-          "post_history_replays": 0
+          "post_history_replays": 0,
+          "resubmission_audited": false
         }
       ],
       "drain": {
@@ -25,7 +26,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "C": {
       "plan": {
@@ -39,7 +40,8 @@
           "committed_prefix_equal": true,
           "committed": 1,
           "pending": 0,
-          "post_history_replays": 192
+          "post_history_replays": 192,
+          "resubmission_audited": false
         }
       ],
       "drain": {
@@ -48,7 +50,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "first_token_difference": [
       null,
@@ -155,7 +157,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "C": {
       "plan": {
@@ -170,7 +172,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "first_token_difference": [
       null,
@@ -258,14 +260,16 @@
           "committed_prefix_equal": true,
           "committed": 1,
           "pending": 0,
-          "post_history_replays": 0
+          "post_history_replays": 0,
+          "resubmission_audited": false
         },
         {
           "request": "cmpl-naturals6-0-a7df4d96",
           "committed_prefix_equal": true,
           "committed": 57,
           "pending": 0,
-          "post_history_replays": 0
+          "post_history_replays": 0,
+          "resubmission_audited": false
         }
       ],
       "drain": {
@@ -274,7 +278,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "C": {
       "plan": {
@@ -288,14 +292,16 @@
           "committed_prefix_equal": true,
           "committed": 1,
           "pending": 0,
-          "post_history_replays": 136
+          "post_history_replays": 136,
+          "resubmission_audited": false
         },
         {
           "request": "cmpl-naturals6-0-b5651d1b",
           "committed_prefix_equal": true,
           "committed": 57,
           "pending": 0,
-          "post_history_replays": 0
+          "post_history_replays": 0,
+          "resubmission_audited": false
         }
       ],
       "drain": {
@@ -304,7 +310,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "first_token_difference": [
       null,
@@ -393,7 +399,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "C": {
       "plan": {
@@ -408,7 +414,7 @@
         "kv": 0.0,
         "preempt": 0.0
       },
-      "peak_proof_required": "allocation-driven trace"
+      "release_witness": null
     },
     "first_token_difference": [
       null,

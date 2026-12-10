@@ -15,15 +15,19 @@ def first(left, right):
     return None if len(left) == len(right) else min(len(left), len(right))
 
 
-def tensor_diff(left, right):
+def tensor_diff(left, right, subset=None):
     with np.load(left, allow_pickle=False) as a, np.load(right, allow_pickle=False) as b:
-        missing = sorted(set(a.files) ^ set(b.files))
+        ak = {k for k in a.files if subset is None or subset(k)}
+        bk = {k for k in b.files if subset is None or subset(k)}
+        if not ak:
+            raise ValueError("no comparable state tensors")
+        missing = sorted(ak ^ bk)
         mismatch = []
-        for k in sorted(set(a.files) & set(b.files)):
+        for k in sorted(ak & bk):
             x, y = a[k], b[k]
-            if x.dtype != y.dtype or x.shape != y.shape or not np.array_equal(x, y):
+            if x.dtype != y.dtype or x.shape != y.shape or x.tobytes() != y.tobytes():
                 mismatch.append(k)
-        return dict(count=len(a.files), missing=missing, different=mismatch)
+        return dict(count=len(ak), missing=missing, different=mismatch)
 
 
 def forced(data):

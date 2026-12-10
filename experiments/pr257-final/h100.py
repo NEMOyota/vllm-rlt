@@ -143,6 +143,7 @@ def main():
             from verify_trace import cancellation, cancellation_reuse, natural
 
             reports = []
+            failures = []
             for j, data in results:
                 report = natural(data) if j["scenario"] == "natural" else cancellation(data)
                 if j["scenario"] == "async-cancel":
@@ -152,21 +153,20 @@ def main():
                 if j["scenario"] == "natural":
                     hit = any(v["committed"] for v in report["victims"])
                     if hit != (j["pool"] == "tight"):
-                        raise ValueError("wrong preemption coverage")
+                        failures.append((j, "wrong preemption coverage"))
                     if (
                         hit
                         and j["arm"] == "C"
                         and not any(v["post_history_replays"] for v in report["victims"])
                     ):
-                        raise ValueError("missing subsequent padded replay")
-                elif (
-                    not all(r["reuse"] for r in report["reuse"])
-                    or not report["delivery_audited"]
-                    or report["release"].get("placeholders") != 0
-                ):
-                    raise ValueError(
-                        "cancellation coverage incomplete; see lifecycle-observations.json"
-                    )
+                        failures.append((j, "missing subsequent padded replay"))
+                else:
+                    if not all(r["reuse"] for r in report["reuse"]):
+                        failures.append((j, "no observed victim-slot or page reuse on every rank"))
+                    if not report["delivery_audited"]:
+                        failures.append((j, "output delivery audit missing"))
+                    if report["release"].get("placeholders") != 0:
+                        failures.append((j, "output reservation not zero at release"))
             pairs = {}
             for job, data in results:
                 pairs.setdefault((job["scenario"], job["pool"]), {})[job["arm"]] = data
@@ -178,14 +178,14 @@ def main():
                     if not comparison or any(
                         not r["matched_equal"] or r["different"] for r in comparison
                     ):
-                        raise ValueError("missing or different matched recovery states")
+                        failures.append((pool, "missing or different matched recovery states"))
                 else:
 
                     def end(data):
                         obs = cancellation(data)
                         return [
                             obs["submit"]["op"],
-                            [s[1:] for s in obs["submit"]["spans"]],
+                            [[s[0].rsplit("-", 1)[0], *s[1:]] for s in obs["submit"]["spans"]],
                             json.loads((data / "cancel_outputs.jsonl").read_text()),
                             json.loads((data / "reuse_outputs.jsonl").read_text()),
                         ]
@@ -196,9 +196,16 @@ def main():
                         not r["matched_equal"] or r["different"] or r["missing"] or r["unmatched"]
                         for r in state
                     ):
-                        raise ValueError("incomplete or different post-reuse fixed-history states")
+                        failures.append(
+                            (kind, "incomplete or different post-reuse fixed-history states")
+                        )
                     if end(left) != end(right):
-                        raise ValueError("B/C cancellation boundary or output mismatch")
+                        failures.append((kind, "B/C cancellation boundary or output mismatch"))
+            (out / "lifecycle-assertions.json").write_text(
+                json.dumps(dict(failures=failures), indent=2)
+            )
+            if failures:
+                raise ValueError("lifecycle assertions failed; see lifecycle-assertions.json")
             return
         if gate != "fail-stop":
             compare_gate(gate, results, out)

@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from attempt_status import status
 from case_summary import first, forced, prefix, summarize, tensor_diff
 from cross_forced import compare as forced_pair
 from default_compare import check as default_pair
@@ -13,10 +14,15 @@ from verify_trace import cancellation, cancellation_reuse, natural, read, rows
 
 
 def latest(root, case):
-    matches = sorted(
-        (root / "runs" / case).glob("*/client-status.json"), key=lambda f: f.stat().st_mtime
-    )
-    complete = [f.parent / "data" for f in matches if read(f).get("client_exit") == 0]
+    matches = sorted((root / "runs" / case).glob("*/engine.log"), key=lambda f: f.stat().st_mtime)
+    complete = []
+    for f in matches:
+        try:
+            run = status(f.parent)
+        except ValueError:
+            continue
+        if run.get("client_exit") == 0:
+            complete.append(f.parent / "data")
     if not complete:
         raise ValueError(f"no completed attempt for {case}")
     return complete[-1]
@@ -175,15 +181,10 @@ def analyze(root, tp, kind):
                     greedy=rows(d / "free.jsonl")[-1],
                     fixed=rows(d / "fixed.jsonl")[-1],
                 )
-            import sys
-
-            sys.path.insert(0, str(root / "tools/experiments/h100-tp2-qualification"))
-            from validate import compare_files
-
             ref = by_arm["A"] / "padPhysical-states-r0.npz"
 
             def summary(left, right, subset=None):
-                r = compare_files(left, right, subset)
+                r = tensor_diff(left, right, subset)
                 return dict(
                     count=r["count"],
                     missing=len(r["missing"]),

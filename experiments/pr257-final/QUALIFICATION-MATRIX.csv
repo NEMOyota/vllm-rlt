@@ -30,3 +30,4 @@ EXP06-prefix-physical-hit,RTX3080 TP2,FAIL,466 differences per rank with cache h
 EXP05-post-release-reuse,RTX3080 TP2,PASS,Same B/C submission boundary; old slot reassigned on both ranks; 8064 post-reuse states/rank equal; no late valid output
 EXP05-placeholder,RTX3080 TP2 / CPU,FAIL,Aborted request removed with one output placeholder in both arms; CPU normal control passed and abort reproduced 1 vs 0
 EXP06-tp1-tp2-logits,RTX3080 TP1→TP2,FAIL,11 of 12 full logits exceed registered relative L2 limit 0.02; max 0.09170; 10/12 top-1 and 3/3 free sequences match
+EXP03-tp4-matched-cancel,RTX3080 TP4,PASS,Same canceled/natural completion boundary and survivor/replacement outputs in both arms; fixed-history state and logits agree on all four ranks

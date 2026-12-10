@@ -75,7 +75,7 @@ def compare(left, right, label, right_label=None):
                     unmatched[field.split(".")[-1]] += 1
                     continue
                 x, y = a[k], b[k]
-                if x.dtype == y.dtype and x.shape == y.shape and np.array_equal(x, y):
+                if x.dtype == y.dtype and x.shape == y.shape and x.tobytes() == y.tobytes():
                     same[field.split(".")[-1]] += 1
                 else:
                     differences.append(k)

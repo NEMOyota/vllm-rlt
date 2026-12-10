@@ -79,3 +79,13 @@ def test_reuse_requires_new_request_after_release(tmp_path, name, slot, expected
     (tmp_path / "receipts.jsonl").write_text("\n".join(map(json.dumps, events)))
     report = cancellation_reuse(tmp_path, dict(release=dict(request="victim", ns=12)))
     assert bool(report[0]["reuse"]) == expected
+
+
+def test_signed_zero_is_different_in_archived_state(tmp_path):
+    import numpy as np
+    from case_summary import tensor_diff
+
+    left, right = tmp_path / "left.npz", tmp_path / "right.npz"
+    np.savez(left, owner=np.array([0.0], dtype=np.float32))
+    np.savez(right, owner=np.array([-0.0], dtype=np.float32))
+    assert tensor_diff(left, right)["different"] == ["owner"]

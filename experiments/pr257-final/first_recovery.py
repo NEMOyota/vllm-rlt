@@ -92,14 +92,23 @@ def locate(left, right, label, rank, tracked_only=False):
                 x, y = aa[f], bb[f]
                 if x.shape != y.shape or x.dtype != y.dtype:
                     raise ValueError("shape or dtype mismatch: " + f)
-                if np.array_equal(x, y):
+                if x.tobytes() == y.tobytes():
                     continue
                 delta = np.abs(x.astype(np.float64) - y)
                 differences.append(
                     dict(
                         field=f.partition(":")[2],
                         size=x.size,
-                        count=int(np.count_nonzero(delta)),
+                        count=int(
+                            np.count_nonzero(
+                                (
+                                    np.frombuffer(x.tobytes(), np.uint8)
+                                    != np.frombuffer(y.tobytes(), np.uint8)
+                                )
+                                .reshape(-1, x.itemsize)
+                                .any(axis=1)
+                            )
+                        ),
                         max_abs=float(delta.max()),
                     )
                 )

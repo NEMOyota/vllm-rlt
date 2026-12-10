@@ -1,0 +1,191 @@
+{
+  "inputs": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/cancel-tp4-A-sync-3072/8e5e06cb/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/cancel-tp4-C-sync-3072/ad7ac13d/data"
+  ],
+  "A": {
+    "free": {
+      "first_difference": [
+        null,
+        27,
+        null
+      ],
+      "aborted": 3,
+      "replacement_lengths": [
+        16,
+        16,
+        16
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      }
+    },
+    "free_input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/cancel-free-tp4-A-async-3072/3ffd592d/data",
+    "matched": {
+      "free": {
+        "gate": true,
+        "survivors": true,
+        "replacement": true
+      },
+      "fixed": {
+        "gate": true,
+        "survivors": true,
+        "replacement": true
+      }
+    },
+    "fixed_control": [
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 0
+      },
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 1
+      },
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 2
+      },
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 3
+      }
+    ]
+  },
+  "C": {
+    "free": {
+      "first_difference": [
+        null,
+        17,
+        null
+      ],
+      "aborted": 3,
+      "replacement_lengths": [
+        16,
+        16,
+        16
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      }
+    },
+    "free_input": "/home/nemo/experiments/pr257-final.ml6Bng/runs/cancel-free-tp4-C-async-3072/66bccdb0/data",
+    "matched": {
+      "free": {
+        "gate": true,
+        "survivors": true,
+        "replacement": true
+      },
+      "fixed": {
+        "gate": true,
+        "survivors": true,
+        "replacement": true
+      }
+    },
+    "fixed_control": [
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 0
+      },
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 1
+      },
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 2
+      },
+      {
+        "history": {
+          "count": 39,
+          "missing": [],
+          "different": []
+        },
+        "recompute-states": {
+          "count": 175,
+          "missing": [],
+          "different": []
+        },
+        "same_prefill": true,
+        "rank": 3
+      }
+    ]
+  },
+  "same_base_history": true
+}

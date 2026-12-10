@@ -176,7 +176,7 @@ index e863737..1e2a23e 100644
 +                        if read(data / f"fault-{peer}-selected.json")["plan"] != a["plan"]:
 +                            raise ValueError("different rank-local selections at injected step")
 diff --git a/validate.py b/validate.py
-index 7839258..707173f 100644
+index 7839258..c358991 100644
 --- a/validate.py
 +++ b/validate.py
 @@ -10 +10,3 @@ def paths(root, label, widths, target=True):
@@ -187,6 +187,9 @@ index 7839258..707173f 100644
 @@ -23 +25 @@ def paths(root, label, widths, target=True):
 -    if not a or signature(a) != signature(b):
 +    if not a or any(signature(a) != signature(b) for b in plans[1:]):
+@@ -79 +81 @@ def compare_files(left, right, subset=None):
+-            if x.shape != y.shape or x.dtype != y.dtype or not np.array_equal(x, y):
++            if x.shape != y.shape or x.dtype != y.dtype or x.tobytes() != y.tobytes():
 @@ -89 +91 @@ def complete_state(file, need_logits=True, vocab_size=None):
 -        for n in (3, 5, 7):
 +        for n in (3, 5, 6, 7):

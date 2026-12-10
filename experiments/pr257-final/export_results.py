@@ -6,6 +6,7 @@ import hashlib
 import json
 from pathlib import Path
 
+from attempt_status import status
 from case_summary import summarize
 
 
@@ -63,7 +64,8 @@ def main():
         try:
             result = summarize(data)
             save(dest / "comparison.json", result)
-            client = json.loads((attempt / "client-status.json").read_text())
+            client = status(attempt)
+            save(dest / "client-exit.json", client)
             if client.get("client_exit") != 0:
                 raise ValueError("client did not complete: " + str(client.get("error")))
             if kind == "width" and "-C-" in case:
@@ -81,19 +83,19 @@ def main():
                 if any(drain[key] for key in ("running", "waiting", "kv")):
                     raise ValueError("service did not drain")
                 row.update(
-                    status="OBSERVED",
+                    status="BLOCKED",
                     note=f"{len(result['victims'])} evictions. See paired state/token comparisons.",
                 )
             elif kind == "forced":
                 diffs = [(x["temp"], x["first_difference"]) for x in result["free"]]
                 bad = any(any(i is not None for i in r) for _, r in diffs)
                 row.update(
-                    status="FAIL" if bad else "OBSERVED",
+                    status="FAIL" if bad else "BLOCKED",
                     note="Strict free-generation first differences " + str(diffs),
                 )
             elif kind == "cancel-free":
                 bad = any(i is not None for i in result["first_difference"])
-                row.update(status="FAIL" if bad else "OBSERVED", note=str(result))
+                row.update(status="FAIL" if bad else "BLOCKED", note=str(result))
             else:
                 row.update(
                     status="BLOCKED",

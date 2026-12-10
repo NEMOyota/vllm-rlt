@@ -10,7 +10,7 @@ Production and test source under review: 8388958292cc0fad05e630ef9bfb8dc3550108a
 |Same tests in an isolated tree with only the parent model_state.py|1 expected failure (qualified case), 4 passed. The reverted predicate falsely refused the real VarLoop layout.|
 |Gloo, 2 and 4 processes|All ranks approved matching inventories and rejected both a missing backend and differing widths. The last worker exited with code 1 for a required replay failure; the peers exited with code 0 in the CPU control.|
 |Fault hook unit test|1 passed. This exercises harness behavior without a GPU.|
-|Qualification comparator mutations|6 comparator cases passed, including missing rank 3, receipt ordering and refusing stale or unrelated slot reuse. The nine feature-gate controls also passed (15/15 harness cases).|
+|Qualification comparator mutations|7 comparator cases passed, including missing rank 3, receipt ordering and refusing stale or unrelated slot reuse or opposite signed zeros. The nine feature-gate controls also passed (16/16 harness cases).|
 |Mypy 1.20.2|No issues in 18 source files.|
 |Ruff 0.13.2, clang-format 23.1.3, documentation links and shell example syntax|Passed.|
 
@@ -19,3 +19,5 @@ The first SM86-container full run returned 563 passed, 6 failed, 200 skipped. Al
 The freeze has no production changes beyond the two-file eligibility-fix delta relative to the public PR. The model predicate and graph manager keep separate capability and runtime-speculation checks. The graph inventory uses the TP CPU group at capture; required replay binding failure propagates through the executor. No new collective was introduced in the production replay path by this experiment.
 
 Checked the SHA-256 of all 41 tracked vllm_rlt files on the actual RTX execution host for both the candidate and upstream control against git show. Both matched. The separate source manifests are included in evidence/.
+
+The independent abort-placeholder reproducer is deliberately outside the project regression suite. It reports one strict failure and one passing control on the frozen source. See EXP05-PLACEHOLDER.md. The final CPU rerun still has 569 passed and 200 skipped.
