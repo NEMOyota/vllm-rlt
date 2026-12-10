@@ -1,0 +1,282 @@
+[
+  {
+    "k4": 0,
+    "rank": 0,
+    "stage": 36,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 188,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 0,
+    "rank": 0,
+    "stage": 37,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 376,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 0,
+    "rank": 0,
+    "stage": 38,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": false,
+    "compared": 664,
+    "different": 577,
+    "layer6_mlp": {
+      "6/mlpblend.dest0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.down0": {
+        "neq": 117,
+        "n": 384,
+        "max_abs": 0.015625
+      },
+      "6/mlpblend.gain0": {
+        "neq": 27648,
+        "n": 27648,
+        "max_abs": 0.024123191833496094
+      },
+      "6/mlpblend.msg0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.out0": {
+        "neq": 3033,
+        "n": 13824,
+        "max_abs": 0.0078125
+      },
+      "6/mlpblend.pair0": {
+        "neq": 0,
+        "n": 27648,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "k4": 0,
+    "rank": 1,
+    "stage": 36,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 188,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 0,
+    "rank": 1,
+    "stage": 37,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 376,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 0,
+    "rank": 1,
+    "stage": 38,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": false,
+    "compared": 664,
+    "different": 579,
+    "layer6_mlp": {
+      "6/mlpblend.dest0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.down0": {
+        "neq": 117,
+        "n": 384,
+        "max_abs": 0.015625
+      },
+      "6/mlpblend.gain0": {
+        "neq": 27648,
+        "n": 27648,
+        "max_abs": 0.024123191833496094
+      },
+      "6/mlpblend.msg0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.out0": {
+        "neq": 3033,
+        "n": 13824,
+        "max_abs": 0.0078125
+      },
+      "6/mlpblend.pair0": {
+        "neq": 0,
+        "n": 27648,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "k4": 1,
+    "rank": 0,
+    "stage": 36,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 188,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 1,
+    "rank": 0,
+    "stage": 37,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 376,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 1,
+    "rank": 0,
+    "stage": 38,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 664,
+    "different": 0,
+    "layer6_mlp": {
+      "6/mlpblend.dest0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.down0": {
+        "neq": 0,
+        "n": 384,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.gain0": {
+        "neq": 0,
+        "n": 27648,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.msg0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.out0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.pair0": {
+        "neq": 0,
+        "n": 27648,
+        "max_abs": 0.0
+      }
+    }
+  },
+  {
+    "k4": 1,
+    "rank": 1,
+    "stage": 36,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 188,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 1,
+    "rank": 1,
+    "stage": 37,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 376,
+    "different": 0,
+    "layer6_mlp": {}
+  },
+  {
+    "k4": 1,
+    "rank": 1,
+    "stage": 38,
+    "widths": [
+      6,
+      8
+    ],
+    "stack_equal": true,
+    "compared": 664,
+    "different": 0,
+    "layer6_mlp": {
+      "6/mlpblend.dest0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.down0": {
+        "neq": 0,
+        "n": 384,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.gain0": {
+        "neq": 0,
+        "n": 27648,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.msg0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.out0": {
+        "neq": 0,
+        "n": 13824,
+        "max_abs": 0.0
+      },
+      "6/mlpblend.pair0": {
+        "neq": 0,
+        "n": 27648,
+        "max_abs": 0.0
+      }
+    }
+  }
+]
