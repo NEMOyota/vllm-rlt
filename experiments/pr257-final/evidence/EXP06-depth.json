@@ -1,0 +1,38 @@
+{
+  "depth111": {
+    "required": 0,
+    "events": 12,
+    "passes": [
+      1,
+      1,
+      1
+    ]
+  },
+  "depth222": {
+    "required": 0,
+    "events": 16,
+    "passes": [
+      2,
+      2,
+      2
+    ]
+  },
+  "depth333": {
+    "required": 20,
+    "events": 20,
+    "passes": [
+      3,
+      3,
+      3
+    ]
+  },
+  "depth123": {
+    "required": 0,
+    "events": 36,
+    "passes": [
+      1,
+      2,
+      3
+    ]
+  }
+}

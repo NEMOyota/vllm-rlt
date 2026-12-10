@@ -51,11 +51,20 @@ def analyze(root, tp, kind):
         return [case(k, a, s, n, suffix) for a in arms]
 
     if kind == "natural":
+        frozen = {int(f.read_text()) for f in root.glob(f"reservation-tp{tp}.*/frozen-blocks")}
+        if len(frozen) != 1:
+            raise ValueError(f"ambiguous or missing calibrated capacity: {frozen}")
+        small = frozen.pop()
+        configs = [read(f)["plan"] for f in root.glob(f"reservation-tp{tp}.*/frozen-plan.json")]
+        workload = configs[0] if configs else dict(prompt=8, output=88, live=8)
+        if any(w != workload for w in configs):
+            raise ValueError("ambiguous frozen request plan")
+        suffix = "-p{prompt}-o{output}-c{live}".format(**workload)
         result = {}
         for s in ("sync", "async"):
             by_budget = {}
-            for n in (100, 3072):
-                b, c = pair(kind, s, n, "-p8-o88-c8")
+            for n in (small, 3072):
+                b, c = pair(kind, s, n, suffix)
                 by_budget[n] = [b, c]
                 result[f"{s}-{n}"] = dict(
                     inputs=[str(b), str(c)],
@@ -66,7 +75,7 @@ def analyze(root, tp, kind):
                     ),
                     states=compact_states(b, c, "Recovery"),
                 )
-            for a, (tight, roomy) in zip("BC", zip(by_budget[100], by_budget[3072])):
+            for a, (tight, roomy) in zip("BC", zip(by_budget[small], by_budget[3072])):
                 result[f"{s}-{a}-tight-v-roomy"] = difference(
                     rows(tight / "concurrent.jsonl")[-1], rows(roomy / "concurrent.jsonl")[-1]
                 )

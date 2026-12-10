@@ -1,18 +1,26 @@
 case,platform,status,scope
-EXP01-smoke,RTX3080 TP2,PASS,Four irregular widths and rank agreement
-EXP01-numerics,H100 TP4,BLOCKED,No reachable four-card H100
-EXP02-calibration,RTX3080 TP2,PASS,100 blocks and 8 concurrent requests of 8 prompt plus 88 output tokens
-EXP02-pressure,RTX3080 TP2,BLOCKED,Final tight and roomy sync/async comparisons pending
-EXP02-pressure,RTX3080 TP4,NOT_RUN,Requires independent TP4 victim
-EXP03-forced-085,RTX3080 TP2,FAIL,Free generation at 0.85 diverged on both OFF and ON
-EXP03-matched-085,RTX3080 TP2,PASS,Physical OFF vs matched ON for two ranks and identical sampler histories
-EXP03-forced-0,RTX3080 TP4,NOT_RUN,Historical strict case
-EXP03-forced-085,RTX3080 TP4,NOT_RUN,Historical strict case
-EXP03-cancel,RTX3080 TP4,NOT_RUN,Historical strict case and matched cancellation
-EXP04-fail-stop,RTX3080 TP2,PASS,Active NCCL kernel before non-output rank binding failure and clean restart
-EXP04-fail-stop,RTX3080 TP4,NOT_RUN,Single non-output rank and three peers
-EXP05-async,H100 TP2,BLOCKED,No reachable H100
-EXP06-gates,CPU,PASS,Runtime and eligibility plus targeted negative checks
-EXP06-gpu,RTX3080,BLOCKED,Default and prefix plus TP1 and unsupported paths pending
-EXP07-regression,CPU,PASS,569 passed 200 skipped; Gloo 2/4 and quality checks
-EXP07-upstream,Git,BLOCKED,Latest upstream textual conflict in cuda_graph.py
+EXP01-hardware-smoke,RTX3080 TP2/4,PASS,Every rank required 3→4 and 5/6/7→8 through all five stages
+EXP01-full-state,H100 SXM TP4,BLOCKED,Target hardware unavailable; seven service configurations prepared
+EXP02-tp2-eviction,RTX3080 TP2,PASS,All four tight configurations evicted running victims; neither scheduling mode evicted in roomy controls
+EXP02-tp2-async,RTX3080 TP2,PASS,All eight strict B/C sequences and 15129 comparable sampled arrays per rank agree; 2268 stages/fields unpaired
+EXP02-tp2-sync-tight,RTX3080 TP2,FAIL,Request 5 differs from token 55; 2516 sampled arrays per rank differ at subsequently matched stages
+EXP02-tp2-roomy,RTX3080 TP2,PASS,18120 matched arrays per rank for each scheduling mode and identical B/C outputs
+EXP02-tp4-admission,RTX3080 TP4,BLOCKED,100 blocks admits only max length 52; 96-token startup rejected; smaller pools also rejected
+EXP03-tp2-forced-085,RTX3080 TP2,FAIL,"OFF/ON first strict differences [7,14,6]"
+EXP03-tp4-forced-0,RTX3080 TP4,FAIL,OFF/ON both first differ on request 1 at index 12
+EXP03-tp4-forced-085,RTX3080 TP4,FAIL,"First differences OFF [equal,14,6]; ON [equal,14,77]"
+EXP03-tp4-async-cancel,RTX3080 TP4,FAIL,Survivor 1 first differs at index 27 OFF and 17 ON; two other survivors matched
+EXP03-matched-forced,RTX3080 TP2/4,PASS,Independent physical OFF and ON controls agree on 181 state arrays and 39 complete logits and 288 sampler records per rank and temperature
+EXP03-cancel-control-first,RTX3080 TP4,BLOCKED,Original ON client read empty cancel-ready during non-atomic rewrite; preserve incomplete attempt
+EXP04-real-nccl,RTX3080 TP2/4,PASS,Confirmed peer NCCL kernel before non-output rank binding failure; framework cleanup and exact/padded recovery on every rank
+EXP05-real-receipt-smoke,RTX3080 TP2,PASS,Matched B/C abort boundary with pending work and late receipt before release; four survivors and replacement agreed
+EXP05-first-reuse,RTX3080 TP2,BLOCKED,First replacement used another slot and observed page; additional controlled wave required
+EXP05-h100-lifecycle,H100 SXM TP2,BLOCKED,No reachable H100 for either target scenario
+EXP06-eligibility,CPU,PASS,Positive real-layout and targeted negative cases passed; reverted layout fix rejected positive case
+EXP06-default,RTX3080 TP2,PASS,Default candidate and upstream agreed on output tokens and eight rank/width plan signatures
+EXP06-depth,RTX3080 TP2,PASS,Actual 1/2/3 and mixed-depth passes verified; full-depth control used 20 required replays; short and mixed trials used zero
+EXP06-warm-repeat,RTX3080 TP2,PASS,Actual cache hits; second warm run reproduced 4094 comparable states per rank in each arm
+EXP06-cold-vs-warm,RTX3080 TP2,FAIL,Cold vs hit differed on 4023 arrays/rank in each arm including OFF; first observed at Prelude position 128
+EXP07-regression,CPU,PASS,569 passed and 200 skipped; mutation caught regression; two/four-process Gloo passed
+EXP07-quality,CPU,PASS,Ruff and Mypy and clang-format and docs/examples checks passed
+EXP07-pr-upstream,Git,BLOCKED,Public PR lacks eligibility fix; trial merge with upstream 7085121b conflicts in cuda_graph.py

@@ -91,22 +91,30 @@ PYTEST
       break
     fi
   done
-elif [[ $stage == tp4-final ]]; then
+elif [[ $stage == tp4-final || $stage == tp4-recovery ]]; then
   [[ $tp == 4 ]]
-  run width C
   failures=0
-  for arm in A C; do run forced "$arm" || failures=$((failures + 1)); done
-  for arm in A C; do run cancel-free "$arm" || failures=$((failures + 1)); done
-  for arm in A C; do run cancel "$arm" --sync || failures=$((failures + 1)); done
-  bash tools/fail-stop-3080.sh "$root" "$devices" "$model" || failures=$((failures + 1))
-  # Calibrate on TP4 independently; NEVER infer a TP4 event from a TP2 result.
-  extra=(--prompt-length 8 --output-length 88 --live 8)
-  for n in 100 98 96; do
+  if [[ $stage == tp4-final ]]; then
+    run width C
+    for arm in A C; do run forced "$arm" || failures=$((failures + 1)); done
+    for arm in A C; do run cancel-free "$arm" || failures=$((failures + 1)); done
+    for arm in A C; do run cancel "$arm" --sync || failures=$((failures + 1)); done
+    bash tools/fail-stop-3080.sh "$root" "$devices" "$model" || failures=$((failures + 1))
+  else
+    # Keep the incomplete original; repeat only the client with the atomic boundary file.
+    run cancel C --sync || failures=$((failures + 1))
+  fi
+  # TP4 short-conv pages hold four tokens vs eight on TP2. The 96-token
+  # service rejected 100 blocks at startup. Try admissible plans independently.
+  for probe in "168 8 88" "100 4 44" "94 4 40" "174 8 88"; do
+    read -r n plen olen <<< "$probe"
+    extra=(--prompt-length "$plen" --output-length "$olen" --live 8)
     run natural C --blocks "$n" "${extra[@]}" || continue
-    d=$(ls -td "$root"/runs/natural-tp4-C-async-"$n"-p8-o88-c8/* | head -1)
-    python3 tools/verify_trace.py natural "$d/data" > "$d/calibration.json"
+    d=$(ls -td "$root"/runs/natural-tp4-C-async-"$n"-p"$plen"-o"$olen"-c8/* | head -1)
+    python3 tools/verify_trace.py natural "$d/data" > "$d/calibration.json" || continue
     if python3 -c "import sys,json;r=json.load(open(sys.argv[1]));assert any(v['committed'] and v['post_history_replays'] for v in r['victims'])" "$d/calibration.json"; then
       echo "$n" >"$log/frozen-blocks"
+      cp "$d/calibration.json" "$log/frozen-plan.json"
       for sched in async sync; do
         flags=(); [[ $sched != sync ]] || flags+=(--sync)
         for arm in B C; do
@@ -118,6 +126,7 @@ elif [[ $stage == tp4-final ]]; then
       break
     fi
   done
+  [[ -s $log/frozen-blocks ]] || failures=$((failures + 1))
   echo "$failures" >"$log/case-failures"
 elif [[ $stage == prefix-control ]]; then
   for extra_case in "depth C" "prefix-physical B" "prefix-physical C" "async-cancel B" "async-cancel C"; do
