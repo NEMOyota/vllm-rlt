@@ -1,0 +1,56 @@
+[
+  {
+    "rank": 0,
+    "matched_equal": {
+      "inputs": 240,
+      "conv0": 2886,
+      "conv1": 2886,
+      "conv2": 2886,
+      "conv3": 2886,
+      "kv": 2886,
+      "stack": 301,
+      "bank": 120,
+      "logits": 38
+    },
+    "different": [],
+    "missing": {},
+    "unmatched": {
+      "inputs": 36,
+      "conv0": 432,
+      "conv1": 432,
+      "conv2": 432,
+      "conv3": 432,
+      "kv": 432,
+      "stack": 45,
+      "bank": 18,
+      "logits": 9
+    }
+  },
+  {
+    "rank": 1,
+    "matched_equal": {
+      "inputs": 240,
+      "conv0": 2886,
+      "conv1": 2886,
+      "conv2": 2886,
+      "conv3": 2886,
+      "kv": 2886,
+      "stack": 301,
+      "bank": 120,
+      "logits": 38
+    },
+    "different": [],
+    "missing": {},
+    "unmatched": {
+      "inputs": 36,
+      "conv0": 432,
+      "conv1": 432,
+      "conv2": 432,
+      "conv3": 432,
+      "kv": 432,
+      "stack": 45,
+      "bank": 18,
+      "logits": 9
+    }
+  }
+]

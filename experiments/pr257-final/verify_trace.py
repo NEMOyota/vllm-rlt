@@ -48,19 +48,24 @@ def widths(data):
 def natural(data):
     reqs = rows(data / "natural-preempt.jsonl") if (data / "natural-preempt.jsonl").exists() else []
     trace = plans(data, "natural")
+    plan = rows(data / "natural-plan.jsonl")[-1] if (data / "natural-plan.jsonl").exists() else None
     singles = rows(data / "individual.jsonl")
     outputs = rows(data / "concurrent.jsonl")
     drained = rows(data / "drain.jsonl")[-1]
+    if plan is None:
+        plan = dict(prompt=64, output=96, live=len(outputs[-1]))
     if (
         len(singles[-1]) != 1
-        or len(singles[-1][0]) != 96
-        or len(outputs[-1]) != 5
-        or any(len(r) != 96 for r in outputs[-1])
+        or len(singles[-1][0]) != plan["output"]
+        or len(outputs[-1]) != plan["live"]
+        or any(len(r) != plan["output"] for r in outputs[-1])
     ):
         raise ValueError("incomplete wave or unserviceable individual")
     result = []
     for r in reqs:
         rid = r["request"]
+        if "-naturals" not in rid:
+            continue
         later = [
             e
             for e in trace
@@ -77,7 +82,9 @@ def natural(data):
                 post_history_replays=len(later),
             )
         )
-    return dict(victims=result, drain=drained, peak_proof_required="allocation-driven trace")
+    return dict(
+        plan=plan, victims=result, drain=drained, peak_proof_required="allocation-driven trace"
+    )
 
 
 def cancellation(data):

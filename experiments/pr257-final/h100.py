@@ -46,12 +46,13 @@ def main():
     elif gate == "final-lifecycle":
         if not args.blocks or args.blocks < 2:
             p.error("supply the H100 block budget for the unchanged request plan")
-        if not args.dry_run:
-            if not args.calibration or not any(
-                v["committed"] and v["post_history_replays"]
-                for v in json.loads(args.calibration.read_text())["victims"]
-            ):
-                p.error("need a successful EXP02 real-victim calibration")
+        calibration = json.loads(args.calibration.read_text()) if args.calibration else None
+        if not args.dry_run and (
+            not calibration
+            or not any(v["committed"] and v["post_history_replays"] for v in calibration["victims"])
+        ):
+            p.error("need a successful EXP02 real-victim calibration")
+        workload = calibration["plan"] if calibration else dict(prompt=8, output=88, live=8)
         jobs = [
             dict(
                 arm=arm,
@@ -59,6 +60,7 @@ def main():
                 blocks=args.blocks if mode == "tight" else 3072,
                 scenario=scenario,
                 pool=mode,
+                workload=workload,
             )
             for scenario in ("natural", "async-cancel")
             for mode in (("tight", "roomy") if scenario == "natural" else ("roomy",))
@@ -109,10 +111,9 @@ def main():
                 info = json.loads(marker.read_text())
                 attempt = case / info["attempt"]
                 for name, digest in info["sha256"].items():
-                    if (
-                        hashlib.file_digest((attempt / name).open("rb"), "sha256").hexdigest()
-                        != digest
-                    ):
+                    with (attempt / name).open("rb") as stream:
+                        actual = hashlib.file_digest(stream, "sha256").hexdigest()
+                    if actual != digest:
                         raise ValueError(f"damaged evidence {attempt / name}")
             else:
                 attempt = case / str(time.time_ns())

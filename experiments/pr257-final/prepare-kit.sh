@@ -19,4 +19,4 @@ for name in fields:
     fields[name] = hashlib.sha256(subprocess.check_output(['git','-C',repo,'show',f'{sha}:{name}'])).hexdigest()
 path.write_text(json.dumps(fields, indent=2))
 PY
-cp "$here"/{gpu_client,async_wave,lifecycle_probe,verify_trace}.py "$out/"
+cp "$here"/{gpu_client,async_wave,lifecycle_probe,verify_trace,state_wave}.py "$out/"

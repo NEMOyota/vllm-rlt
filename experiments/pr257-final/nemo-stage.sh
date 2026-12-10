@@ -10,7 +10,7 @@ names=("$plugin")
 devices=2,3
 if [[ $tp == 4 ]]; then names+=("$native"); devices=0,1,2,3; elif [[ $tp != 2 ]]; then exit 2; fi
 stage=${3:-history}
-if [[ $tp == 2 && $stage == calibration ]]; then names=("$native"); devices=0,1; fi
+if [[ $tp == 2 && $stage == *calibration ]]; then names=("$native"); devices=0,1; fi
 for g in ${devices//,/ }; do
   exec {fd}>"$root/gpu-$g.lock"
   flock -n "$fd"
@@ -58,10 +58,14 @@ run() {
   # If startup failed, diagnose and repair the runner before occupying GPUs longer.
   [[ $rc = 0 ]]
 }
-if [[ $stage == calibration ]]; then
-  for n in 100 80 64; do
-    run natural C --blocks "$n"
-    d=$(ls -td "$root"/runs/natural-tp"$tp"-C-async-"$n"/* | head -1)
+if [[ $stage == *calibration ]]; then
+  budgets=(156 146 140); extra=(); suffix=''
+  if [[ $stage == short-calibration ]]; then
+    budgets=(100 98 96); extra=(--prompt-length 8 --output-length 88 --live 8); suffix=-p8-o88-c8
+  fi
+  for n in "${budgets[@]}"; do
+    run natural C --blocks "$n" "${extra[@]}"
+    d=$(ls -td "$root"/runs/natural-tp"$tp"-C-async-"$n$suffix"/* | head -1)
     python3 tools/verify_trace.py natural "$d/data" >"$d/calibration.json"
     if python3 - "$d/calibration.json" <<'PYTEST'
 import json,sys
@@ -74,12 +78,46 @@ PYTEST
       for sched in async sync; do
         flags=(); [[ $sched != sync ]] || flags+=(--sync)
         for arm in B C; do
-          run natural "$arm" --blocks "$n" "${flags[@]}"
-          run natural "$arm" --blocks 3072 "${flags[@]}"
+          run natural "$arm" --blocks "$n" "${flags[@]}" "${extra[@]}"
+          run natural "$arm" --blocks 3072 "${flags[@]}" "${extra[@]}"
         done
       done
       break
     fi
+  done
+elif [[ $stage == tp4-final ]]; then
+  [[ $tp == 4 ]]
+  run width C
+  failures=0
+  for arm in A C; do run forced "$arm" || failures=$((failures + 1)); done
+  for arm in A C; do run cancel-free "$arm" || failures=$((failures + 1)); done
+  for arm in A C; do run cancel "$arm" --sync || failures=$((failures + 1)); done
+  bash tools/fail-stop-3080.sh "$root" "$devices" "$model" || failures=$((failures + 1))
+  # Calibrate on TP4 independently; NEVER infer a TP4 event from a TP2 result.
+  extra=(--prompt-length 8 --output-length 88 --live 8)
+  for n in 100 98 96; do
+    run natural C --blocks "$n" "${extra[@]}" || continue
+    d=$(ls -td "$root"/runs/natural-tp4-C-async-"$n"-p8-o88-c8/* | head -1)
+    python3 tools/verify_trace.py natural "$d/data" > "$d/calibration.json"
+    if python3 -c "import sys,json;r=json.load(open(sys.argv[1]));assert any(v['committed'] and v['post_history_replays'] for v in r['victims'])" "$d/calibration.json"; then
+      echo "$n" >"$log/frozen-blocks"
+      for sched in async sync; do
+        flags=(); [[ $sched != sync ]] || flags+=(--sync)
+        for arm in B C; do
+          for blocks in "$n" 3072; do
+            run natural "$arm" --blocks "$blocks" "${flags[@]}" "${extra[@]}" || failures=$((failures + 1))
+          done
+        done
+      done
+      break
+    fi
+  done
+  echo "$failures" >"$log/case-failures"
+elif [[ $stage == tp1 ]]; then
+  devices=${devices%%,*}
+  for eager in graph eager; do
+    flags=(); [[ $eager != eager ]] || flags=(--eager)
+    for arm in D U A C; do run tp1 "$arm" --blocks 200 "${flags[@]}"; done
   done
 elif [[ $stage == compatibility ]]; then
   run width U
@@ -89,7 +127,6 @@ elif [[ $stage == compatibility ]]; then
   run async-cancel B
   run async-cancel C
 elif [[ $stage == fail-stop ]]; then
-  [[ $tp == 2 ]]
   bash tools/fail-stop-3080.sh "$root" "$devices" "$model"
 elif [[ $stage == history ]]; then
   run width C

@@ -21,12 +21,25 @@ def main():
     p = argparse.ArgumentParser(__doc__)
     p.add_argument(
         "kind",
-        choices=("forced", "cancel", "natural", "width", "prefix", "async-cancel", "cancel-free"),
+        choices=(
+            "forced",
+            "cancel",
+            "natural",
+            "width",
+            "prefix",
+            "async-cancel",
+            "cancel-free",
+            "tp1",
+        ),
     )
-    p.add_argument("arm", choices=list("ABCU"))
+    p.add_argument("arm", choices=list("ABCDU"))
     p.add_argument("--devices", required=True)
     p.add_argument("--blocks", type=int, default=3072)
+    p.add_argument("--eager", action="store_true")
     p.add_argument("--sync", action="store_true")
+    p.add_argument("--prompt-length", type=int, default=64)
+    p.add_argument("--output-length", type=int, default=96)
+    p.add_argument("--live", type=int, default=7)
     p.add_argument("--root", type=Path, required=True)
     p.add_argument("--model", type=Path, required=True)
     p.add_argument("--image", required=True)
@@ -39,9 +52,23 @@ def main():
     if tp not in (1, 2, 4) or len(set(devices)) != tp or not all(i.isdecimal() for i in devices):
         p.error("select 1, 2 or 4 distinct devices")
     case = f"{args.kind}-tp{tp}-{args.arm}-{'sync' if args.sync else 'async'}-{args.blocks}"
+    if args.kind == "natural" and (args.prompt_length, args.output_length, args.live) != (
+        64,
+        96,
+        7,
+    ):
+        case += f"-p{args.prompt_length}-o{args.output_length}-c{args.live}"
+    if args.eager:
+        case += "-eager"
+    if args.kind == "tp1" and tp != 1:
+        p.error("TP1 reference requires one GPU")
     out = root / "runs" / case / uuid.uuid4().hex[:8]
     data = out / "data"
     data.mkdir(parents=True)
+    scripts = out / "tools"
+    scripts.mkdir()
+    for file in (root / "tools").glob("*.py"):
+        shutil.copy2(file, scripts / file.name)
     for file in history.iterdir():
         if file.is_file():
             (out / file.name).symlink_to(file)
@@ -59,7 +86,7 @@ def main():
         decode_cudagraph_capture_request_sizes=widths,
     )
     serv = [
-        "vllm-rlt",
+        "vllm" if args.arm == "D" else "vllm-rlt",
         "serve",
         "/model",
         "--language-model-only",
@@ -74,7 +101,11 @@ def main():
         "--generation-config",
         "vllm",
         "--max-model-len",
-        "4608" if old else "256",
+        "4608"
+        if old
+        else str(args.prompt_length + args.output_length)
+        if args.kind == "natural"
+        else "256",
         "--max-num-seqs",
         "128" if old else "8",
         "--max-num-batched-tokens",
@@ -91,7 +122,7 @@ def main():
         "--compilation-config",
         json.dumps(graph),
         "--worker-extension-cls",
-        "plugin_probe.Plugin",
+        "witness.Native" if args.arm == "D" else "plugin_probe.Plugin",
         "--enable-prefix-caching" if args.kind == "prefix" else "--no-enable-prefix-caching",
         "--no-async-scheduling" if args.sync else "--async-scheduling",
     ]
@@ -117,6 +148,12 @@ def main():
         serv.remove("--no-enable-extensible-kv-cache")
     if args.arm == "C":
         serv += ["--additional-config", '{"rlt_tp_decode_padding":true}']
+    if args.kind == "tp1":
+        serv[serv.index("--kv-cache-memory-bytes") + 1] = "300000000"
+        serv[serv.index("--max-model-len") + 1] = "96"
+    if args.eager:
+        i = serv.index("--compilation-config")
+        serv[i : i + 2] = ["--enforce-eager"]
     argv = [
         "docker",
         "run",
@@ -135,7 +172,7 @@ def main():
         "-v",
         f"{kit}:/kit:ro",
         "-v",
-        f"{root}/tools:/tools:ro",
+        f"{scripts}:/tools:ro",
         "-v",
         f"{data}:/data",
         "-v",
@@ -149,20 +186,30 @@ def main():
         "-e",
         "QUAL_DATA=/data",
         "-e",
+        "QUAL_UPSTREAM=" + ("1" if args.arm == "U" else "0"),
+        "-e",
         "QUAL_JOB={}",
         "-e",
-        "VLLM_PLUGINS=rlt",
+        "VLLM_PLUGINS=" if args.arm == "D" else "VLLM_PLUGINS=rlt",
         "-e",
         "VLLM_SERVER_DEV_MODE=1",
         "-e",
         "HF_HUB_OFFLINE=1",
         "-e",
-        "PYTHONPATH=/src:/tools:/kit:/kit/history",
+        "PYTHONPATH=/tools:/kit:/kit/history"
+        if args.arm == "D"
+        else "PYTHONPATH=/src:/tools:/kit:/kit/history",
         args.image,
         *serv,
     ]
     (out / "argv.json").write_text(json.dumps(argv, indent=2))
     print(out, flush=True)
+    started = time.time()
+    status = {
+        "case": case,
+        "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+        "started": started,
+    }
     try:
         command(*argv)
         endpoint = command("docker", "port", container, "8000/tcp").splitlines()[0]
@@ -189,25 +236,39 @@ def main():
         if sorted(r["rank"] for r in ranks) != list(range(tp)) or any(
             r["tp"] != tp
             or r["enabled"] != (args.arm == "C" and tp > 1)
-            or not r["source"].startswith("/src/")
+            or (r["source"] is not None if args.arm == "D" else not r["source"].startswith("/src/"))
             or (args.kind != "cancel-free" and r["blocks"] != args.blocks)
             for r in ranks
         ):
             raise RuntimeError("wrong source, rank, KV budget or TP padding eligibility")
-        env = dict(os.environ, QUAL_CASE=args.kind, QUAL_ARM=args.arm, QUAL_TP=str(tp))
+        env = dict(
+            os.environ,
+            QUAL_CASE=args.kind,
+            QUAL_ARM=args.arm,
+            QUAL_TP=str(tp),
+            QUAL_PROMPT=str(args.prompt_length),
+            QUAL_OUTPUT=str(args.output_length),
+            QUAL_LIVE=str(args.live),
+        )
         if args.kind == "forced" and args.arm == "C":
             off = root / "runs" / case.replace("-C-", "-A-")
             refs = sorted(off.glob("*/data/preempt_test.jsonl"), key=lambda f: f.stat().st_mtime)
             if refs:
                 shutil.copyfile(refs[-1], out / "shared-history.jsonl")
         subprocess.run(
-            [sys.executable, Path(__file__).with_name("gpu_client.py").resolve(), "data"],
+            [sys.executable, scripts / "gpu_client.py", "data"],
             env=env,
             cwd=out,
             timeout=1500,
             check=True,
         )
+        status["client_exit"] = 0
+    except BaseException as exc:
+        status["error"] = repr(exc)
+        raise
     finally:
+        status["ended"] = time.time()
+        (out / "client-status.json").write_text(json.dumps(status, indent=2))
         with (out / "engine.log").open("w") as f:
             subprocess.run(["docker", "logs", container], stdout=f, stderr=f)
         subprocess.run(["docker", "rm", "-f", container], stdout=subprocess.DEVNULL)

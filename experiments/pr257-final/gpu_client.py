@@ -38,6 +38,35 @@ if kind == "forced":
     else:
         text = Path("force-detail.py").read_text()
     exec(compile(text, "force-detail.py", "exec"), namespace)
+elif kind == "tp1":
+    if arm == "D":
+        control("native_capture", "Physical")
+        control("native_states", True)
+        try:
+
+            def one(j):
+                body = dict(
+                    model="inkling",
+                    prompt=prompt(j, 32),
+                    max_tokens=5,
+                    temperature=0,
+                    ignore_eos=True,
+                    allowed_token_ids=[42],
+                    return_token_ids=True,
+                    request_id=f"witness3s{j}",
+                )
+                return namespace["post"]("/v1/completions", json=body)["choices"][0]["token_ids"]
+
+            write("fixed", group(one, 4))
+        finally:
+            control("native_states", False)
+            control("native_capture", "off")
+    else:
+        from state_wave import fixed
+
+        write("fixed", fixed(namespace, "Physical", 3, [32] * 4, [5] * 4))
+        write("logical", fixed(namespace, "Exact", 3, [32] * 4, [5, 5, 5, 1]))
+    write("free", wave("greedy", 3, 32, 8))
 elif kind == "cancel-free":
     namespace["cancel_with_survivors"]()
 elif kind == "cancel":
@@ -49,18 +78,40 @@ elif kind == "async-cancel":
 
     run(namespace)
 elif kind == "prefix":
+    from state_wave import fixed
+
+    control("ownership", True)
     for tag in ("cold", "warm", "reuse"):
-        write("prefix", dict(tag=tag, ids=wave(tag, 5, 64, 48)))
+        write("prefix", dict(tag=tag, ids=fixed(namespace, tag, 5, [128] * 5, [5] * 5)))
         response = namespace["requests"].get(namespace["url"] + "/metrics", timeout=8)
         response.raise_for_status()
         (data / (tag + ".metrics")).write_text(response.text)
+    control("ownership", False)
 elif kind == "natural":
-    write("individual", wave("single", 1, 64, 96))
+    length = int(os.environ.get("QUAL_PROMPT", 64))
+    output = int(os.environ.get("QUAL_OUTPUT", 96))
+    live = int(os.environ.get("QUAL_LIVE", 7))
+    write("natural-plan", dict(prompt=length, output=output, live=live))
+
+    def counters(label):
+        r = namespace["requests"].get(namespace["url"] + "/metrics", timeout=8)
+        r.raise_for_status()
+        (data / (label + ".metrics")).write_text(r.text)
+
+    counters("before")
+    write("individual", wave("single", 1, length, output))
+    control("ownership", True)
     observe("natural")
     try:
-        write("concurrent", wave("natural", 5, 64, 96))
+        write("concurrent", wave("natural", live, length, output))
     finally:
         observe("off")
+        control("ownership", False)
+    counters("after")
+    # Independent fixed-history wave samples only boundary positions using the historical worker.
+    from state_wave import fixed
+
+    write("fixed", fixed(namespace, "Recovery", live, [length] * live, [output] * live))
 else:
     for width in (3, 5, 6, 7):
         observe("width" + str(width))

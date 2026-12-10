@@ -1,0 +1,18 @@
+case,platform,status,scope
+EXP01-smoke,RTX3080 TP2,PASS,Four irregular widths and rank agreement
+EXP01-numerics,H100 TP4,BLOCKED,No reachable four-card H100
+EXP02-calibration,RTX3080 TP2,PASS,100 blocks and 8 concurrent requests of 8 prompt plus 88 output tokens
+EXP02-pressure,RTX3080 TP2,BLOCKED,Final tight and roomy sync/async comparisons pending
+EXP02-pressure,RTX3080 TP4,NOT_RUN,Requires independent TP4 victim
+EXP03-forced-085,RTX3080 TP2,FAIL,Free generation at 0.85 diverged on both OFF and ON
+EXP03-matched-085,RTX3080 TP2,PASS,Physical OFF vs matched ON for two ranks and identical sampler histories
+EXP03-forced-0,RTX3080 TP4,NOT_RUN,Historical strict case
+EXP03-forced-085,RTX3080 TP4,NOT_RUN,Historical strict case
+EXP03-cancel,RTX3080 TP4,NOT_RUN,Historical strict case and matched cancellation
+EXP04-fail-stop,RTX3080 TP2,PASS,Active NCCL kernel before non-output rank binding failure and clean restart
+EXP04-fail-stop,RTX3080 TP4,NOT_RUN,Single non-output rank and three peers
+EXP05-async,H100 TP2,BLOCKED,No reachable H100
+EXP06-gates,CPU,PASS,Runtime and eligibility plus targeted negative checks
+EXP06-gpu,RTX3080,BLOCKED,Default and prefix plus TP1 and unsupported paths pending
+EXP07-regression,CPU,PASS,569 passed 200 skipped; Gloo 2/4 and quality checks
+EXP07-upstream,Git,BLOCKED,Latest upstream textual conflict in cuda_graph.py

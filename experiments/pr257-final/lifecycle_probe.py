@@ -18,6 +18,7 @@ class Capture:
             ids=list(req.all_token_ids),
             computed=req.num_computed_tokens,
             emitted=req.num_output_tokens,
+            prior_preemptions=req.num_preemptions,
             inflight=state.num_in_flight_spans,
             blocks=self._kv_cache_manager.get_block_ids(req.request_id),
             spans=[
@@ -27,6 +28,9 @@ class Capture:
         )
         result = super()._preempt_request(state)
         row["after_computed"] = req.num_computed_tokens
+        row["after_preemptions"] = req.num_preemptions
+        row["after_status"] = req.status.name
+        row["history_preserved"] = row["ids"] == list(req.all_token_ids)
         with (Path(os.environ["QUAL_DATA"]) / "natural-preempt.jsonl").open("a") as log:
             print(json.dumps(row), file=log)
         return result

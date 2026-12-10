@@ -1,0 +1,28 @@
+{
+  "plan": {
+    "prompt": 8,
+    "output": 88,
+    "live": 8
+  },
+  "victims": [
+    {
+      "request": "cmpl-naturals7-0-a66e6a73",
+      "committed": 1,
+      "pending": 0,
+      "post_history_replays": 136
+    },
+    {
+      "request": "cmpl-naturals6-0-bd20e494",
+      "committed": 57,
+      "pending": 0,
+      "post_history_replays": 0
+    }
+  ],
+  "drain": {
+    "running": 0.0,
+    "waiting": 0.0,
+    "kv": 0.0,
+    "preempt": 0.0
+  },
+  "peak_proof_required": "allocation-driven trace"
+}
