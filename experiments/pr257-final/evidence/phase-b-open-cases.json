@@ -1,0 +1,127 @@
+{
+  "source_sha256": "b3f294b1c4ed518ec6ac2d670cfea39e50e9c7aeca5e503380a9f689be1f3858",
+  "total": 56,
+  "passed": 52,
+  "cases": [
+    {
+      "ordinal": 17,
+      "case": "t2 强制抢占并完整重算（temperature 0.85）",
+      "observed": [
+        {
+          "mode": "C",
+          "temp": 0.85,
+          "first_different": [
+            7,
+            14,
+            6
+          ],
+          "victims": [
+            [
+              "cmpl-preempttestC85s0-0-8dd1dfcc",
+              5,
+              68
+            ],
+            [
+              "cmpl-preempttestC85s1-0-a154c029",
+              5,
+              68
+            ],
+            [
+              "cmpl-preempttestC85s2-0-89c05ac6",
+              5,
+              68
+            ]
+          ],
+          "seqs": 3,
+          "equal": 0,
+          "frozen": null
+        }
+      ]
+    },
+    {
+      "ordinal": 37,
+      "case": "t4 同时取消与补充",
+      "observed": {
+        "equal": 2,
+        "total": 3,
+        "metrics": {
+          "running": 0.0,
+          "waiting": 0.0,
+          "kv": 0.0,
+          "preempt": 0.0
+        },
+        "new_completed": 3
+      }
+    },
+    {
+      "ordinal": 40,
+      "case": "t4 强制抢占并完整重算（temperature 0）",
+      "observed": [
+        {
+          "mode": "C",
+          "temp": 0,
+          "first_different": [
+            null,
+            12,
+            null
+          ],
+          "victims": [
+            [
+              "cmpl-preempttestC0s0-0-9d7f2668",
+              5,
+              68
+            ],
+            [
+              "cmpl-preempttestC0s1-0-b0711171",
+              5,
+              68
+            ],
+            [
+              "cmpl-preempttestC0s2-0-b76f3c2c",
+              5,
+              68
+            ]
+          ],
+          "seqs": 3,
+          "equal": 2,
+          "frozen": null
+        }
+      ]
+    },
+    {
+      "ordinal": 41,
+      "case": "t4 强制抢占并完整重算（temperature 0.85）",
+      "observed": [
+        {
+          "mode": "C",
+          "temp": 0.85,
+          "first_different": [
+            null,
+            14,
+            77
+          ],
+          "victims": [
+            [
+              "cmpl-preempttestC85s0-0-ab06da6c",
+              5,
+              68
+            ],
+            [
+              "cmpl-preempttestC85s1-0-99680e95",
+              5,
+              68
+            ],
+            [
+              "cmpl-preempttestC85s2-0-a9de8401",
+              5,
+              68
+            ]
+          ],
+          "seqs": 3,
+          "equal": 1,
+          "frozen": null
+        }
+      ]
+    }
+  ]
+}

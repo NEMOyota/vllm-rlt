@@ -1,0 +1,43 @@
+# PR 257 final qualification
+
+Freeze the plugin at `8388958292cc0fad05e630ef9bfb8dc3550108a2`. The public PR head is `74cbb736`. Its parent-side control for default behavior is `704326a1`. The eligibility change affects model-state qualification and its regression test. The 3080 Phase B (52/56 at 75313cc) and H100 TP2 (6/6 at 8388958) are historical evidence.
+
+## Execution plan
+
+|ID|Placement|Experiment and required evidence|
+|---|---|---|
+|01|3080 smoke, H100 TP4|Reuse the six TP2 arms U/D/A/B/C/async and C/sync. Add B/sync for the matched comparison. Match each rank to its reference, physical rows, tokens and owner pages. Exercise 3/5/6/7, growth and shrink. Require full KV, Conv, hidden state, logits, replay and untouched canaries.|
+|02|3080 TP2 then TP4|Use identical B/C requests and one individually serviceable calibration request. Freeze the small pool only after an allocation-driven victim is observed. Compare tight and roomy pools in sync/unchunked and async/chunked. Require the victim's committed history and a later padded replay, slot/page and drain evidence.|
+|03|3080 TP2, TP4|Replay the archived forced case at temperature .85 on TP2, forced 0/.85 and simultaneous cancellation/replacement on TP4. Compare free-running output, feature OFF, and matched histories/layouts. Keep the four historical outcomes.|
+|04|3080 TP2|Use the isolated worker extension and external supervisor in the pinned TP2 kit. Prove matching submitted graph and active peer NCCL kernel before injecting the required-binding failure. Record bounded worker exit, cleanup and clean restart.|
+|05|3080 smoke, H100 TP2|Use the calibrated capacity from 02. Observe async preemption and cancellation during an actual 5→8 submission, pending receipt, reclamation, reuse and subsequent decode.|
+|06|CPU, 3080|Run actual model-layout eligibility and fail-closed cases. Check single-card references, default vs U, partial depth, runtime speculation and supported prefix caching with real cache hits and reuse.|
+|07|CPU|Run full pytest, Gloo 2/4, positive and reverted eligibility controls, Ruff, Mypy, clang-format, documentation links and example syntax. Inspect upstream applicability separately.|
+
+The historical tool revision is `ddd9603bf4237c38d3086e5b0942ce02325402d4`, directory `experiments/h100-tp2-qualification`. Use `git archive` against this commit for its Python modules. The [3080 archive](https://github.com/NEMOyota/vllm-rlt/tree/ae8a2040e9ef27668c54003eda5dc3d5fc419c5a/experiments/rtx3080-phase-b) supplies the original experiment data and Gloo control. Preserve dated attempt directories including failures.
+
+## Source review
+
+* RLT #222 shares ordinary graph captures and checks output at different depths. #255 adds masked KV backfill for Ouro and exercises fallback. Their numerical controls motivate full-depth, short-depth and dummy-page comparisons on Inkling.
+* RLT #243 reproduces allocation failure with individually serviceable requests; explicit full depth must remain replayable. #254 separates KV admission, scheduling and in-flight completion. An end-of-run free counter alone cannot establish safe reclaim.
+* Native vLLM #26385 refreshes all token IDs after preemption. #28787 preserves the complete history across asynchronous chunked prefill. Save the victim's IDs at the point of preemption and compare after replay.
+* Native #72294 coordinates DP/PCP redispatch. TP here uses startup inventory agreement and required-replay fail-stop. Rank-local fallback can enter different collectives; a Gloo exception alone does not exercise that failure.
+* The prefix-cache condition in model_runner.py governs a tail-MoE optimization; the TP eligibility predicate itself does not exclude prefix caching. Prefix-hit coverage requires a real run.
+
+Full qualification requires the assertions in every row. A successful request, process exit, historical pass, or untriggered diagnostic does not establish case acceptance.
+
+## Reproduce
+
+Materialize the historical kit from the fork before working offline. The following commands create new directories.
+
+```bash
+git fetch origin experiment/rtx3080-phase-b-qualification
+here=experiments/pr257-final
+bash "$here/prepare-kit.sh" /opt/rlt-runtime/final-qualification-kit
+python "$here/h100.py" EXP01 --kit /opt/rlt-runtime/final-qualification-kit \
+  --gpus 0,1,2,3 --out /workspace/results/pr257-final/EXP01 --dry-run
+```
+
+On a restored H100, the local SSD source, model and extension hashes must match the candidate. Remove `--dry-run` to execute. EXP04 uses two devices and its own isolated service; EXP06 uses a two-device preflight before running the TP1 services on the first device. EXP05 takes `--blocks` and `--calibration` pointing to EXP02's successful 3080 calibration. It compares B and C, records natural-victim events, five-row cancellation and late receipt ordering. Review per-pass state, reuse and reference evidence before signing off the whole lifecycle gate.
+
+For the 3080 host, `prepare-rtx.sh NEW_DIRECTORY` exports candidate/base and the historic clients. `nemo-stage.sh DIRECTORY 2 history` reserves only the plugin pair; `2 calibration` reserves the native pair. The site-specific wrapper knows the original two services and restores the original public endpoints. Run the compatibility stage and an isolated TP2 fail-stop after the numerical stages. A dropped connection should be followed by checking reservation logs and both original endpoints. The image must contain the pinned SM86 runtime. Diagnostic CUDA-GDB attaches only inside the experiment container's private PID namespace. Each attempt retains engine logs and request data; a client exit code alone is insufficient for acceptance.

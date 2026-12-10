@@ -1,0 +1,141 @@
+diff --git a/analysis.py b/analysis.py
+index f924019..b10add6 100644
+--- a/analysis.py
++++ b/analysis.py
+@@ -37 +37 @@ def matched_geometry(root, rank, label):
+-        for n in (3, 5, 7)
++        for n in (3, 5, 6, 7)
+@@ -64 +64 @@ def compare_gate(gate, jobs, out):
+-        for rank in range(1 if gate == "tp1" else 2):
++        for rank in range(1 if gate == "tp1" else jobs[0][0]["tp"]):
+@@ -107 +107,2 @@ def compare_gate(gate, jobs, out):
+-                sync = next(p for j, p in jobs if j.get("kind") == "sync")
++                sync = next(p for j, p in jobs if j.get("kind") == "sync" and j["arm"] == "C")
++                sync_b = next(p for j, p in jobs if j.get("kind") == "sync" and j["arm"] == "B")
+@@ -113 +114,6 @@ def compare_gate(gate, jobs, out):
+-                compare("sync C vs B matched physical", sync_pad, ref)
++                matched_geometry(sync_b, rank, "Physical")
++                sync_ref = sync_b / f"padPhysical-states-r{rank}.npz"
++                complete_state(sync_ref, vocab_size=read(sync_b / "effective-config.json")[rank]["vocab_size"])
++                compare(f"rank{rank} sync C vs sync B", sync_pad, sync_ref)
++                compare(f"rank{rank} C vs native physical KV/conv", pad, native, pick_sem)
++                compare(f"rank{rank} C vs native physical logits", pad, native_logits, pick_logits)
+@@ -140 +146 @@ def compare_gate(gate, jobs, out):
+-                    for n in (3, 5, 7)
++                    for n in (3, 5, 6, 7)
+diff --git a/diagnose.py b/diagnose.py
+index 13b5e42..3334bbd 100644
+--- a/diagnose.py
++++ b/diagnose.py
+@@ -52 +52 @@ def witness(label):
+-        for n, w in [(3, 4), (5, 8), (7, 8)]:
++        for n, w in [(3, 4), (5, 8), (6, 8), (7, 8)]:
+@@ -90 +90 @@ def traces():
+-    for depth in (2, 3):
++    for depth in (1, 2, 3):
+@@ -92 +92 @@ def traces():
+-        for rank in (0, 1):
++        for rank in range(job.get("tp", 2)):
+@@ -105 +105 @@ def traces():
+-        if observed[0] != observed[1]:
++        if any(r != observed[0] for r in observed[1:]):
+@@ -230,0 +231,5 @@ def main():
++    if gate == "final-lifecycle":
++        import runpy
++        os.environ.update(QUAL_CASE=job["scenario"], QUAL_ARM=arm_code, QUAL_TP=str(job["tp"]))
++        runpy.run_path(str(Path(__file__).with_name("gpu_client.py")), run_name="__main__")
++        return
+diff --git a/history/history_probe.py b/history/history_probe.py
+index cf2ef9f..3767f98 100644
+--- a/history/history_probe.py
++++ b/history/history_probe.py
+@@ -14,0 +15 @@ def history_probe(self,label,history=None):
++        (p/f'recompute-geometry-{self._history_label}-r{rank}.json').write_text(json.dumps(self._history_geom))
+@@ -26 +26,0 @@ def history_probe(self,label,history=None):
+-        if rank!=0:return out
+@@ -63 +63 @@ def history_probe(self,label,history=None):
+-            if rank==0 and j<3 and idx in (0,3,4,5,6,7,11,12,13,14,15,76,77):
++            if j<3 and idx in (0,3,4,5,6,7,11,12,13,14,15,76,77):
+diff --git a/history/scope.py b/history/scope.py
+index 12d2c37..f99e656 100644
+--- a/history/scope.py
++++ b/history/scope.py
+@@ -4 +4 @@ def scope():
+-    for loops in (2,3):
++    for loops in (1,2,3):
+diff --git a/plan.py b/plan.py
+index 787fd9e..548d752 100644
+--- a/plan.py
++++ b/plan.py
+@@ -8 +8 @@ SSD = Path("/opt/rlt-runtime")
+-HEAD = "74cbb7363e616e41691ca4f61d158af3e96f6a28"
++HEAD = "8388958292cc0fad05e630ef9bfb8dc3550108a2"
+@@ -188,0 +189,7 @@ def service_args(job, port, opt):
++    if gate == "final-lifecycle":
++        args[args.index("--max-model-len") + 1] = "256"
++        args[args.index("--max-num-seqs") + 1] = "8"
++        args[args.index("--max-num-batched-tokens") + 1] = "256"
++        args += ["--no-enable-extensible-kv-cache", "--num-gpu-blocks-override", str(job["blocks"]),
++                 "--kv-cache-memory-bytes", "4000000000", "--scheduler-cls",
++                 "lifecycle_probe.ReceiptAudit" if job["scenario"] == "async-cancel" else "lifecycle_probe.Async"]
+diff --git a/preflight.py b/preflight.py
+index 19a97a5..ce9241b 100644
+--- a/preflight.py
++++ b/preflight.py
+@@ -36 +36 @@ def run(out, gpus):
+-    assert Path(sys.prefix) == SSD / "venv" and len(set(gpus)) == 2
++    assert Path(sys.prefix) == SSD / "venv" and len(set(gpus)) == len(gpus) and len(gpus) in (2, 4)
+@@ -58,3 +58,3 @@ def run(out, gpus):
+-    assert torch.cuda.device_count() == 2
+-    assert all(torch.cuda.get_device_capability(i) == (9, 0) for i in range(2))
+-    assert all(torch.cuda.can_device_access_peer(i, 1 - i) for i in range(2))
++    assert torch.cuda.device_count() == len(gpus)
++    assert all(torch.cuda.get_device_capability(i) == (9, 0) for i in range(len(gpus)))
++    assert all(torch.cuda.can_device_access_peer(i, j) for i in range(len(gpus)) for j in range(len(gpus)) if i != j)
+@@ -68,2 +68,4 @@ def run(out, gpus):
+-    row = next(x.split() for x in topo if x.split()[:1] == ["GPU" + gpus[0]])
+-    assert re.fullmatch(r"NV[1-9][0-9]*", row[1 + hdr.index("GPU" + gpus[1])]), row
++    for gpu in gpus:
++        row = next(x.split() for x in topo if x.split()[:1] == ["GPU" + gpu])
++        for peer in set(gpus) - {gpu}:
++            assert re.fullmatch(r"NV[1-9][0-9]*", row[1 + hdr.index("GPU" + peer)]), row
+@@ -162 +164 @@ def run(out, gpus):
+-            "--nproc-per-node=2",
++            f"--nproc-per-node={len(gpus)}",
+@@ -182 +184,2 @@ if __name__ == "__main__":
+-        assert x.item() == 3
++        size = dist.get_world_size()
++        assert x.item() == size * (size + 1) // 2
+diff --git a/service.py b/service.py
+index e863737..54bf300 100644
+--- a/service.py
++++ b/service.py
+@@ -116 +116 @@ def live_config(url, data, job, opt):
+-        if job.get("tp", 2) == 2 and r["enabled"] != (cfg == "C"):
++        if job.get("tp", 2) > 1 and r["enabled"] != (cfg == "C"):
+@@ -123,0 +124,2 @@ def live_config(url, data, job, opt):
++    if job["gate"] == "final-lifecycle" and (blocks != job["blocks"] or any(r["extensible"] for r in ranks)):
++        raise ValueError("unexpected lifecycle KV pool")
+diff --git a/validate.py b/validate.py
+index 7839258..707173f 100644
+--- a/validate.py
++++ b/validate.py
+@@ -10 +10,3 @@ def paths(root, label, widths, target=True):
+-    a, b = [read(root / f"{label}-r{rank}.json") for rank in (0, 1)]
++    tp = len(read(root / "effective-config.json"))
++    plans = [read(root / f"{label}-r{rank}.json") for rank in range(tp)]
++    a = plans[0]
+@@ -23 +25 @@ def paths(root, label, widths, target=True):
+-    if not a or signature(a) != signature(b):
++    if not a or any(signature(a) != signature(b) for b in plans[1:]):
+@@ -89 +91 @@ def complete_state(file, need_logits=True, vocab_size=None):
+-        for n in (3, 5, 7):
++        for n in (3, 5, 6, 7):
+@@ -238,0 +241 @@ def rng_rows(root):
++    tp = len(read(root / "effective-config.json"))
+@@ -241 +244 @@ def rng_rows(root):
+-        for rank in (0, 1):
++        for rank in range(tp):
+@@ -257 +260 @@ def rng_rows(root):
+-        if {j for rank, j in seen} != {0, 1, 2} or any(
++        if set(seen) != {(r, j) for r in range(tp) for j in range(3)} or any(
