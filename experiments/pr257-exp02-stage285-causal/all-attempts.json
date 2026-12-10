@@ -1,0 +1,1081 @@
+[
+  {
+    "id": "0af29f94",
+    "source": "8388958",
+    "accepted_arm": "R2",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796904787.0908356,
+      "client_exit": 0,
+      "ended": 1796904897.1790843
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-a3329faa",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-90c623e0",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-bf20d768",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-a2d9a2a8",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-9949041c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-b033cbf0",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-b166355d",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-93cfb39c",
+          3,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/0af29f94"
+  },
+  {
+    "id": "11b040e0",
+    "source": "8388958",
+    "accepted_arm": null,
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796904066.5655599,
+      "client_exit": 0,
+      "ended": 1796904175.3445003
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-90e3b02e",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-a1df7c61",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-aa193d36",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-8d8e824c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-ad83cc8e",
+          63,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-abadf5f4",
+          63,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-a1093a1f",
+          63,
+          1,
+          0,
+          false
+        ]
+      ],
+      7
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/11b040e0"
+  },
+  {
+    "id": "123202a6",
+    "source": "8388958",
+    "accepted_arm": "R1",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796905250.489817,
+      "client_exit": 0,
+      "ended": 1796905358.6849377
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-a4225bf4",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-a718d0ed",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-9ad14a3d",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-9d1626fa",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-bcf9357f",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      5
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/123202a6"
+  },
+  {
+    "id": "1b4640ac",
+    "source": "8388958",
+    "accepted_arm": "R2",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796904907.1095078,
+      "client_exit": 0,
+      "ended": 1796905017.66246
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-b42c4a3c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-8aaccc1c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-ad0aadbf",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-9abf63be",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-9978c441",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-b04330c0",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-87cb854b",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-89e80b93",
+          3,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/1b4640ac"
+  },
+  {
+    "id": "1e6d5613",
+    "source": "8388958",
+    "accepted_arm": "R2",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796905690.0643,
+      "client_exit": 0,
+      "ended": 1796905800.07623
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-ab9b89d4",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-b392233e",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-b32eac36",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-aafaaa61",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-a59a3648",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-899ab84e",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-a5a15644",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-a5766731",
+          3,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/1e6d5613"
+  },
+  {
+    "id": "2ecc2bb2",
+    "source": "8388958",
+    "accepted_arm": "R1",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796905801.8202145,
+      "client_exit": 0,
+      "ended": 1796905909.9940987
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-a0e92bbb",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-87cd2ed5",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-a7fb8b8a",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-a725f69c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-a47b32d6",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      5
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/2ecc2bb2"
+  },
+  {
+    "id": "34a44f10",
+    "source": "8388958",
+    "accepted_arm": null,
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796903685.9119685,
+      "error": "CalledProcessError(1, ['/usr/bin/python3', PosixPath('/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/34a44f10/tools/gpu_client.py'), 'data'])",
+      "ended": 1796903797.837908
+    },
+    "observed_boundary": null,
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/34a44f10"
+  },
+  {
+    "id": "58f68fa4",
+    "source": "8388958",
+    "accepted_arm": "R1",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796903849.456112,
+      "client_exit": 0,
+      "ended": 1796903956.9138343
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-b5b9cb00",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-b4bb1066",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-88d8832e",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-aa9e857c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-addbc018",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      5
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/58f68fa4"
+  },
+  {
+    "id": "722403df",
+    "source": "8388958",
+    "accepted_arm": "R2",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796905360.3635805,
+      "client_exit": 0,
+      "ended": 1796905470.4762895
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-bcfdfc8d",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-86fc0b4c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-84366dce",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-bae12274",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-b94b93db",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-aadb49a1",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-b87d8a94",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-bf7f8ebd",
+          3,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/722403df"
+  },
+  {
+    "id": "e722bc92",
+    "source": "8388958",
+    "accepted_arm": "R1",
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796904566.9964488,
+      "client_exit": 0,
+      "ended": 1796904675.9333427
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-8952067a",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-9c5a2c5a",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-8d897bec",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-95ab9849",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-82c39d95",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      5
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/e722bc92"
+  },
+  {
+    "id": "f3fb5dc3",
+    "source": "8388958",
+    "accepted_arm": null,
+    "client": {
+      "case": "natural-tp4-B-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796904306.1613522,
+      "error": "CalledProcessError(1, ['/usr/bin/python3', PosixPath('/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/f3fb5dc3/tools/gpu_client.py'), 'data'])",
+      "ended": 1796904515.2461317
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-87f3c82c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-bc364ee9",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-b8c98f2d",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-b1009f2f",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-a377dcbb",
+          31,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-a4d66578",
+          31,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-940c543c",
+          31,
+          1,
+          0,
+          false
+        ]
+      ],
+      7
+    ],
+    "preemptions": 0,
+    "worker_errors": [
+      {
+        "file": "error-0.txt",
+        "detail": "Traceback (most recent call last):\n  File \"/tools/boundary.py\", line 50, in run\n    raise RuntimeError(str(votes))\nRuntimeError: ['Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n']\n"
+      },
+      {
+        "file": "error-1.txt",
+        "detail": "Traceback (most recent call last):\n  File \"/tools/boundary.py\", line 50, in run\n    raise RuntimeError(str(votes))\nRuntimeError: ['Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n']\n"
+      },
+      {
+        "file": "error-2.txt",
+        "detail": "Traceback (most recent call last):\n  File \"/tools/boundary.py\", line 50, in run\n    raise RuntimeError(str(votes))\nRuntimeError: ['Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n']\n"
+      },
+      {
+        "file": "error-3.txt",
+        "detail": "Traceback (most recent call last):\n  File \"/tools/boundary.py\", line 50, in run\n    raise RuntimeError(str(votes))\nRuntimeError: ['Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n', 'Traceback (most recent call last):\\n  File \"/tools/boundary.py\", line 44, in run\\n    receipt=install(rank,rows,model,md,xs)\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/tools/common_state.py\", line 9, in install\\n    assert ids(rows)==ids(ref[\\'rows\\']) and len(rows)>=5\\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\nAssertionError\\n']\n"
+      }
+    ],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/f3fb5dc3"
+  },
+  {
+    "id": "89b22c8c",
+    "source": "8388958",
+    "accepted_arm": "R3",
+    "client": {
+      "case": "natural-tp4-C-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796904677.6019287,
+      "client_exit": 0,
+      "ended": 1796904785.3681767
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-83fba418",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-9d31a2b0",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-95dbfb5c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-9f216ae5",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-ad50adb9",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/89b22c8c"
+  },
+  {
+    "id": "8b2ab544",
+    "source": "8388958",
+    "accepted_arm": "R3",
+    "client": {
+      "case": "natural-tp4-C-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796905581.1960227,
+      "client_exit": 0,
+      "ended": 1796905688.339104
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-9ea0e4e1",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-882e5dff",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-a635e23c",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-b508eefd",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-8ef2618b",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/8b2ab544"
+  },
+  {
+    "id": "aff7d0a2",
+    "source": "8388958",
+    "accepted_arm": "R3",
+    "client": {
+      "case": "natural-tp4-C-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796903958.5995297,
+      "client_exit": 0,
+      "ended": 1796904064.9286757
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-ae81ab9f",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-b9948d24",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-93e12c3e",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-9a54a098",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-a6726539",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/aff7d0a2"
+  },
+  {
+    "id": "f7a5fec6",
+    "source": "8388958",
+    "accepted_arm": "R3",
+    "client": {
+      "case": "natural-tp4-C-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "started": 1796905472.2713702,
+      "client_exit": 0,
+      "ended": 1796905579.4385948
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-9d39a02b",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-b27cbb39",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-86f8693f",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-a8312c8b",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-95e162eb",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/f7a5fec6"
+  },
+  {
+    "id": "022a10b3",
+    "source": "704326a",
+    "accepted_arm": null,
+    "client": {
+      "case": "natural-tp4-U-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+      "started": 1796905027.8574376,
+      "client_exit": 0,
+      "ended": 1796905136.633564
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-ba18f124",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-be8ea4ea",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-a341cd71",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-bcdd0c34",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-baf2b9bd",
+          64,
+          1,
+          0,
+          false
+        ]
+      ],
+      5
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/upstream-704326a/runs/natural-tp4-U-sync-168-p8-o88-c8/022a10b3"
+  },
+  {
+    "id": "b87bb0de",
+    "source": "704326a",
+    "accepted_arm": null,
+    "client": {
+      "case": "natural-tp4-U-sync-168-p8-o88-c8",
+      "candidate": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+      "execution_source": "704326a12f8a5ca5fc2cd3bdcbd04456931534d5",
+      "started": 1796905138.2536838,
+      "client_exit": 0,
+      "ended": 1796905248.8421905
+    },
+    "observed_boundary": [
+      "prelude",
+      [
+        [
+          "cmpl-qualC8s0-0-b8f38c27",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s1-0-8c25afe9",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s2-0-b42d85d5",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s3-0-b9153685",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s4-0-a3931275",
+          64,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s5-0-9721b8ce",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s6-0-b0df944e",
+          3,
+          1,
+          0,
+          false
+        ],
+        [
+          "cmpl-qualC8s7-0-a2ec22b4",
+          3,
+          1,
+          0,
+          false
+        ]
+      ],
+      8
+    ],
+    "preemptions": 0,
+    "worker_errors": [],
+    "raw_directory": "/home/nemo/experiments/stage285.uMSWOU/upstream-704326a/runs/natural-tp4-U-sync-168-p8-o88-c8/b87bb0de"
+  }
+]

@@ -1,0 +1,317 @@
+{
+  "accepted": {
+    "58f68fa4": {
+      "arm": "R1",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/58f68fa4/data",
+      "control_positions": [],
+      "imported": []
+    },
+    "aff7d0a2": {
+      "arm": "R3",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/aff7d0a2/data",
+      "control_positions": [],
+      "imported": []
+    },
+    "e722bc92": {
+      "arm": "R1",
+      "probe": true,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/e722bc92/data",
+      "control_positions": [],
+      "imported": [
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        }
+      ]
+    },
+    "89b22c8c": {
+      "arm": "R3",
+      "probe": true,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/89b22c8c/data",
+      "control_positions": [],
+      "imported": [
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        }
+      ]
+    },
+    "0af29f94": {
+      "arm": "R2",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/0af29f94/data",
+      "control_positions": [
+        3,
+        3,
+        3
+      ],
+      "imported": [
+        {
+          "replaced_owner_rows": 479,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        }
+      ]
+    },
+    "1b4640ac": {
+      "arm": "R2",
+      "probe": true,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/1b4640ac/data",
+      "control_positions": [
+        3,
+        3,
+        3
+      ],
+      "imported": [
+        {
+          "replaced_owner_rows": 479,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        }
+      ]
+    },
+    "123202a6": {
+      "arm": "R1",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/123202a6/data",
+      "control_positions": [],
+      "imported": [
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        }
+      ]
+    },
+    "722403df": {
+      "arm": "R2",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/722403df/data",
+      "control_positions": [
+        3,
+        3,
+        3
+      ],
+      "imported": [
+        {
+          "replaced_owner_rows": 479,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        }
+      ]
+    },
+    "f7a5fec6": {
+      "arm": "R3",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/f7a5fec6/data",
+      "control_positions": [],
+      "imported": [
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        }
+      ]
+    },
+    "8b2ab544": {
+      "arm": "R3",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-C-sync-168-p8-o88-c8/8b2ab544/data",
+      "control_positions": [],
+      "imported": [
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        }
+      ]
+    },
+    "1e6d5613": {
+      "arm": "R2",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/1e6d5613/data",
+      "control_positions": [
+        3,
+        3,
+        3
+      ],
+      "imported": [
+        {
+          "replaced_owner_rows": 479,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 478,
+          "protected_control_pages": 36,
+          "target_pages": 60
+        }
+      ]
+    },
+    "2ecc2bb2": {
+      "arm": "R1",
+      "probe": false,
+      "path": "/home/nemo/experiments/stage285.uMSWOU/runs/natural-tp4-B-sync-168-p8-o88-c8/2ecc2bb2/data",
+      "control_positions": [],
+      "imported": [
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        },
+        {
+          "replaced_owner_rows": 0,
+          "protected_control_pages": 0,
+          "target_pages": 60
+        }
+      ]
+    }
+  },
+  "excluded": {
+    "11b040e0": "geometry/prestate/replay gate"
+  }
+}

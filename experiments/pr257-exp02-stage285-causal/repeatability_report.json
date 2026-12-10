@@ -1,0 +1,50 @@
+{
+  "R1": {
+    "unprobed": [
+      "58f68fa4",
+      "123202a6",
+      "2ecc2bb2"
+    ],
+    "probed": [
+      "e722bc92"
+    ],
+    "post_equal_to_first": {
+      "58f68fa4": true,
+      "123202a6": true,
+      "2ecc2bb2": true,
+      "e722bc92": true
+    }
+  },
+  "R2": {
+    "unprobed": [
+      "0af29f94",
+      "722403df",
+      "1e6d5613"
+    ],
+    "probed": [
+      "1b4640ac"
+    ],
+    "post_equal_to_first": {
+      "0af29f94": true,
+      "722403df": true,
+      "1e6d5613": true,
+      "1b4640ac": true
+    }
+  },
+  "R3": {
+    "unprobed": [
+      "aff7d0a2",
+      "f7a5fec6",
+      "8b2ab544"
+    ],
+    "probed": [
+      "89b22c8c"
+    ],
+    "post_equal_to_first": {
+      "aff7d0a2": true,
+      "f7a5fec6": true,
+      "8b2ab544": true,
+      "89b22c8c": true
+    }
+  }
+}

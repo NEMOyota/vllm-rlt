@@ -1,0 +1,373 @@
+{
+  "attempts": {
+    "e722bc92": {
+      "arm": "R1",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    "89b22c8c": {
+      "arm": "R3",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ]
+      ]
+    },
+    "0af29f94": {
+      "arm": "R2",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    "1b4640ac": {
+      "arm": "R2",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    "123202a6": {
+      "arm": "R1",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    "722403df": {
+      "arm": "R2",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    "f7a5fec6": {
+      "arm": "R3",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ]
+      ]
+    },
+    "8b2ab544": {
+      "arm": "R3",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ],
+        [
+          [
+            -1,
+            -1,
+            -1
+          ]
+        ]
+      ]
+    },
+    "1e6d5613": {
+      "arm": "R2",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    },
+    "2ecc2bb2": {
+      "arm": "R1",
+      "ranks": 4,
+      "outside_permitted_write_bytes": [
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        },
+        {
+          "storage0": 0
+        }
+      ],
+      "tail_slot_patterns": [
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ],
+        [
+          []
+        ]
+      ]
+    }
+  },
+  "scope": "Physical bytes outside true writes across six Prelude layers after one graph. Sampling is a later stage."
+}

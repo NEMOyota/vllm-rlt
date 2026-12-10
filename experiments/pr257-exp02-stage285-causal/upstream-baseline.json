@@ -1,0 +1,746 @@
+{
+  "022a10b3": {
+    "status": "COMPLETE",
+    "arm": "R1",
+    "ranks": [
+      {
+        "rank": 0,
+        "physical_width": 5,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-ba18f124",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-be8ea4ea",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-a341cd71",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-bcdd0c34",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-baf2b9bd",
+            64,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      },
+      {
+        "rank": 1,
+        "physical_width": 5,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-ba18f124",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-be8ea4ea",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-a341cd71",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-bcdd0c34",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-baf2b9bd",
+            64,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      },
+      {
+        "rank": 2,
+        "physical_width": 5,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-ba18f124",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-be8ea4ea",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-a341cd71",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-bcdd0c34",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-baf2b9bd",
+            64,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      },
+      {
+        "rank": 3,
+        "physical_width": 5,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-ba18f124",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-be8ea4ea",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-a341cd71",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-bcdd0c34",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-baf2b9bd",
+            64,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      }
+    ]
+  },
+  "b87bb0de": {
+    "status": "COMPLETE",
+    "arm": "R2",
+    "ranks": [
+      {
+        "rank": 0,
+        "physical_width": 8,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-b8f38c27",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-8c25afe9",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-b42d85d5",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-b9153685",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-a3931275",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s5-0-9721b8ce",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s6-0-b0df944e",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s7-0-a2ec22b4",
+            3,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      },
+      {
+        "rank": 1,
+        "physical_width": 8,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-b8f38c27",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-8c25afe9",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-b42d85d5",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-b9153685",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-a3931275",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s5-0-9721b8ce",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s6-0-b0df944e",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s7-0-a2ec22b4",
+            3,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      },
+      {
+        "rank": 2,
+        "physical_width": 8,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-b8f38c27",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-8c25afe9",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-b42d85d5",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-b9153685",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-a3931275",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s5-0-9721b8ce",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s6-0-b0df944e",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s7-0-a2ec22b4",
+            3,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      },
+      {
+        "rank": 3,
+        "physical_width": 8,
+        "logical_rows": [
+          [
+            "cmpl-qualC8s0-0-b8f38c27",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s1-0-8c25afe9",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s2-0-b42d85d5",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s3-0-b9153685",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s4-0-a3931275",
+            64,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s5-0-9721b8ce",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s6-0-b0df944e",
+            3,
+            1,
+            0,
+            false
+          ],
+          [
+            "cmpl-qualC8s7-0-a2ec22b4",
+            3,
+            1,
+            0,
+            false
+          ]
+        ],
+        "taps_equal": {
+          "embedding": true,
+          "norm.q": true,
+          "norm.k": true,
+          "norm.v": true,
+          "proj.q": true,
+          "proj.r": true,
+          "proj.gate": true,
+          "proj.sinks": true,
+          "proj.k": true,
+          "proj.v": true,
+          "decode.q": true,
+          "decode.rel.keys0_64": true,
+          "decode.gate": true,
+          "decode.sinks": true,
+          "attention.out": true,
+          "o_proj.out": true,
+          "conv2.reduced": true,
+          "conv2.out": true,
+          "mlp.in": true,
+          "mlp.out": true,
+          "conv3.reduced": true,
+          "conv3.out": true,
+          "layer0.residual": true,
+          "layer0.next": true
+        },
+        "persist_equal": {
+          "model.layers.0.attn": true,
+          "model.layers.0.conv_state": true,
+          "model.layers.1.attn": true,
+          "model.layers.1.conv_state": true,
+          "model.layers.2.attn": true,
+          "model.layers.2.conv_state": true,
+          "model.layers.3.attn": true,
+          "model.layers.3.conv_state": true,
+          "model.layers.4.attn": true,
+          "model.layers.4.conv_state": true,
+          "model.layers.5.attn": true,
+          "model.layers.5.conv_state": true
+        }
+      }
+    ]
+  }
+}

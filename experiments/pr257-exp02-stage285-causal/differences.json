@@ -1,0 +1,670 @@
+{
+  "R1-R2-False": {
+    "persist.model.layers.0.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 29812
+    },
+    "persist.model.layers.1.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4755
+    },
+    "persist.model.layers.1.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.046875,
+      "unequal_elements": 52153
+    },
+    "persist.model.layers.2.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4781
+    },
+    "persist.model.layers.2.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 55783
+    },
+    "persist.model.layers.3.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5211
+    },
+    "persist.model.layers.3.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.04296875,
+      "unequal_elements": 60165
+    },
+    "persist.model.layers.4.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5487
+    },
+    "persist.model.layers.4.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.09375,
+      "unequal_elements": 59696
+    },
+    "persist.model.layers.5.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4793
+    },
+    "persist.model.layers.5.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 1.453125,
+      "unequal_elements": 61513
+    }
+  },
+  "R1-R3-False": {
+    "persist.model.layers.0.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 29812
+    },
+    "persist.model.layers.1.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4755
+    },
+    "persist.model.layers.1.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.046875,
+      "unequal_elements": 52153
+    },
+    "persist.model.layers.2.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4781
+    },
+    "persist.model.layers.2.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 55783
+    },
+    "persist.model.layers.3.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5211
+    },
+    "persist.model.layers.3.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.04296875,
+      "unequal_elements": 60165
+    },
+    "persist.model.layers.4.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5487
+    },
+    "persist.model.layers.4.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.09375,
+      "unequal_elements": 59696
+    },
+    "persist.model.layers.5.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4793
+    },
+    "persist.model.layers.5.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 1.453125,
+      "unequal_elements": 61513
+    }
+  },
+  "R1-R2-True": {
+    "conv2.out": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.015625,
+      "unequal_elements": 4716
+    },
+    "conv2.reduced": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.00390625,
+      "unequal_elements": 5468
+    },
+    "conv3.out": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.03125,
+      "unequal_elements": 18224
+    },
+    "conv3.reduced": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 24344
+    },
+    "layer0.next": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 18624
+    },
+    "layer0.residual": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.03125,
+      "unequal_elements": 18224
+    },
+    "mlp.in": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.015625,
+      "unequal_elements": 5652
+    },
+    "mlp.out": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 24344
+    },
+    "persist.model.layers.0.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 29812
+    },
+    "persist.model.layers.1.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4755
+    },
+    "persist.model.layers.1.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.046875,
+      "unequal_elements": 52153
+    },
+    "persist.model.layers.2.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4781
+    },
+    "persist.model.layers.2.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 55783
+    },
+    "persist.model.layers.3.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5211
+    },
+    "persist.model.layers.3.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.04296875,
+      "unequal_elements": 60165
+    },
+    "persist.model.layers.4.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5487
+    },
+    "persist.model.layers.4.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.09375,
+      "unequal_elements": 59696
+    },
+    "persist.model.layers.5.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4793
+    },
+    "persist.model.layers.5.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 1.453125,
+      "unequal_elements": 61513
+    }
+  },
+  "R1-R3-True": {
+    "conv2.out": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.015625,
+      "unequal_elements": 4716
+    },
+    "conv2.reduced": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.00390625,
+      "unequal_elements": 5468
+    },
+    "conv3.out": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.03125,
+      "unequal_elements": 18224
+    },
+    "conv3.reduced": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 24344
+    },
+    "layer0.next": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 18624
+    },
+    "layer0.residual": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.03125,
+      "unequal_elements": 18224
+    },
+    "mlp.in": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.015625,
+      "unequal_elements": 5652
+    },
+    "mlp.out": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 24344
+    },
+    "persist.model.layers.0.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0234375,
+      "unequal_elements": 29812
+    },
+    "persist.model.layers.1.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4755
+    },
+    "persist.model.layers.1.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.046875,
+      "unequal_elements": 52153
+    },
+    "persist.model.layers.2.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4781
+    },
+    "persist.model.layers.2.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 55783
+    },
+    "persist.model.layers.3.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5211
+    },
+    "persist.model.layers.3.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.04296875,
+      "unequal_elements": 60165
+    },
+    "persist.model.layers.4.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 5487
+    },
+    "persist.model.layers.4.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.09375,
+      "unequal_elements": 59696
+    },
+    "persist.model.layers.5.attn": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 0.0625,
+      "unequal_elements": 4793
+    },
+    "persist.model.layers.5.conv_state": {
+      "rows": 16,
+      "rank_set": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "max_abs": 1.453125,
+      "unequal_elements": 61513
+    }
+  }
+}

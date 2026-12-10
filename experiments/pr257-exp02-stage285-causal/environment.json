@@ -1,0 +1,8 @@
+{
+  "rlt": "8388958292cc0fad05e630ef9bfb8dc3550108a2",
+  "vllm": "6b013f57739fd3d7d3d009921b5391b27825cc49",
+  "checkpoint": "657b53ba5da7baefe9ff15dca5cd25f5bd3dbaa2",
+  "devices": "index, uuid, name, driver_version, memory.total [MiB]\n0, GPU-1608b46c-b3cc-6b78-4b12-4aa671e7acf1, NVIDIA GeForce RTX 3080, 595.112.07, 20480 MiB\n1, GPU-172d9dee-96b5-189d-359e-9cc68ca03069, NVIDIA GeForce RTX 3080, 595.112.07, 20480 MiB\n2, GPU-43586043-70e9-d39c-baf2-b28b837ef010, NVIDIA GeForce RTX 3080, 595.112.07, 20480 MiB\n3, GPU-5d44d151-5b9f-c0c5-194b-7b28a27524d9, NVIDIA GeForce RTX 3080, 595.112.07, 20480 MiB\n",
+  "image": "sha256:a8b08936f20b51e42abbbb9ca2fd0b9da7f595f51deb6bef447860efaa737107\n",
+  "topology": "\t\u001b[4mGPU0\tGPU1\tGPU2\tGPU3\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNODE\tNODE\tNODE\t0-95\t0\t\tN/A\nGPU1\tNODE\t X \tNODE\tNODE\t0-95\t0\t\tN/A\nGPU2\tNODE\tNODE\t X \tNODE\t0-95\t0\t\tN/A\nGPU3\tNODE\tNODE\tNODE\t X \t0-95\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n"
+}
