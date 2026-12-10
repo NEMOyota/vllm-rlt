@@ -1,0 +1,81 @@
+{
+  "inputs": [
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/width-tp2-U-async-3072/aae8d68a/data",
+    "/home/nemo/experiments/pr257-final.ml6Bng/runs/width-tp2-A-async-3072/cc366443/data"
+  ],
+  "outputs": true,
+  "ranks": [
+    {
+      "rank": 0,
+      "live": 3,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 0,
+      "live": 5,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 0,
+      "live": 6,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 0,
+      "live": 7,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 1,
+      "live": 3,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 1,
+      "live": 5,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 1,
+      "live": 6,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    },
+    {
+      "rank": 1,
+      "live": 7,
+      "steps": [
+        30,
+        30
+      ],
+      "matching": true
+    }
+  ]
+}

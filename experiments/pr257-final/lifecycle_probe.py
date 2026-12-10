@@ -26,6 +26,9 @@ class Capture:
                 for work in state.spans.values()
             ],
         )
+        if not hasattr(self, "_victims"):
+            self._victims = set()
+        self._victims.add(req.request_id)
         result = super()._preempt_request(state)
         row["after_computed"] = req.num_computed_tokens
         row["after_preemptions"] = req.num_preemptions
@@ -34,6 +37,31 @@ class Capture:
         with (Path(os.environ["QUAL_DATA"]) / "natural-preempt.jsonl").open("a") as log:
             print(json.dumps(row), file=log)
         return result
+
+    def schedule(self, *args, **kwargs):
+        out = super().schedule(*args, **kwargs)
+        victims = getattr(self, "_victims", set())
+        if victims:
+            observed = []
+            for s in out.spans:
+                if s.request_id in victims:
+                    observed.append(
+                        dict(
+                            request=s.request_id,
+                            pos=s.token_start,
+                            count=s.token_count,
+                            depth=s.depth,
+                            prefill=s.prefill,
+                            chunk=s.chunk_id,
+                        )
+                    )
+            if observed:
+                with (Path(os.environ["QUAL_DATA"]) / "victim-submissions.jsonl").open("a") as f:
+                    print(
+                        json.dumps(dict(ns=time.monotonic_ns(), op=out.op.value, spans=observed)),
+                        file=f,
+                    )
+        return out
 
 
 class Sync(Capture, LoopScheduler):
@@ -66,7 +94,13 @@ class ReceiptAudit(Async):
     def update_from_output(self, scheduler_output, model_runner_output):
         if scheduler_output.spans:
             self._record("receipt", output=id(scheduler_output))
-        return super().update_from_output(scheduler_output, model_runner_output)
+        result = super().update_from_output(scheduler_output, model_runner_output)
+        for batch in result.values():
+            for emitted in batch.outputs:
+                self._record(
+                    "delivered", request=emitted.request_id, ids=list(emitted.new_token_ids)
+                )
+        return result
 
     def finish_requests(self, request_ids, finished_status):
         ids = (
@@ -77,10 +111,14 @@ class ReceiptAudit(Async):
         for rid in ids:
             state = self._request_states.get(rid)
             if state is not None:
+                if "cancelwave-s4" in rid and "ABORT" in str(
+                    getattr(finished_status, "name", finished_status)
+                ):
+                    (Path(os.environ["QUAL_DATA"]) / "cancel-accepted").touch()
                 self._record(
                     "finish",
                     request=rid,
-                    status=str(finished_status),
+                    status=getattr(finished_status, "name", str(finished_status)),
                     inflight=state.num_in_flight_spans,
                     blocks=self._kv_cache_manager.get_block_ids(rid),
                 )
@@ -92,5 +130,10 @@ class ReceiptAudit(Async):
         present = rid in self._request_states
         result = super()._release_finished_request(state)
         if present and rid not in self._request_states:
-            self._record("release", request=rid, inflight=inflight)
+            self._record(
+                "release",
+                request=rid,
+                inflight=inflight,
+                placeholders=getattr(state.request, "num_output_placeholders", None),
+            )
         return result

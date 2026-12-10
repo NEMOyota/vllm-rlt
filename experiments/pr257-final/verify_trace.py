@@ -61,6 +61,8 @@ def natural(data):
         or any(len(r) != plan["output"] for r in outputs[-1])
     ):
         raise ValueError("incomplete wave or unserviceable individual")
+    import re
+
     result = []
     for r in reqs:
         rid = r["request"]
@@ -74,9 +76,14 @@ def natural(data):
             and rid in e["req"]
             and e["pos"][e["req"].index(rid)] >= len(r["ids"])
         ]
+        index = int(re.search(r"naturals(\d+)-", rid)[1])
+        history = r["ids"][plan["prompt"] :]
+        if history != outputs[-1][index][: r["emitted"]]:
+            raise ValueError("victim lost its committed output history: " + rid)
         result.append(
             dict(
                 request=rid,
+                committed_prefix_equal=True,
                 committed=r["emitted"],
                 pending=r["inflight"],
                 post_history_replays=len(later),
@@ -88,6 +95,8 @@ def natural(data):
 
 
 def cancellation(data):
+    cfg = data / ("ranks.json" if (data / "ranks.json").exists() else "effective-config.json")
+    enabled = read(cfg)[0].get("enabled", True)
     pending = {}
     matches = []
     for e in rows(data / "receipts.jsonl"):
@@ -95,7 +104,12 @@ def cancellation(data):
             pending[e["output"]] = e
         elif e["event"] == "receipt":
             pending.pop(e["output"], None)
-        elif e["event"] == "finish" and "cancelwave-s4" in e["request"] and e["inflight"] > 0:
+        elif (
+            e["event"] == "finish"
+            and "ABORT" in e.get("status", "")
+            and "cancelwave-s4" in e["request"]
+            and e["inflight"] > 0
+        ):
             for q in pending.values():
                 if len(q["spans"]) == 5 and any(s[0] == e["request"] for s in q["spans"]):
                     matches.append((q, e))
@@ -107,9 +121,9 @@ def cancellation(data):
         spans = submit["spans"]
         for q in trace:
             if not (
-                q["required"]
+                q["required"] == enabled
                 and q["path"] == "graph"
-                and q["physical"] == 8
+                and q["physical"] == (8 if enabled else 5)
                 and q["op"] == submit["op"]
                 and q["req"] == [s[0] for s in spans]
                 and q["pos"] == [s[1] for s in spans]
@@ -131,8 +145,65 @@ def cancellation(data):
                 None,
             )
             if late and released and released["inflight"] == 0 and released["ns"] >= late["ns"]:
-                return dict(submit=submit, cancel=abort, receipt=late, release=released)
+                bad = [
+                    r
+                    for r in log
+                    if r["ns"] > abort["ns"]
+                    and (
+                        (
+                            r["event"] == "submit"
+                            and any(s[0] == abort["request"] for s in r["spans"])
+                        )
+                        or (
+                            r["event"] == "delivered"
+                            and r["request"] == abort["request"]
+                            and r["ids"]
+                        )
+                    )
+                ]
+                if bad:
+                    raise ValueError("canceled request reactivated")
+                return dict(
+                    submit=submit,
+                    cancel=abort,
+                    receipt=late,
+                    release=released,
+                    delivery_audited=any(r["event"] == "delivered" for r in log),
+                )
     raise ValueError("missing matching 5→8 replay, late receipt or ordered release")
+
+
+def cancellation_reuse(data, observation):
+    release = observation["release"]
+    victim = release["request"]
+    log = rows(data / "receipts.jsonl")
+    first = {}
+    for r in log:
+        if r["event"] == "submit":
+            for rid, *_ in r["spans"]:
+                first.setdefault(rid, r["ns"])
+    cfg = data / ("ranks.json" if (data / "ranks.json").exists() else "effective-config.json")
+    result = []
+    for rank in range(len(read(cfg))):
+        owners = read(data / f"reuse-r{rank}.json")
+        old = [row for row in owners if row[0] == victim]
+        if len(old) != 1:
+            raise ValueError(f"rank {rank}: missing unique victim ownership observation")
+        _, _, slot, loc, size, _ = old[0]
+        reuse = []
+        for rid, _, new_slot, new_loc, new_size, _ in owners:
+            if ("afterreuse" in rid or "replacement" in rid) and first.get(rid, 0) >= release["ns"]:
+                same_slot = slot == new_slot
+                same_page = (
+                    loc >= 0
+                    and new_loc >= 0
+                    and size == new_size
+                    and loc // size == new_loc // size
+                )
+                if same_slot or same_page:
+                    reuse.append(dict(request=rid, slot=same_slot, page=same_page))
+        result.append(dict(rank=rank, victim_slot=slot, victim_page=loc // size, reuse=reuse))
+    return result
 
 
 if __name__ == "__main__":

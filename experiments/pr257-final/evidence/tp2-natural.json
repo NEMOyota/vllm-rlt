@@ -1,0 +1,482 @@
+{
+  "sync-100": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-B-sync-100-p8-o88-c8/b4b6f15c/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-C-sync-100-p8-o88-c8/db699c07/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [
+        {
+          "request": "cmpl-naturals7-0-98337ee7",
+          "committed_prefix_equal": true,
+          "committed": 1,
+          "pending": 0,
+          "post_history_replays": 0
+        }
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [
+        {
+          "request": "cmpl-naturals7-0-acf6cdee",
+          "committed_prefix_equal": true,
+          "committed": 1,
+          "pending": 0,
+          "post_history_replays": 192
+        }
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      55,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 107,
+          "conv0": 1067,
+          "conv1": 1067,
+          "conv2": 1055,
+          "conv3": 1055,
+          "kv": 1065,
+          "stack": 131,
+          "bank": 45,
+          "logits": 4
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 160,
+          "conv0": 1860,
+          "conv1": 1860,
+          "conv2": 1860,
+          "conv3": 1860,
+          "kv": 1860,
+          "stack": 190,
+          "bank": 80,
+          "logits": 27
+        },
+        "different_count": 2516,
+        "first_keys": [
+          "8-63-coda-2-row2:inputs",
+          "8-63-coda-2-row2:layer18.conv0",
+          "8-63-coda-2-row2:layer18.conv1",
+          "8-63-coda-2-row2:layer18.conv2",
+          "8-63-coda-2-row2:layer18.conv3",
+          "8-63-coda-2-row2:layer18.kv",
+          "8-63-coda-2-row2:layer19.conv0",
+          "8-63-coda-2-row2:layer19.conv1"
+        ]
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 107,
+          "conv0": 1067,
+          "conv1": 1067,
+          "conv2": 1055,
+          "conv3": 1055,
+          "kv": 1065,
+          "stack": 131,
+          "bank": 45,
+          "logits": 4
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 160,
+          "conv0": 1860,
+          "conv1": 1860,
+          "conv2": 1860,
+          "conv3": 1860,
+          "kv": 1860,
+          "stack": 190,
+          "bank": 80,
+          "logits": 27
+        },
+        "different_count": 2516,
+        "first_keys": [
+          "8-63-coda-2-row2:inputs",
+          "8-63-coda-2-row2:layer18.conv0",
+          "8-63-coda-2-row2:layer18.conv1",
+          "8-63-coda-2-row2:layer18.conv2",
+          "8-63-coda-2-row2:layer18.conv3",
+          "8-63-coda-2-row2:layer18.kv",
+          "8-63-coda-2-row2:layer19.conv0",
+          "8-63-coda-2-row2:layer19.conv1"
+        ]
+      }
+    ]
+  },
+  "sync-3072": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-B-sync-3072-p8-o88-c8/a0bb1b94/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-C-sync-3072-p8-o88-c8/460ead59/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      }
+    ]
+  },
+  "sync-B-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    55,
+    null,
+    18
+  ],
+  "sync-C-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    79,
+    null,
+    18
+  ],
+  "async-100": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-B-async-100-p8-o88-c8/e82c37fd/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-C-async-100-p8-o88-c8/1070c247/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [
+        {
+          "request": "cmpl-naturals7-0-81a42dac",
+          "committed_prefix_equal": true,
+          "committed": 1,
+          "pending": 0,
+          "post_history_replays": 0
+        },
+        {
+          "request": "cmpl-naturals6-0-a7df4d96",
+          "committed_prefix_equal": true,
+          "committed": 57,
+          "pending": 0,
+          "post_history_replays": 0
+        }
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [
+        {
+          "request": "cmpl-naturals7-0-9ea7aa6c",
+          "committed_prefix_equal": true,
+          "committed": 1,
+          "pending": 0,
+          "post_history_replays": 136
+        },
+        {
+          "request": "cmpl-naturals6-0-b5651d1b",
+          "committed_prefix_equal": true,
+          "committed": 57,
+          "pending": 0,
+          "post_history_replays": 0
+        }
+      ],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 240,
+          "conv0": 2886,
+          "conv1": 2886,
+          "conv2": 2886,
+          "conv3": 2886,
+          "kv": 2886,
+          "stack": 301,
+          "bank": 120,
+          "logits": 38
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 36,
+          "conv0": 432,
+          "conv1": 432,
+          "conv2": 432,
+          "conv3": 432,
+          "kv": 432,
+          "stack": 45,
+          "bank": 18,
+          "logits": 9
+        },
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 240,
+          "conv0": 2886,
+          "conv1": 2886,
+          "conv2": 2886,
+          "conv3": 2886,
+          "kv": 2886,
+          "stack": 301,
+          "bank": 120,
+          "logits": 38
+        },
+        "missing": {},
+        "unmatched": {
+          "inputs": 36,
+          "conv0": 432,
+          "conv1": 432,
+          "conv2": 432,
+          "conv3": 432,
+          "kv": 432,
+          "stack": 45,
+          "bank": 18,
+          "logits": 9
+        },
+        "different_count": 0,
+        "first_keys": []
+      }
+    ]
+  },
+  "async-3072": {
+    "inputs": [
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-B-async-3072-p8-o88-c8/12a52859/data",
+      "/home/nemo/experiments/pr257-final.ml6Bng/runs/natural-tp2-C-async-3072-p8-o88-c8/e4c6bff0/data"
+    ],
+    "B": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "C": {
+      "plan": {
+        "prompt": 8,
+        "output": 88,
+        "live": 8
+      },
+      "victims": [],
+      "drain": {
+        "running": 0.0,
+        "waiting": 0.0,
+        "kv": 0.0,
+        "preempt": 0.0
+      },
+      "peak_proof_required": "allocation-driven trace"
+    },
+    "first_token_difference": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "states": [
+      {
+        "rank": 0,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      },
+      {
+        "rank": 1,
+        "equal": {
+          "inputs": 288,
+          "conv0": 3456,
+          "conv1": 3456,
+          "conv2": 3456,
+          "conv3": 3456,
+          "kv": 3456,
+          "stack": 360,
+          "bank": 144,
+          "logits": 48
+        },
+        "missing": {},
+        "unmatched": {},
+        "different_count": 0,
+        "first_keys": []
+      }
+    ]
+  },
+  "async-B-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    55,
+    null,
+    18
+  ],
+  "async-C-tight-v-roomy": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    55,
+    null,
+    18
+  ]
+}

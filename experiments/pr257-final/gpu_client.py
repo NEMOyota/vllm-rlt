@@ -77,16 +77,53 @@ elif kind == "async-cancel":
     from async_wave import run
 
     run(namespace)
-elif kind == "prefix":
+elif kind in ("prefix", "prefix-physical"):
     from state_wave import fixed
 
     control("ownership", True)
+    count = 8 if kind == "prefix-physical" else 5
+    budgets = [5] * count
+    if count == 8 and arm == "C":
+        budgets[5:] = [1] * 3
     for tag in ("cold", "warm", "reuse"):
-        write("prefix", dict(tag=tag, ids=fixed(namespace, tag, 5, [128] * 5, [5] * 5)))
+        write("prefix", dict(tag=tag, ids=fixed(namespace, tag, 5, [128] * count, budgets)))
         response = namespace["requests"].get(namespace["url"] + "/metrics", timeout=8)
         response.raise_for_status()
         (data / (tag + ".metrics")).write_text(response.text)
     control("ownership", False)
+    if kind == "prefix-physical":
+        for tag in ("cold", "warm", "cold-repeat"):
+            if tag != "warm":
+                response = namespace["requests"].post(
+                    namespace["url"] + "/reset_prefix_cache", timeout=15
+                )
+                response.raise_for_status()
+            write("prefix-free", dict(tag=tag, ids=wave(tag, 5, 128, 16)))
+elif kind == "depth":
+    for depths in ([1] * 3, [2] * 3, [3] * 3, [1, 2, 3]):
+        label = "depth" + "".join(map(str, depths))
+
+        def request(j):
+            result = namespace["post"](
+                "/v1/completions",
+                json=dict(
+                    model="inkling",
+                    prompt=prompt(j, 32),
+                    max_tokens=5,
+                    temperature=0,
+                    ignore_eos=True,
+                    return_token_ids=True,
+                    request_id=f"{label}s{j}",
+                    vllm_xargs=dict(rlt_target_loops=depths[j]),
+                ),
+            )
+            return result["choices"][0]["token_ids"]
+
+        observe(label)
+        try:
+            write("depth_outputs", [label, group(request, 3)])
+        finally:
+            observe("off")
 elif kind == "natural":
     length = int(os.environ.get("QUAL_PROMPT", 64))
     output = int(os.environ.get("QUAL_OUTPUT", 96))

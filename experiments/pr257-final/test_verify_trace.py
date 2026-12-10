@@ -45,7 +45,7 @@ def test_receipt_order(tmp_path, late, expected):
         dict(
             event="submit", ns=1, output=42, op="core", spans=[[r, 32, 1, False] for r in q["req"]]
         ),
-        dict(event="finish", ns=2, request="cancelwave-s4", inflight=1),
+        dict(event="finish", ns=2, request="cancelwave-s4", inflight=1, status="FINISHED_ABORTED"),
         dict(event="receipt", ns=3, output=42),
         dict(event="release", ns=4, request="cancelwave-s4", inflight=0),
     ]

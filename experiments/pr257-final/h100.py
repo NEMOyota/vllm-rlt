@@ -139,11 +139,14 @@ def main():
                 marker.write_text(json.dumps(dict(attempt=attempt.name, sha256=hashes)))
             results.append((job, attempt / "service/case"))
         if gate == "final-lifecycle":
-            from verify_trace import cancellation, natural
+            from matched_recovery import compare
+            from verify_trace import cancellation, cancellation_reuse, natural
 
             reports = []
             for j, data in results:
                 report = natural(data) if j["scenario"] == "natural" else cancellation(data)
+                if j["scenario"] == "async-cancel":
+                    report["reuse"] = cancellation_reuse(data, report)
                 reports.append(dict(job=j, report=report))
                 (out / "lifecycle-observations.json").write_text(json.dumps(reports, indent=2))
                 if j["scenario"] == "natural":
@@ -156,6 +159,39 @@ def main():
                         and not any(v["post_history_replays"] for v in report["victims"])
                     ):
                         raise ValueError("missing subsequent padded replay")
+                elif (
+                    not all(r["reuse"] for r in report["reuse"])
+                    or not report["delivery_audited"]
+                    or report["release"].get("placeholders") != 0
+                ):
+                    raise ValueError(
+                        "cancellation coverage incomplete; see lifecycle-observations.json"
+                    )
+            pairs = {}
+            for job, data in results:
+                pairs.setdefault((job["scenario"], job["pool"]), {})[job["arm"]] = data
+            for (kind, pool), pair in pairs.items():
+                left, right = pair["B"], pair["C"]
+                if kind == "natural":
+                    comparison = compare(left, right, "Recovery")
+                    (out / f"matched-{pool}.json").write_text(json.dumps(comparison, indent=2))
+                    if not comparison or any(
+                        not r["matched_equal"] or r["different"] for r in comparison
+                    ):
+                        raise ValueError("missing or different matched recovery states")
+                else:
+
+                    def end(data):
+                        obs = cancellation(data)
+                        return [
+                            obs["submit"]["op"],
+                            [s[1:] for s in obs["submit"]["spans"]],
+                            json.loads((data / "cancel_outputs.jsonl").read_text()),
+                            json.loads((data / "reuse_outputs.jsonl").read_text()),
+                        ]
+
+                    if end(left) != end(right):
+                        raise ValueError("B/C cancellation boundary or output mismatch")
             return
         if gate != "fail-stop":
             compare_gate(gate, results, out)

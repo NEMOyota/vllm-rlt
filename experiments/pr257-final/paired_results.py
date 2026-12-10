@@ -1,0 +1,169 @@
+"""Evaluate completed, independent RTX service arms. Keep every attempt on disk."""
+
+import argparse
+import json
+from pathlib import Path
+
+from case_summary import first, forced, prefix
+from cross_forced import compare as forced_pair
+from default_compare import check as default_pair
+from first_difference import examine
+from matched_recovery import compare
+from verify_trace import cancellation, cancellation_reuse, natural, read, rows
+
+
+def latest(root, case):
+    matches = sorted(
+        (root / "runs" / case).glob("*/client-status.json"), key=lambda f: f.stat().st_mtime
+    )
+    complete = [f.parent / "data" for f in matches if read(f).get("client_exit") == 0]
+    if not complete:
+        raise ValueError(f"no completed attempt for {case}")
+    return complete[-1]
+
+
+def difference(a, b):
+    if len(a) != len(b):
+        raise ValueError("different request counts")
+    return [first(x, y) for x, y in zip(a, b)]
+
+
+def compact_states(left, right, label, right_label=None):
+    proven = compare(left, right, label, right_label)
+    return [
+        dict(
+            rank=r["rank"],
+            equal=r["matched_equal"],
+            missing=r["missing"],
+            unmatched=r["unmatched"],
+            different_count=len(r["different"]),
+            first_keys=r["different"][:8],
+        )
+        for r in proven
+    ]
+
+
+def analyze(root, tp, kind):
+    def case(k, arm, s="async", n=3072, suffix=""):
+        return latest(root, f"{k}-tp{tp}-{arm}-{s}-{n}{suffix}")
+
+    def pair(k, s="async", n=3072, suffix="", arms="BC"):
+        return [case(k, a, s, n, suffix) for a in arms]
+
+    if kind == "natural":
+        result = {}
+        for s in ("sync", "async"):
+            by_budget = {}
+            for n in (100, 3072):
+                b, c = pair(kind, s, n, "-p8-o88-c8")
+                by_budget[n] = [b, c]
+                result[f"{s}-{n}"] = dict(
+                    inputs=[str(b), str(c)],
+                    B=natural(b),
+                    C=natural(c),
+                    first_token_difference=difference(
+                        rows(b / "concurrent.jsonl")[-1], rows(c / "concurrent.jsonl")[-1]
+                    ),
+                    states=compact_states(b, c, "Recovery"),
+                )
+            for a, (tight, roomy) in zip("BC", zip(by_budget[100], by_budget[3072])):
+                result[f"{s}-{a}-tight-v-roomy"] = difference(
+                    rows(tight / "concurrent.jsonl")[-1], rows(roomy / "concurrent.jsonl")[-1]
+                )
+        return result
+    if kind == "forced":
+        a, c = pair(kind, arms="AC")
+        return dict(
+            inputs=[str(a), str(c)],
+            free={k: forced(v)["free"] for k, v in zip("AC", (a, c))},
+            matched=forced_pair(a, c),
+        )
+    if kind == "async-cancel":
+        res = {}
+        obs = []
+        for arm, data in zip("BC", pair(kind)):
+            observation = cancellation(data)
+            wave = rows(data / "cancel_outputs.jsonl")[-1]
+            res[arm] = dict(
+                input=str(data),
+                observation=observation,
+                reuse=cancellation_reuse(data, observation),
+                drain=rows(data / "drain.jsonl")[-1],
+            )
+            obs.append((observation, wave))
+        (p, x), (q, y) = obs
+
+        def boundary(r):
+            return [r["submit"]["op"], [x[1:] for x in r["submit"]["spans"]]]
+
+        res["compare"] = dict(
+            same_boundary=boundary(p) == boundary(q),
+            survivors=difference(x["survivors"], y["survivors"]),
+            replacement=first(x["replacement"], y["replacement"]),
+            partial=[len(x["partial"]), len(y["partial"])],
+        )
+        return res
+    if kind == "default":
+        u, a = pair("width", arms="UA")
+        return dict(inputs=[str(u), str(a)], **default_pair(u, a))
+    if kind.startswith("prefix"):
+        b, c = pair(kind)
+        res = dict(inputs=[str(b), str(c)])
+        for arm, data in zip("BC", (b, c)):
+            res[arm] = dict(
+                counter=prefix(data),
+                warm_vs_reuse=compact_states(data, data, "warm", "reuse"),
+                cold_vs_warm=compact_states(data, data, "cold", "warm"),
+                first_observed=[examine(data, data, "cold", "warm", r) for r in range(tp)],
+            )
+            if kind == "prefix-physical":
+                w = rows(data / "prefix-free.jsonl")
+                res[arm]["greedy"] = {p["tag"]: difference(w[0]["ids"], p["ids"]) for p in w[1:]}
+        for label in ("cold", "warm", "reuse"):
+            res["B-C-" + label] = compact_states(b, c, label)
+        return res
+    if kind == "tp1":
+        result = {}
+        for suffix in ("", "-eager"):
+            by_arm = {}
+            for arm in "DUAC":
+                d = case("tp1", arm, n=200, suffix=suffix)
+                by_arm[arm] = d
+                result[arm + suffix] = dict(
+                    input=str(d),
+                    enabled=read(d / "ranks.json")[0]["enabled"],
+                    greedy=rows(d / "free.jsonl")[-1],
+                    fixed=rows(d / "fixed.jsonl")[-1],
+                )
+            for other in "UC":
+                result[f"A-{other}{suffix}"] = dict(
+                    greedy=difference(
+                        result["A" + suffix]["greedy"], result[other + suffix]["greedy"]
+                    ),
+                    fixed=difference(
+                        result["A" + suffix]["fixed"], result[other + suffix]["fixed"]
+                    ),
+                    states=compact_states(by_arm["A"], by_arm[other], "Physical"),
+                )
+        return result
+    raise ValueError(kind)
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(__doc__)
+    p.add_argument("root", type=Path)
+    p.add_argument("tp", type=int, choices=(1, 2, 4))
+    p.add_argument(
+        "kind",
+        choices=(
+            "natural",
+            "forced",
+            "async-cancel",
+            "default",
+            "prefix",
+            "prefix-physical",
+            "tp1",
+        ),
+    )
+    args = p.parse_args()
+    print(json.dumps(analyze(args.root, args.tp, args.kind), indent=2))

@@ -3,6 +3,7 @@
 import concurrent.futures as cf
 import json
 import time
+from pathlib import Path
 
 import requests
 
@@ -28,12 +29,19 @@ def run(client):
             for line in r.iter_lines(chunk_size=1):
                 if line.startswith(b"data: {"):
                     ids.extend(json.loads(line[6:])["choices"][0].get("token_ids") or [])
-                    if len(ids) >= 5:
+                    if ids:
+                        marker = Path(client["root"]) / "cancel-forward-0.json"
+                        deadline = time.monotonic() + 12
+                        while not marker.exists() and time.monotonic() < deadline:
+                            time.sleep(0.005)
+                        if not marker.exists():
+                            raise ValueError("no matching five-row worker submission")
                         return ids
         raise ValueError("stream completed before target cancellation")
 
     client["control"]("ownership", True)
     client["observe"]("cancelwave")
+    client["control"]("arm_cancel")
     try:
         with cf.ThreadPoolExecutor(6) as pool:
             client["pause"]()
@@ -56,6 +64,14 @@ def run(client):
                     partial=partial, replacement=extra, survivors=[f.result(100) for f in survivors]
                 ),
             )
+        # The first replacement may legally get a different slot. Occupy all eight
+        # positions in a new wave and inspect the real allocator's assignments.
+        later = client["group"](
+            lambda i: client["complete"]("afterreuse", i, client["prompt"](i, 64), 8, 3100 + i),
+            8,
+        )
+        client["write"]("reuse_outputs", later)
     finally:
+        client["control"]("disarm_cancel")
         client["observe"]("off")
         client["control"]("ownership", False)

@@ -95,6 +95,30 @@ def summarize(d):
         if read(d / "ranks.json")[0]["enabled"]:
             return widths(d)
         return {str(n): len(plans(d, f"width{n}")) for n in (3, 5, 6, 7)}
+    if name == "depth":
+        reports = {}
+        for label, out in rows(d / "depth_outputs.jsonl"):
+            target = list(map(int, label.removeprefix("depth")))
+            if len(out) != 3 or any(len(x) != 5 for x in out):
+                raise ValueError(f"{label}: incomplete outputs")
+            events = [r for r in plans(d, label) if not r["prefill"]]
+            stages = {i: set() for i in range(3)}
+            for r in events:
+                for name in r["req"]:
+                    i = int(name.split(label + "s")[1].split("-")[0])
+                    if r["op"] == "core":
+                        stages[i].add(r["depth"])
+                    if target[i] < 3 and r["required"]:
+                        raise ValueError(f"{label}: short request on required replay")
+            if any(depths != set(range(target[i])) for i, depths in stages.items()):
+                raise ValueError(f"{label}: observed core passes {stages}")
+            required = sum(r["required"] for r in events)
+            if label == "depth333" and not required:
+                raise ValueError("missing positive full-depth control")
+            reports[label] = dict(required=required, events=len(events), passes=target)
+        if set(reports) != {"depth111", "depth222", "depth333", "depth123"}:
+            raise ValueError("missing depth settings")
+        return reports
     if name == "tp1":
         return dict(greedy=rows(d / "free.jsonl"), fixed=rows(d / "fixed.jsonl"))
     if name == "natural":
@@ -103,7 +127,7 @@ def summarize(d):
         return forced(d)
     if name == "async-cancel":
         return cancellation(d)
-    if name == "prefix":
+    if name in ("prefix", "prefix-physical"):
         return prefix(d)
     if name == "cancel-free":
         a = rows(d / "replacement.jsonl")[-1]

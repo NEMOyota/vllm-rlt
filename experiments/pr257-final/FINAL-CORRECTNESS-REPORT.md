@@ -9,3 +9,11 @@ Production candidate 8388958. The executed TP2 cases use RTX 3080 20 GiB. No H10
 * The frozen CPU suite passed 569 tests and skipped 200. See EXP07.md for the initial environment failure, mutation test and CI-equivalent rerun.
 
 Raw attempts, rejected startup configurations, traces, ranks and recovery logs persist at the manifest's RTX path. The compressed checkpoint contains per-attempt raw SHA256SUMS. Review status and remaining gates are in the matrix and readiness note.
+
+## RTX TP2 paired results
+
+The 2×2×2 natural-preemption comparisons completed at 100 and 3,072 blocks. Each tight configuration had an allocation-driven victim. All roomy controls had zero evictions. In async mode B and C produced identical tokens and 15,129 identical comparable sampled tensors per rank at 100 blocks. At 3,072 blocks both scheduling modes matched all 18,120 sampled tensors per rank.
+
+The sync tight case remains open. Request index 5 first differed at output index 55. On both ranks the fixed-history probes had 2,516 differing arrays even after matching the current step. The traces first changed geometry at zero-based stage 36 (Prelude, six versus eight physical rows). The first sampled numeric difference was on real row 5 at Core depth 1, stage 38. The first sampled mismatch with matching current geometry was at stage 398, after those earlier geometry differences. An identical current layout cannot establish identical upstream state. The first causal operator and whether padding introduces an error remain unresolved. See evidence/tp2-natural.json and evidence/tp2-sync-first.json.
+
+The default-disabled candidate matched the upstream control on generated tokens and eight rank/width routing signatures. For both prefix-enabled arms, cold-to-hit comparisons differed even with padding OFF. On each rank, repeating a warm hit matched all 4,094 comparable state arrays within each arm. The first async cancellation trial matched the B/C submission boundary, four survivors and replacement outputs. It proved late-receipt handling, but neither rank assigned the first C replacement the victim's observed slot or page.

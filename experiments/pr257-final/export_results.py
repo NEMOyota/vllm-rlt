@@ -38,7 +38,9 @@ def main():
             "cancel": "03",
             "async-cancel": "05",
             "prefix": "06",
+            "prefix-physical": "06",
             "tp1": "06",
+            "depth": "06",
         }[kind]
         if kind == "width" and "-C-" not in case:
             exp = "06"

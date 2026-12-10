@@ -22,6 +22,12 @@ def check(root):
     # The bound and submitted records identify the exact replay seen by CUDA-GDB.
     plans = [load(p / f"fault-0-{phase}.json")["plan"] for phase in ("bound", "submitted")]
     plans.extend(load(p / f"fault-{i}-selected.json")["plan"] for i in range(1, tp))
+    for rank in range(1, tp - 1):
+        for phase in ("bound", "submitted"):
+            mark = load(p / f"fault-{rank}-{phase}.json")
+            if mark["ts"] > inj["ts"]:
+                raise ValueError("peer submitted after injection")
+            plans.append(mark["plan"])
     if not all(q == inj["plan"] == peer["plan"] for q in plans) or inj["ts"] < peer["sampled_at"]:
         raise ValueError("rank plans or ordering differ")
     if "Active" not in peer["active_kernel"] or "nccl" not in peer["active_kernel"].lower():

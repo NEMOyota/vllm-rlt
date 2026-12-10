@@ -83,12 +83,15 @@ index 12d2c37..f99e656 100644
 -    for loops in (2,3):
 +    for loops in (1,2,3):
 diff --git a/plan.py b/plan.py
-index 787fd9e..03fed84 100644
+index 787fd9e..6358c56 100644
 --- a/plan.py
 +++ b/plan.py
 @@ -8 +8 @@ SSD = Path("/opt/rlt-runtime")
 -HEAD = "74cbb7363e616e41691ca4f61d158af3e96f6a28"
 +HEAD = "8388958292cc0fad05e630ef9bfb8dc3550108a2"
+@@ -187 +187 @@ def service_args(job, port, opt):
+-        else ("witness.Native" if native else "plugin_probe.Plugin")
++        else ("witness.Native" if native else "cancel_worker.Worker" if job.get("scenario") == "async-cancel" else "plugin_probe.Plugin")
 @@ -188,0 +189,7 @@ def service_args(job, port, opt):
 +    if gate == "final-lifecycle":
 +        args[args.index("--max-model-len") + 1] = str(job["workload"]["prompt"] + job["workload"]["output"]) if job["scenario"] == "natural" else "256"
@@ -98,7 +101,7 @@ index 787fd9e..03fed84 100644
 +                 "--kv-cache-memory-bytes", "4000000000", "--scheduler-cls",
 +                 "lifecycle_probe.ReceiptAudit" if job["scenario"] == "async-cancel" else "lifecycle_probe.Async"]
 diff --git a/plugin_probe.py b/plugin_probe.py
-index 5e4af4f..918bf49 100644
+index 5e4af4f..0cfab49 100644
 --- a/plugin_probe.py
 +++ b/plugin_probe.py
 @@ -18,0 +19 @@ class Plugin(Metadata, Observer):
@@ -112,12 +115,21 @@ index 5e4af4f..918bf49 100644
 +                return orig(variant, step, fn, *xs, **kwargs)
 @@ -80,0 +87 @@ class Plugin(Metadata, Observer):
 +            selected = True
+@@ -89 +96 @@ class Plugin(Metadata, Observer):
+-                if rank == 0:
++                if rank != fault_rank:
 @@ -101 +108 @@ class Plugin(Metadata, Observer):
 -                        while not (dest / "fault-1-injected.json").exists():
 +                        while not (dest / f"fault-{fault_rank}-injected.json").exists():
-@@ -122 +129 @@ class Plugin(Metadata, Observer):
--                else:
-+                elif rank == fault_rank:
+@@ -139,0 +147,8 @@ class Plugin(Metadata, Observer):
++                        # Rank zero has device-side proof. Require submission of the same
++                        # graph by each additional healthy peer before returning failure.
++                        for peer in range(1, fault_rank):
++                            submitted = dest / f"fault-{peer}-submitted.json"
++                            while not submitted.exists() and time.monotonic() < end:
++                                time.sleep(0.01)
++                            if not submitted.exists() or json.loads(submitted.read_text())["plan"] != plan:
++                                raise RuntimeError("UNCOVERED peer graph submission")
 diff --git a/preflight.py b/preflight.py
 index 19a97a5..ce9241b 100644
 --- a/preflight.py

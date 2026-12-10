@@ -10,7 +10,7 @@ names=("$plugin")
 devices=2,3
 if [[ $tp == 4 ]]; then names+=("$native"); devices=0,1,2,3; elif [[ $tp != 2 ]]; then exit 2; fi
 stage=${3:-history}
-if [[ $tp == 2 && $stage == *calibration ]]; then names=("$native"); devices=0,1; fi
+if [[ $tp == 2 && ( $stage == *calibration || $stage == prefix-control ) ]]; then names=("$native"); devices=0,1; fi
 for g in ${devices//,/ }; do
   exec {fd}>"$root/gpu-$g.lock"
   flock -n "$fd"
@@ -113,11 +113,15 @@ elif [[ $stage == tp4-final ]]; then
     fi
   done
   echo "$failures" >"$log/case-failures"
+elif [[ $stage == prefix-control ]]; then
+  run depth C
+  run prefix-physical B
+  run prefix-physical C
 elif [[ $stage == tp1 ]]; then
   devices=${devices%%,*}
   for eager in graph eager; do
     flags=(); [[ $eager != eager ]] || flags=(--eager)
-    for arm in D U A C; do run tp1 "$arm" --blocks 200 "${flags[@]}"; done
+    for arm in D U A C; do run tp1 "$arm" --blocks 200 "${flags[@]}" || continue; done
   done
 elif [[ $stage == compatibility ]]; then
   run width U

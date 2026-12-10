@@ -26,7 +26,9 @@ def main():
             "cancel",
             "natural",
             "width",
+            "depth",
             "prefix",
+            "prefix-physical",
             "async-cancel",
             "cancel-free",
             "tp1",
@@ -123,7 +125,9 @@ def main():
         json.dumps(graph),
         "--worker-extension-cls",
         "witness.Native" if args.arm == "D" else "plugin_probe.Plugin",
-        "--enable-prefix-caching" if args.kind == "prefix" else "--no-enable-prefix-caching",
+        "--enable-prefix-caching"
+        if args.kind.startswith("prefix")
+        else "--no-enable-prefix-caching",
         "--no-async-scheduling" if args.sync else "--async-scheduling",
     ]
     if args.kind in ("natural", "async-cancel"):
@@ -133,6 +137,7 @@ def main():
             "lifecycle_probe.Sync" if args.sync else "lifecycle_probe.Async",
         ]
     if args.kind == "async-cancel":
+        serv[serv.index("--worker-extension-cls") + 1] = "cancel_worker.Worker"
         serv[serv.index("--scheduler-cls") + 1] = "lifecycle_probe.ReceiptAudit"
     if old:
         serv += [
