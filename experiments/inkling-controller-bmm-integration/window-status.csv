@@ -1,0 +1,109 @@
+budget,arm,rep,workload,concurrency,status,scope
+fixed,C0,0,fixed,1,MEASURED,qualification
+fixed,C0,0,mixed,8,MEASURED,qualification
+fixed,C0,0,azure,32,MEASURED,qualification
+fixed,C0,0,azure,64,MEASURED,qualification
+fixed,C0,0,dynamic,64,MEASURED,qualification
+fixed,C0,0,dynamic,128,MEASURED,qualification
+fixed,C0,1,fixed,1,MEASURED,qualification
+fixed,C0,1,mixed,8,MEASURED,qualification
+fixed,C0,1,azure,32,MEASURED,qualification
+fixed,C0,1,azure,64,MEASURED,qualification
+fixed,C0,1,dynamic,64,MEASURED,qualification
+fixed,C0,1,dynamic,128,MEASURED,qualification
+fixed,C0,2,fixed,1,MEASURED,qualification
+fixed,C0,2,mixed,8,MEASURED,qualification
+fixed,C0,2,azure,32,MEASURED,qualification
+fixed,C0,2,azure,64,MEASURED,qualification
+fixed,C0,2,dynamic,64,MEASURED,qualification
+fixed,C0,2,dynamic,128,MEASURED,qualification
+fixed,CH,0,fixed,1,MEASURED,qualification
+fixed,CH,0,mixed,8,MEASURED,qualification
+fixed,CH,0,azure,32,MEASURED,qualification
+fixed,CH,0,azure,64,MEASURED,qualification
+fixed,CH,0,dynamic,64,MEASURED,qualification
+fixed,CH,0,dynamic,128,MEASURED,qualification
+fixed,CH,1,fixed,1,MEASURED,qualification
+fixed,CH,1,mixed,8,MEASURED,qualification
+fixed,CH,1,azure,32,MEASURED,qualification
+fixed,CH,1,azure,64,MEASURED,qualification
+fixed,CH,1,dynamic,64,MEASURED,qualification
+fixed,CH,1,dynamic,128,MEASURED,qualification
+fixed,CH,2,fixed,1,MEASURED,qualification
+fixed,CH,2,mixed,8,MEASURED,qualification
+fixed,CH,2,azure,32,MEASURED,qualification
+fixed,CH,2,azure,64,MEASURED,qualification
+fixed,CH,2,dynamic,64,MEASURED,qualification
+fixed,CH,2,dynamic,128,MEASURED,qualification
+fixed,C1,0,fixed,1,MEASURED,qualification
+fixed,C1,0,mixed,8,MEASURED,qualification
+fixed,C1,0,azure,32,MEASURED,qualification
+fixed,C1,0,azure,64,MEASURED,qualification
+fixed,C1,0,dynamic,64,MEASURED,qualification
+fixed,C1,0,dynamic,128,MEASURED,qualification
+fixed,C1,1,fixed,1,MEASURED,qualification
+fixed,C1,1,mixed,8,MEASURED,qualification
+fixed,C1,1,azure,32,MEASURED,qualification
+fixed,C1,1,azure,64,MEASURED,qualification
+fixed,C1,1,dynamic,64,MEASURED,qualification
+fixed,C1,1,dynamic,128,MEASURED,qualification
+fixed,C1,2,fixed,1,MEASURED,qualification
+fixed,C1,2,mixed,8,MEASURED,qualification
+fixed,C1,2,azure,32,MEASURED,qualification
+fixed,C1,2,azure,64,MEASURED,qualification
+fixed,C1,2,dynamic,64,MEASURED,qualification
+fixed,C1,2,dynamic,128,MEASURED,qualification
+memory,C0,0,fixed,1,MEASURED,retained partial data
+memory,C0,0,mixed,8,MEASURED,retained partial data
+memory,C0,0,azure,32,MEASURED,retained partial data
+memory,C0,0,azure,64,MEASURED,retained partial data
+memory,C0,0,dynamic,64,MEASURED,retained partial data
+memory,C0,0,dynamic,128,MEASURED,retained partial data
+memory,C0,1,fixed,1,NOT RUN,retained partial data
+memory,C0,1,mixed,8,NOT RUN,retained partial data
+memory,C0,1,azure,32,NOT RUN,retained partial data
+memory,C0,1,azure,64,NOT RUN,retained partial data
+memory,C0,1,dynamic,64,NOT RUN,retained partial data
+memory,C0,1,dynamic,128,NOT RUN,retained partial data
+memory,C0,2,fixed,1,NOT RUN,retained partial data
+memory,C0,2,mixed,8,NOT RUN,retained partial data
+memory,C0,2,azure,32,NOT RUN,retained partial data
+memory,C0,2,azure,64,NOT RUN,retained partial data
+memory,C0,2,dynamic,64,NOT RUN,retained partial data
+memory,C0,2,dynamic,128,NOT RUN,retained partial data
+memory,CH,0,fixed,1,MEASURED,retained partial data
+memory,CH,0,mixed,8,MEASURED,retained partial data
+memory,CH,0,azure,32,MEASURED,retained partial data
+memory,CH,0,azure,64,MEASURED,retained partial data
+memory,CH,0,dynamic,64,MEASURED,retained partial data
+memory,CH,0,dynamic,128,MEASURED,retained partial data
+memory,CH,1,fixed,1,NOT RUN,retained partial data
+memory,CH,1,mixed,8,NOT RUN,retained partial data
+memory,CH,1,azure,32,NOT RUN,retained partial data
+memory,CH,1,azure,64,NOT RUN,retained partial data
+memory,CH,1,dynamic,64,NOT RUN,retained partial data
+memory,CH,1,dynamic,128,NOT RUN,retained partial data
+memory,CH,2,fixed,1,NOT RUN,retained partial data
+memory,CH,2,mixed,8,NOT RUN,retained partial data
+memory,CH,2,azure,32,NOT RUN,retained partial data
+memory,CH,2,azure,64,NOT RUN,retained partial data
+memory,CH,2,dynamic,64,NOT RUN,retained partial data
+memory,CH,2,dynamic,128,NOT RUN,retained partial data
+memory,C1,0,fixed,1,MEASURED,retained partial data
+memory,C1,0,mixed,8,MEASURED,retained partial data
+memory,C1,0,azure,32,MEASURED,retained partial data
+memory,C1,0,azure,64,MEASURED,retained partial data
+memory,C1,0,dynamic,64,MEASURED,retained partial data
+memory,C1,0,dynamic,128,MEASURED,retained partial data
+memory,C1,1,fixed,1,NOT RUN,retained partial data
+memory,C1,1,mixed,8,NOT RUN,retained partial data
+memory,C1,1,azure,32,NOT RUN,retained partial data
+memory,C1,1,azure,64,NOT RUN,retained partial data
+memory,C1,1,dynamic,64,NOT RUN,retained partial data
+memory,C1,1,dynamic,128,NOT RUN,retained partial data
+memory,C1,2,fixed,1,NOT RUN,retained partial data
+memory,C1,2,mixed,8,NOT RUN,retained partial data
+memory,C1,2,azure,32,NOT RUN,retained partial data
+memory,C1,2,azure,64,NOT RUN,retained partial data
+memory,C1,2,dynamic,64,NOT RUN,retained partial data
+memory,C1,2,dynamic,128,NOT RUN,retained partial data

@@ -17,3 +17,5 @@ The 200 CPU-environment skips are retained on both base and feature. New H100 pr
 Both TP2 ranks recorded 17,869 equal paired state snapshots with the production binding, including KV, the four convolution streams and residual state. Stage 38 in layer 6 had 117 down, 27,648 gain/forget and 3,033 post-blend mismatches with native BMM at physical widths 6 and 8. Both ranks had zero differences on those three outputs with the binding. See EXP-BMM-E2E.md and stage-1.json.
 
 A separate untimed prefill diagnostic after the fixed-C1-0 formal windows observed B=1 and B=3 with M=129, 256 and 512 on both ranks. The captured input width was K=4608 for all twelve rank/shape entries. See operator/observed-controller-widths.json.
+
+Fixed-KV performance collection completed all 54 planned windows. The 90% memory budget retains 18 measured windows and 36 marked NOT RUN. The latter budget has no qualified three-round performance result. The 3080 resident service was restored and answered its two-token generation check. See PERFORMANCE-REGRESSION.md for non-uniform workload-level changes and the scope of the JIT observations.
