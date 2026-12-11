@@ -25,3 +25,12 @@ for rep in (-1,int(round_id)):
 rpc('audit','route')
 try:window('dynamic',16,0)
 finally:rpc('audit','off')
+
+# Separate diagnostic after all timed and route windows; next service starts fresh.
+if root.name == 'fixed-C1-0':
+    rpc('controller_widths',True)
+    try:
+        for m in (129,256,512):
+            ns['complete']('width-diagnostic',0,ns['prompt'](0,m),1)
+    finally:
+        (root/'controller-widths.json').write_text(json.dumps(rpc('controller_widths',False)))

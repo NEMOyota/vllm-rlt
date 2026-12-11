@@ -8,7 +8,7 @@
 | 05 first operator | Native 117 of 384 BF16 results change on live rows between physical widths 6 and 8 on each rank. Integrated #69655 changes zero. Eager and graph replay agree with historical K4 on raw BF16 bits. The original checker mishandled dummy NaN comparison and its failed attempt is retained on the server. |
 | 06 cross-shape CUDA Graph | PASS 786 cases, covering widths 1–128, 129, 256 and 512, two stream counts, three seeds and the row-position / input-update checks. Raw counters in operator/out/shapes.json. |
 | 07 standalone | Default Graph, opt-in Eager and opt-in Graph completed 8-request waves on two ranks. Each service produced 704 free tokens and 704 fixed-history tokens. |
-| 07 combined | See model-runs.json and the stage and state comparisons when available. A zero client exit alone does not establish state equality. |
+| 07 combined | Four joint services completed. Native exact vs padded diverged on 31/704 generated tokens and 84/96 full-vocabulary logit vectors. With BI BMM these fell to 0/704 and 0/96. Request 5, output index 55 changed from [30970, 1775] to [1775, 1775]. See free-0.json, free-1.json and long-state-comparison.json. |
 | 09 serving | See PERFORMANCE-REGRESSION.md. |
 | 10 software regression | Upstream 624 passed / 200 skipped, feature 639 / 200, experimental #257 integration 671 / 200. Ruff lint and format, Mypy, formatting and documentation checks passed. |
 
