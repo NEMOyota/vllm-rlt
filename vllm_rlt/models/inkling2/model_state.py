@@ -58,6 +58,12 @@ class LoopInklingModelState(DefaultModelState):
             == (24, 2304, range(6, 18))
             and backends == {Inkling2AttentionBackend, InklingSconvBackend}
         )
+    def __init__(self, vllm_config, model, encoder_cache, device):
+        super().__init__(vllm_config, model, encoder_cache, device)
+        if (vllm_config.additional_config or {}).get("rlt_inkling_batch_invariant_bmm"):
+            from vllm_rlt.models.inkling2.controller import configure_model_controllers
+
+            configure_model_controllers(model.model, device)
 
     def initialize_kv_cache(
         self, kv_cache_config: KVCacheConfig, block_tables: BlockTables
