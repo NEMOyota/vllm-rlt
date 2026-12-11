@@ -1,0 +1,72 @@
+[
+  {
+    "path": "runs/natural-tp2-B-sync-100-p8-o88-c8/3d2198fa",
+    "client_exit": 0,
+    "src": "standalone",
+    "config": "{\"rlt_inkling_batch_invariant_bmm\":true}",
+    "bindings": [
+      [
+        "vllm_rlt.models.inkling2.controller"
+      ],
+      [
+        "vllm_rlt.models.inkling2.controller"
+      ]
+    ]
+  },
+  {
+    "path": "runs/natural-tp2-B-sync-100-p8-o88-c8/60f5f613",
+    "client_exit": 0,
+    "src": "combined",
+    "config": null,
+    "bindings": [
+      [
+        "vllm.models.inkling2.nvidia.loop"
+      ],
+      [
+        "vllm.models.inkling2.nvidia.loop"
+      ]
+    ]
+  },
+  {
+    "path": "runs/natural-tp2-B-sync-100-p8-o88-c8/cdbf54e1",
+    "client_exit": "failed",
+    "src": "standalone",
+    "config": null,
+    "bindings": [
+      [
+        "vllm.models.inkling2.nvidia.loop"
+      ],
+      [
+        "vllm.models.inkling2.nvidia.loop"
+      ]
+    ]
+  },
+  {
+    "path": "runs/natural-tp2-B-sync-100-p8-o88-c8/db2a8f74",
+    "client_exit": 0,
+    "src": "standalone",
+    "config": null,
+    "bindings": [
+      [
+        "vllm.models.inkling2.nvidia.loop"
+      ],
+      [
+        "vllm.models.inkling2.nvidia.loop"
+      ]
+    ]
+  },
+  {
+    "path": "runs/natural-tp2-B-sync-100-p8-o88-c8-eager/52382275",
+    "client_exit": 0,
+    "src": "standalone",
+    "config": "{\"rlt_inkling_batch_invariant_bmm\":true}",
+    "bindings": [
+      [
+        "vllm_rlt.models.inkling2.controller"
+      ],
+      [
+        "vllm_rlt.models.inkling2.controller"
+      ]
+    ]
+  }
+]
