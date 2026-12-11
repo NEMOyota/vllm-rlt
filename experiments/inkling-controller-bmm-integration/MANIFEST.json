@@ -25,6 +25,7 @@
     "mypy.log",
     "operator/historical-archives.txt",
     "operator/historical-check.txt",
+    "operator/observed-controller-widths.json",
     "operator/out/K0.json",
     "operator/out/K4.json",
     "operator/out/semantics.json",

@@ -13,3 +13,7 @@
 | 10 software regression | Upstream 624 passed / 200 skipped, feature 639 / 200, experimental #257 integration 671 / 200. Ruff lint and format, Mypy, formatting and documentation checks passed. |
 
 The 200 CPU-environment skips are retained on both base and feature. New H100 production-binding tests were not run. The archived H100 tests ran the historical patch.
+
+Both TP2 ranks recorded 17,869 equal paired state snapshots with the production binding, including KV, the four convolution streams and residual state. Stage 38 in layer 6 had 117 down, 27,648 gain/forget and 3,033 post-blend mismatches with native BMM at physical widths 6 and 8. Both ranks had zero differences on those three outputs with the binding. See EXP-BMM-E2E.md and stage-1.json.
+
+A separate untimed prefill diagnostic after the fixed-C1-0 formal windows observed B=1 and B=3 with M=129, 256 and 512 on both ranks. The captured input width was K=4608 for all twelve rank/shape entries. See operator/observed-controller-widths.json.
