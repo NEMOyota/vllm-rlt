@@ -8,6 +8,7 @@
   "files": [
     "COMPATIBILITY-MATRIX.md",
     "DESIGN.md",
+    "EXP-BMM-E2E.md",
     "IMPLEMENTATION-REPORT.md",
     "PERFORMANCE-REGRESSION.md",
     "SOURCE-AUDIT.md",
@@ -22,6 +23,7 @@
     "long-state-comparison.json",
     "model-runs.json",
     "mypy.log",
+    "operator/historical-archives.txt",
     "operator/historical-check.txt",
     "operator/out/K0.json",
     "operator/out/K4.json",
@@ -45,6 +47,8 @@
     "reproduction/stageprep.py",
     "reproduction/state_compare.py",
     "ruff.log",
-    "service-resources.csv"
+    "service-resources.csv",
+    "stage-0.json",
+    "stage-1.json"
   ]
 }
