@@ -1,0 +1,11 @@
+id,correct_a,correct_b,truncated_a,truncated_b,parsed_a,parsed_b
+5,True,False,True,True,64,
+11,True,True,True,True,694,694
+64,True,True,True,True,300,300
+77,False,False,True,True,150,150
+109,False,False,True,True,29.00,29.00
+136,True,True,True,True,6,6
+150,False,False,True,True,96,1.5
+152,False,False,True,True,2,12
+164,True,True,True,True,15,15
+182,False,False,True,True,33,33

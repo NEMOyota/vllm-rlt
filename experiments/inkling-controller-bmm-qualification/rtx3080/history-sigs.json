@@ -1,0 +1,182 @@
+[
+  {
+    "hash": "de0e4a254edcad04ad6285f78a8721b4dcbfb9052b3d3f0a47028c04b54a0940",
+    "BM": 64,
+    "BN": 32,
+    "B": "constant",
+    "M": "div16",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "ec03cdb581c1d21d65de7b3fb6f440d309e8d6a024b6a1fe4a40be55fdbbfe3b",
+    "BM": 16,
+    "BN": 32,
+    "B": "runtime",
+    "M": "div16",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "07c67b930855cad04e44cf6a91ad9a5f6429f5eaf8042eb35e982c118f593b06",
+    "BM": 16,
+    "BN": 32,
+    "B": "constant",
+    "M": "constant",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "2673ce6374ecdfc773831d3e484ca19d765422ba33789dbd5d3235f14e93bae3",
+    "BM": 64,
+    "BN": 32,
+    "B": "runtime",
+    "M": "runtime",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "2fc56d1bad4ad99cd2bb4215a5bf513a54cefae0a6df9f0e8654edbfbcea3b11",
+    "BM": 128,
+    "BN": 32,
+    "B": "runtime",
+    "M": "div16",
+    "warps": 8,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "452b17c961cdb4e5a4d8703ad5e9699489be6a4e4b39dedcc88bc61cbdd710ef",
+    "BM": 32,
+    "BN": null,
+    "B": "runtime",
+    "M": "runtime",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "52da9e6a377767b3d44b23ef40067dc971f19e2aef874c72903998e4430781aa",
+    "BM": 16,
+    "BN": 32,
+    "B": "constant",
+    "M": "div16",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "6146b28ad60fcad61601dff684c8def1cda9e4cb9e808681369b628e775f69fb",
+    "BM": 64,
+    "BN": 32,
+    "B": "runtime",
+    "M": "div16",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "698091aac8a5a5f9a427ef58cd2752f7cd26e87ca9aaf92b70a8b3316dca269b",
+    "BM": 32,
+    "BN": null,
+    "B": "constant",
+    "M": "runtime",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "7475b59c613358177e176ba6ff5011dce46cec3faea61beb293273e00748b989",
+    "BM": 16,
+    "BN": 32,
+    "B": "runtime",
+    "M": "runtime",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "74d9c650477911e790c3e4da6ecd907b12d1abd9436b6d8a660c54aa3eb5c70b",
+    "BM": 32,
+    "BN": null,
+    "B": "runtime",
+    "M": "div16",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "7a561a9656a49f4809ac8116129c2f110107dcc8b0a213c4d172985e8f7d4755",
+    "BM": 128,
+    "BN": 32,
+    "B": "runtime",
+    "M": "runtime",
+    "warps": 8,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "8bdde9f694bbfa08fa48bb63671d7063e8f70eac01526f86a48d09729c2d4d8a",
+    "BM": 32,
+    "BN": null,
+    "B": "constant",
+    "M": "div16",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "9245f68d4e151f395a3585e609765d0fc83e9e22f2aba91e855a306a7a64cfda",
+    "BM": 128,
+    "BN": 32,
+    "B": "constant",
+    "M": "div16",
+    "warps": 8,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 {tt.divisibility = 16 : i32} loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "9d03c766f22a2c5b8f425dddff6dd7ee5b3aeb33edfb9168fa7cb53394d5ffec",
+    "BM": 128,
+    "BN": 32,
+    "B": "constant",
+    "M": "runtime",
+    "warps": 8,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "a5edcca68c7b205fb2e84d13287326ca40a5e39f5841e6cb42d2270ef6fa4605",
+    "BM": 16,
+    "BN": 32,
+    "B": "runtime",
+    "M": "constant",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %B: i32 loc(\"B\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "ca6a9c80d159ee390b0b1e8363be4647fb23a39d8b6a6c02d72c195c42ac0c86",
+    "BM": 64,
+    "BN": 32,
+    "B": "constant",
+    "M": "runtime",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  },
+  {
+    "hash": "ca8003269b8ece9718a58c333aa1d7185ab7c5b0f97758dc43b2e12d460d4b67",
+    "BM": 16,
+    "BN": 32,
+    "B": "constant",
+    "M": "runtime",
+    "warps": 4,
+    "stages": 4,
+    "signature": "tt.func public @bmm_kernel(%a_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"a_ptr\"(#loc)), %b_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"b_ptr\"(#loc)), %c_ptr: !tt.ptr<bf16> {tt.divisibility = 16 : i32} loc(\"c_ptr\"(#loc)), %M: i32 loc(\"M\"(#loc)), %N: i32 {tt.divisibility = 16 : i32} loc(\"N\"(#loc)), %K: i32 {tt.divisibility = 16 : i32} loc(\"K\"(#loc)), %stride_ab: i32 {tt.divisibility = 16 : i32} loc(\"stride_ab\"(#loc)), %stride_am: i32 {tt.divisibility = 16 : i32} loc(\"stride_am\"(#loc)), %stride_bb: i32 {tt.divisibility = 16 : i32} loc(\"stride_bb\"(#loc)), %stride_bn: i32 {tt.divisibility = 16 : i32} loc(\"stride_bn\"(#loc)), %stride_cb: i32 {tt.divisibility = 16 : i32} loc(\"stride_cb\"(#loc)), %stride_cm: i32 {tt.divisibility = 16 : i32} loc(\"stride_cm\"(#loc))) attributes {noinline = false} {"
+  }
+]

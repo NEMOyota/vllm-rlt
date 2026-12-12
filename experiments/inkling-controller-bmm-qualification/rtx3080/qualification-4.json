@@ -1,0 +1,185 @@
+{
+  "checks": {
+    "B-precompiled": true,
+    "B-rank": true,
+    "B-replay": true,
+    "B-drain": true,
+    "B-pending": true,
+    "B-order": true,
+    "B-cleanup": true,
+    "B-continuity": true,
+    "C-precompiled": true,
+    "C-rank": true,
+    "C-replay": true,
+    "C-drain": true,
+    "C-pending": true,
+    "C-order": true,
+    "C-cleanup": true,
+    "C-continuity": true,
+    "canary-0": true,
+    "canary-1": true,
+    "canary-2": true,
+    "canary-3": true,
+    "after_reuse": true,
+    "matched5": true
+  },
+  "failed": [],
+  "detail": {
+    "B-bmm": {
+      "3YHEUJKO3SWQJLLCQX3YVBZBWTOL7OIFFM6T6CSHAKGAJNKKBFAA": 1797057462986774213,
+      "5QB43NMBYHJB2ZO6PM73N5CA2ME6RVVAES3KD7SKIC7FL7N37Y5Q": 1797057462190758410,
+      "A7DHXEYIKXFNATSEZ5VJDLM2L5SCT5PK7ACC5M26TAWBDD2ZHMDA": 1797057462631767165,
+      "EZZ44Y3U5TP4O44DDU7EQTFBTV3FIIV2GN4J3PK5GI27CTUTXLRQ": 1797057462491764386,
+      "F7CW2G5NJLMZZUV3IIK2LP2RHJKM56XAU3PZ6DUGKTW37PHKHMIQ": 1797057454573607979,
+      "IUVRPSLBZW2OLJGYOA5NL2LJSSE342SOJM455XGIRPDBZPOXCDXQ": 1797057462233759264,
+      "KLNJ42RXO5T3HVCLEPXUABT5ZFY7DHRK56DUY4UQHGMOIQYHQGVA": 1797057462726769051,
+      "MFDLFCWWB7FNMFQB373IJSG66HG2TZGLT2AINAJWTNRI4527NH5Q": 1797057462489764346,
+      "NGAJDKWIUWS7TJBH55MM2J2S67GSN2D4VGVPSK3QVCZTC3OKE2NQ": 1797057462727769071,
+      "OR23LHDBGNMBO7QXNOTP6UAR3TSGZ3B7V2TBX2ZJGJZ6AB2IXGEQ": 1797057462213758867,
+      "OTM4MUCHPEI6PEGD4TNG5TMQPMJNDK6ZINVW3CTGBRKKUPVVY4FQ": 1797057462412762817,
+      "PJLBVFSWUSPUQCNMQELBFHBPCEAQPXGIWCRBHRGROKMF5D35I5KQ": 1797057462491764386,
+      "RPO6T5UUXP5AR6SIXNRWOHLQMPUPODVMAFJG7BVERUEXFHBNJWFA": 1797057462835771215,
+      "SJC7NDKOCUPTSWRVQXTAS5S5B7ED5HRC6KV2SHUFLIYGU6TEZ7NA": 1797057455322622707,
+      "TUB4OZXSFIWFXD2CLXO763OX5ZNTV2ZT5X5ZC2H2PS2THFGV77WA": 1797057462986774213,
+      "UXW4ZJUMPMQF7MXIJUJSQ4ZGZJAKLY47LBA6NS2C2ITQ55X2IYCQ": 1797057462206758728,
+      "ZJVJZAGRLHXDSCYLD2BWHPSGI75SHI45RNVGYAWXFQMVYQVMBSDA": 1797057462968773855,
+      "ZKAAGJU3R3HJOGFFRQZTVIOXDBNLPRNQ7F3VRXCDWLQS2RQNJNTQ": 1797057462709768713
+    },
+    "B-victim": [
+      1,
+      0,
+      2,
+      0
+    ],
+    "B-page-reuse": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "C-bmm": {
+      "3YHEUJKO3SWQJLLCQX3YVBZBWTOL7OIFFM6T6CSHAKGAJNKKBFAA": 1797057340529543610,
+      "5QB43NMBYHJB2ZO6PM73N5CA2ME6RVVAES3KD7SKIC7FL7N37Y5Q": 1797057339745530738,
+      "A7DHXEYIKXFNATSEZ5VJDLM2L5SCT5PK7ACC5M26TAWBDD2ZHMDA": 1797057340193538090,
+      "EZZ44Y3U5TP4O44DDU7EQTFBTV3FIIV2GN4J3PK5GI27CTUTXLRQ": 1797057340053535790,
+      "F7CW2G5NJLMZZUV3IIK2LP2RHJKM56XAU3PZ6DUGKTW37PHKHMIQ": 1797057332160407215,
+      "IUVRPSLBZW2OLJGYOA5NL2LJSSE342SOJM455XGIRPDBZPOXCDXQ": 1797057339763531033,
+      "KLNJ42RXO5T3HVCLEPXUABT5ZFY7DHRK56DUY4UQHGMOIQYHQGVA": 1797057340268539322,
+      "MFDLFCWWB7FNMFQB373IJSG66HG2TZGLT2AINAJWTNRI4527NH5Q": 1797057340065535987,
+      "NGAJDKWIUWS7TJBH55MM2J2S67GSN2D4VGVPSK3QVCZTC3OKE2NQ": 1797057340290539683,
+      "OR23LHDBGNMBO7QXNOTP6UAR3TSGZ3B7V2TBX2ZJGJZ6AB2IXGEQ": 1797057339754530885,
+      "OTM4MUCHPEI6PEGD4TNG5TMQPMJNDK6ZINVW3CTGBRKKUPVVY4FQ": 1797057339997534870,
+      "PJLBVFSWUSPUQCNMQELBFHBPCEAQPXGIWCRBHRGROKMF5D35I5KQ": 1797057340034535478,
+      "RPO6T5UUXP5AR6SIXNRWOHLQMPUPODVMAFJG7BVERUEXFHBNJWFA": 1797057340412541688,
+      "SJC7NDKOCUPTSWRVQXTAS5S5B7ED5HRC6KV2SHUFLIYGU6TEZ7NA": 1797057332925419589,
+      "TUB4OZXSFIWFXD2CLXO763OX5ZNTV2ZT5X5ZC2H2PS2THFGV77WA": 1797057340526543561,
+      "UXW4ZJUMPMQF7MXIJUJSQ4ZGZJAKLY47LBA6NS2C2ITQ55X2IYCQ": 1797057339754530885,
+      "ZJVJZAGRLHXDSCYLD2BWHPSGI75SHI45RNVGYAWXFQMVYQVMBSDA": 1797057340501543150,
+      "ZKAAGJU3R3HJOGFFRQZTVIOXDBNLPRNQ7F3VRXCDWLQS2RQNJNTQ": 1797057340252539059
+    },
+    "C-victim": [
+      1,
+      0,
+      2,
+      0
+    ],
+    "C-page-reuse": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "after_reuse": [
+      {
+        "inputs": 128,
+        "conv0": 1536,
+        "conv1": 1536,
+        "conv2": 1536,
+        "conv3": 1536,
+        "kv": 1536,
+        "logits": 32,
+        "stack": 160,
+        "bank": 64
+      },
+      {
+        "inputs": 128,
+        "conv0": 1536,
+        "conv1": 1536,
+        "conv2": 1536,
+        "conv3": 1536,
+        "kv": 1536,
+        "logits": 32,
+        "stack": 160,
+        "bank": 64
+      },
+      {
+        "inputs": 128,
+        "conv0": 1536,
+        "conv1": 1536,
+        "conv2": 1536,
+        "conv3": 1536,
+        "kv": 1536,
+        "logits": 32,
+        "stack": 160,
+        "bank": 64
+      },
+      {
+        "inputs": 128,
+        "conv0": 1536,
+        "conv1": 1536,
+        "conv2": 1536,
+        "conv3": 1536,
+        "kv": 1536,
+        "logits": 32,
+        "stack": 160,
+        "bank": 64
+      }
+    ],
+    "matched5": [
+      {
+        "inputs": 80,
+        "conv0": 960,
+        "conv1": 960,
+        "conv2": 960,
+        "conv3": 960,
+        "kv": 960,
+        "logits": 20,
+        "stack": 100,
+        "bank": 40
+      },
+      {
+        "inputs": 80,
+        "conv0": 960,
+        "conv1": 960,
+        "conv2": 960,
+        "conv3": 960,
+        "kv": 960,
+        "logits": 20,
+        "stack": 100,
+        "bank": 40
+      },
+      {
+        "inputs": 80,
+        "conv0": 960,
+        "conv1": 960,
+        "conv2": 960,
+        "conv3": 960,
+        "kv": 960,
+        "logits": 20,
+        "stack": 100,
+        "bank": 40
+      },
+      {
+        "inputs": 80,
+        "conv0": 960,
+        "conv1": 960,
+        "conv2": 960,
+        "conv3": 960,
+        "kv": 960,
+        "logits": 20,
+        "stack": 100,
+        "bank": 40
+      }
+    ]
+  }
+}

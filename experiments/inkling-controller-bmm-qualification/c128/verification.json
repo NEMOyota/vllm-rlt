@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "files_checked": 400,
+  "ranks_checked": 40,
+  "windows": 180,
+  "requests": 13680,
+  "output_tokens": 368480,
+  "services": 10,
+  "greedy_pairs": 4,
+  "c128_windows": 60,
+  "c128_requests": 7680,
+  "c128_tokens": 152700,
+  "c128_itl_requests": 7426,
+  "c128_itl_samples": 140202,
+  "failures": 0
+}

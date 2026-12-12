@@ -1,0 +1,17 @@
+arm,rank,canaries,taps,logged_steps,widths,original_t0_t2,control_t6_t8_match,t6_t8_count,t6_t8_deltas,shared_trace
+S1A,0,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S1A,1,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S1A,2,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S1A,3,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S2B,0,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S2B,1,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S2B,2,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+S2B,3,0,24,180,"{""(5, 5, 'eager')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 6, 'eager')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 3, 'eager')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF1A,0,576,24,389,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF1A,1,576,24,389,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF1A,2,576,24,389,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF1A,3,576,24,389,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF2B,0,576,24,388,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF2B,1,576,24,388,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF2B,2,576,24,388,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True
+JF2B,3,576,24,388,"{""(5, 8, 'graph')"": 75, ""(1, 1, 'graph')"": 15, ""(6, 8, 'graph')"": 15, ""(8, 8, 'graph')"": 15, ""(3, 4, 'graph')"": 15}",UNMATCHED_GEOMETRY,True,3780,0,True

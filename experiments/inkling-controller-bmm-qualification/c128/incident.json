@@ -1,0 +1,69 @@
+{
+  "path": "P4EQXFKGVCFOBSUTO57COXRADJALEM4N6DRBVBPI5NTAM2IVL72Q/_rel_attention_kernel.json",
+  "current": [
+    {
+      "arm": "base",
+      "window": "JM4B-formal-Dynamic-C128-H-0-repeat",
+      "max_gap_start_wall_ns": 1797080364823102564,
+      "max_gap_end_wall_ns": 1797080365820877378,
+      "clock_bracket_ns": 1261,
+      "ms": 997.774814,
+      "spanning": 127,
+      "events_before": 408,
+      "key_pre_ready": false,
+      "mtime_ns": 1797080365734944569,
+      "mtime_in_gap": true,
+      "ms_from_gap_start_to_mtime": 911.842005,
+      "tps": 1165.436691037708,
+      "itl_valid": 128,
+      "itl99_ms": 1043.8308729999999
+    },
+    {
+      "arm": "warm",
+      "window": "JM4B-formal-Dynamic-C128-H-0-repeat",
+      "max_gap_start_wall_ns": 1797080154413256167,
+      "max_gap_end_wall_ns": 1797080154572908831,
+      "clock_bracket_ns": 1067,
+      "ms": 159.652664,
+      "spanning": 77,
+      "events_before": 155,
+      "key_pre_ready": true,
+      "mtime_ns": 1797080044964874642,
+      "mtime_in_gap": false,
+      "ms_from_gap_start_to_mtime": null,
+      "tps": 2164.5751454362517,
+      "itl_valid": 128,
+      "itl99_ms": 198.68680599999993
+    }
+  ],
+  "previous": [
+    {
+      "id": "JF2B-formal-Dynamic-C128-H-1",
+      "max_gap_ms": "977.21349",
+      "tok_s": "1164.33932803021",
+      "spanning": "127",
+      "itl_valid": "128"
+    },
+    {
+      "id": "JM2A-formal-Dynamic-C128-H-1",
+      "max_gap_ms": "1010.573669",
+      "tok_s": "1165.6526644215166",
+      "spanning": "127",
+      "itl_valid": "128"
+    },
+    {
+      "id": "JM4B-formal-Dynamic-C128-H-0",
+      "max_gap_ms": "970.70677",
+      "tok_s": "1216.1008379308444",
+      "spanning": "114",
+      "itl_valid": "128"
+    },
+    {
+      "id": "UM1-formal-Dynamic-C128-H-0",
+      "max_gap_ms": "993.96448",
+      "tok_s": "788.9559003092647",
+      "spanning": "123",
+      "itl_valid": "128"
+    }
+  ]
+}
