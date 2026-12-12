@@ -1,0 +1,30 @@
+{
+  "target_commit": "74cbb7363e616e41691ca4f61d158af3e96f6a28",
+  "planned_windows": 216,
+  "validated_windows": 162,
+  "requests": 6624,
+  "output_tokens": 237702,
+  "failed_requests": 0,
+  "missing": [
+    [
+      "memory",
+      "C",
+      "FAIL",
+      {
+        "type": "ValueError",
+        "reason": "unexpected TP padding flag"
+      }
+    ],
+    [
+      "fixed",
+      "C",
+      "FAIL",
+      {
+        "type": "ValueError",
+        "reason": "unexpected TP padding flag"
+      }
+    ]
+  ],
+  "geometry_errors": [],
+  "profile": "Full, independent startups"
+}

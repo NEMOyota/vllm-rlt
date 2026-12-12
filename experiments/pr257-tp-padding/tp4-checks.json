@@ -1,0 +1,254 @@
+[
+  {
+    "label": "rank0 native physical KV/conv eager=False",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank0 native physical logits eager=False",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "upstream/head default",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank0 sync C vs sync B",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank0 C vs native physical KV/conv",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank0 C vs native physical logits",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B matched physical",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs A natural shape",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B exact logical",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank1 native physical KV/conv eager=False",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank1 native physical logits eager=False",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "upstream/head default",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank1 sync C vs sync B",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank1 C vs native physical KV/conv",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank1 C vs native physical logits",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B matched physical",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs A natural shape",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B exact logical",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank2 native physical KV/conv eager=False",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank2 native physical logits eager=False",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "upstream/head default",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank2 sync C vs sync B",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank2 C vs native physical KV/conv",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank2 C vs native physical logits",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B matched physical",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs A natural shape",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B exact logical",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank3 native physical KV/conv eager=False",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank3 native physical logits eager=False",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "upstream/head default",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank3 sync C vs sync B",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank3 C vs native physical KV/conv",
+    "required": true,
+    "count": 20160,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "rank3 C vs native physical logits",
+    "required": true,
+    "count": 84,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B matched physical",
+    "required": true,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs A natural shape",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  },
+  {
+    "label": "C vs B exact logical",
+    "required": false,
+    "count": 21168,
+    "different": [],
+    "missing": []
+  }
+]
