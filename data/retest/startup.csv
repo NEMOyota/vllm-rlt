@@ -1,0 +1,9 @@
+phase,arm,elapsed_s,ready_s,blocks,tokens,rlt_graphs,preemptions,custom_disabled,jit_log_lines,graph_log_lines
+main,F,345.35,240.653,3072,13919,185,0.0,False,0,2
+main,G1,174.7,71.17,3072,13919,185,0.0,False,0,2
+reverse,G1,174.66,71.213,3072,13919,185,0.0,False,0,2
+reverse,F,176.29,72.176,3072,13919,185,0.0,False,0,2
+tight,F,96.72,71.177,1536,6959,185,0.0,False,0,2
+tight,G1,95.92,71.231,1536,6959,185,0.0,False,0,2
+tight_reverse,G1,95.79,71.195,1536,6959,185,0.0,False,0,2
+tight_reverse,F,96.68,71.204,1536,6959,185,0.0,False,0,2

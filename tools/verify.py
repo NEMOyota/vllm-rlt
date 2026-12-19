@@ -130,7 +130,83 @@ def check():
         )
 
 
+def check_joint_and_pair():
+    """Use the two window tables as the source of truth for all dashboard cells."""
+    folder = root / "data" / "comparison"
+    second = root / "data" / "retest"
+    index = defaultdict(list)
+    for run, path in [("joint", tp), ("pair", second)]:
+        for r in read("windows", path):
+            index[run, r["phase"], r["arm"], r["workload"]].append(r)
+    assert len(index) == 231 and all(len(group) == 3 for group in index.values())
+    pair = read("windows", second)
+    assert len(pair) == 204
+    for key, target in [
+        ("requests", 4500),
+        ("failed", 0),
+        ("output_tokens", 113988),
+        ("merged_requests", 9),
+    ]:
+        assert sum(int(r[key]) for r in pair) == target
+    rates = {"output_tps", "completed_rps"}
+
+    def calc(key, name):
+        return statistics.median(float(r[name]) for r in index[key])
+
+    def rowkey(row):
+        return tuple(row[k] for k in ("run", "phase", "arm", "workload"))
+
+    checked = 0
+    for r in read("attainment", folder):
+        key = rowkey(r)
+        run, p, a, w = key
+        ref = p if run == "joint" else ("main" if p in {"main", "reverse"} else "tight")
+        assert r["native_phase"] == ref
+        assert (r["native_source"] == "historical only") == (run == "pair")
+        if run == "pair":
+            assert r["assessment"] == "context only"
+        name = r["metric"]
+        x, y = calc(key, name), calc(("joint", ref, "A", w), name)
+        close(x, r["median"])
+        close(y, r["native"])
+        score = 100 * (x / y if name in rates else y / x)
+        assert abs(score - float(r["native_pct"])) <= 0.0000051
+        checked += 1
+    assert checked == 6966
+    comparisons = read("scheduling", folder)
+    for r in comparisons:
+        run, p, a, w = rowkey(r)
+        m = r["metric"]
+        x, y = calc((run, p, a, w), m), calc((run, p, r["control"], w), m)
+        assert (
+            abs(
+                (x / y - 1) * (100 if m in rates else -100)
+                - float(r["improvement_pct"])
+            )
+            < 0.0000051
+        )
+    assert len(comparisons) == 4396
+    seq = read("generation-paired", second)
+    assert (
+        sum(int(r["requests"]) for r in seq),
+        sum(int(r["different"]) for r in seq),
+    ) == (2250, 92)
+    for a, total in [("F", 52), ("G1", 44)]:
+        restart = [r for r in read("generation-restart", second) if r["arm"] == a]
+        assert sum(int(r["requests"]) for r in restart) == 1125
+        assert sum(int(r["different"]) for r in restart) == total
+    early = [r for r in read("early-common", second) if r["group"] == "short"]
+    assert (
+        sum(int(r["common_eligible"]) for r in early),
+        sum(int(r["request_gap_wins"]) for r in early),
+    ) == (1775, 1258)
+    print(
+        f"Both studies verified. {checked} values, {len(comparisons)} scheduling contrasts, 2250 retest sequence pairs."
+    )
+
+
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run with Python assertions enabled")
     check()
+    check_joint_and_pair()

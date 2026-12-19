@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling TP2 · H100 · #257 / #292 / #293 / PR4</title>
+<style>
+BASE_CSS
+#panel{scroll-margin:14px}main{max-width:1380px}
+nav{margin-bottom:12px}nav select{max-width:220px;font-size:14px}
+#choice{padding:4px 0 12px;color:var(--sub);font-size:.88rem}
+button:disabled{opacity:.5}.sep td,.sep th{border-top:5px solid var(--paper)}
+th small{font-size:.79rem}td button{min-height:30px;font-size:14px}
+table{border-spacing:3px 2px}table td{min-width:77px}td button.ref{background:var(--bg);color:var(--fg);font-weight:500}
+td button.faint{opacity:.77}
+#keys{font-size:.88rem;display:flex;flex-wrap:wrap;gap:16px;padding:10px 0 4px}
+#keys span::before{content:"";background:currentColor;border-radius:2px;display:inline-block;width:8px;height:8px;margin-right:6px}
+#drawer{background:var(--paper);padding:16px 24px;margin:12px 0;border-radius:12px}
+#drawer>div{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0}
+#drawer article{flex:1;min-width:245px;background:var(--bg);padding:12px;border-radius:8px}
+#drawer p{margin:6px 0;font-size:.91rem}#drawer article strong{font-size:1.18rem}
+.note{font-size:.84rem;color:var(--sub);padding-top:5px}
+h1{font-size:1.64rem}.viz{margin-top:12px}header b{letter-spacing:.055em}
+#titlebar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
+#titlebar strong{font-size:14px}#titlebar select{font-size:14px}
+@media(max-width:760px){h1{font-size:1.2rem}nav select{max-width:250px}#drawer{padding:12px}td button{min-height:40px}}
+@media print{#choice,#drawer,#titlebar{display:none}}
+</style>
+<main>
+<div id="titlebar"><strong>INKLING &nbsp; / &nbsp; H100 TP2 &nbsp; · &nbsp; #257 &nbsp; #292 &nbsp; #293 &nbsp; PR4 (benPR)</strong>
+<select id="lang" aria-label="Language"><option value="en">English</option><option value="zh">中文</option></select></div>
+<nav>
+<select id="view" aria-label="Study"></select>
+<select id="family" aria-label="Metrics"></select>
+<select id="mode" aria-label="Values"></select>
+<select id="filter" aria-label="Workloads"></select>
+</nav>
+<div id="choice"></div>
+<section id="panel">
+<header><b id="kicker"></b><span>H100 SXM × 2　 /　Inkling-2 Mini VarLoop　 /　BF16　 /　TP2</span></header>
+<h1 id="heading"></h1><p class="sub" id="sub"></p>
+<div class="viz"><table id="grid"></table></div>
+<div id="keys"></div><footer id="foot"></footer>
+</section>
+<div id="drawer" aria-live="polite"></div>
+</main>
+<script type="application/json" id="payload">EMBED</script>
+<script>
+const $=id=>document.getElementById(id);
+const {cells,metrics,workloads}=JSON.parse($("payload").textContent);
+const tr=(en,zh)=>$("lang").value==="zh"?zh:en;
+const num=(n,d=2)=>n==null?"—":n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const rates=m=>m==="output_tps"||m==="completed_rps";
+const unit=m=>rates(m)?(m==="output_tps"?"tok/s":"req/s"):"ms";
+const record=(c,w)=>cells[c+"/"+w];
+const samples=(c,w,m)=>record(c,w)?.values[metrics.indexOf(m)];
+const med=(c,w,m)=>{let x=samples(c,w,m);return x && !x.includes(null)?[...x].sort((a,b)=>a-b)[1]:null};
+const names=()=>["C1 · 128/128",tr("Fixed C8","固定 C8"),tr("Variable C8","变长 C8"),"C1 · 4096/128","C1 · 1024/512","Mixed C8","Dynamic C64","Dynamic C128",tr("Short first","短请求先到"),tr("Two long first","两长在前"),tr("11 long + 5 short","11 长 + 5 短"),tr("Staggered","错峰到达"),"C1 · 65/4","C1 · 72/4"];
+const wn=w=>names()[workloads.indexOf(w)];
+function label(m){
+ let k=m.replace(/^short_|^long_/,"");
+ let pre=m.startsWith("short")?tr("Short ","短 "):m.startsWith("long")?tr("Long ","长 "):"";
+ if(k==="output_tps")return tr("Output tok/s","输出 tok/s");
+ if(k==="completed_rps")return tr("Requests/s","完成 req/s");
+ for(const [s,n] of [["firstgap",tr("Gap 1→2","首间隔")],["t8",tr("Time to #8","到第 8 个")],["early","1→8"]])
+   if(k.startsWith(s))return pre+n+" P"+k.slice(-2);
+ return pre+k.replace("_ms","").replace("_"," ").toUpperCase();
+}
+const groups={
+ overview:[[0,0],[0,2],[0,3],[1,0],[1,6],[1,9],[2,0],[2,6],[2,9],[3,0],[3,2],[4,0],[5,0],[5,2],[5,9],[6,0],[7,0]],
+ gates:[0,2,3,5,6], tail:[8,9,10,12,13],
+ continuity:[0,15,21,25,19,31],
+ equity:[0,15,21,25,31],
+ all:[...Array(14).keys()],stream:[0,1,3,6,9,12],
+};
+const settings=()=>({
+ view:[["joint/main",tr("01 · Nine arms","01 · 九组主测")],["joint/reverse",tr("01 · Restart","01 · 反序复测")],["joint/tight",tr("01 · Tight KV","01 · 紧张 KV")],
+ ["pair/main",tr("02 · F and G1, both orders","02 · F 与 G1 正反序")],["pair/tight",tr("02 · Tight KV, both orders","02 · 紧张 KV 正反序")],
+ ["cross",tr("01 + 02 · Same rows","01 + 02 · 两轮并列")]],
+ family:[["overview",tr("Selected results","核心表现")],["gates",tr("Five primary metrics","五项主指标")],["tail",tr("ITL and E2E","ITL 与 E2E")],["continuity",tr("First eight tokens","前八个 Token")],["equity",tr("Waiting & completion","等待与完成")],["all",tr("14 overall metrics","全部 14 项总体指标")],["stream",tr("Rates and P95","吞吐与 P95")],...metrics.map(m=>[m,label(m)])],
+ mode:[["scores",tr("Native = 100%","原生达成率")],["actual",tr("Measured values","实测绝对值")]],
+ filter:[["serve",tr("Eight serving workloads","八种服务负载")],["queue",tr("Queue & Mixed C8","排队与 Mixed C8")],["probes",tr("Boundary probes only","单列边界样本")],["every",tr("All workloads","全部负载")],...workloads.map(w=>[w,wn(w)])]
+});
+function init(){
+ document.documentElement.lang=tr("en","zh-CN");
+ for(const [id,list] of Object.entries(settings())){
+   const v=$(id).value;
+   $(id).replaceChildren(...list.map(([k,n])=>new Option(n,k)));
+   if(v)$(id).value=v;
+ }
+ $("choice").textContent=tr("Choose a study, a metric set and a workload. Select any value to see all three windows below the table. The 65- and 72-token probes are separate.","选择批次、性能指标和负载。点击数值，可在表格下方核对三个原始窗口。65 和 72 Token 探针单列。");
+ draw();
+}
+function draw(){
+ const v=$("view").value, mode=$("mode").value, family=$("family").value, f=$("filter").value;
+ const isPair=v.startsWith("pair"), cross=v==="cross", tight=v.includes("tight"), rev=v.includes("reverse"), joint=!isPair&&!cross;
+ const base="joint/"+(tight?"tight":rev?"reverse":"main")+"/A", isScore=mode==="scores";
+ const fwd="pair/"+(tight?"tight":"main"), bwd="pair/"+(tight?"tight_reverse":"reverse");
+ const q=f==="queue", probe=f==="probes", one=workloads.includes(f), delta=q&&joint;
+ let ws=one?[f]:f==="every"?workloads:q?["Mixed-C8","overlap","longfront","arrivals","pressure"]:probe?workloads.slice(-2):workloads.slice(0,8);
+ let cols=[[base,tr("vLLM","原生 vLLM"),joint?"A":tr("A · prior","A · 历史")]];
+ function add(c,h,n){cols.push([c,h,n,base,false])}
+ function change(c,b,h,n){cols.push([c,h,n,b,true])}
+ const normal=tr("Forward","正序"), reverse=tr("Reverse","反序");
+ if(joint){
+   let headers={B:"Plugin2",C:"#257",D:"+ #292",E:"+ #293",F:"PR1–3",G1:tr("Lookahead","仅前瞻"),G2:"RF+D",G3:"SN+D"};
+   for(const a of Object.keys(headers)){
+     if(q&&["B","C","D","E"].includes(a))continue;
+     if(ws.some(w=>record(v+"/"+a,w)))add(v+"/"+a,headers[a],a);
+   }
+   if(delta){change(v+"/G3",v+"/G2",tr("Sharing","共享增量"),"G3 vs G2");change(v+"/G3",v+"/F",tr("Total","合计"),"G3 vs F")}
+ }else if(isPair){
+   for(const [phase,txt] of [[fwd,normal],[bwd,reverse]]){
+     add(phase+"/F","F",txt);add(phase+"/G1","G1",txt);
+     change(phase+"/G1",phase+"/F","G1 vs F",txt);
+   }
+ }else{
+   for(const a of ["F","G1","G2","G3"])add("joint/main/"+a,a,tr("01 · Joint","01 · 联合"));
+   for(const [phase,txt] of [[fwd,normal],[bwd,reverse]])for(const a of ["F","G1"])add(phase+"/"+a,a,"02 · "+txt);
+ }
+ const tag=joint?tr("01　/　Joint", "01　/　联合验收")+(rev?" · "+reverse:""):cross?tr("01 + 02　/　Independent services","01 + 02　/　分次实测"):tr("02　/　Lookahead retest","02　/　首次 Decode 前瞻复测");
+ $("kicker").textContent=tag+"　·　"+(tight?"1,536":"3,072")+tr(" KV blocks"," KV 块");
+ const h=probe?tr("Short input boundaries · four output tokens","短输入边界探针 · 输出 4 个 Token"):
+ delta?tr("Who waits when short and long requests compete?","长短请求同时排队，谁等得更久"):
+ cross?tr("What changed between the two H100 runs?","两轮 H100 的实测差异"):
+ isPair?tr("How much did first-decode lookahead change?","首次 Decode 前瞻带来多少变化"):
+ family==="gates"?tr("Five reference metrics by workload","逐负载核对五项参考指标"):
+ family==="tail"?tr("Token gaps and end-to-end latency","输出间隔与端到端时延"):
+ tr("Serving performance against native vLLM","各组与原生 vLLM 的对照");
+ $("heading").textContent=h;
+ const explanation=isScore?tr("Rates use candidate / vLLM, times use vLLM / candidate. Parity is 100%.","速率用候选除以原生，时延用原生除以候选，100% 为持平。"):tr("Rates in tokens/s or requests/s. All times in ms.","速率用 tok/s 或 req/s，时延单位为 ms。");
+ $("sub").textContent=(joint?"":tr("Study 02 had no native run. A is a historical reference from study 01. ","第二轮没有重跑原生，A 取自首轮同预算主测，仅供参考。"))+explanation+((delta||isPair)?tr(" Positive deltas indicate improvement."," 变化率为正表示改善。"):"");
+ const labels=cols.map(([,h,n])=>"<th>"+h+"<br><small>"+n+"</small></th>").join("");
+ let html="<thead><tr><th>"+tr("Workload","请求负载")+"</th><th>"+tr("Metric","指标")+"</th>"+labels+"</tr></thead><tbody>";
+ let rows=family==="overview"&&f==="serve"?groups.overview.map(([w,m])=>[workloads[w],metrics[m]]):
+ ws.flatMap(w=>(family==="overview"?q?groups.equity:groups.stream:groups[family]||[metrics.indexOf(family)]).map(m=>[w,metrics[m]]));
+ let seen=[],prior;
+ for(const [w,m] of rows){
+   if(!cols.some(c=>med(c[0],w,m)!=null))continue;
+   html+='<tr class="'+(prior&&prior!==w?"sep":"")+'"><th scope="row">'+wn(w)+"</th><th>"+label(m)+"</th>";
+   prior=w;
+   for(const [c,hh,n,control,isDelta] of cols){
+     const a=med(c,w,m), b=control?med(control,w,m):null;
+     if(a==null || (control && b==null)){html+="<td>—</td>";continue}
+     let ink="sub", tint=0, s=num(a), cl="ref";
+     if(control){
+       const ratio=100*(rates(m)?a/b:b/a), gain=100*(a/b-1)*(rates(m)?1:-1);
+       const d=isDelta?gain:ratio;
+       ink=isDelta?(gain<0?"bad":"teal"):(ratio<95?"bad":ratio<100?"mid":"teal");
+       if(isDelta||isScore)s=(isDelta&&d>=0.05?"+":"")+num(Math.abs(d)<.05?0:d,1)+"%";
+       tint=5+Math.min(19,2.15*Math.sqrt(Math.abs(isDelta?d:d-100)));cl="";
+     }
+     const id=seen.push({w,m,c,control,s})-1;
+     html+='<td><button class="'+cl+'" style="--ink:var(--'+ink+');--n:'+tint+'%" data-id="'+id+'" title="'+hh+' · '+n+' · '+num(a)+' '+unit(m)+'">'+s+"</button></td>";
+   }
+   html+="</tr>";
+ }
+ $("grid").innerHTML=html+"</tbody>";
+ const hints=[["teal",tr("≥100% of A","达到原生")],["mid",tr("95–100% of A","接近原生")],["bad",tr("<95% of A","低于原生的 95%")],["sub",tr("— Unmeasured or ineligible","— 未测或无有效样本")]];
+ if(delta||isPair)hints.push(["sub",tr("‘vs’ columns show gains (+) or losses (−)","vs 列为相对改善（+）或退化（−）")]);
+ $("keys").innerHTML=hints.map(([ink,t])=>'<span style="color:var(--'+ink+')">'+t+"</span>").join("");
+ const roles=cross?tr("F runs #257, #292 and #293. PR4 (benPR) adds lookahead (G1), running-first (G2) or shared prefill (G3). Dashes indicate missing data.","F 联合 #257、#292、#293。PR4（benPR）有 G1 仅前瞻、G2 已准入优先、G3 共享准入三种选项。横线表示未测。"):
+ delta?tr("G2 prioritizes running work. G3 also shares prefill capacity. Gap 1→2 starts at token 1. Time to #8 starts at request submission.","G2 已准入优先，G3 另加共享准入。首间隔从首个 Token 计时，到第 8 个的时间从客户端发起请求计时。"):
+ isPair?tr("F combines #257, #292 and #293. G1 adds PR4 lookahead. Compare G1 with F within each order.","正反序分别重启服务。F 为 #257、#292、#293 联合，G1 在 F 上仅加 PR4 前瞻。各顺序内比较 G1 与 F。"):
+ tr("D and E each start from #257. F combines all three PRs. G1–G3 add PR4 (benPR) to F. Each service is summarized independently.","D、E 分别在 #257 上增加 #292 或 #293，F 为前三项联合。G 各组在 F 上加 PR4（benPR）。不同服务分别统计。");
+ $("foot").innerHTML=roles+"<br>"+tr("Three-window medians. The five primary measures are output rate and TTFT / TPOT P50 and P95. Other colors are descriptive. ITL excludes merged streams.","每项取三个正式窗口的中位数。95% 判据只用于输出吞吐和 TTFT、TPOT 的 P50/P95，其他指标颜色仅供参考。ITL 排除合并事件请求。");
+ function show(i){
+   const {w,m,c,control,s}=seen[i];
+   const entries=[...new Set([base,control,c].filter(Boolean))].filter(x=>med(x,w,m)!=null);
+   $("drawer").innerHTML="<h2>"+wn(w)+"　/　"+label(m)+"　·　"+s+"</h2><div>"+entries.map(key=>{
+     const r=record(key,w);
+     return "<article><small>"+key.split("/").join("　·　")+"</small><p><strong>"+num(med(key,w,m),3)+" "+unit(m)+"</strong></p><p>"+samples(key,w,m).map(v=>num(v,3)).join("　/　")+"</p><small>"+tr("ITL coverage ","ITL 请求覆盖 ")+r.itl+" / "+r.total+"</small></article>"
+   }).join("")+"</div>";
+   if(c!==base){
+     const v=med(c,w,m), b=med(control,w,m);
+     const u=100*(v/b-1)*(rates(m)?1:-1);
+     $("drawer").innerHTML+='<p>'+c+" vs "+control+"　·　"+tr("Improvement ","改善率 ")+(u>0?"+":"")+num(u)+"%　·　"+tr("Change ","实测差值 ")+num(v-b,3)+" "+unit(m)+"</p>";
+   }
+ }
+ for(const btn of $("grid").querySelectorAll("button"))btn.onclick=()=>show(+btn.dataset.id);
+ if(seen.length)show(0);else $("drawer").textContent=tr("No eligible observations for this selection.","所选条件下没有有效样本。");
+}
+$("lang").onchange=init;
+$("view").onchange=()=>{if($("view").value.includes("tight")){$("filter").value="queue";$("family").value="equity"}else{$("filter").value="serve";$("family").value="overview"}draw()};
+$("mode").onchange=draw;
+$("filter").onchange=()=>{if($("filter").value==="queue")$("family").value="equity";draw()};
+$("family").onchange=draw;
+init();
+</script></html>

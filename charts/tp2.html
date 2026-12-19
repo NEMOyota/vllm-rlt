@@ -48,7 +48,7 @@ const data = JSON.parse(by("dataset").textContent);
 const phase = by("phase"), metric = by("metric"), lang = by("lang");
 const tr = (en, zh) => lang.value==="zh" ? zh : en;
 const works = ["W1","CB8","V8","W3","Decode","Mixed-C8","Dynamic-C64","Dynamic-C128","overlap","longfront","pressure","arrivals"];
-const features = [[0,0],[0,1],[0,2],[1,0],[1,4],[2,0],[2,4],[2,6],[3,0],[3,1],[4,0],[5,0],[5,1],[6,0],[7,0]];
+const features = [[0,0],[0,1],[0,2],[1,0],[1,4],[1,6],[2,0],[2,4],[2,6],[3,0],[3,1],[4,0],[5,0],[5,1],[6,0],[7,0]];
 const num = v => v===null ? "—" : v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const record = (a,w) => data[[phase.value,a,works[w]].join("/")];
 function value(a,w,m){
@@ -61,8 +61,8 @@ function populate(){
  document.documentElement.lang=tr("en","zh-CN");
  const p=phase.value||"main", m=metric.value||"summary";
  labels=[tr("Output rate","输出吞吐"),"TTFT P50","TTFT P95","TPOT P50","TPOT P95","ITL P50","ITL P95","ITL P99","E2E P95",tr("Short TTFT P95","短请求 TTFT P95"),tr("Short first gap P95","短请求首间隔 P95"),tr("Short 1→8 P95","短请求第 1 到 8 Token P95"),tr("Short time to #8 P95","短请求第 8 Token 到达 P95"),tr("Long E2E P95","长请求 E2E P95"),tr("Long TPOT P95","长请求 TPOT P95")];
- names=["C1 · 128/128",tr("Fixed C8","固定 C8"),tr("Variable C8","变长 C8"),"C1 · 4096/128","C1 · 1024/512","Mixed C8","Dynamic C64","Dynamic C128",tr("Overlap","单长阻塞"),tr("Long first","长请求在前"),tr("11 long + 5 short","11 长 + 5 短"),tr("Staggered","错峰到达")];
- arms={A:tr("Native vLLM","原生 vLLM"),B:"Plugin2",C:"PR1",D:"PR1+2",E:"PR1+3",F:"PR1–3",G1:tr("Lookahead","仅前瞻"),G2:"RF+D",G3:"SN+D"};
+ names=["C1 · 128/128",tr("Fixed C8","固定 C8"),tr("Variable C8","变长 C8"),"C1 · 4096/128","C1 · 1024/512","Mixed C8","Dynamic C64","Dynamic C128",tr("Overlap","短请求先到"),tr("Long first","长请求在前"),tr("11 long + 5 short","11 长 + 5 短"),tr("Staggered","错峰到达")];
+ arms={A:tr("Native vLLM","原生 vLLM"),B:"Plugin2",C:"#257",D:"+ #292",E:"+ #293",F:"PR1–3",G1:tr("Lookahead","仅前瞻"),G2:"RF+D",G3:"SN+D"};
  const tabs=tr(["Individual effects","Cumulative gains","vs native vLLM"],["独立贡献","累计收益","原生达成率"]);
  document.querySelectorAll("button[data-tab]").forEach((b,i)=>b.textContent=tabs[i]);
  phase.replaceChildren();
@@ -98,7 +98,7 @@ function draw(){
  const noBaseline=!rows.some(([w,m])=>value("B",w,m)!==null);
  if(noBaseline&&tab===1)tab=2;
  document.querySelectorAll("[data-tab]").forEach((q,i)=>{q.disabled=i===1&&noBaseline;q.setAttribute("aria-pressed",String(i===tab))});
- const groups=[["C","B","PR1"],["D","C","PR2"],["E","C","PR3"],["F","E",tr("Add PR2","叠加 PR2")],["F","D",tr("Add PR3","叠加 PR3")],["G1","F",arms.G1],["G2","F","RF+D"],["G3","F","SN+D"]];
+ const groups=[["C","B","#257"],["D","C","#292"],["E","C","#293"],["F","E",tr("Add #292","叠加 #292")],["F","D",tr("Add #293","叠加 #293")],["G1","F",arms.G1],["G2","F","RF+D"],["G3","F","SN+D"]];
  const ref=tab===2?"A":tab===1?"B":null;
  if(ref)rows=rows.filter(([w,m])=>value(ref,w,m)!==null);
  cols=(tab===0?groups:(tab===1?["C","D","E","F","G1","G2","G3"]:["B","C","D","E","F","G1","G2","G3"]).map(a=>[a,ref,arms[a]])).filter(([a,b])=>rows.some(([w,m])=>value(a,w,m)&&value(b,w,m)));
@@ -128,7 +128,7 @@ function draw(){
  for(const [ink,txt] of [...legend,["sub",tr("— No paired measurement","— 未测或有效样本不足")],["sub",tr("Output in tok/s, latency in ms","吞吐用 tok/s，时延用 ms")]]){
    const el=document.createElement("span");el.style.color="var(--"+ink+")";el.textContent=txt;by("legend").append(el)
  }
- by("foot").innerHTML=(p==="main"?tr("A Native　 B Upstream　 C Padding　 D Padding + async executor　 E Padding + Auto and warmup　 F All three PRs","A 原生　 B 上游　 C 图补齐　 D 图补齐 + 异步执行　 E 图补齐 + Auto 与预热　 F 前三项联合"):tr("A Native　 F All three PRs","A 原生　 F 前三项联合"))+"<br>"+tr("G columns add experimental scheduling to F. Each cell compares medians of three measured windows per service. ITL excludes merged events at request level.","G 各组在 F 上加实验性调度。每格为同一服务三个正式窗口的中位数对比。ITL 排除合并到达请求。");
+ by("foot").innerHTML=(p==="main"?tr("A Native　 B Upstream　 C #257 padding　 D C + #292 async execution　 E C + #293 Auto and warmup　 F All three","A 原生　 B 上游　 C #257 图补齐　 D 在 C 上加 #292 异步执行　 E 在 C 上加 #293 Auto 与预热　 F 三项联合"):tr("A Native　 F All three PRs","A 原生　 F 前三项联合"))+"<br>"+tr("G1–G3 add PR4 (benPR) to F. Each cell compares three-window medians. ITL excludes requests with merged events.","G1–G3 在 F 上加 PR4（benPR）调度。每格为同一服务三个正式窗口的中位数对比。ITL 排除合并到达请求。");
  by("detail").innerHTML="";
  for(const x of by("grid").querySelectorAll("button"))x.onclick=()=>detail(+x.dataset.c,+x.dataset.r);
  if(first)detail(...first);

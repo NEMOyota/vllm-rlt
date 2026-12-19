@@ -1,0 +1,16 @@
+run,phase,arm,at_least_95,measured,lowest_score_pct,workload,metric,native_source
+joint,main,B,16,40,36.68747,Dynamic-C64,tpot_p50_ms,same study
+joint,main,C,30,40,78.51238,W1,tpot_p95_ms,same study
+joint,main,D,38,40,85.54684,W1,ttft_p50_ms,same study
+joint,main,E,32,40,79.14542,W1,tpot_p95_ms,same study
+joint,main,F,40,40,103.99933,W1,ttft_p50_ms,same study
+joint,main,G1,20,20,101.73393,W1,ttft_p50_ms,same study
+joint,main,G2,40,40,97.98895,W1,ttft_p95_ms,same study
+joint,main,G3,40,40,105.10656,W1,ttft_p50_ms,same study
+joint,reverse,G3,25,25,101.4704,W1,ttft_p50_ms,same study
+joint,reverse,G2,25,25,99.80042,W1,ttft_p50_ms,same study
+joint,reverse,F,25,25,96.98333,CB8,tpot_p50_ms,same study
+pair,main,F,40,40,102.135,CB8,tpot_p50_ms,historical only
+pair,main,G1,40,40,103.40746,W1,ttft_p50_ms,historical only
+pair,reverse,G1,40,40,103.85034,W1,ttft_p50_ms,historical only
+pair,reverse,F,40,40,104.78212,W1,tpot_p95_ms,historical only

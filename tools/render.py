@@ -50,7 +50,9 @@ def render_charts():
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.set_content(path.read_text())
         page.evaluate("document.fonts.ready")
-        page.add_style_tag(content="td button[aria-pressed=true]{box-shadow:none}")
+        page.add_style_tag(
+            content="td button:hover,td button[aria-pressed=true]{box-shadow:none}"
+        )
 
         def save(name):
             assert page.locator(".viz").evaluate("e=>e.scrollWidth<=e.clientWidth+1"), (

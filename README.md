@@ -1,12 +1,27 @@
 # Inkling TP performance wiki
 
-**Three changes, three different effects.** Shared graph padding recovered throughput as batches changed size. The async executor and Core input reuse helped single-stream generation. Optional FULL prefill and layout-aware warmup reduced time to first token on 128-token prompts.
+[**#257** · Graph padding](https://github.com/InferMatrixLab/vllm-rlt/pull/257) · [**#292** · Async TP execution](https://github.com/InferMatrixLab/vllm-rlt/pull/292) · [**#293** · FULL prefill and warmup](https://github.com/InferMatrixLab/vllm-rlt/pull/293) · [**PR4 (benPR)** · Scheduling proposal](FAIRNESS.md)
 
-[Individual effects](#individual-effects) · [Combined results](#combined-results) · [Native comparison](#native-comparison) · [Limitations](#limitations) · [TP4](#four-gpu-check) · [Methods and data](METHODS.md)
+**F cleared the 95% native reference on all 40 primary measurements across eight serving workloads. G3 did too.** The reversed run repeated 25 of those measurements and both cleared all 25. F combines the first three changes. G3 already includes F and adds the shared-prefill scheduling policy. Their output rates reached **106.0–154.8%** and **106.5–160.1%** of native vLLM, respectively, in the main run.
 
-On **two H100 SXMs**, the combined configuration produced **298.09 output tokens/s** on Mixed C8, up from **120.64** on Plugin2 and **192.56** on native vLLM. In a fresh service with the order reversed, the combined result was **302.29** against **193.92** on native. **Variable C8 still had longer tail gaps between tokens.** The two shortest input probes also missed the 95% reference in both orders.
+**Where it still hurts.** Variable C8 ITL P95 was 19.60 ms on native, 23.80 ms on F and 23.63 ms on G3. In the separate 11-long-request backlog with tight KV, G3 increased throughput over F by 17.8% while short prompts waited another 1.94 seconds for their first token. The [short-input probes and streaming gaps](LIMITATIONS.md) and [queue experiments](FAIRNESS.md) are reported separately.
 
-The main comparison uses Inkling-2 Mini VarLoop, BF16, TP2, three passes, async scheduling and 3,072 KV blocks. Each value is the median of three measured windows in one service after warmup. The reversed runs used fresh processes and shared disk caches. See [all 489 windows](data/tp2/windows.csv) or [download the bilingual interactive charts](charts/tp2.html) with **Download raw file** and open the HTML locally. Select a cell to see the individual windows.
+[**Explore both studies**](charts/studies.html) · [All joint values](JOINT.md) · [All retest values](RETEST.md) · [Individual effects](#individual-effects) · [Combined results](#combined-results) · [Native comparison](#native-comparison) · [Methods](METHODS.md) · [TP4](#four-gpu-check)
+
+![Two studies side by side, using the original main native service as a common reference](charts/06-both-studies.png)
+
+*Download the [offline dashboard](charts/studies.html) with GitHub’s **Download raw file** button and open it locally. English and Chinese views include rates, TTFT, TPOT, ITL, E2E, short and long prompts, and the first eight tokens. Click a value to see the three underlying windows. The [original dashboard](charts/tp2.html) also isolates incremental gains.*
+
+## Two H100 campaigns
+
+Both studies used two H100 SXMs, TP2, Inkling-2 Mini VarLoop, BF16, three full Core passes and the same request manifest. Times below refer to the start of each archive in UTC+8. Each comparison uses the median of three formal windows per service. Warmups are separate. The studies have different controls.
+
+| Study | Arms | Service starts | Warmups | Measured windows | Requests | Output tokens | Failed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [01 · Dec 19, 19:01](data/tp2/windows.csv) | A through G3, selected restarts and tight KV | 18 | 163 | 489 | 11,940 | 293,028 | 0 |
+| [02 · Dec 20, 05:46](data/retest/windows.csv) | F and G1, both orders at both budgets | 8 | 68 | 204 | 4,500 | 113,988 | 0 |
+
+**Study 02 did not rerun native vLLM.** Its absolute numbers and F → G1 deltas are new. All native percentages for that study use the archived A at the corresponding block budget for orientation. Study 01 uses a separate native reference per order in its own tables. No medians pool the two campaigns. [Measurement rules and RFC coverage](METHODS.md#rfc-coverage)
 
 ## What to review
 
@@ -15,20 +30,23 @@ The main comparison uses Inkling-2 Mini VarLoop, BF16, TP2, three passes, async 
 | A | [Native vLLM](https://github.com/vllm-project/vllm/commit/6b013f57739fd3d7d3d009921b5391b27825cc49) | Native scheduler, model runner and graph policy | Reference |
 | B | [Plugin2](https://github.com/InferMatrixLab/vllm-rlt/commit/7a4070d43eb2a33b59989cc3f2e19ed1438bb411) | Unmodified upstream with the same RLT capture sizes | Starting point |
 | C | [PR1 · #257](https://github.com/InferMatrixLab/vllm-rlt/pull/257) | Common TP graph inventory for FULL decode and PIECEWISE prefill | [B → C](https://github.com/NEMOyota/vllm-rlt/compare/7a4070d43eb2a33b59989cc3f2e19ed1438bb411...15e856083a5952c9cbca0e66646557e9f2a2dfec) |
-| D | PR1 + PR2 | Combined MP call, Core input reuse and distributed non-sampling replies | [C → D](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...7d8f5339b3092c14da10ccce09799575cb9fc7ca) |
-| E | PR1 + PR3 | Capacity-based FULL prefill, Auto selection and layout-aware warmup | [C → E](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...0c4ee3f83557b5af683f3cac7361b336fb691139) |
-| **F** | **PR1 + PR2 + PR3** | **The three changes under review together** | B for cumulative gain, A for native performance |
-| G1 / G2 / G3 | Separate scheduling experiments | First-decode lookahead, running-first or shared admission on top of F | [F → G](#scheduling-experiments) |
+| D | PR1 + #292 | Combined MP call, Core input reuse and distributed non-sampling replies | [C → D](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...7d8f5339b3092c14da10ccce09799575cb9fc7ca) |
+| E | PR1 + #293 | Capacity-based FULL prefill, Auto selection and layout-aware warmup | [C → E](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...0c4ee3f83557b5af683f3cac7361b336fb691139) |
+| **F** | **#257 + #292 + #293** | **The three changes under review together** | B for cumulative gain, A for native performance |
+| G1 / G2 / G3 | PR4 (benPR) | First-decode lookahead, running-first or shared admission on top of F | [F → G](#scheduling-experiments) |
 
-PR2 and PR3 both start from PR1. Neither depends on the other. The charts use PR1–3 as series labels. Only PR1 maps to an existing PR number here. G1–G3 are exploratory and contribute **none** of the gains reported for F.
+
+Both #292 and #293 start from #257. D and E test those two branches separately. F excludes all PR4 scheduling changes. G1 adds lookahead, G2 adds running-first to lookahead, and G3 adds bounded sharing to G2.
+
+These are **measured configurations**. The H100 builds used #257 at `15e8560`, the #292 implementation at `7d8f533` with explicit reply rotation, and the #293 implementation at `0c4ee3f` with configured FULL prefill capacities. The #292 and #293 heads subsequently changed their configuration paths. The charts do not predict out-of-the-box performance. [Builds and flags](METHODS.md#builds)
 
 ## Individual effects
 
 | Change | Main benefit on TP2 | Trade-off in the same comparison |
 |---|---|---|
-| **PR1 over B** | Variable C8 rose from 399.06 to 632.88 tok/s (**+58.6%**). Mixed C8 gained **122.6%**. Both arms captured 160 graphs per rank. | C1 4096/128 fell from 119.79 to 116.17 tok/s (**−3.0%**). C1 128/128 TTFT P50 moved only 0.04 ms. |
-| **PR2 over C** | C1 128/128 rose from 140.40 to 182.12 tok/s (**+29.7%**). C1 1024/512 gained **29.8%**. | Dynamic C128 fell from 3,321.98 to 2,747.50 tok/s (**−17.3%**). All three windows are retained. |
-| **PR3 over C** | C1 128/128 TTFT fell from 30.13 to 23.42 ms at P50 (**−22.3%**) and from 30.77 to 24.25 ms at P95 (**−21.2%**). | Variable C8 ITL P95 rose from 20.55 to 25.18 ms. Graph count grew from 160 to 185 per rank. |
+| **#257 over B** | Variable C8 rose from 399.06 to 632.88 tok/s (**+58.6%**). Mixed C8 gained **122.6%**. Both arms captured 160 graphs per rank. | C1 4096/128 fell from 119.79 to 116.17 tok/s (**−3.0%**). C1 128/128 TTFT P50 moved only 0.04 ms. |
+| **#292 over C** | C1 128/128 rose from 140.40 to 182.12 tok/s (**+29.7%**). C1 1024/512 gained **29.8%**. | Dynamic C128 fell from 3,321.98 to 2,747.50 tok/s (**−17.3%**). All three windows are retained. |
+| **#293 over C** | C1 128/128 TTFT fell from 30.13 to 23.42 ms at P50 (**−22.3%**) and from 30.77 to 24.25 ms at P95 (**−21.2%**). | Variable C8 ITL P95 rose from 20.55 to 25.18 ms. Graph count grew from 160 to 185 per rank. |
 
 ![Within-stack comparisons. Each column names its own control.](charts/01-independent.png)
 
@@ -57,7 +75,20 @@ All rates are output tokens/s. PR1 alone had the best Dynamic C128 result among 
 
 ## Native comparison
 
-Read the **F** column for the three PRs together. Throughput uses candidate divided by native. Latency uses native divided by candidate. A score of **100%** means parity. **95%** is a study reference, not a claim of full RFC acceptance.
+A shows measured native values. Throughput uses candidate / native and latency uses native / candidate. A score of **100%** means parity. Each of the eight main workloads has five primary measures from [RFC #236 §4.4](https://github.com/InferMatrixLab/vllm-rlt/issues/236) — output throughput, TTFT P50/P95 and TPOT P50/P95. ITL, E2E and P99 are supplementary. The workload matrix is local. Only one of the RFC's 14 configurations matches exactly.
+
+| Arm | Main results ≥95% | Lowest score | Where | Reverse ≥95% |
+|---|---:|---:|---|---:|
+| B · Plugin2 | 16/40 | 36.7% | Dynamic C64 TPOT P50 | — |
+| C · #257 | 30/40 | 78.5% | C1 128/128 TPOT P95 | — |
+| D · C + #292 | 38/40 | 85.5% | C1 128/128 TTFT P50 | — |
+| E · C + #293 | 32/40 | 79.1% | C1 128/128 TPOT P95 | — |
+| **F · All three** | **40/40** | **104.0%** | C1 128/128 TTFT P50 | **25/25** |
+| G1 · Lookahead | 20/20 | 101.7% | C1 128/128 TTFT P50 | — |
+| G2 · Running-first | 40/40 | 98.0% | C1 128/128 TTFT P95 | 25/25 |
+| **G3 · Shared prefill** | **40/40** | **105.1%** | C1 128/128 TTFT P50 | **25/25** |
+
+G1 covered four of the eight serving workloads in Study 01. Dashes mark missing measurements. See the [40-row main chart](charts/05-five-metrics.png), [25-row restart chart](charts/14-reverse-gates.png), [counts and minima](data/comparison/scope.csv) and [ITL and E2E chart](charts/12-tail.png).
 
 ![Nine configurations compared on the same workload. Native values are absolute, all other columns show percent of native.](charts/03-native.png)
 
@@ -82,14 +113,39 @@ Only G3, G2, F and A were restarted for this comparison. There is no reverse mea
 
 [Native ratios](data/tp2/vs-native.csv) · [Main and reverse pairs](data/tp2/reverse-check.csv)
 
+## Lookahead retest
+
+Study 02 ran F → G1, then G1 → F with fresh processes. **First-gap P95 improved in 72/78 eligible short-request window pairs.** It fell by 47–49% on fixed and variable C8 in both orders. Time to token 8 improved in 64/78 pairs. Mixed C8 short TTFT worsened in both orders. [Full comparisons](RETEST.md) · [First eight tokens](charts/13-pair-early.png) · [Historical native scores](charts/15-pair-gates.png)
+
+| Output tok/s | Historical A | F forward | G1 forward | G1 vs F | F reverse | G1 reverse | G1 vs F |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| C1 · 128/128 | 173.49 | 183.18 | 184.31 | +0.61% | 183.14 | 183.78 | +0.35% |
+| Fixed C8 | 451.59 | 582.39 | 652.08 | +11.97% | 637.34 | 644.16 | +1.07% |
+| Variable C8 | 511.58 | 648.17 | 662.27 | +2.18% | 645.52 | 664.26 | +2.90% |
+| C1 · 4096/128 | 104.80 | 144.15 | 144.94 | +0.55% | 144.82 | 145.10 | +0.20% |
+| C1 · 1024/512 | 169.57 | 183.93 | 183.83 | −0.06% | 185.00 | 184.78 | −0.12% |
+| Mixed C8 | 192.56 | 297.68 | 300.41 | +0.92% | 303.57 | 298.90 | −1.54% |
+| Dynamic C64 | 1,730.19 | 2,386.32 | 2,464.12 | +3.26% | 2,447.89 | 2,544.12 | +3.93% |
+| Dynamic C128 | 2,333.73 | 3,085.97 | 3,246.14 | +5.19% | 3,242.49 | 3,431.73 | +5.84% |
+
+![Retest absolute performance in both orders. Only the columns labelled G1 vs F measure the effect within this study.](charts/07-lookahead.png)
+
+## Scheduling experiments
+
+**PR4 (benPR)** is a proposal. G1 is the smallest change worth reviewing on its own. It targets the interval after the first token. G2 and G3 also change who gets to run. Keep F as the serving baseline while evaluating them.
+
+For the short request arriving 370 ms into the staggered trace, G3 reduced median TTFT versus G2 from **457 to 281 ms** in main and **453 to 278 ms** in reverse. It also brought token 8 forward. At half the KV budget, the same request waited longer. The [fairness analysis](FAIRNESS.md) includes every arrival, the 11-long-request backlog, long-request completion times and the [2,532 client timing records](data/comparison/queue-timings.csv).
+
+![Scheduling costs and benefits with native, F, G1, G2 and G3](charts/08-fairness.png)
+
 ## Limitations
 
-- **Short input boundaries.** In separate C1 probes with four output tokens, 65-token prompts had TTFT P50 of 26.37 ms on F and 22.44 ms on native. At 72 tokens the values were 25.68 and 22.36 ms. The corresponding native scores were **85.1% and 87.1%** in the main run and **84.4% and 86.4%** in reverse. These probes remain in the CSVs and are separate from the charts.
-- **Streaming.** On variable C8, TPOT P95 improved from 14.70 to 10.53 ms against native, while ITL P95 grew from 19.60 to 23.80 ms. TPOT averages intervals within each request. ITL measures individual client-visible gaps. No variable C8 request was excluded for merged events. The ITL gap persisted after reversing the order.
-- **Dynamic C128 in D.** The three windows reached **2,748, 3,433 and 927 tok/s**. In the last window, 127 of 128 requests saw a gap above 500 ms. Two periods of client-wide silence overlapped relative-attention and combine cache writes. Shared caches, launch order and clock uncertainty prevent attributing the slowdown to a single cause. [Gap measurements](data/tp2/gaps.csv) · [Compilation events](data/tp2/jit-overlap.csv)
-- **Free generation.** In the main run F differed from native on **49 of 1,032 sequences**, including 48 dynamic requests and one long-first arrival case. Native also varied across its own repetitions. The available evidence does not explain every difference. [Pairwise audit and outstanding checks](METHODS.md#output-comparisons)
-- **Resources.** C and E both had 13,919 usable KV tokens. E used 62 MiB more per GPU after measurement. This is total device memory use. The fixed-block run cannot establish a gain in KV capacity under a fixed memory budget.
-- **Evidence still needed.** The benchmark was unprofiled. A paired CPU, runtime and GPU timeline is still needed for C1 attribution. There was no real NCCL fault injection. The [CPU CI failure](METHODS.md#cpu-regression) is tracked separately from the GPU results.
+- [**Streaming and short prompts**](LIMITATIONS.md) covers every below-reference overall result for F and G3 on the eight main workloads. The 65- and 72-token probes are listed separately. Their TTFT P50 missed the reference in both orders.
+- In Study 02, Mixed C8 short TTFT P95 went from 189 to 370 ms and 180 to 264 ms with G1. [The cohort comparison](FAIRNESS.md) separates the effect on short prompts from aggregate gains.
+- The two studies used fixed KV blocks. Memory readings cover the whole GPU. [All 26 service records](data/comparison/resources.csv) include startup, effective capacity, graph count when available, sampled utilization and memory.
+- Zero failed requests means transport and length checks completed. Some free-generation sequences differed. See [generation consistency, missing tests and shutdown warnings](LIMITATIONS.md#4-what-the-studies-do-not-establish).
+
+[All score calculations](data/comparison/attainment.csv) · [Scores under 95% across all scopes](data/comparison/below-95.csv) · [ITL coverage](data/comparison/coverage.csv) · [Scheduling deltas](data/comparison/scheduling.csv) · [Methods and verification](METHODS.md)
 
 ## Four-GPU check
 
@@ -104,20 +160,6 @@ A separate H100 TP4 study tested **PR1 only**, with a smaller graph inventory. T
 PR1 retained **90.7–97.4%** of dense throughput with **55 vs 655** operation graphs per rank. Each GPU used 880 MiB less total memory at readiness than the dense control. Mixed C8 TTFT P50 rose from 434 to 623 ms versus upstream sparse. For Dynamic C128, native provided only 26/384 eligible ITL requests versus 384/384 for PR1. That difference prevents a clean ITL comparison.
 
 All seven TP4 checks passed. The geometry-matched subset agreed on 89 requests, 2,136 tokens and 2,136 selected-token logprobs. [Checks](data/padding/correctness.json) · [TP4 medians](data/padding/tp4-comparison.csv) · [All windows](data/padding/windows.csv) · [Resource readings](data/padding/resources.csv)
-
-## Scheduling experiments
-
-These optional policies add first-decode lookahead (G1), running-first admission with lookahead (G2), or shared prefill admission with lookahead (G3) to F. All three remain outside the submitted feature branches.
-
-| Arm | Staggered short TTFT P95 | First gap P95 | Arrival to token 8 P95 | Tight KV short TTFT P95 | Tight KV tok/s |
-|---|---:|---:|---:|---:|---:|
-| Native | 1,715.6 | 7.5 | 1,770.0 | 6,004.6 | 41.5 |
-| F | 138.3 | 47.9 | 340.5 | 277.0 | 91.1 |
-| G1 · Lookahead | 135.8 | 23.8 | 323.9 | 422.5 | 101.4 |
-| G2 · RF+D | 414.4 | 6.8 | 462.7 | 2,193.9 | 108.5 |
-| G3 · SN+D | 255.4 | 22.9 | 415.6 | 2,218.7 | 107.4 |
-
-Latencies are in ms. The last two columns use a separate 1,536-block run with eleven long requests and five short ones. G2 delivered the shortest first gap in the staggered run, but delayed admission. Under tight KV it gained 19% throughput over F while short TTFT P95 grew nearly eightfold. Each percentile is measured independently. [Scheduling deltas](data/tp2/pr4.csv) · [Early-token measurements](data/tp2/early.csv)
 
 ---
 

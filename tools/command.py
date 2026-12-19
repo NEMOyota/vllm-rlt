@@ -6,7 +6,7 @@ import shlex
 from pathlib import Path
 
 p = argparse.ArgumentParser(description=__doc__)
-p.add_argument("arm", choices=list("ABCDEF"))
+p.add_argument("arm", choices=list("ABCDEF") + ["G1", "G2", "G3"])
 p.add_argument("--model", required=True, help="Local Inkling-2 Mini VarLoop checkpoint")
 p.add_argument("--port", type=int, default=8000)
 a = p.parse_args()
