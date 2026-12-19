@@ -1,0 +1,153 @@
+2.14.0+cpu 5.24.1 0.29.0+cpu
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_eager_coda_skips_loopcd_below_min_passes_while_full_graph_keeps_mask ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fe23c2af1d0>
+
+    @torch.inference_mode()
+    def test_eager_coda_skips_loopcd_below_min_passes_while_full_graph_keeps_mask(monkeypatch):
+        from vllm.config.compilation import CUDAGraphMode
+
+        model = _build_synthetic_loop_qwen(hidden=16, num_passes=3)
+        calls: list[torch.Tensor | None] = []
+        orig_apply = apply_loopcd_hidden
+
+        def _spy(m_prev, m_ref, *, omega=0.15, token_mask=None):
+            calls.append(token_mask)
+            return orig_apply(m_prev, m_ref, omega=omega, token_mask=token_mask)
+
+        monkeypatch.setattr("vllm_rlt.models.looped_qwen35.model.apply_loopcd_hidden", _spy)
+
+        ids = torch.tensor([5, 8], dtype=torch.long)
+        pos = torch.tensor([0, 1], dtype=torch.long)
+        pre_spans = (LoopSpan("a", 0, 1, 0), LoopSpan("b", 1, 1, 0))
+        core_spans = (LoopSpan("a", 0, 1, 0, last_core=True), LoopSpan("b", 1, 1, 0, last_core=True))
+        coda_spans = (LoopSpan("a", 0, 1, 0), LoopSpan("b", 1, 1, 0))
+
+        # 1. Eager unpacked path (ep=1 < min_cd_passes=3): skips apply_loopcd_hidden completely.
+        states: dict[str, dict[int, object]] = {}
+        drafts: dict[str, dict[int, object]] = {}
+        for op, sp in (
+            (LoopOp.PRELUDE, pre_spans),
+            (LoopOp.CORE, core_spans),
+            (LoopOp.CODA, coda_spans),
+        ):
+            step = LoopExecution(op, sp, states, drafts)
+            step.ordered_spans = sp
+            tok = loop_execution.set(step)
+            try:
+                model(ids, pos)
+            finally:
+                loop_execution.reset(tok)
+        assert calls == []
+
+        # 2. Eager uniform packed_state path (ep=1 < 3): also skips apply_loopcd_hidden.
+        prepared = PreparedBatch(
+            row_keys=(),
+            descriptor=SimpleNamespace(),  # type: ignore[arg-type]
+            input_batch=SimpleNamespace(),  # type: ignore[arg-type]
+            keep_model_state=True,
+        )
+        for op, sp in (
+            (LoopOp.PRELUDE, pre_spans),
+            (LoopOp.CORE, core_spans),
+            (LoopOp.CODA, coda_spans),
+        ):
+            step = LoopExecution(op, sp, states, drafts)
+            step.ordered_spans = sp
+            step.prepared_batch = prepared
+            tok = loop_execution.set(step)
+            try:
+                model(ids, pos)
+            finally:
+                loop_execution.reset(tok)
+        assert calls == []
+
+        # 3. FULL graph mode retains bool mask input layout even when all spans are below min_cd_passes.
+        recorded_args: list[tuple[Any, ...]] = []
+
+        class _FakeGraphMgr:
+            def __init__(self, sizes: tuple[int, ...]) -> None:
+                self.sizes = set(sizes)
+
+            def mode_for(self, _step: LoopExecution) -> CUDAGraphMode:
+                return CUDAGraphMode.FULL
+
+            def run(self, variant, step, fn, *inputs, **kwargs):
+                recorded_args.append((variant, kwargs["positions_index"], len(inputs), inputs))
+                return fn(*inputs), True
+
+        # 3. Uncaptured size under FULL mode falls back to eager and still skips LoopCD.
+        uncaptured_mgr = _FakeGraphMgr(sizes=(1,))
+        for op, sp in (
+            (LoopOp.PRELUDE, pre_spans),
+            (LoopOp.CORE, core_spans),
+            (LoopOp.CODA, coda_spans),
+        ):
+            step = LoopExecution(op, sp, states, drafts, uncaptured_mgr)  # type: ignore[arg-type]
+            step.ordered_spans = sp
+            tok = loop_execution.set(step)
+            try:
+                model(ids, pos)
+            finally:
+                loop_execution.reset(tok)
+        assert recorded_args == []
+        assert calls == []
+
+        # 4. Captured FULL graph size retains bool mask input layout:
+        #    - on eager fallback (not capturing), LoopCD is still skipped;
+        #    - during graph capture, the bool mask reaches apply_loopcd_hidden.
+        fake_mgr = _FakeGraphMgr(sizes=(2,))
+        for op, sp in (
+            (LoopOp.PRELUDE, pre_spans),
+            (LoopOp.CORE, core_spans),
+            (LoopOp.CODA, coda_spans),
+        ):
+            step = LoopExecution(op, sp, states, drafts, fake_mgr)  # type: ignore[arg-type]
+            step.ordered_spans = sp
+            tok = loop_execution.set(step)
+            try:
+>               model(ids, pos)
+
+tests/plugin/test_looped_qwen35.py:1112:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<site-packages>/torch/nn/modules/module.py:1783: in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<site-packages>/torch/nn/modules/module.py:1794: in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+vllm_rlt/models/looped_qwen35/model.py:799: in forward
+    return self._forward_coda(step, positions, prepared)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+vllm_rlt/models/looped_qwen35/model.py:1021: in _forward_coda
+    return self._run_op(
+vllm_rlt/models/looped_qwen35/model.py:696: in _run_op
+    output, _ = graphs.run(
+tests/plugin/test_looped_qwen35.py:1080: in run
+    return fn(*inputs), True
+           ^^^^^^^^^^^
+vllm_rlt/models/looped_qwen35/model.py:776: in _exec_coda_skip_eager
+    if not torch.cuda.is_current_stream_capturing():
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<site-packages>/torch/cuda/graphs.py:92: in is_current_stream_capturing
+    return _cuda_isCurrentStreamCapturing()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+obj = <class 'torch._utils._cuda_isCurrentStreamCapturing'>, args = ()
+kwargs = {}
+
+    def err_fn(obj, *args, **kwargs):
+        if is_init:
+            class_name = obj.__class__.__name__
+        else:
+            class_name = obj.__name__
+>       raise RuntimeError(f"Tried to instantiate dummy base class {class_name}")
+E       RuntimeError: Tried to instantiate dummy base class _cuda_isCurrentStreamCapturing
+
+<site-packages>/torch/_utils.py:1043: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/plugin/test_looped_qwen35.py::test_eager_coda_skips_loopcd_below_min_passes_while_full_graph_keeps_mask
+1 failed in 10.42s

@@ -1,0 +1,4 @@
+tp,workload,candidate_tok_s,candidate_min,candidate_max,candidate_itl_coverage,native_tok_s,native_min,native_max,native_itl_coverage,vs_native_output_tps_delta_pct,vs_native_ttft_p50_ms_delta_pct,vs_native_ttft_p95_ms_delta_pct,vs_native_tpot_p50_ms_delta_pct,vs_native_tpot_p95_ms_delta_pct,vs_native_itl_p95_ms_delta_pct,vs_native_e2e_p95_ms_delta_pct
+2,Mixed-C8,144.695,144.019,161.748,24/24,190.507,188.347,193.059,24/24,-24.0472,10.727,24.5591,109.6075,101.6128,39.523,32.5509
+2,Dynamic-C64,1832.991,795.337,1838.834,192/192,2003.303,1985.425,2041.558,192/192,-8.5016,-0.8973,6.5945,14.5455,28.4735,24.7369,9.392
+2,Dynamic-C128,1122.885,775.283,2308.331,384/384,2567.428,2177.623,2641.933,384/384,-56.2642,46.0283,46.758,252.0642,295.6168,678.0475,134.1346

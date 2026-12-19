@@ -1,0 +1,6602 @@
+[
+  {
+    "case": "p1-v2-sync",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "main",
+    "family": "var",
+    "async": false,
+    "tp": 2,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 135.55,
+    "requests": 130,
+    "tokens": 848,
+    "dispatches": 969,
+    "paths": {
+      "replay/PIECEWISE/exact": 66,
+      "replay/PIECEWISE/padded": 114,
+      "replay/FULL/padded": 479,
+      "replay/FULL/exact": 310
+    },
+    "pads": {
+      "PIECEWISE:5->8": 5,
+      "FULL:3->4": 192,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:255->256": 4,
+      "PIECEWISE:140->256": 2,
+      "PIECEWISE:139->256": 1,
+      "PIECEWISE:137->256": 2,
+      "FULL:5->8": 217,
+      "PIECEWISE:40->64": 15,
+      "FULL:7->8": 60,
+      "FULL:6->8": 10,
+      "PIECEWISE:24->32": 20,
+      "PIECEWISE:56->64": 20,
+      "PIECEWISE:3->8": 5,
+      "PIECEWISE:57->64": 5,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 1308,
+    "special": {
+      "mixed/replay": 21,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 48696,
+    "calls": {
+      "prelude0": 190,
+      "core0": 211,
+      "core1": 202,
+      "core2": 175,
+      "coda0": 191
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "d5": [
+        {
+          "op": "prelude",
+          "live": 40,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p57": [
+        {
+          "op": "prelude",
+          "live": 57,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p64": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 130,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3684,
+      "levels": {
+        "prompt3": 2966,
+        "decode3": 586,
+        "decode1": 67,
+        "decode2": 65
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "canary_regions": 16,
+    "canary_pages": 144,
+    "canary_owners": 192,
+    "protection": {
+      "result": "PASS",
+      "page_bytes_checked": 18874368,
+      "pages": 144,
+      "allocations": 2,
+      "regions": 16,
+      "owners": 192,
+      "changed": [],
+      "first_eight_changed": 16,
+      "used_pages": 145,
+      "highest_id": 144,
+      "guarded_min": 1016,
+      "null_in_tables": true,
+      "errors": []
+    },
+    "pairs": [
+      {
+        "pair": "d5/d8",
+        "counts": {
+          "token_ids": 30,
+          "chosen_logprobs": 30,
+          "stages": 60,
+          "conv1": 576,
+          "kv": 576,
+          "conv0": 576,
+          "conv2": 576,
+          "stack": 48,
+          "hidden": 60,
+          "conv3": 576,
+          "residual": 48,
+          "bank": 24,
+          "full_logits": 60
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "p57/p64",
+        "counts": {
+          "stages": 10,
+          "conv1": 96,
+          "kv": 96,
+          "conv0": 96,
+          "conv2": 96,
+          "stack": 8,
+          "hidden": 10,
+          "conv3": 96,
+          "residual": 8,
+          "bank": 4
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "short1w3/short1w4",
+        "counts": {
+          "token_ids": 12,
+          "chosen_logprobs": 12,
+          "stages": 28,
+          "conv1": 240,
+          "kv": 240,
+          "conv0": 240,
+          "conv2": 240,
+          "stack": 20,
+          "hidden": 28,
+          "conv3": 240,
+          "residual": 20,
+          "bank": 4,
+          "full_logits": 24
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "short2w3/short2w4",
+        "counts": {
+          "token_ids": 12,
+          "chosen_logprobs": 12,
+          "stages": 34,
+          "conv1": 312,
+          "kv": 312,
+          "conv0": 312,
+          "conv2": 312,
+          "stack": 26,
+          "hidden": 34,
+          "conv3": 312,
+          "residual": 26,
+          "bank": 10,
+          "full_logits": 24
+        },
+        "issues": 0,
+        "examples": []
+      }
+    ],
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-f2-sync",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "main",
+    "family": "fixed",
+    "async": false,
+    "tp": 2,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 135.54,
+    "requests": 103,
+    "tokens": 695,
+    "dispatches": 790,
+    "paths": {
+      "replay/PIECEWISE/exact": 55,
+      "replay/PIECEWISE/padded": 95,
+      "replay/FULL/padded": 435,
+      "replay/FULL/exact": 205
+    },
+    "pads": {
+      "PIECEWISE:5->8": 5,
+      "FULL:3->4": 145,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:140->256": 5,
+      "FULL:5->8": 220,
+      "PIECEWISE:40->64": 15,
+      "FULL:7->8": 60,
+      "FULL:6->8": 10,
+      "PIECEWISE:24->32": 10,
+      "PIECEWISE:56->64": 15,
+      "PIECEWISE:3->8": 5,
+      "PIECEWISE:57->64": 5,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 950,
+    "special": {
+      "mixed/replay": 25,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 44640,
+    "calls": {
+      "prelude0": 158,
+      "core0": 158,
+      "core1": 158,
+      "core2": 158,
+      "coda0": 158
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "d5": [
+        {
+          "op": "prelude",
+          "live": 40,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p57": [
+        {
+          "op": "prelude",
+          "live": 57,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p64": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 103,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3326,
+      "levels": {
+        "prompt3": 2734,
+        "decode3": 592
+      },
+      "mixed": 0,
+      "errors": 0,
+      "examples": []
+    },
+    "canary_regions": 16,
+    "canary_pages": 144,
+    "canary_owners": 192,
+    "protection": {
+      "result": "PASS",
+      "page_bytes_checked": 18874368,
+      "pages": 144,
+      "allocations": 2,
+      "regions": 16,
+      "owners": 192,
+      "changed": [],
+      "first_eight_changed": 16,
+      "used_pages": 145,
+      "highest_id": 144,
+      "guarded_min": 1016,
+      "null_in_tables": true,
+      "errors": []
+    },
+    "pairs": [
+      {
+        "pair": "d5/d8",
+        "counts": {
+          "token_ids": 30,
+          "chosen_logprobs": 30,
+          "stages": 60,
+          "conv1": 576,
+          "kv": 576,
+          "conv0": 576,
+          "conv2": 576,
+          "stack": 48,
+          "hidden": 60,
+          "conv3": 576,
+          "residual": 48,
+          "bank": 24,
+          "full_logits": 60
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "p57/p64",
+        "counts": {
+          "stages": 10,
+          "conv1": 96,
+          "kv": 96,
+          "conv0": 96,
+          "conv2": 96,
+          "stack": 8,
+          "hidden": 10,
+          "conv3": 96,
+          "residual": 8,
+          "bank": 4
+        },
+        "issues": 0,
+        "examples": []
+      }
+    ],
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-v2-async",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 2,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 57.39,
+    "requests": 63,
+    "tokens": 482,
+    "dispatches": 618,
+    "paths": {
+      "replay/PIECEWISE/exact": 45,
+      "replay/PIECEWISE/padded": 60,
+      "replay/FULL/exact": 224,
+      "replay/FULL/padded": 289
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 126,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:136->256": 3,
+      "PIECEWISE:138->256": 1,
+      "PIECEWISE:139->256": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 292,
+    "special": {
+      "explicit/replay": 7,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 2640,
+    "calls": {
+      "prelude0": 119,
+      "core0": 136,
+      "core1": 134,
+      "core2": 113,
+      "coda0": 116
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 63,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 2744,
+      "levels": {
+        "prompt3": 2325,
+        "decode3": 329,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-f2-async",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "mini",
+    "family": "fixed",
+    "async": true,
+    "tp": 2,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 57.36,
+    "requests": 50,
+    "tokens": 385,
+    "dispatches": 503,
+    "paths": {
+      "replay/PIECEWISE/exact": 40,
+      "replay/PIECEWISE/padded": 55,
+      "replay/FULL/exact": 139,
+      "replay/FULL/padded": 269
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 100,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:136->256": 1,
+      "PIECEWISE:139->256": 4,
+      "FULL:5->8": 149,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10,
+      "PIECEWISE:56->64": 5
+    },
+    "masks": 170,
+    "special": {
+      "explicit/replay": 7,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 1680,
+    "calls": {
+      "prelude0": 103,
+      "core0": 100,
+      "core1": 100,
+      "core2": 100,
+      "coda0": 100
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 50,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 2540,
+      "levels": {
+        "prompt3": 2205,
+        "decode3": 335
+      },
+      "mixed": 0,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-v4-sync",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "main",
+    "family": "var",
+    "async": false,
+    "tp": 4,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 57.32,
+    "requests": 130,
+    "tokens": 848,
+    "dispatches": 969,
+    "paths": {
+      "replay/PIECEWISE/exact": 66,
+      "replay/PIECEWISE/padded": 114,
+      "replay/FULL/padded": 479,
+      "replay/FULL/exact": 310
+    },
+    "pads": {
+      "PIECEWISE:5->8": 5,
+      "FULL:3->4": 192,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:255->256": 4,
+      "PIECEWISE:140->256": 2,
+      "PIECEWISE:139->256": 1,
+      "PIECEWISE:137->256": 2,
+      "FULL:5->8": 217,
+      "PIECEWISE:40->64": 15,
+      "FULL:7->8": 60,
+      "FULL:6->8": 10,
+      "PIECEWISE:24->32": 20,
+      "PIECEWISE:56->64": 20,
+      "PIECEWISE:3->8": 5,
+      "PIECEWISE:57->64": 5,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 2616,
+    "special": {
+      "mixed/replay": 21,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 97392,
+    "calls": {
+      "prelude0": 190,
+      "core0": 211,
+      "core1": 202,
+      "core2": 175,
+      "coda0": 191
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "d5": [
+        {
+          "op": "prelude",
+          "live": 40,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p57": [
+        {
+          "op": "prelude",
+          "live": 57,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p64": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 130,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3684,
+      "levels": {
+        "prompt3": 2966,
+        "decode3": 586,
+        "decode1": 67,
+        "decode2": 65
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "canary_regions": 32,
+    "canary_pages": 288,
+    "canary_owners": 384,
+    "protection": {
+      "result": "PASS",
+      "page_bytes_checked": 18874368,
+      "pages": 288,
+      "allocations": 4,
+      "regions": 32,
+      "owners": 384,
+      "changed": [],
+      "first_eight_changed": 32,
+      "used_pages": 145,
+      "highest_id": 144,
+      "guarded_min": 1016,
+      "null_in_tables": true,
+      "errors": []
+    },
+    "pairs": [
+      {
+        "pair": "d5/d8",
+        "counts": {
+          "token_ids": 30,
+          "chosen_logprobs": 30,
+          "stages": 120,
+          "conv1": 1152,
+          "kv": 1152,
+          "conv0": 1152,
+          "conv2": 1152,
+          "stack": 96,
+          "hidden": 120,
+          "conv3": 1152,
+          "residual": 96,
+          "bank": 48,
+          "full_logits": 120
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "p57/p64",
+        "counts": {
+          "stages": 20,
+          "conv1": 192,
+          "kv": 192,
+          "conv0": 192,
+          "conv2": 192,
+          "stack": 16,
+          "hidden": 20,
+          "conv3": 192,
+          "residual": 16,
+          "bank": 8
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "short1w3/short1w4",
+        "counts": {
+          "token_ids": 12,
+          "chosen_logprobs": 12,
+          "stages": 56,
+          "conv1": 480,
+          "kv": 480,
+          "conv0": 480,
+          "conv2": 480,
+          "stack": 40,
+          "hidden": 56,
+          "conv3": 480,
+          "residual": 40,
+          "bank": 8,
+          "full_logits": 48
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "short2w3/short2w4",
+        "counts": {
+          "token_ids": 12,
+          "chosen_logprobs": 12,
+          "stages": 68,
+          "conv1": 624,
+          "kv": 624,
+          "conv0": 624,
+          "conv2": 624,
+          "stack": 52,
+          "hidden": 68,
+          "conv3": 624,
+          "residual": 52,
+          "bank": 20,
+          "full_logits": 48
+        },
+        "issues": 0,
+        "examples": []
+      }
+    ],
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-f4-sync",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "main",
+    "family": "fixed",
+    "async": false,
+    "tp": 4,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 57.3,
+    "requests": 103,
+    "tokens": 695,
+    "dispatches": 790,
+    "paths": {
+      "replay/PIECEWISE/exact": 55,
+      "replay/PIECEWISE/padded": 95,
+      "replay/FULL/padded": 435,
+      "replay/FULL/exact": 205
+    },
+    "pads": {
+      "PIECEWISE:5->8": 5,
+      "FULL:3->4": 145,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:140->256": 5,
+      "FULL:5->8": 220,
+      "PIECEWISE:40->64": 15,
+      "FULL:7->8": 60,
+      "FULL:6->8": 10,
+      "PIECEWISE:24->32": 10,
+      "PIECEWISE:56->64": 15,
+      "PIECEWISE:3->8": 5,
+      "PIECEWISE:57->64": 5,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 1900,
+    "special": {
+      "mixed/replay": 25,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 89280,
+    "calls": {
+      "prelude0": 158,
+      "core0": 158,
+      "core1": 158,
+      "core2": 158,
+      "coda0": 158
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "d5": [
+        {
+          "op": "prelude",
+          "live": 40,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p57": [
+        {
+          "op": "prelude",
+          "live": 57,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "p64": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 103,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3326,
+      "levels": {
+        "prompt3": 2734,
+        "decode3": 592
+      },
+      "mixed": 0,
+      "errors": 0,
+      "examples": []
+    },
+    "canary_regions": 32,
+    "canary_pages": 288,
+    "canary_owners": 384,
+    "protection": {
+      "result": "PASS",
+      "page_bytes_checked": 18874368,
+      "pages": 288,
+      "allocations": 4,
+      "regions": 32,
+      "owners": 384,
+      "changed": [],
+      "first_eight_changed": 32,
+      "used_pages": 145,
+      "highest_id": 144,
+      "guarded_min": 1016,
+      "null_in_tables": true,
+      "errors": []
+    },
+    "pairs": [
+      {
+        "pair": "d5/d8",
+        "counts": {
+          "token_ids": 30,
+          "chosen_logprobs": 30,
+          "stages": 120,
+          "conv1": 1152,
+          "kv": 1152,
+          "conv0": 1152,
+          "conv2": 1152,
+          "stack": 96,
+          "hidden": 120,
+          "conv3": 1152,
+          "residual": 96,
+          "bank": 48,
+          "full_logits": 120
+        },
+        "issues": 0,
+        "examples": []
+      },
+      {
+        "pair": "p57/p64",
+        "counts": {
+          "stages": 20,
+          "conv1": 192,
+          "kv": 192,
+          "conv0": 192,
+          "conv2": 192,
+          "stack": 16,
+          "hidden": 20,
+          "conv3": 192,
+          "residual": 16,
+          "bank": 8
+        },
+        "issues": 0,
+        "examples": []
+      }
+    ],
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-v4-async",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 4,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 57.29,
+    "requests": 63,
+    "tokens": 482,
+    "dispatches": 618,
+    "paths": {
+      "replay/PIECEWISE/exact": 45,
+      "replay/PIECEWISE/padded": 60,
+      "replay/FULL/exact": 225,
+      "replay/FULL/padded": 288
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 125,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->256": 2,
+      "PIECEWISE:136->256": 2,
+      "PIECEWISE:139->256": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 584,
+    "special": {
+      "explicit/replay": 6,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 5280,
+    "calls": {
+      "prelude0": 119,
+      "core0": 136,
+      "core1": 134,
+      "core2": 113,
+      "coda0": 116
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 63,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 2744,
+      "levels": {
+        "prompt3": 2325,
+        "decode3": 329,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-f4-async",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "mini",
+    "family": "fixed",
+    "async": true,
+    "tp": 4,
+    "graph_count": 50,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 57.26,
+    "requests": 50,
+    "tokens": 385,
+    "dispatches": 503,
+    "paths": {
+      "replay/PIECEWISE/exact": 40,
+      "replay/PIECEWISE/padded": 55,
+      "replay/FULL/exact": 140,
+      "replay/FULL/padded": 268
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 99,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->256": 1,
+      "PIECEWISE:139->256": 4,
+      "FULL:5->8": 149,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10,
+      "PIECEWISE:56->64": 5
+    },
+    "masks": 340,
+    "special": {
+      "explicit/replay": 6,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 3360,
+    "calls": {
+      "prelude0": 103,
+      "core0": 100,
+      "core1": 100,
+      "core2": 100,
+      "coda0": 100
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 50,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 2540,
+      "levels": {
+        "prompt3": 2205,
+        "decode3": 335
+      },
+      "mixed": 0,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "p1-v4-pressure",
+    "commit": "15e856083a5952c9cbca0e66646557e9f2a2dfec",
+    "profile": "pressure",
+    "family": "var",
+    "async": false,
+    "tp": 4,
+    "graph_count": 55,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      128,
+      256
+    ],
+    "ready_seconds": 58.3,
+    "requests": 38,
+    "tokens": 2554,
+    "dispatches": 5118,
+    "paths": {
+      "replay/PIECEWISE/padded": 30,
+      "replay/FULL/padded": 634,
+      "replay/FULL/exact": 4454
+    },
+    "pads": {
+      "PIECEWISE:40->64": 10,
+      "FULL:5->8": 136,
+      "PIECEWISE:56->64": 10,
+      "FULL:3->4": 210,
+      "PIECEWISE:6->8": 10,
+      "FULL:7->8": 200,
+      "FULL:9->16": 8,
+      "FULL:6->8": 80
+    },
+    "masks": 0,
+    "special": {
+      "mixed/replay": 10
+    },
+    "tail_slots": 0,
+    "calls": {
+      "prelude0": 1174,
+      "core0": 986,
+      "core1": 986,
+      "core2": 986,
+      "coda0": 986
+    },
+    "selected": {
+      "stress0": [
+        {
+          "op": "prelude",
+          "live": 56,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 38,
+    "evictions": 2,
+    "late_defers": 0,
+    "recomputed": [
+      {
+        "req": "cmpl-v2stress0s13-0-afeb18c1",
+        "temperature": 0,
+        "emitted": 1,
+        "tokens": 5,
+        "history_matches": true,
+        "resume": [
+          "prelude",
+          [
+            0,
+            5,
+            0,
+            true
+          ]
+        ],
+        "ok": true
+      },
+      {
+        "req": "cmpl-v2stress1s13-0-9a1b6c10",
+        "temperature": 0.85,
+        "emitted": 1,
+        "tokens": 5,
+        "history_matches": true,
+        "resume": [
+          "prelude",
+          [
+            0,
+            5,
+            0,
+            true
+          ]
+        ],
+        "ok": true
+      }
+    ],
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "qa-rpc",
+    "commit": "7d8f5339b3092c14da10ccce09799575cb9fc7ca",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 2,
+    "graph_count": 65,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      72,
+      128,
+      136,
+      192,
+      256
+    ],
+    "ready_seconds": 58.38,
+    "requests": 75,
+    "tokens": 540,
+    "dispatches": 888,
+    "paths": {
+      "replay/PIECEWISE/exact": 68,
+      "replay/PIECEWISE/padded": 92,
+      "replay/FULL/exact": 439,
+      "replay/FULL/padded": 289
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 126,
+      "PIECEWISE:123->128": 5,
+      "PIECEWISE:224->256": 5,
+      "PIECEWISE:33->64": 5,
+      "PIECEWISE:63->64": 5,
+      "PIECEWISE:65->72": 5,
+      "PIECEWISE:73->128": 5,
+      "PIECEWISE:116->128": 5,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->192": 1,
+      "PIECEWISE:139->192": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 832,
+    "special": {
+      "explicit/replay": 7,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 19800,
+    "calls": {
+      "prelude0": 173,
+      "core0": 190,
+      "core1": 188,
+      "core2": 167,
+      "coda0": 170
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 75,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3943,
+      "levels": {
+        "prompt3": 3478,
+        "decode3": 375,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "qa-auto",
+    "commit": "0c4ee3f83557b5af683f3cac7361b336fb691139",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 2,
+    "graph_count": 85,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      72,
+      128,
+      136,
+      192,
+      256
+    ],
+    "ready_seconds": 59.37,
+    "requests": 75,
+    "tokens": 540,
+    "dispatches": 888,
+    "paths": {
+      "replay/PIECEWISE/exact": 43,
+      "replay/PIECEWISE/padded": 62,
+      "replay/FULL/exact": 464,
+      "replay/FULL/padded": 319
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 126,
+      "FULL:123->128": 5,
+      "FULL:224->256": 5,
+      "FULL:33->64": 5,
+      "FULL:63->64": 5,
+      "PIECEWISE:65->72": 5,
+      "FULL:73->128": 5,
+      "FULL:116->128": 5,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->192": 1,
+      "PIECEWISE:139->192": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 832,
+    "special": {
+      "explicit/replay": 7,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 19800,
+    "calls": {
+      "prelude0": 173,
+      "core0": 190,
+      "core1": 188,
+      "core2": 167,
+      "coda0": 170
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "FULL",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 75,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3943,
+      "levels": {
+        "prompt3": 3478,
+        "decode3": 375,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "qa-stripe",
+    "commit": "7d8f5339b3092c14da10ccce09799575cb9fc7ca",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 2,
+    "graph_count": 65,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      72,
+      128,
+      136,
+      192,
+      256
+    ],
+    "ready_seconds": 58.44,
+    "requests": 75,
+    "tokens": 540,
+    "dispatches": 888,
+    "paths": {
+      "replay/PIECEWISE/exact": 68,
+      "replay/PIECEWISE/padded": 92,
+      "replay/FULL/exact": 439,
+      "replay/FULL/padded": 289
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 126,
+      "PIECEWISE:123->128": 5,
+      "PIECEWISE:224->256": 5,
+      "PIECEWISE:33->64": 5,
+      "PIECEWISE:63->64": 5,
+      "PIECEWISE:65->72": 5,
+      "PIECEWISE:73->128": 5,
+      "PIECEWISE:116->128": 5,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->192": 1,
+      "PIECEWISE:139->192": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 832,
+    "special": {
+      "explicit/replay": 7,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 19800,
+    "calls": {
+      "prelude0": 173,
+      "core0": 190,
+      "core1": 188,
+      "core2": 167,
+      "coda0": 170
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 75,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3943,
+      "levels": {
+        "prompt3": 3478,
+        "decode3": 375,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "qa-piece",
+    "commit": "0c4ee3f83557b5af683f3cac7361b336fb691139",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 2,
+    "graph_count": 65,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      72,
+      128,
+      136,
+      192,
+      256
+    ],
+    "ready_seconds": 58.42,
+    "requests": 75,
+    "tokens": 540,
+    "dispatches": 888,
+    "paths": {
+      "replay/PIECEWISE/exact": 68,
+      "replay/PIECEWISE/padded": 92,
+      "replay/FULL/exact": 439,
+      "replay/FULL/padded": 289
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 126,
+      "PIECEWISE:123->128": 5,
+      "PIECEWISE:224->256": 5,
+      "PIECEWISE:33->64": 5,
+      "PIECEWISE:63->64": 5,
+      "PIECEWISE:65->72": 5,
+      "PIECEWISE:73->128": 5,
+      "PIECEWISE:116->128": 5,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->192": 1,
+      "PIECEWISE:139->192": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 832,
+    "special": {
+      "explicit/replay": 7,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 19800,
+    "calls": {
+      "prelude0": 173,
+      "core0": 190,
+      "core1": 188,
+      "core2": 167,
+      "coda0": 170
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 75,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3943,
+      "levels": {
+        "prompt3": 3478,
+        "decode3": 375,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  },
+  {
+    "case": "qa-combo",
+    "commit": "a10291c741f823414871ff4cc7073c5d7eb05739",
+    "profile": "mini",
+    "family": "var",
+    "async": true,
+    "tp": 4,
+    "graph_count": 85,
+    "join": true,
+    "full": [
+      1,
+      2,
+      4,
+      8
+    ],
+    "piece": [
+      8,
+      16,
+      32,
+      64,
+      72,
+      128,
+      136,
+      192,
+      256
+    ],
+    "ready_seconds": 59.36,
+    "requests": 75,
+    "tokens": 540,
+    "dispatches": 888,
+    "paths": {
+      "replay/PIECEWISE/exact": 42,
+      "replay/PIECEWISE/padded": 63,
+      "replay/FULL/exact": 465,
+      "replay/FULL/padded": 318
+    },
+    "pads": {
+      "PIECEWISE:3->8": 10,
+      "FULL:3->4": 125,
+      "FULL:123->128": 5,
+      "FULL:224->256": 5,
+      "FULL:33->64": 5,
+      "FULL:63->64": 5,
+      "PIECEWISE:65->72": 5,
+      "FULL:73->128": 5,
+      "FULL:116->128": 5,
+      "PIECEWISE:1->8": 5,
+      "PIECEWISE:138->192": 2,
+      "PIECEWISE:139->192": 1,
+      "FULL:5->8": 143,
+      "FULL:7->8": 10,
+      "FULL:6->8": 10,
+      "PIECEWISE:56->64": 10,
+      "PIECEWISE:35->64": 15,
+      "PIECEWISE:7->8": 5,
+      "PIECEWISE:21->32": 10
+    },
+    "masks": 1664,
+    "special": {
+      "explicit/replay": 6,
+      "mixed/replay": 15,
+      "prefill-one/replay": 5
+    },
+    "tail_slots": 39600,
+    "calls": {
+      "prelude0": 173,
+      "core0": 190,
+      "core1": 188,
+      "core2": 167,
+      "coda0": 170
+    },
+    "selected": {
+      "chunk513": [
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "FULL",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 256,
+          "physical": 256,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 8,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "dynamics": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 7,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 6,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 4,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 3,
+          "physical": 4,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 2,
+          "physical": 2,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 1,
+          "physical": 1,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "mixed": [
+        {
+          "op": "prelude",
+          "live": 64,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 8,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ],
+      "w5": [
+        {
+          "op": "prelude",
+          "live": 35,
+          "physical": 64,
+          "mode": "PIECEWISE",
+          "used": true,
+          "pre": true,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        },
+        {
+          "op": "prelude",
+          "live": 5,
+          "physical": 8,
+          "mode": "FULL",
+          "used": true,
+          "pre": false,
+          "pass_id": 0
+        }
+      ]
+    },
+    "releases": 75,
+    "evictions": 0,
+    "late_defers": 0,
+    "schedule": {
+      "logical_positions": 3943,
+      "levels": {
+        "prompt3": 3478,
+        "decode3": 375,
+        "decode1": 46,
+        "decode2": 44
+      },
+      "mixed": 100,
+      "errors": 0,
+      "examples": []
+    },
+    "check_failures": 0,
+    "examples": [],
+    "warnings": [],
+    "result": "PASS"
+  }
+]

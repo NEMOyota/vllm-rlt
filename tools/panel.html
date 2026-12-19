@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling 2 · H100 TP2 performance</title>
+<style>
+:root{font:15px/1.48 "Liberation Sans", "Noto Sans CJK SC", system-ui,sans-serif;color-scheme:light dark;--fg:light-dark(#183343,#ecf4fc);--sub:light-dark(#486373,#acc6d3);--bg:light-dark(#f3f6f8,#101c26);--paper:light-dark(#fff,#172835);--rule:light-dark(#d7e2e6,#385265);--teal:light-dark(#006f65,#79e6cf);--bad:light-dark(#ac3c24,#ffae92);--mid:light-dark(#725806,#ffdf80)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font-variant-numeric:tabular-nums}
+main{margin:auto;max-width:1230px;padding:22px}h1,h2,p{margin:0}h1{font-size:1.7rem;margin:4px 0 6px}h2{font-size:1.1rem}.sub,small{color:var(--sub);font-size:.88rem}
+nav{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin:0 0 15px}button,select{font:inherit;cursor:pointer;color:var(--fg);background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:8px 11px}nav button[aria-pressed=true]{color:var(--paper);background:var(--fg);font-weight:600}nav label:first-of-type{margin-left:auto}label{white-space:nowrap;font-size:.88rem}
+section{background:var(--paper);padding:24px 25px 20px;border-radius:13px}header{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:space-between}header b{font-size:.81rem;letter-spacing:.09em;color:var(--teal)}header span{color:var(--sub);font-size:.8rem}.viz{overflow-x:auto;margin:15px 0 0}
+table{border-collapse:separate;border-spacing:3px;font-size:.91rem;width:100%;white-space:nowrap}th,td{text-align:center;font-weight:500;vertical-align:middle}thead th{padding:4px 3px 8px}thead th:first-child,tbody th{text-align:left}tbody th{padding-right:9px}td{padding:0;min-width:76px}tbody th:nth-child(2){color:var(--sub);text-align:left;font-size:.84rem;padding-right:10px}td.val{font-size:.84rem;color:var(--sub)}tbody tr.sep th,tbody tr.sep td{border-top:6px solid var(--paper)}td button{font-size:.94rem;letter-spacing:.005em;border:0;padding:6px;width:100%;min-height:32px;border-radius:4px;color:var(--ink);background:color-mix(in srgb,var(--ink) var(--n),var(--paper));font-weight:600}
+td button:hover,td button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}td button:focus-visible{outline:2px solid var(--fg)}tr.active th{font-weight:700}
+.legend{padding:10px 0 5px;display:flex;gap:15px;flex-wrap:wrap}.legend span{font-size:.84rem}
+footer{font-size:.81rem;color:var(--sub);border-top:1px solid var(--rule);padding-top:11px;line-height:1.75;margin-top:7px}
+#detail{padding:19px 24px;background:var(--paper);border-radius:12px;margin-top:12px}#detail h2{margin-bottom:8px}
+.item{display:grid;align-items:center;grid-template-columns:150px 1fr 90px;gap:8px;font-size:.92rem;padding:4px 0}.track{height:12px;background:var(--bg);border-radius:3px}.bar{height:100%;border-radius:3px}.num{text-align:right}
+@media(max-width:760px){main{padding:9px}nav label:first-of-type{margin-left:0}header{gap:2px}h1{font-size:1.24rem}section,#detail{padding:12px}.item{grid-template-columns:100px 1fr 72px;font-size:.84rem}td button{min-height:43px}.viz{scrollbar-width:thin}tbody th:first-child{position:sticky;left:0;background:var(--paper);z-index:1}button{padding:8px;font-size:.86rem}}
+@media print{nav,#detail{display:none}section{padding:0}main{max-width:none;padding:0}body{background:var(--paper)}*{print-color-adjust:exact}}
+
+@media(min-width:900px){th,td{font-size:14px}td button{font-size:15px;min-height:34px}header b{font-size:13px}footer{font-size:13px}}
+@media(max-width:760px){nav label{display:flex;align-items:center;gap:5px}select{max-width:225px}}
+nav{font-size:14px}nav button,select{padding:7px 10px}
+#detail .sub{margin:4px 0 10px}
+#detail p{overflow-wrap:anywhere}
+#note{padding:12px 3px}
+</style>
+<main>
+<nav aria-label="Benchmark views">
+<button data-tab="0"></button><button data-tab="1"></button><button data-tab="2"></button>
+<label><span id="batch"></span> <select id="phase"></select></label>
+<label><span id="measure"></span> <select id="metric"></select></label>
+<label><select aria-label="Language" id="lang"><option value="en">English</option><option value="zh">中文</option></select></label>
+</nav>
+<section id="panel">
+<header><b id="cap"></b><span>H100 SXM × 2　 /　Inkling-2 Mini VarLoop　 /　BF16　 /　TP2</span></header>
+<h1 id="heading"></h1><p id="subtitle" class="sub"></p>
+<div class="viz"><table id="grid"></table></div>
+<div class="legend" id="legend"></div>
+<footer id="foot"></footer>
+</section>
+<p class="sub" id="note"></p>
+<div id="detail" aria-live="polite"></div>
+</main>
+<script type="application/json" id="dataset">DATA_HERE</script>
+<script>
+const by = id => document.getElementById(id);
+const data = JSON.parse(by("dataset").textContent);
+const phase = by("phase"), metric = by("metric"), lang = by("lang");
+const tr = (en, zh) => lang.value==="zh" ? zh : en;
+const works = ["W1","CB8","V8","W3","Decode","Mixed-C8","Dynamic-C64","Dynamic-C128","overlap","longfront","pressure","arrivals"];
+const features = [[0,0],[0,1],[0,2],[1,0],[1,4],[2,0],[2,4],[2,6],[3,0],[3,1],[4,0],[5,0],[5,1],[6,0],[7,0]];
+const num = v => v===null ? "—" : v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const record = (a,w) => data[[phase.value,a,works[w]].join("/")];
+function value(a,w,m){
+ const x = record(a,w)?.vals[m];
+ if(!x || x.includes(null))return null;
+ return [...x].sort((l,r)=>l-r)[1];
+}
+let tab=2, labels, names, arms, cols, rows;
+function populate(){
+ document.documentElement.lang=tr("en","zh-CN");
+ const p=phase.value||"main", m=metric.value||"summary";
+ labels=[tr("Output rate","输出吞吐"),"TTFT P50","TTFT P95","TPOT P50","TPOT P95","ITL P50","ITL P95","ITL P99","E2E P95",tr("Short TTFT P95","短请求 TTFT P95"),tr("Short first gap P95","短请求首间隔 P95"),tr("Short 1→8 P95","短请求第 1 到 8 Token P95"),tr("Short time to #8 P95","短请求第 8 Token 到达 P95"),tr("Long E2E P95","长请求 E2E P95"),tr("Long TPOT P95","长请求 TPOT P95")];
+ names=["C1 · 128/128",tr("Fixed C8","固定 C8"),tr("Variable C8","变长 C8"),"C1 · 4096/128","C1 · 1024/512","Mixed C8","Dynamic C64","Dynamic C128",tr("Overlap","单长阻塞"),tr("Long first","长请求在前"),tr("11 long + 5 short","11 长 + 5 短"),tr("Staggered","错峰到达")];
+ arms={A:tr("Native vLLM","原生 vLLM"),B:"Plugin2",C:"PR1",D:"PR1+2",E:"PR1+3",F:"PR1–3",G1:tr("Lookahead","仅前瞻"),G2:"RF+D",G3:"SN+D"};
+ const tabs=tr(["Individual effects","Cumulative gains","vs native vLLM"],["独立贡献","累计收益","原生达成率"]);
+ document.querySelectorAll("button[data-tab]").forEach((b,i)=>b.textContent=tabs[i]);
+ phase.replaceChildren();
+ ["main","reverse","tight"].forEach((v,i)=>phase.add(new Option(tr(["Main","Reversed","Tight KV"],["主测","反序","紧张 KV"])[i],v)));
+ phase.value=p;
+ metric.replaceChildren(new Option(tr("Key metrics","重点指标"),"summary"),new Option(tr("Queue and continuity","队列与连续性"),"queue"));
+ labels.forEach((l,i)=>metric.add(new Option(l,i)));
+ metric.value=m;
+ by("batch").textContent=tr("Run","批次");
+ by("measure").textContent=tr("Metric","指标");
+ by("note").textContent=tr("Select any colored cell to inspect the three windows. The two short-input probes are reported separately in the Wiki.","点击色块查看三次正式窗口。两个短输入边界样本在 Wiki 正文单列。");
+ draw();
+}
+function detail(c,i){
+ const [a,b]=cols[c],[w,m]=rows[i];
+ document.querySelectorAll("#grid button").forEach(q=>q.setAttribute("aria-pressed",String(+q.dataset.c===c&&+q.dataset.r===i)));
+ const unit=m===0?" tok/s":" ms";
+ let h="<h2>"+names[w]+" · "+labels[m]+" · "+b+" → "+a+"</h2>";
+ const top=Math.max(...[b,a].flatMap(k=>record(k,w).vals[m]));
+ [b,a].forEach((k,index)=>{
+  const x=record(k,w);
+  x.vals[m].forEach((v,j)=>{
+   h+='<div class="item"><span>'+k+tr(" · Window "," · 窗口 ")+(j+1)+'</span><div class="track"><div class="bar" style="background:'+(index?'var(--teal)':'var(--sub)')+';width:'+100*v/top+'%"></div></div><span class="num">'+num(v)+'</span></div>';
+  });
+  h+='<p class="sub">'+(k.startsWith("G")?"PR1–3 + ":"")+arms[k]+tr("　Median ","　中位数 ")+num(value(k,w,m))+unit+tr("　ITL coverage  ","　ITL 覆盖 ")+x.valid+" / "+x.total+tr(" requests"," 个请求")+"</p>";
+ });
+ by("detail").innerHTML=h;
+}
+function draw(){
+ const p=phase.value,t=metric.value;
+ const candidates=t==="queue"||p==="tight"&&t==="summary"?[8,9,10,11].flatMap(w=>[9,10,11,12,13,0].map(m=>[w,m])):t==="summary"?features:works.map((_,w)=>[w,Number(t)]);
+ rows=candidates.filter(([w,m])=>value("A",w,m)!==null);
+ const noBaseline=!rows.some(([w,m])=>value("B",w,m)!==null);
+ if(noBaseline&&tab===1)tab=2;
+ document.querySelectorAll("[data-tab]").forEach((q,i)=>{q.disabled=i===1&&noBaseline;q.setAttribute("aria-pressed",String(i===tab))});
+ const groups=[["C","B","PR1"],["D","C","PR2"],["E","C","PR3"],["F","E",tr("Add PR2","叠加 PR2")],["F","D",tr("Add PR3","叠加 PR3")],["G1","F",arms.G1],["G2","F","RF+D"],["G3","F","SN+D"]];
+ const ref=tab===2?"A":tab===1?"B":null;
+ if(ref)rows=rows.filter(([w,m])=>value(ref,w,m)!==null);
+ cols=(tab===0?groups:(tab===1?["C","D","E","F","G1","G2","G3"]:["B","C","D","E","F","G1","G2","G3"]).map(a=>[a,ref,arms[a]])).filter(([a,b])=>rows.some(([w,m])=>value(a,w,m)&&value(b,w,m)));
+ by("heading").textContent=tr(["What changes with each PR?","How much does the stack gain over Plugin2?","How close is each configuration to native vLLM?"],["各项改动单独带来多少收益","叠加优化后，相对 Plugin2 的累计变化","同一负载下，达到原生 vLLM 的多少"])[tab];
+ by("cap").textContent="0"+(tab+1)+"  /  "+phase.selectedOptions[0].text+"　·　"+(p==="tight"?"1,536":"3,072")+tr(" KV blocks"," KV 块");
+ by("subtitle").textContent=tab===2?tr("Throughput uses candidate / native. Latency uses native / candidate. Parity is 100%. The 95% line is a study reference.","吞吐用候选除以原生，延迟用原生除以候选。100% 表示持平，95% 为本轮参考线。"):tr("Positive values mean higher throughput or lower latency. Each percentage uses the indicated baseline.","正值表示吞吐提高或延迟降低。各列对照见表头，百分比以对照值为分母。");
+ let grid="<thead><tr><th>"+tr("Workload","请求负载")+"</th><th>"+tr("Metric","指标")+"</th>"+(ref?"<th>"+arms[ref]+"<br><small>"+tr("Measured","实测")+"</small></th>":"")+cols.map(([a,b,l])=>"<th>"+l+"<br><small>"+(tab===0?b+" → "+a:a)+"</small></th>").join("")+"</tr></thead><tbody>";
+ let first;
+ rows.forEach(([w,m],i)=>{
+   const sep=i>0&&rows[i-1][0]!==w;
+   grid+='<tr class="'+(sep?'sep':'')+'"><th scope="row">'+names[w]+"</th><th>"+labels[m]+"</th>"+(ref?'<td class="val">'+num(value(ref,w,m))+"</td>":"");
+   cols.forEach(([a,b,l],j)=>{
+     const v=value(a,w,m),z=value(b,w,m);
+     if(!v||!z){grid+="<td>—</td>";return}
+     if(!first)first=[j,i];
+     const score=tab===2?100*(m===0?v/z:z/v):100*(v/z-1)*(m===0?1:-1);
+     const ink=tab===2?(score<95?"bad":score<100?"mid":"teal"):(score<0?"bad":"teal");
+     const tint=5+Math.min(20,Math.sqrt(Math.abs(score-(tab===2?100:0)))*2.3);
+     const s=(tab!==2&&score>=0.05?"+":"")+(Math.abs(score)<0.05?0:score).toFixed(1)+"%";
+     grid+='<td><button style="--ink:var(--'+ink+');--n:'+tint+'%" data-r="'+i+'" data-c="'+j+'" aria-label="'+names[w]+' '+labels[m]+' '+l+' '+s+'" aria-pressed="false">'+s+'</button></td>';
+   });
+   grid+="</tr>";
+ });
+ by("grid").innerHTML=grid+"</tbody>";
+ const legend=tab===2?[["teal",tr("≥ 100%　At or above native","≥ 100%　达到或超过原生")],["mid",tr("95–100%　Near native","95% 至 100%　接近原生")],["bad",tr("< 95%　Below reference","< 95%　未达参考线")]]:[["teal",tr("+ Better","＋ 改善")],["bad",tr("− Worse","− 退化")]];
+ by("legend").replaceChildren();
+ for(const [ink,txt] of [...legend,["sub",tr("— No paired measurement","— 未测或有效样本不足")],["sub",tr("Output in tok/s, latency in ms","吞吐用 tok/s，时延用 ms")]]){
+   const el=document.createElement("span");el.style.color="var(--"+ink+")";el.textContent=txt;by("legend").append(el)
+ }
+ by("foot").innerHTML=(p==="main"?tr("A Native　 B Upstream　 C Padding　 D Padding + async executor　 E Padding + Auto and warmup　 F All three PRs","A 原生　 B 上游　 C 图补齐　 D 图补齐 + 异步执行　 E 图补齐 + Auto 与预热　 F 前三项联合"):tr("A Native　 F All three PRs","A 原生　 F 前三项联合"))+"<br>"+tr("G columns add experimental scheduling to F. Each cell compares medians of three measured windows per service. ITL excludes merged events at request level.","G 各组在 F 上加实验性调度。每格为同一服务三个正式窗口的中位数对比。ITL 排除合并到达请求。");
+ by("detail").innerHTML="";
+ for(const x of by("grid").querySelectorAll("button"))x.onclick=()=>detail(+x.dataset.c,+x.dataset.r);
+ if(first)detail(...first);
+}
+for(const x of document.querySelectorAll("button[data-tab]"))x.onclick=()=>{tab=+x.dataset.tab;draw()};
+lang.onchange=populate;phase.onchange=metric.onchange=draw;populate();
+</script></html>

@@ -1,0 +1,27 @@
+[
+  {
+    "arm": "base",
+    "cpu": "1 failed, 666 passed, 201 skipped in 40.79s",
+    "cuda_case": "1 passed in 14.65s"
+  },
+  {
+    "arm": "p1",
+    "cpu": "1 failed, 724 passed, 201 skipped in 41.36s",
+    "cuda_case": "1 passed in 14.64s"
+  },
+  {
+    "arm": "p2",
+    "cpu": "1 failed, 795 passed, 201 skipped in 41.64s",
+    "cuda_case": "1 passed in 14.64s"
+  },
+  {
+    "arm": "p3",
+    "cpu": "1 failed, 823 passed, 201 skipped in 41.52s",
+    "cuda_case": "1 passed in 14.65s"
+  },
+  {
+    "arm": "combo",
+    "cpu": "1 failed, 894 passed, 201 skipped in 41.83s",
+    "cuda_case": "1 passed in 14.66s"
+  }
+]

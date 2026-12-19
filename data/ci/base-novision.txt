@@ -1,0 +1,27 @@
+2.14.0+cpu 5.24.1 no torchvision
+
+==================================== ERRORS ====================================
+_____________ ERROR collecting tests/plugin/test_looped_qwen35.py ______________
+ImportError while importing test module '<checkout>/tests/plugin/test_looped_qwen35.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+<python>/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/plugin/test_looped_qwen35.py:31: in <module>
+    from vllm_rlt.models.looped_qwen35.model import (
+vllm_rlt/models/looped_qwen35/model.py:22: in <module>
+    from vllm.model_executor.models.qwen3_5 import (
+<vllm>/vllm/model_executor/models/qwen3_5.py:87: in <module>
+    from .qwen3_vl import (
+<vllm>/vllm/model_executor/models/qwen3_vl.py:42: in <module>
+    from transformers.models.qwen2_vl.image_processing_qwen2_vl import (
+<site-packages>/transformers/models/qwen2_vl/image_processing_qwen2_vl.py:26: in <module>
+    from torchvision.transforms.v2 import functional as tvF
+E   ModuleNotFoundError: No module named 'torchvision'
+------------------------------- Captured stderr --------------------------------
+[transformers] `Qwen2VLImageProcessor` requires torchvision (not installed); falling back to `Qwen2VLImageProcessorPil` for backward compatibility. Install torchvision to use the default backend, or import `Qwen2VLImageProcessorPil` directly to silence this warning.
+=========================== short test summary info ============================
+ERROR tests/plugin/test_looped_qwen35.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+no tests collected, 1 error in 9.95s
