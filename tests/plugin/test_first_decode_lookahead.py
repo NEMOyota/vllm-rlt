@@ -234,10 +234,12 @@ def test_optional_first_decode_falls_back_to_receipt(scheduler_factory, case):
         assert s.schedule().op is PRE
 
 
-def test_reduced_depth_peer_keeps_first_decode_together(scheduler_factory):
+@pytest.mark.parametrize("policy", [None, "running_first", "shared_prefill"])
+def test_reduced_depth_peer_keeps_first_decode_together(scheduler_factory, policy):
     s = scheduler_factory(
         True,
         prefill_lookahead=True,
+        additional_config={"rlt_inkling_scheduling": policy} if policy else {},
         max_num_batched_tokens=64,
         max_num_seqs=8,
     )

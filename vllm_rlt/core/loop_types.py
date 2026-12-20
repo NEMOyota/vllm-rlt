@@ -22,6 +22,7 @@ class LoopLayout:
     full_input_admission: bool = False
     async_core_lookahead: bool = False
     supports_first_decode_lookahead: bool = False
+    supports_inkling_admission: bool = False
 
     @property
     def first_op(self) -> LoopOp:
@@ -58,16 +59,18 @@ class LoopLayout:
             )
         loop = getattr(text, "loop_config", None)
         if loop and hasattr(text, "num_loop_passes"):
+            inkling_per_pass_kv = (
+                text.model_type in ("inkling2_model", "inkling2_loop_text")
+                and getattr(text, "loop_share_cache", None) is False
+            )
             return cls(
                 text.num_loop_passes,
                 True,
                 True,
                 loop["is_varloop"],
                 self_speculation=True,
-                supports_first_decode_lookahead=(
-                    text.model_type in ("inkling2_model", "inkling2_loop_text")
-                    and getattr(text, "loop_share_cache", None) is False
-                ),
+                supports_first_decode_lookahead=inkling_per_pass_kv,
+                supports_inkling_admission=inkling_per_pass_kv,
             )
         raise ValueError(f"the rlt scheduler does not support model type {text.model_type!r}")
 

@@ -565,6 +565,19 @@ Core depth. With $K=4$ and a three-pass Inkling layout, that gives 15
 dispatches for decode while prefill keeps the base of four. Aging
 still requires legal packing and resources.
 
+With either [opt-in Inkling admission policy](serving.md#inkling-admission-policies),
+the ready view prefers running requests and only admitted work ages
+into priority. This does not change Core selection or preemption.
+A waiting request can therefore see a longer delay under sustained load.
+
+Shared Prefill keeps Decode reservations, existing running owners and
+natural admissions. It can shorten the last running slice to fit a FIFO
+prefix of up to two whole prompts within half of the available Prefill
+budget. The slice must still advance. The planner checks physical KV
+pages and preserves the projected chunk count after accounting for
+later Decode work. Future budgets can change. If reservation fails,
+the scheduler rolls back the proposal and retries the original pack.
+
 ### KV Reservation and Preemption
 
 The scheduler reuses the vLLM KV manager. During entry reservation,

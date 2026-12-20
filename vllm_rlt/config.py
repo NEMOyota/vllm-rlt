@@ -14,6 +14,7 @@ class LoopRuntimeConfig:
     """RLT runtime settings shared by the scheduler and worker."""
 
     first_decode_lookahead: bool | None = field(default=None, kw_only=True)
+    inkling_scheduling: str | None = field(default=None, kw_only=True)
     trace_steps: bool = False
     self_speculation: bool = False
     speculative_tokens: int = 1
@@ -36,6 +37,7 @@ class LoopRuntimeConfig:
     @classmethod
     def from_additional_config(cls, config: Mapping[str, object] | None) -> "LoopRuntimeConfig":
         first_decode_lookahead: bool | None = None
+        scheduling: str | None = None
         trace_steps = self_speculation = False
         speculative_tokens = 1
         for key, value in (config or {}).items():
@@ -49,6 +51,17 @@ class LoopRuntimeConfig:
                 if type(value) is not bool:
                     raise ValueError(f"{key} must be a boolean")
                 first_decode_lookahead = value
+            elif key == "rlt_inkling_scheduling":
+                if not isinstance(value, str) or value not in (
+                    "legacy",
+                    "default",
+                    "lookahead",
+                    "running_first",
+                    "shared_prefill",
+                ):
+                    raise ValueError(f"Invalid {key} policy")
+                # Preserve explicit opt-out in launchers from the opt-in prototype.
+                scheduling = "legacy" if value == "default" else value
             elif key in ("rlt_trace_steps", "rlt_self_speculation"):
                 if type(value) is not bool:
                     raise ValueError(f"{key} must be a boolean")
@@ -58,6 +71,11 @@ class LoopRuntimeConfig:
                     self_speculation = value
             else:
                 raise ValueError(f"Unknown RLT runtime option {key!r}")
+        if scheduling is not None:
+            needs_lookahead = scheduling != "legacy"
+            if first_decode_lookahead is not None and first_decode_lookahead != needs_lookahead:
+                raise ValueError("rlt_inkling_scheduling conflicts with rlt_first_decode_lookahead")
+            first_decode_lookahead = needs_lookahead
         if speculative_tokens > 1 and not self_speculation:
             raise ValueError("rlt_speculative_tokens > 1 requires self-speculation in block mode")
         return cls(
@@ -66,6 +84,7 @@ class LoopRuntimeConfig:
             speculative_tokens=speculative_tokens,
             async_prefill_lookahead=not self_speculation,
             first_decode_lookahead=first_decode_lookahead,
+            inkling_scheduling=scheduling,
             scheduler_aging_steps=4 if self_speculation else 16,
         )
 

@@ -47,6 +47,27 @@ previous behavior. To wait for the receipt as before, pass
 Use `true` to require support at startup. Per-request safety checks still
 apply. See [Asynchronous progress](scheduling-policy.md#asynchronous-progress).
 
+## Inkling admission policies
+
+Omitting the policy keeps the existing queue order and automatic
+[first decode lookahead](#first-decode-lookahead). Choose this for
+interactive traffic with strict time-to-first-token targets. To favor
+requests already in service, add
+`--additional-config '{"rlt_inkling_scheduling":"running_first"}'`.
+Combine all additional settings in one JSON object.
+
+| `rlt_inkling_scheduling` | Behavior and trade-off |
+| --- | --- |
+| `running_first` | Prefer admitted requests. Waiting entries no longer age into priority, so a backlog can substantially delay new arrivals. |
+| `shared_prefill` | Add bounded sharing for up to two short prompts at the head of the waiting queue. Try this when new prompts compete with long chunks. Long requests can take longer to finish. |
+| `lookahead` | Require first decode lookahead and keep the existing admission order. |
+| `legacy` | Wait for the receipt and keep the existing order. The explicit string `default` retains this meaning for older launchers. |
+
+The three optimized choices require eligible async FCFS Inkling.
+Incompatible settings, including conflicting `rlt_first_decode_lookahead`
+values, fail at startup. Neither admission policy guarantees a maximum
+wait. See [Aging](scheduling-policy.md#aging) for the resource limits.
+
 ## API and Streaming
 
 The examples use `POST /v1/completions`. Text chat requests can use the
