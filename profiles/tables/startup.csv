@@ -1,0 +1,7 @@
+arm,commit,backend,auto_selected,ready_s,total_s,graphs,blocks,kv_tokens,mem0_mib,mem1_mib,jit0_s,jit1_s,keys,warning_lines,warning_names
+B,7a4070d43eb2a33b59989cc3f2e19ed1438bb411,mp,False,241.5619,345.6385,160,3072,13919,16291,16291,0.0,0.0,not reported,3,_copy_graph_inputs _rel_decode_combine_kernel _seq_metadata_kernel
+C,15e856083a5952c9cbca0e66646557e9f2a2dfec,mp,False,70.1871,161.2604,160,3072,13919,16291,16291,0.0,0.0,not reported,4,_copy_graph_inputs _rel_attention_kernel _rel_decode_combine_kernel _seq_metadata_kernel
+D0,bf81f8dd140d6e90e6f432a2cf76ebd9d381be0d,automatic,True,71.2064,143.7989,160,3072,13919,16291,16291,0.0,0.0,not reported,4,_copy_graph_inputs _rel_attention_kernel _rel_decode_combine_kernel _seq_metadata_kernel
+D,bf81f8dd140d6e90e6f432a2cf76ebd9d381be0d,vllm_rlt.worker.multiproc_executor.StripedLoopMultiprocExecutor,False,70.1818,142.9007,160,3072,13919,16291,16291,0.0,0.0,not reported,4,_copy_graph_inputs _rel_attention_kernel _rel_decode_combine_kernel _seq_metadata_kernel
+E0,a3aff04c0f014d27bcb3509d56668ef00cba6bfe,mp,False,72.2516,159.1863,160,3072,13919,16291,16291,2.19,2.27,73,0,
+E,a3aff04c0f014d27bcb3509d56668ef00cba6bfe,mp,False,71.209,158.6071,185,3072,13919,16353,16353,0.6,0.57,73,0,

@@ -1,0 +1,15 @@
+workload,reference,arm,positions,identical_six,stable_within_both,stable_but_distinct,disjoint_observed_outputs,different_any_round,different_every_round,different_total,text_different_total,length_different_total,A_self_mismatches,F_self_mismatches
+W1-c1-n8,A,F,8,8,8,0,0,0,0,0,0,0,0,0
+W1-c1-n64,A,F,64,64,64,0,0,0,0,0,0,0,0,0
+W2-c32-n64,A,F,64,38,38,0,7,26,14,59,59,0,48,54
+W3-c1-n8,A,F,8,8,8,0,0,0,0,0,0,0,0,0
+W3-c1-n64,A,F,64,64,64,0,0,0,0,0,0,0,0,0
+W3-c4-n8,A,F,8,3,4,1,3,5,3,11,11,0,2,9
+W3-c16-n32,A,F,32,19,20,1,3,13,3,24,24,0,13,26
+W4-c32-n64,A,F,64,41,42,1,6,23,8,46,46,0,15,45
+W5-c8-n32,A,F,32,24,24,0,0,8,2,14,14,0,7,16
+W5-c8-n64,A,F,64,51,51,0,2,12,3,23,23,0,8,25
+W6-c8-n64,A,F,64,8,8,0,27,56,35,141,141,3,115,111
+W6-c8-n256,A,F,256,36,42,6,117,218,156,574,574,20,534,498
+W7-c32-n64,A,F,64,9,9,0,36,55,41,146,146,4,124,141
+W7-c32-n256,A,F,256,30,31,1,127,224,167,590,590,17,585,579

@@ -1,0 +1,73 @@
+arm,rank,what,dtype,n,configured
+B,0,parameter elements,torch.float32,245288,torch.bfloat16
+B,0,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+B,0,parameter elements,torch.uint8,0,torch.bfloat16
+B,0,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+B,0,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+B,0,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+B,1,parameter elements,torch.float32,245288,torch.bfloat16
+B,1,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+B,1,parameter elements,torch.uint8,0,torch.bfloat16
+B,1,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+B,1,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+B,1,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+C,0,parameter elements,torch.float32,245288,torch.bfloat16
+C,0,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+C,0,parameter elements,torch.uint8,0,torch.bfloat16
+C,0,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+C,0,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+C,0,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+C,1,parameter elements,torch.float32,245288,torch.bfloat16
+C,1,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+C,1,parameter elements,torch.uint8,0,torch.bfloat16
+C,1,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+C,1,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+C,1,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+D0,0,parameter elements,torch.float32,245288,torch.bfloat16
+D0,0,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+D0,0,parameter elements,torch.uint8,0,torch.bfloat16
+D0,0,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+D0,0,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+D0,0,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+D0,1,parameter elements,torch.float32,245288,torch.bfloat16
+D0,1,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+D0,1,parameter elements,torch.uint8,0,torch.bfloat16
+D0,1,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+D0,1,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+D0,1,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+D,0,parameter elements,torch.float32,245288,torch.bfloat16
+D,0,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+D,0,parameter elements,torch.uint8,0,torch.bfloat16
+D,0,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+D,0,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+D,0,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+D,1,parameter elements,torch.float32,245288,torch.bfloat16
+D,1,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+D,1,parameter elements,torch.uint8,0,torch.bfloat16
+D,1,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+D,1,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+D,1,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+E0,0,parameter elements,torch.float32,245288,torch.bfloat16
+E0,0,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+E0,0,parameter elements,torch.uint8,0,torch.bfloat16
+E0,0,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+E0,0,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+E0,0,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+E0,1,parameter elements,torch.float32,245288,torch.bfloat16
+E0,1,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+E0,1,parameter elements,torch.uint8,0,torch.bfloat16
+E0,1,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+E0,1,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+E0,1,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+E,0,parameter elements,torch.float32,245288,torch.bfloat16
+E,0,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+E,0,parameter elements,torch.uint8,0,torch.bfloat16
+E,0,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+E,0,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+E,0,logical cache views,conv/torch.bfloat16,48,torch.bfloat16
+E,1,parameter elements,torch.float32,245288,torch.bfloat16
+E,1,parameter elements,torch.bfloat16,822881280,torch.bfloat16
+E,1,parameter elements,torch.uint8,0,torch.bfloat16
+E,1,parameter elements,torch.float8_e4m3fn,0,torch.bfloat16
+E,1,logical cache views,attn/torch.bfloat16,48,torch.bfloat16
+E,1,logical cache views,conv/torch.bfloat16,48,torch.bfloat16

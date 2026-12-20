@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inkling TP2 · H100 · #257 / #292 / #293 / PR4</title>
+<title>Inkling TP2 · H100 · #257 / #292 / #293 / #294 prototype</title>
 <style>
 
 :root{font:15px/1.48 "Liberation Sans", "Noto Sans CJK SC", system-ui,sans-serif;color-scheme:light dark;--fg:light-dark(#183343,#ecf4fc);--sub:light-dark(#486373,#acc6d3);--bg:light-dark(#f3f6f8,#101c26);--paper:light-dark(#fff,#172835);--rule:light-dark(#d7e2e6,#385265);--teal:light-dark(#006f65,#79e6cf);--bad:light-dark(#ac3c24,#ffae92);--mid:light-dark(#725806,#ffdf80)}
@@ -46,7 +46,7 @@ h1{font-size:1.64rem}.viz{margin-top:12px}header b{letter-spacing:.055em}
 @media print{#choice,#drawer,#titlebar{display:none}}
 </style>
 <main>
-<div id="titlebar"><strong>INKLING &nbsp; / &nbsp; H100 TP2 &nbsp; · &nbsp; #257 &nbsp; #292 &nbsp; #293 &nbsp; PR4 (benPR)</strong>
+<div id="titlebar"><strong>INKLING &nbsp; / &nbsp; H100 TP2 &nbsp; · &nbsp; #257 &nbsp; #292 &nbsp; #293 &nbsp; #294 prototype</strong>
 <select id="lang" aria-label="Language"><option value="en">English</option><option value="zh">中文</option></select></div>
 <nav>
 <select id="view" aria-label="Study"></select>
@@ -178,10 +178,10 @@ function draw(){
  const hints=[["teal",tr("≥100% of A","达到原生")],["mid",tr("95–100% of A","接近原生")],["bad",tr("<95% of A","低于原生的 95%")],["sub",tr("— Unmeasured or ineligible","— 未测或无有效样本")]];
  if(delta||isPair)hints.push(["sub",tr("‘vs’ columns show gains (+) or losses (−)","vs 列为相对改善（+）或退化（−）")]);
  $("keys").innerHTML=hints.map(([ink,t])=>'<span style="color:var(--'+ink+')">'+t+"</span>").join("");
- const roles=cross?tr("F runs #257, #292 and #293. PR4 (benPR) adds lookahead (G1), running-first (G2) or shared prefill (G3). Dashes indicate missing data.","F 联合 #257、#292、#293。PR4（benPR）有 G1 仅前瞻、G2 已准入优先、G3 共享准入三种选项。横线表示未测。"):
+ const roles=cross?tr("F runs #257, #292 and #293. The #294 prototype adds lookahead (G1), running-first (G2) or shared prefill (G3). Dashes indicate missing data.","F 联合 #257、#292、#293。#294 原型有 G1 仅前瞻、G2 已准入优先、G3 共享准入三种选项。横线表示未测。"):
  delta?tr("G2 prioritizes running work. G3 also shares prefill capacity. Gap 1→2 starts at token 1. Time to #8 starts at request submission.","G2 已准入优先，G3 另加共享准入。首间隔从首个 Token 计时，到第 8 个的时间从客户端发起请求计时。"):
- isPair?tr("F combines #257, #292 and #293. G1 adds PR4 lookahead. Compare G1 with F within each order.","正反序分别重启服务。F 为 #257、#292、#293 联合，G1 在 F 上仅加 PR4 前瞻。各顺序内比较 G1 与 F。"):
- tr("D and E each start from #257. F combines all three PRs. G1–G3 add PR4 (benPR) to F. Each service is summarized independently.","D、E 分别在 #257 上增加 #292 或 #293，F 为前三项联合。G 各组在 F 上加 PR4（benPR）。不同服务分别统计。");
+ isPair?tr("F combines #257, #292 and #293. G1 adds the #294 lookahead prototype. Compare G1 with F within each order.","正反序分别重启服务。F 为 #257、#292、#293 联合，G1 在 F 上仅加 #294 前瞻原型。各顺序内比较 G1 与 F。"):
+ tr("D and E each start from #257. F combines all three PRs. G1–G3 add the #294 prototype to F. Each service is summarized independently.","D、E 分别在 #257 上增加 #292 或 #293，F 为前三项联合。G 各组在 F 上加 #294 原型。不同服务分别统计。");
  $("foot").innerHTML=roles+"<br>"+tr("Three-window medians. The five primary measures are output rate and TTFT / TPOT P50 and P95. Other colors are descriptive. ITL excludes merged streams.","每项取三个正式窗口的中位数。95% 判据只用于输出吞吐和 TTFT、TPOT 的 P50/P95，其他指标颜色仅供参考。ITL 排除合并事件请求。");
  function show(i){
    const {w,m,c,control,s}=seen[i];

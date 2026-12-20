@@ -1,10 +1,12 @@
 # Study 03 · Inkling scheduling on two H100s
 
-[Performance wiki](README.md) · [Standalone PR4 checks](PR4-LOCAL.md) · [All measurements](data/pr4/README.md) · [Reproduce](tools/pr4/README.md) · [Downloadable dashboard](charts/pr4/study-03.html)
+[English briefing](MERGE-REVIEW.md) · [中文汇报](MERGE-REVIEW.zh-CN.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294) · [Review heads](reports/STATUS.md)
 
-**Both F and G2 cleared all 70 performance checks against the native vLLM run.** F already passed without PR4. The clearest additional benefit of PR4 was serving multiple long prompts at the same time. On W4, G2 raised throughput from **430.9 to 510.0 output tokens/s** and cut P95 time to first token from **8.67 to 6.76 seconds** relative to F.
+[Performance wiki](README.md) · [Standalone #294 checks](PR4-LOCAL.md) · [All measurements](data/pr4/README.md) · [Reproduce](tools/pr4/README.md) · [Downloadable dashboard](charts/pr4/study-03.html)
 
-**The proposed default has a queueing cost.** Under a tight KV budget with eleven long requests ahead of five short ones, G2 increased short TTFT P95 from 434 to 2,251 ms. Reversing service order reproduced the penalty. I would offer G2 for throughput-focused deployments and use G1 as the first comparison for interactive traffic. The tested candidate still selects G2 on eligible servers. The default deserves a separate decision before merge.
+**Both F and G2 cleared all 70 performance checks against the native vLLM run.** F already passed without #294. The clearest additional benefit of #294 was serving multiple long prompts at the same time. On W4, G2 raised throughput from **430.9 to 510.0 output tokens/s** and cut P95 time to first token from **8.67 to 6.76 seconds** relative to F.
+
+**The default in Draft #294 has a queueing cost.** Under a tight KV budget with eleven long requests ahead of five short ones, G2 increased short TTFT P95 from 434 to 2,251 ms. Reversing service order reproduced the penalty. I would offer G2 for throughput-focused deployments and use G1 as the first comparison for interactive traffic. The tested candidate still selects G2 on eligible servers. The default deserves a separate decision before merge.
 
 Each W row represents three measured windows on one service. Download the HTML dashboard using GitHub’s **Download raw file** button. It runs locally in English or Chinese. Select a colored cell to see the underlying windows.
 
@@ -12,9 +14,9 @@ Each W row represents three measured windows on one service. Download the HTML d
 |---|---|
 | A → F | Native vLLM against the combined [#257](https://github.com/InferMatrixLab/vllm-rlt/pull/257), [#292](https://github.com/InferMatrixLab/vllm-rlt/pull/292) and [#293](https://github.com/InferMatrixLab/vllm-rlt/pull/293) configuration |
 | A → G2 | The full configured stack against the same native service |
-| F → G2 | The contribution of PR4 to that stack |
+| F → G2 | The contribution of #294 to that stack |
 | F → G1 → G2 → G3 | Incremental effects of first Decode lookahead, running-first ordering and optional shared admission on three C8 workloads and six arrival patterns |
-| [Plugin2 → standalone PR4](PR4-LOCAL.md) | Compatibility and small speed checks without the other three optimizations, on RTX 3080 |
+| [Plugin2 → standalone #294](PR4-LOCAL.md) | Compatibility and small speed checks without the other three optimizations, on RTX 3080 |
 
 ## Fixed-depth results
 
@@ -31,7 +33,9 @@ The narrowest margin for F was W1 with one active request and 64 completions, on
 
 [Native measurements](charts/pr4/en/native-baseline.png) · [All medians and ranges](data/pr4/medians.csv) · [Every primary check](data/pr4/rfc236.csv) · [All 330 windows](data/pr4/windows.csv)
 
-### What happens when PR4 is added to F?
+<a id="what-happens-when-pr4-is-added-to-f"></a>
+
+### What happens when #294 is added to F?
 
 ![G2 versus F by workload and metric](charts/pr4/en/delta.png)
 
@@ -177,7 +181,7 @@ The [126 W1–W7 windows](data/pr4/windows.csv) cover 1,048 workload and request
 
 - **Within a service**, compare rounds 1–2, 1–3 and 2–3 for each position. This measures repeatability under the same serving configuration.
 - **Across services**, compare the same position in the same numbered round. This measures agreement between two configurations.
-- Both produce 1,048 × 3 pairs. They reuse responses and ask different questions. Subtracting the two rates cannot estimate how many differences PR4 caused.
+- Both produce 1,048 × 3 pairs. They reuse responses and ask different questions. Subtracting the two rates cannot estimate how many differences #294 caused.
 
 | Workload | Pairs | Native, repeated | F, repeated | G2, repeated | F vs G2 |
 |---|---:|---:|---:|---:|---:|
@@ -275,7 +279,7 @@ All 330 formal windows completed. All 12,156 requests succeeded and produced 3,7
 
 ![Graph inventory, KV capacity and GPU measurements](charts/pr4/en/memory.png)
 
-- **Builds.** [Pinned vLLM](https://github.com/vllm-project/vllm/commit/6b013f57739fd3d7d3d009921b5391b27825cc49), model revision `657b53b`, combined F `61466c5` and G `48cb5a0`. The [source bundle](tools/pr4/series.bundle) reconstructs the H100 builds and [standalone PR4](https://github.com/NEMOyota/vllm-rlt/commit/e309a490f697d219b2816109aed00c31d75864a1). The [launcher](tools/pr4/h100/series.py) records both source and actual arguments.
+- **Builds.** [Pinned vLLM](https://github.com/vllm-project/vllm/commit/6b013f57739fd3d7d3d009921b5391b27825cc49), model revision `657b53b`, combined F `61466c5` and G `48cb5a0`. The [source bundle](tools/pr4/series.bundle) reconstructs the H100 builds and [standalone #294](https://github.com/NEMOyota/vllm-rlt/commit/e309a490f697d219b2816109aed00c31d75864a1). The [launcher](tools/pr4/h100/series.py) records both source and actual arguments.
 - **Execution.** Native A used the upstream MP executor and graph policy. All RLT arms explicitly selected the striped executor, C+72 graph configuration, FULL Prefill capacities and JIT warmup. G2 used the omitted policy key. G1 and G3 used explicit overrides. The H100 comparison isolates the added scheduling change on this stack. Only the RTX 3080 check measures the patch alone on Plugin2.
 - **Order.** One native service ran first. F and G2 used separate services and ran the custom cases before W1–W7. All W windows received eight warmup requests. There was no fresh restart for each W repetition. Cache history and service order limit fine-grained claims, especially for sub-percent effects.
 - **Data.** [RFC #236](https://github.com/InferMatrixLab/vllm-rlt/issues/236) defines the fixed-depth cases. [RFC #238](https://github.com/InferMatrixLab/vllm-rlt/issues/238) describes the TP work. The [new ShareGPT sample](tools/pr4/inputs/ShareGPT-W67-Inkling/provenance.json) has 64 and 256 unique prompts in order, reused for all three arms. Its input tokens were checked with the pinned vLLM sampler. This is a fresh comparison, with no claim to reproduce the unavailable historical corpus.

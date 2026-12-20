@@ -1,10 +1,12 @@
-# PR4 · What changed between the first two tokens?
+# #294 · What changed between the first two tokens?
+
+[English briefing](MERGE-REVIEW.md) · [中文汇报](MERGE-REVIEW.zh-CN.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294) · [Review heads](reports/STATUS.md)
 
 [Performance wiki](README.md) · [Main H100 study](QUALIFICATION.md) · [Study data](data/pr4/c1/README.md) · [Reproduce](tools/pr4/c1/README.md)
 
 **The clearest change was a shorter pause between the first two streamed tokens.** The median gap fell from 8.66 to 5.15 ms with a 128-token prompt and from 8.88 to 5.19 ms with a 4,096-token prompt. All 47 complete pairs improved. Delivery over the following 126 intervals was nearly unchanged. Overall throughput increased 1.30% and 1.45% in this run.
 
-**F** runs Plugin2 with #257 (graph padding), #292 (async pass execution) and #293 (prefill graphs and warmup), with original scheduling. **G2** adds PR4’s Inkling `running_first` policy, which enables first Decode lookahead and favors requests already running. The input was a single stream at a time, so there was no competing request to reorder. This experiment checks the lookahead path. The [separate scheduling and fairness study](QUALIFICATION.md#fairness-when-a-long-queue-forms) covers competition.
+**F** runs Plugin2 with #257 (graph padding), #292 (async pass execution) and #293 (prefill graphs and warmup), with original scheduling. **G2** adds #294’s Inkling `running_first` policy, which enables first Decode lookahead and favors requests already running. The input was a single stream at a time, so there was no competing request to reorder. This experiment checks the lookahead path. The [separate scheduling and fairness study](QUALIFICATION.md#fairness-when-a-long-queue-forms) covers competition.
 
 [Reproduction and versions](tools/pr4/c1/README.md) · [12 windows](data/pr4/c1/unprofiled.csv) · [Paired requests](data/pr4/c1/pairs.csv) · [Traces and checksums](data/pr4/c1/traces.csv) · [Downloadable trace excerpts](data/pr4/c1/README.md#timeline-downloads)
 

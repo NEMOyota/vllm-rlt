@@ -1,0 +1,961 @@
+work,arm,rank,type,op,detail,count
+W1,B,0,operator,aten::select,"[[12, 1], [], []]",9144
+W1,B,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,B,0,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,B,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,B,0,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,B,0,operator,aten::detach,[[1]],1792
+W1,B,0,operator,aten::resolve_conj,[[1]],1792
+W1,B,0,operator,aten::resolve_neg,[[1]],1792
+W1,B,0,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,B,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,B,0,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,B,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,B,0,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,B,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,B,0,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,B,0,operator,aten::as_strided,"[[12, 128], [], [], []]",811
+W1,B,0,operator,aten::sub,"[[1], [1], []]",774
+W1,B,0,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,B,0,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,B,0,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,B,0,stack,worker/cuda_graph.py(169): <genexpr>,,12192
+W1,B,0,stack,worker/cuda_graph.py(294): <genexpr>,,10668
+W1,B,0,stack,worker/cuda_graph.py(258): <genexpr>,,7620
+W1,B,0,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,B,0,stack,worker/cuda_graph.py(99): _tensor_layout,,6736
+W1,B,0,stack,worker/cuda_graph.py(115): same_tensor_view,,6120
+W1,B,0,stack,worker/cuda_graph.py(249): _metadata_fields,,6096
+W1,B,0,stack,worker/cuda_graph.py(300): <genexpr>,,6096
+W1,B,0,stack,worker/cuda_graph.py(103): _graph_input_layout,,3840
+W1,B,0,stack,worker/cuda_graph.py(421): <genexpr>,,3840
+W1,B,0,stack,worker/cuda_graph.py(126): _view_signature,,3200
+W1,B,0,stack,worker/cuda_graph.py(245): _metadata_fields,,1524
+W1,B,0,stack,worker/cuda_graph.py(299): <genexpr>,,1524
+W1,B,0,stack,worker/cuda_graph.py(298): <genexpr>,,1524
+W1,B,0,stack,worker/model_runner.py(438): <genexpr>,,1280
+W1,B,0,stack,worker/cuda_graph.py(132): _matches_view,,1280
+W1,B,0,stack,worker/model_runner.py(335): <genexpr>,,1275
+W1,B,0,stack,worker/model_runner.py(518): <genexpr>,,1024
+W1,B,0,stack,core/loop_types.py(105): verifies_block,,896
+W1,B,0,stack,models/inkling2/metadata.py(43): build,,768
+W1,B,1,operator,aten::select,"[[12, 1], [], []]",9144
+W1,B,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,B,1,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,B,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,B,1,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,B,1,operator,aten::detach,[[1]],1792
+W1,B,1,operator,aten::resolve_conj,[[1]],1792
+W1,B,1,operator,aten::resolve_neg,[[1]],1792
+W1,B,1,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,B,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,B,1,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,B,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,B,1,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,B,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,B,1,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,B,1,operator,aten::as_strided,"[[12, 128], [], [], []]",811
+W1,B,1,operator,aten::sub,"[[1], [1], []]",774
+W1,B,1,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,B,1,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,B,1,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,B,1,stack,worker/cuda_graph.py(169): <genexpr>,,12192
+W1,B,1,stack,worker/cuda_graph.py(294): <genexpr>,,10668
+W1,B,1,stack,worker/cuda_graph.py(258): <genexpr>,,7620
+W1,B,1,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,B,1,stack,worker/cuda_graph.py(99): _tensor_layout,,6736
+W1,B,1,stack,worker/cuda_graph.py(115): same_tensor_view,,6120
+W1,B,1,stack,worker/cuda_graph.py(249): _metadata_fields,,6096
+W1,B,1,stack,worker/cuda_graph.py(300): <genexpr>,,6096
+W1,B,1,stack,worker/cuda_graph.py(103): _graph_input_layout,,3840
+W1,B,1,stack,worker/cuda_graph.py(421): <genexpr>,,3840
+W1,B,1,stack,worker/cuda_graph.py(126): _view_signature,,3200
+W1,B,1,stack,worker/cuda_graph.py(245): _metadata_fields,,1524
+W1,B,1,stack,worker/cuda_graph.py(299): <genexpr>,,1524
+W1,B,1,stack,worker/cuda_graph.py(298): <genexpr>,,1524
+W1,B,1,stack,worker/model_runner.py(438): <genexpr>,,1280
+W1,B,1,stack,worker/cuda_graph.py(132): _matches_view,,1280
+W1,B,1,stack,worker/model_runner.py(335): <genexpr>,,1275
+W1,B,1,stack,worker/model_runner.py(518): <genexpr>,,1024
+W1,B,1,stack,core/loop_types.py(105): verifies_block,,896
+W1,B,1,stack,models/inkling2/metadata.py(43): build,,768
+W3,B,0,operator,aten::select,"[[12, 1], [], []]",9144
+W3,B,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,B,0,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,B,0,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,B,0,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,B,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,B,0,operator,aten::detach,[[1]],1974
+W3,B,0,operator,aten::resolve_conj,[[1]],1974
+W3,B,0,operator,aten::resolve_neg,[[1]],1974
+W3,B,0,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,B,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,B,0,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,B,0,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,B,0,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,B,0,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,B,0,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,B,0,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,B,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,B,0,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,B,0,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,B,0,stack,worker/cuda_graph.py(169): <genexpr>,,12192
+W3,B,0,stack,worker/cuda_graph.py(294): <genexpr>,,10668
+W3,B,0,stack,worker/cuda_graph.py(258): <genexpr>,,7620
+W3,B,0,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,B,0,stack,worker/cuda_graph.py(99): _tensor_layout,,6771
+W3,B,0,stack,worker/cuda_graph.py(115): same_tensor_view,,6456
+W3,B,0,stack,worker/cuda_graph.py(249): _metadata_fields,,6096
+W3,B,0,stack,worker/cuda_graph.py(300): <genexpr>,,6096
+W3,B,0,stack,worker/cuda_graph.py(103): _graph_input_layout,,4050
+W3,B,0,stack,worker/cuda_graph.py(421): <genexpr>,,4050
+W3,B,0,stack,worker/cuda_graph.py(126): _view_signature,,3375
+W3,B,0,stack,worker/cuda_graph.py(245): _metadata_fields,,1524
+W3,B,0,stack,worker/cuda_graph.py(299): <genexpr>,,1524
+W3,B,0,stack,worker/cuda_graph.py(298): <genexpr>,,1524
+W3,B,0,stack,worker/cuda_graph.py(132): _matches_view,,1350
+W3,B,0,stack,worker/model_runner.py(438): <genexpr>,,1343
+W3,B,0,stack,worker/model_runner.py(335): <genexpr>,,1310
+W3,B,0,stack,worker/model_runner.py(518): <genexpr>,,1080
+W3,B,0,stack,core/loop_types.py(105): verifies_block,,952
+W3,B,0,stack,models/inkling2/metadata.py(43): build,,852
+W3,B,1,operator,aten::select,"[[12, 1], [], []]",9144
+W3,B,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,B,1,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,B,1,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,B,1,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,B,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,B,1,operator,aten::detach,[[1]],1974
+W3,B,1,operator,aten::resolve_conj,[[1]],1974
+W3,B,1,operator,aten::resolve_neg,[[1]],1974
+W3,B,1,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,B,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,B,1,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,B,1,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,B,1,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,B,1,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,B,1,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,B,1,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,B,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,B,1,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,B,1,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,B,1,stack,worker/cuda_graph.py(169): <genexpr>,,12192
+W3,B,1,stack,worker/cuda_graph.py(294): <genexpr>,,10668
+W3,B,1,stack,worker/cuda_graph.py(258): <genexpr>,,7620
+W3,B,1,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,B,1,stack,worker/cuda_graph.py(99): _tensor_layout,,6771
+W3,B,1,stack,worker/cuda_graph.py(115): same_tensor_view,,6456
+W3,B,1,stack,worker/cuda_graph.py(249): _metadata_fields,,6096
+W3,B,1,stack,worker/cuda_graph.py(300): <genexpr>,,6096
+W3,B,1,stack,worker/cuda_graph.py(103): _graph_input_layout,,4050
+W3,B,1,stack,worker/cuda_graph.py(421): <genexpr>,,4050
+W3,B,1,stack,worker/cuda_graph.py(126): _view_signature,,3375
+W3,B,1,stack,worker/cuda_graph.py(245): _metadata_fields,,1524
+W3,B,1,stack,worker/cuda_graph.py(299): <genexpr>,,1524
+W3,B,1,stack,worker/cuda_graph.py(298): <genexpr>,,1524
+W3,B,1,stack,worker/cuda_graph.py(132): _matches_view,,1350
+W3,B,1,stack,worker/model_runner.py(438): <genexpr>,,1343
+W3,B,1,stack,worker/model_runner.py(335): <genexpr>,,1310
+W3,B,1,stack,worker/model_runner.py(518): <genexpr>,,1080
+W3,B,1,stack,core/loop_types.py(105): verifies_block,,952
+W3,B,1,stack,models/inkling2/metadata.py(43): build,,852
+W1,C,0,operator,aten::select,"[[12, 1], [], []]",9144
+W1,C,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,C,0,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,C,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,C,0,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,C,0,operator,aten::detach,[[1]],1792
+W1,C,0,operator,aten::resolve_conj,[[1]],1792
+W1,C,0,operator,aten::resolve_neg,[[1]],1792
+W1,C,0,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,C,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,C,0,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,C,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,C,0,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,C,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,C,0,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,C,0,operator,aten::as_strided,"[[12, 128], [], [], []]",811
+W1,C,0,operator,aten::sub,"[[1], [1], []]",774
+W1,C,0,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,C,0,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,C,0,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,C,0,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W1,C,0,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W1,C,0,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W1,C,0,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,C,0,stack,worker/cuda_graph.py(101): _tensor_layout,,6736
+W1,C,0,stack,worker/cuda_graph.py(117): same_tensor_view,,6120
+W1,C,0,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W1,C,0,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W1,C,0,stack,worker/cuda_graph.py(105): _graph_input_layout,,3840
+W1,C,0,stack,worker/cuda_graph.py(423): <genexpr>,,3840
+W1,C,0,stack,worker/cuda_graph.py(128): _view_signature,,3200
+W1,C,0,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W1,C,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,C,0,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W1,C,0,stack,worker/model_runner.py(442): <genexpr>,,1280
+W1,C,0,stack,worker/cuda_graph.py(134): _matches_view,,1280
+W1,C,0,stack,worker/model_runner.py(339): <genexpr>,,1275
+W1,C,0,stack,worker/input_batch.py(705): <genexpr>,,1275
+W1,C,0,stack,worker/model_runner.py(522): <genexpr>,,1024
+W1,C,0,stack,core/loop_types.py(105): verifies_block,,896
+W1,C,1,operator,aten::select,"[[12, 1], [], []]",9144
+W1,C,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,C,1,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,C,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,C,1,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,C,1,operator,aten::detach,[[1]],1792
+W1,C,1,operator,aten::resolve_conj,[[1]],1792
+W1,C,1,operator,aten::resolve_neg,[[1]],1792
+W1,C,1,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,C,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,C,1,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,C,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,C,1,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,C,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,C,1,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,C,1,operator,aten::as_strided,"[[12, 128], [], [], []]",811
+W1,C,1,operator,aten::sub,"[[1], [1], []]",774
+W1,C,1,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,C,1,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,C,1,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,C,1,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W1,C,1,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W1,C,1,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W1,C,1,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,C,1,stack,worker/cuda_graph.py(101): _tensor_layout,,6736
+W1,C,1,stack,worker/cuda_graph.py(117): same_tensor_view,,6120
+W1,C,1,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W1,C,1,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W1,C,1,stack,worker/cuda_graph.py(105): _graph_input_layout,,3840
+W1,C,1,stack,worker/cuda_graph.py(423): <genexpr>,,3840
+W1,C,1,stack,worker/cuda_graph.py(128): _view_signature,,3200
+W1,C,1,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W1,C,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,C,1,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W1,C,1,stack,worker/model_runner.py(442): <genexpr>,,1280
+W1,C,1,stack,worker/cuda_graph.py(134): _matches_view,,1280
+W1,C,1,stack,worker/model_runner.py(339): <genexpr>,,1275
+W1,C,1,stack,worker/input_batch.py(705): <genexpr>,,1275
+W1,C,1,stack,worker/model_runner.py(522): <genexpr>,,1024
+W1,C,1,stack,core/loop_types.py(105): verifies_block,,896
+W3,C,0,operator,aten::select,"[[12, 1], [], []]",9144
+W3,C,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,C,0,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,C,0,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,C,0,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,C,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,C,0,operator,aten::detach,[[1]],1974
+W3,C,0,operator,aten::resolve_conj,[[1]],1974
+W3,C,0,operator,aten::resolve_neg,[[1]],1974
+W3,C,0,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,C,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,C,0,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,C,0,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,C,0,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,C,0,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,C,0,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,C,0,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,C,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,C,0,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,C,0,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,C,0,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W3,C,0,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W3,C,0,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W3,C,0,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,C,0,stack,worker/cuda_graph.py(101): _tensor_layout,,6771
+W3,C,0,stack,worker/cuda_graph.py(117): same_tensor_view,,6456
+W3,C,0,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W3,C,0,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W3,C,0,stack,worker/cuda_graph.py(105): _graph_input_layout,,4050
+W3,C,0,stack,worker/cuda_graph.py(423): <genexpr>,,4050
+W3,C,0,stack,worker/cuda_graph.py(128): _view_signature,,3375
+W3,C,0,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W3,C,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,C,0,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W3,C,0,stack,worker/cuda_graph.py(134): _matches_view,,1350
+W3,C,0,stack,worker/model_runner.py(442): <genexpr>,,1343
+W3,C,0,stack,worker/model_runner.py(339): <genexpr>,,1310
+W3,C,0,stack,worker/input_batch.py(705): <genexpr>,,1310
+W3,C,0,stack,worker/model_runner.py(522): <genexpr>,,1080
+W3,C,0,stack,core/loop_types.py(105): verifies_block,,952
+W3,C,1,operator,aten::select,"[[12, 1], [], []]",9144
+W3,C,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,C,1,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,C,1,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,C,1,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,C,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,C,1,operator,aten::detach,[[1]],1974
+W3,C,1,operator,aten::resolve_conj,[[1]],1974
+W3,C,1,operator,aten::resolve_neg,[[1]],1974
+W3,C,1,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,C,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,C,1,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,C,1,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,C,1,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,C,1,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,C,1,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,C,1,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,C,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,C,1,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,C,1,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,C,1,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W3,C,1,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W3,C,1,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W3,C,1,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,C,1,stack,worker/cuda_graph.py(101): _tensor_layout,,6771
+W3,C,1,stack,worker/cuda_graph.py(117): same_tensor_view,,6456
+W3,C,1,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W3,C,1,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W3,C,1,stack,worker/cuda_graph.py(105): _graph_input_layout,,4050
+W3,C,1,stack,worker/cuda_graph.py(423): <genexpr>,,4050
+W3,C,1,stack,worker/cuda_graph.py(128): _view_signature,,3375
+W3,C,1,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W3,C,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,C,1,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W3,C,1,stack,worker/cuda_graph.py(134): _matches_view,,1350
+W3,C,1,stack,worker/model_runner.py(442): <genexpr>,,1343
+W3,C,1,stack,worker/model_runner.py(339): <genexpr>,,1310
+W3,C,1,stack,worker/input_batch.py(705): <genexpr>,,1310
+W3,C,1,stack,worker/model_runner.py(522): <genexpr>,,1080
+W3,C,1,stack,core/loop_types.py(105): verifies_block,,952
+W1,D0,0,operator,aten::select,"[[12, 1], [], []]",4572
+W1,D0,0,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W1,D0,0,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,D0,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,D0,0,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,D0,0,operator,aten::detach,[[1]],1792
+W1,D0,0,operator,aten::resolve_conj,[[1]],1792
+W1,D0,0,operator,aten::resolve_neg,[[1]],1792
+W1,D0,0,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,D0,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,D0,0,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,D0,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,D0,0,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,D0,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,D0,0,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,D0,0,operator,aten::sub,"[[1], [1], []]",774
+W1,D0,0,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,D0,0,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,D0,0,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,D0,0,operator,aten::as_strided,"[[128, 72], [], [], []]",768
+W1,D0,0,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W1,D0,0,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W1,D0,0,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W1,D0,0,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,D0,0,stack,worker/cuda_graph.py(101): _tensor_layout,,6736
+W1,D0,0,stack,worker/cuda_graph.py(117): same_tensor_view,,6120
+W1,D0,0,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W1,D0,0,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W1,D0,0,stack,worker/cuda_graph.py(105): _graph_input_layout,,3840
+W1,D0,0,stack,worker/cuda_graph.py(423): <genexpr>,,3840
+W1,D0,0,stack,worker/cuda_graph.py(128): _view_signature,,3200
+W1,D0,0,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W1,D0,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,D0,0,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W1,D0,0,stack,worker/model_runner.py(443): <genexpr>,,1280
+W1,D0,0,stack,worker/cuda_graph.py(134): _matches_view,,1280
+W1,D0,0,stack,worker/model_runner.py(340): <genexpr>,,1275
+W1,D0,0,stack,worker/model_runner.py(523): <genexpr>,,1024
+W1,D0,0,stack,models/inkling2/metadata.py(43): build,,768
+W1,D0,0,stack,worker/cuda_graph.py(385): <genexpr>,,768
+W1,D0,1,operator,aten::select,"[[12, 1], [], []]",4572
+W1,D0,1,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W1,D0,1,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,D0,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,D0,1,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,D0,1,operator,aten::detach,[[1]],1792
+W1,D0,1,operator,aten::resolve_conj,[[1]],1792
+W1,D0,1,operator,aten::resolve_neg,[[1]],1792
+W1,D0,1,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,D0,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,D0,1,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,D0,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,D0,1,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,D0,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,D0,1,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,D0,1,operator,aten::sub,"[[1], [1], []]",774
+W1,D0,1,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,D0,1,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,D0,1,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,D0,1,operator,aten::as_strided,"[[128, 72], [], [], []]",768
+W1,D0,1,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W1,D0,1,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W1,D0,1,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W1,D0,1,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,D0,1,stack,worker/cuda_graph.py(101): _tensor_layout,,6736
+W1,D0,1,stack,worker/cuda_graph.py(117): same_tensor_view,,6120
+W1,D0,1,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W1,D0,1,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W1,D0,1,stack,worker/cuda_graph.py(105): _graph_input_layout,,3840
+W1,D0,1,stack,worker/cuda_graph.py(423): <genexpr>,,3840
+W1,D0,1,stack,worker/cuda_graph.py(128): _view_signature,,3200
+W1,D0,1,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W1,D0,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,D0,1,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W1,D0,1,stack,worker/model_runner.py(443): <genexpr>,,1280
+W1,D0,1,stack,worker/cuda_graph.py(134): _matches_view,,1280
+W1,D0,1,stack,worker/model_runner.py(340): <genexpr>,,1275
+W1,D0,1,stack,worker/model_runner.py(523): <genexpr>,,1024
+W1,D0,1,stack,models/inkling2/metadata.py(43): build,,768
+W1,D0,1,stack,worker/cuda_graph.py(385): <genexpr>,,768
+W3,D0,0,operator,aten::select,"[[12, 1], [], []]",4572
+W3,D0,0,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W3,D0,0,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,D0,0,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,D0,0,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,D0,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,D0,0,operator,aten::detach,[[1]],1974
+W3,D0,0,operator,aten::resolve_conj,[[1]],1974
+W3,D0,0,operator,aten::resolve_neg,[[1]],1974
+W3,D0,0,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,D0,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,D0,0,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,D0,0,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,D0,0,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,D0,0,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D0,0,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,D0,0,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D0,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,D0,0,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,D0,0,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,D0,0,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W3,D0,0,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W3,D0,0,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W3,D0,0,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,D0,0,stack,worker/cuda_graph.py(101): _tensor_layout,,6771
+W3,D0,0,stack,worker/cuda_graph.py(117): same_tensor_view,,6456
+W3,D0,0,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W3,D0,0,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W3,D0,0,stack,worker/cuda_graph.py(105): _graph_input_layout,,4050
+W3,D0,0,stack,worker/cuda_graph.py(423): <genexpr>,,4050
+W3,D0,0,stack,worker/cuda_graph.py(128): _view_signature,,3375
+W3,D0,0,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W3,D0,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,D0,0,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W3,D0,0,stack,worker/cuda_graph.py(134): _matches_view,,1350
+W3,D0,0,stack,worker/model_runner.py(443): <genexpr>,,1343
+W3,D0,0,stack,worker/model_runner.py(340): <genexpr>,,1310
+W3,D0,0,stack,worker/model_runner.py(523): <genexpr>,,1080
+W3,D0,0,stack,models/inkling2/metadata.py(43): build,,852
+W3,D0,0,stack,worker/cuda_graph.py(385): <genexpr>,,831
+W3,D0,1,operator,aten::select,"[[12, 1], [], []]",4572
+W3,D0,1,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W3,D0,1,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,D0,1,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,D0,1,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,D0,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,D0,1,operator,aten::detach,[[1]],1974
+W3,D0,1,operator,aten::resolve_conj,[[1]],1974
+W3,D0,1,operator,aten::resolve_neg,[[1]],1974
+W3,D0,1,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,D0,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,D0,1,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,D0,1,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,D0,1,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,D0,1,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D0,1,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,D0,1,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D0,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,D0,1,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,D0,1,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,D0,1,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W3,D0,1,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W3,D0,1,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W3,D0,1,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,D0,1,stack,worker/cuda_graph.py(101): _tensor_layout,,6771
+W3,D0,1,stack,worker/cuda_graph.py(117): same_tensor_view,,6456
+W3,D0,1,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W3,D0,1,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W3,D0,1,stack,worker/cuda_graph.py(105): _graph_input_layout,,4050
+W3,D0,1,stack,worker/cuda_graph.py(423): <genexpr>,,4050
+W3,D0,1,stack,worker/cuda_graph.py(128): _view_signature,,3375
+W3,D0,1,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W3,D0,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,D0,1,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W3,D0,1,stack,worker/cuda_graph.py(134): _matches_view,,1350
+W3,D0,1,stack,worker/model_runner.py(443): <genexpr>,,1343
+W3,D0,1,stack,worker/model_runner.py(340): <genexpr>,,1310
+W3,D0,1,stack,worker/model_runner.py(523): <genexpr>,,1080
+W3,D0,1,stack,models/inkling2/metadata.py(43): build,,852
+W3,D0,1,stack,worker/cuda_graph.py(385): <genexpr>,,831
+W1,D,0,operator,aten::select,"[[12, 1], [], []]",4572
+W1,D,0,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W1,D,0,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,D,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,D,0,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,D,0,operator,aten::detach,[[1]],1792
+W1,D,0,operator,aten::resolve_conj,[[1]],1792
+W1,D,0,operator,aten::resolve_neg,[[1]],1792
+W1,D,0,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,D,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,D,0,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,D,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,D,0,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,D,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,D,0,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,D,0,operator,aten::sub,"[[1], [1], []]",774
+W1,D,0,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,D,0,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,D,0,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,D,0,operator,aten::as_strided,"[[128, 72], [], [], []]",768
+W1,D,0,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W1,D,0,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W1,D,0,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W1,D,0,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,D,0,stack,worker/cuda_graph.py(101): _tensor_layout,,6736
+W1,D,0,stack,worker/cuda_graph.py(117): same_tensor_view,,6120
+W1,D,0,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W1,D,0,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W1,D,0,stack,worker/cuda_graph.py(105): _graph_input_layout,,3840
+W1,D,0,stack,worker/cuda_graph.py(423): <genexpr>,,3840
+W1,D,0,stack,worker/cuda_graph.py(128): _view_signature,,3200
+W1,D,0,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W1,D,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,D,0,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W1,D,0,stack,worker/model_runner.py(443): <genexpr>,,1280
+W1,D,0,stack,worker/cuda_graph.py(134): _matches_view,,1280
+W1,D,0,stack,worker/model_runner.py(340): <genexpr>,,1275
+W1,D,0,stack,worker/model_runner.py(523): <genexpr>,,1024
+W1,D,0,stack,models/inkling2/metadata.py(43): build,,768
+W1,D,0,stack,worker/cuda_graph.py(385): <genexpr>,,768
+W1,D,1,operator,aten::select,"[[12, 1], [], []]",4572
+W1,D,1,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W1,D,1,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,D,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,D,1,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,D,1,operator,aten::detach,[[1]],1792
+W1,D,1,operator,aten::resolve_conj,[[1]],1792
+W1,D,1,operator,aten::resolve_neg,[[1]],1792
+W1,D,1,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,D,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,D,1,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,D,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,D,1,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,D,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,D,1,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,D,1,operator,aten::sub,"[[1], [1], []]",774
+W1,D,1,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,D,1,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,D,1,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,D,1,operator,aten::as_strided,"[[128, 72], [], [], []]",768
+W1,D,1,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W1,D,1,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W1,D,1,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W1,D,1,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,D,1,stack,worker/cuda_graph.py(101): _tensor_layout,,6736
+W1,D,1,stack,worker/cuda_graph.py(117): same_tensor_view,,6120
+W1,D,1,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W1,D,1,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W1,D,1,stack,worker/cuda_graph.py(105): _graph_input_layout,,3840
+W1,D,1,stack,worker/cuda_graph.py(423): <genexpr>,,3840
+W1,D,1,stack,worker/cuda_graph.py(128): _view_signature,,3200
+W1,D,1,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W1,D,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,D,1,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W1,D,1,stack,worker/model_runner.py(443): <genexpr>,,1280
+W1,D,1,stack,worker/cuda_graph.py(134): _matches_view,,1280
+W1,D,1,stack,worker/model_runner.py(340): <genexpr>,,1275
+W1,D,1,stack,worker/model_runner.py(523): <genexpr>,,1024
+W1,D,1,stack,models/inkling2/metadata.py(43): build,,768
+W1,D,1,stack,worker/cuda_graph.py(385): <genexpr>,,768
+W3,D,0,operator,aten::select,"[[12, 1], [], []]",4572
+W3,D,0,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W3,D,0,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,D,0,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,D,0,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,D,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,D,0,operator,aten::detach,[[1]],1974
+W3,D,0,operator,aten::resolve_conj,[[1]],1974
+W3,D,0,operator,aten::resolve_neg,[[1]],1974
+W3,D,0,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,D,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,D,0,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,D,0,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,D,0,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,D,0,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D,0,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,D,0,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,D,0,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,D,0,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,D,0,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W3,D,0,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W3,D,0,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W3,D,0,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,D,0,stack,worker/cuda_graph.py(101): _tensor_layout,,6771
+W3,D,0,stack,worker/cuda_graph.py(117): same_tensor_view,,6456
+W3,D,0,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W3,D,0,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W3,D,0,stack,worker/cuda_graph.py(105): _graph_input_layout,,4050
+W3,D,0,stack,worker/cuda_graph.py(423): <genexpr>,,4050
+W3,D,0,stack,worker/cuda_graph.py(128): _view_signature,,3375
+W3,D,0,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W3,D,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,D,0,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W3,D,0,stack,worker/cuda_graph.py(134): _matches_view,,1350
+W3,D,0,stack,worker/model_runner.py(443): <genexpr>,,1343
+W3,D,0,stack,worker/model_runner.py(340): <genexpr>,,1310
+W3,D,0,stack,worker/model_runner.py(523): <genexpr>,,1080
+W3,D,0,stack,models/inkling2/metadata.py(43): build,,852
+W3,D,0,stack,worker/cuda_graph.py(385): <genexpr>,,831
+W3,D,1,operator,aten::select,"[[12, 1], [], []]",4572
+W3,D,1,operator,aten::as_strided,"[[12, 1], [], [], []]",4572
+W3,D,1,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,D,1,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,D,1,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,D,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,D,1,operator,aten::detach,[[1]],1974
+W3,D,1,operator,aten::resolve_conj,[[1]],1974
+W3,D,1,operator,aten::resolve_neg,[[1]],1974
+W3,D,1,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,D,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,D,1,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,D,1,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,D,1,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,D,1,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D,1,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,D,1,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,D,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,D,1,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,D,1,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,D,1,stack,worker/cuda_graph.py(171): <genexpr>,,12192
+W3,D,1,stack,worker/cuda_graph.py(296): <genexpr>,,10668
+W3,D,1,stack,worker/cuda_graph.py(260): <genexpr>,,7620
+W3,D,1,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,D,1,stack,worker/cuda_graph.py(101): _tensor_layout,,6771
+W3,D,1,stack,worker/cuda_graph.py(117): same_tensor_view,,6456
+W3,D,1,stack,worker/cuda_graph.py(251): _metadata_fields,,6096
+W3,D,1,stack,worker/cuda_graph.py(302): <genexpr>,,6096
+W3,D,1,stack,worker/cuda_graph.py(105): _graph_input_layout,,4050
+W3,D,1,stack,worker/cuda_graph.py(423): <genexpr>,,4050
+W3,D,1,stack,worker/cuda_graph.py(128): _view_signature,,3375
+W3,D,1,stack,worker/cuda_graph.py(247): _metadata_fields,,1524
+W3,D,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,D,1,stack,worker/cuda_graph.py(300): <genexpr>,,1524
+W3,D,1,stack,worker/cuda_graph.py(134): _matches_view,,1350
+W3,D,1,stack,worker/model_runner.py(443): <genexpr>,,1343
+W3,D,1,stack,worker/model_runner.py(340): <genexpr>,,1310
+W3,D,1,stack,worker/model_runner.py(523): <genexpr>,,1080
+W3,D,1,stack,models/inkling2/metadata.py(43): build,,852
+W3,D,1,stack,worker/cuda_graph.py(385): <genexpr>,,831
+W1,E0,0,operator,aten::select,"[[12, 1], [], []]",9144
+W1,E0,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,E0,0,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,E0,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,E0,0,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,E0,0,operator,aten::detach,[[1]],1792
+W1,E0,0,operator,aten::resolve_conj,[[1]],1792
+W1,E0,0,operator,aten::resolve_neg,[[1]],1792
+W1,E0,0,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,E0,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,E0,0,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,E0,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,E0,0,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,E0,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,E0,0,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,E0,0,operator,aten::as_strided,"[[12, 128], [], [], []]",811
+W1,E0,0,operator,aten::sub,"[[1], [1], []]",774
+W1,E0,0,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,E0,0,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,E0,0,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,E0,0,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W1,E0,0,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W1,E0,0,stack,worker/cuda_graph.py(261): <genexpr>,,7620
+W1,E0,0,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,E0,0,stack,worker/cuda_graph.py(102): _tensor_layout,,6736
+W1,E0,0,stack,worker/cuda_graph.py(118): same_tensor_view,,6120
+W1,E0,0,stack,worker/cuda_graph.py(252): _metadata_fields,,6096
+W1,E0,0,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W1,E0,0,stack,worker/cuda_graph.py(106): _graph_input_layout,,3840
+W1,E0,0,stack,worker/cuda_graph.py(424): <genexpr>,,3840
+W1,E0,0,stack,worker/cuda_graph.py(129): _view_signature,,3200
+W1,E0,0,stack,worker/cuda_graph.py(248): _metadata_fields,,1524
+W1,E0,0,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W1,E0,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,E0,0,stack,worker/model_runner.py(451): <genexpr>,,1280
+W1,E0,0,stack,worker/cuda_graph.py(135): _matches_view,,1280
+W1,E0,0,stack,worker/model_runner.py(348): <genexpr>,,1275
+W1,E0,0,stack,worker/input_batch.py(705): <genexpr>,,1275
+W1,E0,0,stack,worker/model_runner.py(531): <genexpr>,,1024
+W1,E0,0,stack,core/loop_types.py(105): verifies_block,,896
+W1,E0,1,operator,aten::select,"[[12, 1], [], []]",9144
+W1,E0,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,E0,1,operator,aten::empty,"[[], [], [], [], [], []]",2369
+W1,E0,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1920
+W1,E0,1,operator,aten::as_strided,"[[2], [], [], []]",1852
+W1,E0,1,operator,aten::detach,[[1]],1792
+W1,E0,1,operator,aten::resolve_conj,[[1]],1792
+W1,E0,1,operator,aten::resolve_neg,[[1]],1792
+W1,E0,1,operator,aten::slice,"[[2], [], [], [], []]",1724
+W1,E0,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,E0,1,operator,aten::narrow,"[[2], [], [], []]",1536
+W1,E0,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,E0,1,operator,aten::as_strided,"[[1], [], [], []]",1073
+W1,E0,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,E0,1,operator,aten::slice,"[[1], [], [], [], []]",813
+W1,E0,1,operator,aten::as_strided,"[[12, 128], [], [], []]",811
+W1,E0,1,operator,aten::sub,"[[1], [1], []]",774
+W1,E0,1,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,E0,1,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,E0,1,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,E0,1,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W1,E0,1,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W1,E0,1,stack,worker/cuda_graph.py(261): <genexpr>,,7620
+W1,E0,1,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,E0,1,stack,worker/cuda_graph.py(102): _tensor_layout,,6736
+W1,E0,1,stack,worker/cuda_graph.py(118): same_tensor_view,,6120
+W1,E0,1,stack,worker/cuda_graph.py(252): _metadata_fields,,6096
+W1,E0,1,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W1,E0,1,stack,worker/cuda_graph.py(106): _graph_input_layout,,3840
+W1,E0,1,stack,worker/cuda_graph.py(424): <genexpr>,,3840
+W1,E0,1,stack,worker/cuda_graph.py(129): _view_signature,,3200
+W1,E0,1,stack,worker/cuda_graph.py(248): _metadata_fields,,1524
+W1,E0,1,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W1,E0,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,E0,1,stack,worker/model_runner.py(451): <genexpr>,,1280
+W1,E0,1,stack,worker/cuda_graph.py(135): _matches_view,,1280
+W1,E0,1,stack,worker/model_runner.py(348): <genexpr>,,1275
+W1,E0,1,stack,worker/input_batch.py(705): <genexpr>,,1275
+W1,E0,1,stack,worker/model_runner.py(531): <genexpr>,,1024
+W1,E0,1,stack,core/loop_types.py(105): verifies_block,,896
+W3,E0,0,operator,aten::select,"[[12, 1], [], []]",9144
+W3,E0,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,E0,0,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,E0,0,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,E0,0,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,E0,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,E0,0,operator,aten::detach,[[1]],1974
+W3,E0,0,operator,aten::resolve_conj,[[1]],1974
+W3,E0,0,operator,aten::resolve_neg,[[1]],1974
+W3,E0,0,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,E0,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,E0,0,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,E0,0,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,E0,0,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,E0,0,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,E0,0,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,E0,0,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,E0,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,E0,0,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,E0,0,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,E0,0,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W3,E0,0,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W3,E0,0,stack,worker/cuda_graph.py(261): <genexpr>,,7620
+W3,E0,0,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,E0,0,stack,worker/cuda_graph.py(102): _tensor_layout,,6771
+W3,E0,0,stack,worker/cuda_graph.py(118): same_tensor_view,,6456
+W3,E0,0,stack,worker/cuda_graph.py(252): _metadata_fields,,6096
+W3,E0,0,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W3,E0,0,stack,worker/cuda_graph.py(106): _graph_input_layout,,4050
+W3,E0,0,stack,worker/cuda_graph.py(424): <genexpr>,,4050
+W3,E0,0,stack,worker/cuda_graph.py(129): _view_signature,,3375
+W3,E0,0,stack,worker/cuda_graph.py(248): _metadata_fields,,1524
+W3,E0,0,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W3,E0,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,E0,0,stack,worker/cuda_graph.py(135): _matches_view,,1350
+W3,E0,0,stack,worker/model_runner.py(451): <genexpr>,,1343
+W3,E0,0,stack,worker/model_runner.py(348): <genexpr>,,1310
+W3,E0,0,stack,worker/input_batch.py(705): <genexpr>,,1310
+W3,E0,0,stack,worker/model_runner.py(531): <genexpr>,,1080
+W3,E0,0,stack,core/loop_types.py(105): verifies_block,,952
+W3,E0,1,operator,aten::select,"[[12, 1], [], []]",9144
+W3,E0,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,E0,1,operator,aten::empty,"[[], [], [], [], [], []]",3874
+W3,E0,1,operator,aten::as_strided,"[[2], [], [], []]",2552
+W3,E0,1,operator,aten::slice,"[[2], [], [], [], []]",2410
+W3,E0,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2109
+W3,E0,1,operator,aten::detach,[[1]],1974
+W3,E0,1,operator,aten::resolve_conj,[[1]],1974
+W3,E0,1,operator,aten::resolve_neg,[[1]],1974
+W3,E0,1,operator,aten::narrow,"[[2], [], [], []]",1704
+W3,E0,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,E0,1,operator,aten::as_strided,"[[12, 512], [], [], []]",1555
+W3,E0,1,operator,aten::as_strided,"[[1], [], [], []]",1542
+W3,E0,1,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1536
+W3,E0,1,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,E0,1,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1536
+W3,E0,1,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1536
+W3,E0,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,E0,1,operator,aten::slice,"[[1], [], [], [], []]",1191
+W3,E0,1,operator,aten::slice,"[[512, 12, 128], [], [], [], []]",1152
+W3,E0,1,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W3,E0,1,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W3,E0,1,stack,worker/cuda_graph.py(261): <genexpr>,,7620
+W3,E0,1,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,E0,1,stack,worker/cuda_graph.py(102): _tensor_layout,,6771
+W3,E0,1,stack,worker/cuda_graph.py(118): same_tensor_view,,6456
+W3,E0,1,stack,worker/cuda_graph.py(252): _metadata_fields,,6096
+W3,E0,1,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W3,E0,1,stack,worker/cuda_graph.py(106): _graph_input_layout,,4050
+W3,E0,1,stack,worker/cuda_graph.py(424): <genexpr>,,4050
+W3,E0,1,stack,worker/cuda_graph.py(129): _view_signature,,3375
+W3,E0,1,stack,worker/cuda_graph.py(248): _metadata_fields,,1524
+W3,E0,1,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W3,E0,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,E0,1,stack,worker/cuda_graph.py(135): _matches_view,,1350
+W3,E0,1,stack,worker/model_runner.py(451): <genexpr>,,1343
+W3,E0,1,stack,worker/model_runner.py(348): <genexpr>,,1310
+W3,E0,1,stack,worker/input_batch.py(705): <genexpr>,,1310
+W3,E0,1,stack,worker/model_runner.py(531): <genexpr>,,1080
+W3,E0,1,stack,core/loop_types.py(105): verifies_block,,952
+W1,E,0,operator,aten::select,"[[12, 1], [], []]",9144
+W1,E,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,E,0,operator,aten::empty,"[[], [], [], [], [], []]",2176
+W1,E,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1907
+W1,E,0,operator,aten::as_strided,"[[2], [], [], []]",1780
+W1,E,0,operator,aten::detach,[[1]],1779
+W1,E,0,operator,aten::resolve_conj,[[1]],1779
+W1,E,0,operator,aten::resolve_neg,[[1]],1779
+W1,E,0,operator,aten::slice,"[[2], [], [], [], []]",1651
+W1,E,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,E,0,operator,aten::narrow,"[[2], [], [], []]",1524
+W1,E,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,E,0,operator,aten::as_strided,"[[1], [], [], []]",1016
+W1,E,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,E,0,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,E,0,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,E,0,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,E,0,operator,aten::as_strided,"[[128, 72], [], [], []]",768
+W1,E,0,operator,aten::slice,"[[1], [], [], [], []]",762
+W1,E,0,operator,aten::diff,"[[2], [], [], [], []]",762
+W1,E,0,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W1,E,0,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W1,E,0,stack,worker/cuda_graph.py(261): <genexpr>,,7680
+W1,E,0,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,E,0,stack,worker/cuda_graph.py(102): _tensor_layout,,6784
+W1,E,0,stack,worker/cuda_graph.py(252): _metadata_fields,,6144
+W1,E,0,stack,worker/cuda_graph.py(118): same_tensor_view,,6111
+W1,E,0,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W1,E,0,stack,worker/cuda_graph.py(106): _graph_input_layout,,3840
+W1,E,0,stack,worker/cuda_graph.py(424): <genexpr>,,3840
+W1,E,0,stack,worker/cuda_graph.py(129): _view_signature,,3200
+W1,E,0,stack,worker/cuda_graph.py(248): _metadata_fields,,1536
+W1,E,0,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W1,E,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,E,0,stack,worker/model_runner.py(451): <genexpr>,,1280
+W1,E,0,stack,worker/cuda_graph.py(135): _matches_view,,1280
+W1,E,0,stack,worker/model_runner.py(348): <genexpr>,,1275
+W1,E,0,stack,worker/input_batch.py(705): <genexpr>,,1275
+W1,E,0,stack,worker/model_runner.py(531): <genexpr>,,1024
+W1,E,0,stack,core/loop_types.py(105): verifies_block,,896
+W1,E,1,operator,aten::select,"[[12, 1], [], []]",9144
+W1,E,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W1,E,1,operator,aten::empty,"[[], [], [], [], [], []]",2176
+W1,E,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",1907
+W1,E,1,operator,aten::as_strided,"[[2], [], [], []]",1780
+W1,E,1,operator,aten::detach,[[1]],1779
+W1,E,1,operator,aten::resolve_conj,[[1]],1779
+W1,E,1,operator,aten::resolve_neg,[[1]],1779
+W1,E,1,operator,aten::slice,"[[2], [], [], [], []]",1651
+W1,E,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W1,E,1,operator,aten::narrow,"[[2], [], [], []]",1524
+W1,E,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1280
+W1,E,1,operator,aten::as_strided,"[[1], [], [], []]",1016
+W1,E,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W1,E,1,operator,aten::slice,"[[128, 576], [], [], [], []]",768
+W1,E,1,operator,aten::as_strided,"[[128, 576], [], [], []]",768
+W1,E,1,operator,aten::slice,"[[128, 72], [], [], [], []]",768
+W1,E,1,operator,aten::as_strided,"[[128, 72], [], [], []]",768
+W1,E,1,operator,aten::slice,"[[1], [], [], [], []]",762
+W1,E,1,operator,aten::diff,"[[2], [], [], [], []]",762
+W1,E,1,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W1,E,1,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W1,E,1,stack,worker/cuda_graph.py(261): <genexpr>,,7680
+W1,E,1,stack,models/inkling2/model.py(659): <genexpr>,,6784
+W1,E,1,stack,worker/cuda_graph.py(102): _tensor_layout,,6784
+W1,E,1,stack,worker/cuda_graph.py(252): _metadata_fields,,6144
+W1,E,1,stack,worker/cuda_graph.py(118): same_tensor_view,,6111
+W1,E,1,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W1,E,1,stack,worker/cuda_graph.py(106): _graph_input_layout,,3840
+W1,E,1,stack,worker/cuda_graph.py(424): <genexpr>,,3840
+W1,E,1,stack,worker/cuda_graph.py(129): _view_signature,,3200
+W1,E,1,stack,worker/cuda_graph.py(248): _metadata_fields,,1536
+W1,E,1,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W1,E,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W1,E,1,stack,worker/model_runner.py(451): <genexpr>,,1280
+W1,E,1,stack,worker/cuda_graph.py(135): _matches_view,,1280
+W1,E,1,stack,worker/model_runner.py(348): <genexpr>,,1275
+W1,E,1,stack,worker/input_batch.py(705): <genexpr>,,1275
+W1,E,1,stack,worker/model_runner.py(531): <genexpr>,,1024
+W1,E,1,stack,core/loop_types.py(105): verifies_block,,896
+W3,E,0,operator,aten::select,"[[12, 1], [], []]",9144
+W3,E,0,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,E,0,operator,aten::empty,"[[], [], [], [], [], []]",3681
+W3,E,0,operator,aten::as_strided,"[[2], [], [], []]",2478
+W3,E,0,operator,aten::slice,"[[2], [], [], [], []]",2337
+W3,E,0,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2096
+W3,E,0,operator,aten::detach,[[1]],1961
+W3,E,0,operator,aten::resolve_conj,[[1]],1961
+W3,E,0,operator,aten::resolve_neg,[[1]],1961
+W3,E,0,operator,aten::narrow,"[[2], [], [], []]",1692
+W3,E,0,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,E,0,operator,aten::as_strided,"[[1], [], [], []]",1485
+W3,E,0,operator,aten::as_strided,"[[12, 512], [], [], []]",1447
+W3,E,0,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,E,0,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1344
+W3,E,0,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1344
+W3,E,0,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1344
+W3,E,0,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1344
+W3,E,0,operator,aten::slice,"[[1], [], [], [], []]",1140
+W3,E,0,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W3,E,0,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W3,E,0,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W3,E,0,stack,worker/cuda_graph.py(261): <genexpr>,,7680
+W3,E,0,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,E,0,stack,worker/cuda_graph.py(102): _tensor_layout,,6819
+W3,E,0,stack,worker/cuda_graph.py(118): same_tensor_view,,6447
+W3,E,0,stack,worker/cuda_graph.py(252): _metadata_fields,,6144
+W3,E,0,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W3,E,0,stack,worker/cuda_graph.py(106): _graph_input_layout,,4050
+W3,E,0,stack,worker/cuda_graph.py(424): <genexpr>,,4050
+W3,E,0,stack,worker/cuda_graph.py(129): _view_signature,,3375
+W3,E,0,stack,worker/cuda_graph.py(248): _metadata_fields,,1536
+W3,E,0,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W3,E,0,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,E,0,stack,worker/cuda_graph.py(135): _matches_view,,1350
+W3,E,0,stack,worker/model_runner.py(451): <genexpr>,,1343
+W3,E,0,stack,worker/model_runner.py(348): <genexpr>,,1310
+W3,E,0,stack,worker/input_batch.py(705): <genexpr>,,1310
+W3,E,0,stack,worker/model_runner.py(531): <genexpr>,,1080
+W3,E,0,stack,core/loop_types.py(105): verifies_block,,952
+W3,E,1,operator,aten::select,"[[12, 1], [], []]",9144
+W3,E,1,operator,aten::as_strided,"[[12, 1], [], [], []]",9144
+W3,E,1,operator,aten::empty,"[[], [], [], [], [], []]",3681
+W3,E,1,operator,aten::as_strided,"[[2], [], [], []]",2478
+W3,E,1,operator,aten::slice,"[[2], [], [], [], []]",2337
+W3,E,1,operator,aten::to,"[[1], [], [], [], [], [], [], []]",2096
+W3,E,1,operator,aten::detach,[[1]],1961
+W3,E,1,operator,aten::resolve_conj,[[1]],1961
+W3,E,1,operator,aten::resolve_neg,[[1]],1961
+W3,E,1,operator,aten::narrow,"[[2], [], [], []]",1692
+W3,E,1,operator,aten::as_strided,"[[5, 1, 2304], [], [], []]",1651
+W3,E,1,operator,aten::as_strided,"[[1], [], [], []]",1485
+W3,E,1,operator,aten::as_strided,"[[12, 512], [], [], []]",1447
+W3,E,1,operator,aten::empty_strided,"[[], [], [], [], [], []]",1371
+W3,E,1,operator,aten::new_empty,"[[512, 12, 128], [], [], [], [], []]",1344
+W3,E,1,operator,aten::narrow,"[[3072, 64, 4, 256], [], [], []]",1344
+W3,E,1,operator,aten::slice,"[[3072, 64, 4, 256], [], [], [], []]",1344
+W3,E,1,operator,aten::as_strided,"[[3072, 64, 4, 256], [], [], []]",1344
+W3,E,1,operator,aten::slice,"[[1], [], [], [], []]",1140
+W3,E,1,operator,aten::select,"[[5, 1, 2304], [], []]",1016
+W3,E,1,stack,worker/cuda_graph.py(172): <genexpr>,,12192
+W3,E,1,stack,worker/cuda_graph.py(297): <genexpr>,,10668
+W3,E,1,stack,worker/cuda_graph.py(261): <genexpr>,,7680
+W3,E,1,stack,models/inkling2/model.py(659): <genexpr>,,7155
+W3,E,1,stack,worker/cuda_graph.py(102): _tensor_layout,,6819
+W3,E,1,stack,worker/cuda_graph.py(118): same_tensor_view,,6447
+W3,E,1,stack,worker/cuda_graph.py(252): _metadata_fields,,6144
+W3,E,1,stack,worker/cuda_graph.py(303): <genexpr>,,6096
+W3,E,1,stack,worker/cuda_graph.py(106): _graph_input_layout,,4050
+W3,E,1,stack,worker/cuda_graph.py(424): <genexpr>,,4050
+W3,E,1,stack,worker/cuda_graph.py(129): _view_signature,,3375
+W3,E,1,stack,worker/cuda_graph.py(248): _metadata_fields,,1536
+W3,E,1,stack,worker/cuda_graph.py(302): <genexpr>,,1524
+W3,E,1,stack,worker/cuda_graph.py(301): <genexpr>,,1524
+W3,E,1,stack,worker/cuda_graph.py(135): _matches_view,,1350
+W3,E,1,stack,worker/model_runner.py(451): <genexpr>,,1343
+W3,E,1,stack,worker/model_runner.py(348): <genexpr>,,1310
+W3,E,1,stack,worker/input_batch.py(705): <genexpr>,,1310
+W3,E,1,stack,worker/model_runner.py(531): <genexpr>,,1080
+W3,E,1,stack,core/loop_types.py(105): verifies_block,,952

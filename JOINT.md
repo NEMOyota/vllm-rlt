@@ -1,12 +1,14 @@
 # Joint study · nine configurations
 
+[Current submissions](reports/STATUS.md) · [W1–W7](reports/W1-W7.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294)
+
 [Wiki](README.md) · [Joint](JOINT.md) · [Retest](RETEST.md) · [Limitations](LIMITATIONS.md) · [Fairness](FAIRNESS.md) · [Coverage](data/comparison/coverage.csv)
 
 Open a workload to see three-window medians. Times are in **ms**. Parentheses show attainment against native vLLM. Rates use candidate / A and times use A / candidate. Bold metric names identify the five primary measures on eight serving workloads. Bold **values** flag scores below 95% for inspection, including supplementary measures. Each percentile is computed within a window first.
 
 Short prompts have up to 256 tokens. Time to #8 starts at client submission. Time 1→8 starts at the first token. A request with fewer than eight tokens has no early series. Tiny cohorts and P99 values are descriptive.
 
-C = #257. D adds #292 to C, E adds #293 to C. F combines the three. G1, G2 and G3 are PR4 (benPR) settings on F. Missing arms had no measurement.
+C = #257. D adds #292 to C, E adds #293 to C. F combines the three. G1, G2 and G3 are #294 prototype settings on F. Missing arms had no measurement.
 
 ## Study 01 · main · 3,072 blocks
 

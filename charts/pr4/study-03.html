@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Inkling · TP2 | PR4 and the Native vLLM reference</title>
+<title>Inkling · TP2 | Draft #294 and the native vLLM reference</title>
 <style>
 :root{font-family:"Inter","Noto Sans","Noto Sans CJK SC",sans-serif;color:#193648;background:white;--ink:#193648;--mute:#486678;--line:#dbe7eb;--green:#006e65;--red:#ae381f;--gold:#785909;font-variant-numeric:tabular-nums}
 *{box-sizing:border-box}
@@ -84,7 +84,7 @@ const enc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 const tr=(en,zh)=>lang==='en'?en:zh;
 const arms=['F','G1','G2','G3'];
 const labels={
- native:['W1–W7 vs native','对照原生'],delta:['G2 vs F','PR4 增量'],c8:['C8 ablation','C8 消融'],
+ native:['W1–W7 vs native','对照原生'],delta:['G2 vs F','#294 增量'],c8:['C8 ablation','C8 消融'],
  fair:['Fairness','公平性'],flow:['Early Decode','输出连续性'],scheduler:['Scheduler','调度实测'],outputs:['Outputs','生成差异'],memory:['GPU & KV','显存与 KV']};
 const tests=D.tests, names={
  CB8:['Fixed C8','固定 C8'],V8:['Variable C8','变长 C8'],'Mixed-C8':['Mixed C8','混合 C8'],
@@ -189,7 +189,7 @@ function delta(){
   return row([...shape(t),ref(x.output_tps),ref(y.output_tps),...metrics.map(k=>cell(sign(change(x[k],y[k])),ratio(x[k],y[k],k),['main',t,k,a,b]))],D.breaks.includes(t)?'sep':'');
  });
  const wins=metrics.map(k=>tests.filter(t=>ratio(median('main',t,a)[k],median('main',t,b)[k],k)>1).length);
- setup('W1–W7　·　'+a+' → '+b,(direct?tr('What changes when we add PR4?','加上 PR4，性能改变了多少？'):tr('Combined change from native vLLM','联合配置相对原生 vLLM 的变化')),
+ setup('W1–W7　·　'+a+' → '+b,(direct?tr('What changes when we add #294?','加上 #294，性能改变了多少？'):tr('Combined change from native vLLM','联合配置相对原生 vLLM 的变化')),
  tr('Throughput improved in '+wins[0]+'/14 cases. TTFT P95 fell in '+wins[2]+'/14 and TPOT P95 fell in '+wins[4]+'/14. Lower latency is better.','吞吐上升 '+wins[0]+'/14 项，TTFT P95 下降 '+wins[2]+'/14 项，TPOT P95 下降 '+wins[4]+'/14 项。时延负值表示改善。'),
  head,rows,key(false,a),[tr('Change = '+b+' / '+a+' − 1 for every column. These are per-metric median changes. ITL and E2E are reported separately from the RFC criteria.','各列均使用 '+b+' / '+a+' − 1 计算相对变化。ITL、E2E 仅作附加观察。'),baseline(),summary()]);
 }

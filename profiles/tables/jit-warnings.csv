@@ -1,0 +1,18 @@
+arm,rank,kernel,log_sec_utc,line,resolution,window
+B,0,_copy_graph_inputs,12-20 19:35:36,250,boundary,warmup/0/W1
+B,0,_seq_metadata_kernel,12-20 19:35:37,259,boundary,warmup/0/W1|warmup/0/V8|warmup/0/W3
+B,0,_rel_decode_combine_kernel,12-20 19:35:42,270,boundary,warmup/0/Decode|warmup/0/Mixed-C8
+C,0,_copy_graph_inputs,12-20 19:38:30,250,boundary,warmup/0/W1
+C,0,_seq_metadata_kernel,12-20 19:38:31,259,boundary,warmup/0/W1|warmup/0/V8|warmup/0/W3
+C,0,_rel_attention_kernel,12-20 19:38:39,398,inside,warmup/0/Dynamic-C128
+C,0,_rel_decode_combine_kernel,12-20 19:38:39,399,inside,warmup/0/Dynamic-C128
+D0,0,_copy_graph_inputs,12-20 20:20:46,246,boundary,warmup/0/W1
+D0,0,_seq_metadata_kernel,12-20 20:20:47,247,boundary,warmup/0/W1|warmup/0/V8|warmup/0/W3
+D0,0,_rel_decode_combine_kernel,12-20 20:20:52,248,boundary,warmup/0/Mixed-C8|warmup/0/Dynamic-C128
+D0,0,_rel_attention_kernel,12-20 20:20:52,249,boundary,warmup/0/Mixed-C8|warmup/0/Dynamic-C128
+D,0,_copy_graph_inputs,12-20 19:42:23,250,boundary,warmup/0/W1|warmup/0/V8|warmup/0/W3
+D,0,_seq_metadata_kernel,12-20 19:42:23,259,boundary,warmup/0/W1|warmup/0/V8|warmup/0/W3
+D,0,_rel_decode_combine_kernel,12-20 19:42:28,276,boundary,warmup/0/Mixed-C8|warmup/0/Dynamic-C128
+D,0,_rel_attention_kernel,12-20 19:42:28,280,boundary,warmup/0/Mixed-C8|warmup/0/Dynamic-C128
+E0,,,,,no warning,
+E,,,,,no warning,

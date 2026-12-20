@@ -1,6 +1,8 @@
-# PR4 (benPR) · who gets to make progress?
+# Earlier #294 prototypes · who gets to make progress?
 
-> **Earlier PR4 prototypes.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone PR4 candidate](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
+[Current submissions](reports/STATUS.md) · [W1–W7](reports/W1-W7.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294)
+
+> **Earlier #294 prototypes.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone #294 checks](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
 
 [Wiki](README.md) · [Joint measurements](JOINT.md) · [F/G1 retest](RETEST.md) · [Limits](LIMITATIONS.md) · [Per-request timing](data/comparison/queue-timings.csv)
 

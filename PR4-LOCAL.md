@@ -1,4 +1,6 @@
-# PR4 on Plugin2 and the combined TP stack
+# #294 on Plugin2 and the combined TP stack
+
+[English briefing](MERGE-REVIEW.md) · [中文汇报](MERGE-REVIEW.zh-CN.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294) · [Review heads](reports/STATUS.md)
 
 [Performance wiki](README.md) · [H100 TP2](QUALIFICATION.md) · [Reproduction](tools/pr4/README.md) · [Local tables](data/pr4/local)
 
@@ -8,7 +10,7 @@ The [standalone candidate](https://github.com/NEMOyota/vllm-rlt/commit/e309a490f
 
 | Mode | Behavior |
 |---|---|
-| `legacy` | Keep the pre-PR4 order and receipt handling. Older scripts that pass the string `default` explicitly also select this behavior. |
+| `legacy` | Keep the original order and receipt handling. Older scripts that pass the string `default` explicitly also select this behavior. |
 | `lookahead` · G1 | Allow the first Decode Prelude to enter the async queue while the last Prefill sample is outstanding. First Decode Core still needs the real token. |
 | `running_first` · G2 | Add priority for admitted work, including the next chunk of a running prompt. Only admitted work can age into priority. |
 | `shared_prefill` · G3 | Let a contiguous prefix of at most two whole prompts share up to half a contended Prefill budget. Check allocator room and estimated chunk count. Roll back a failed reservation before trying the unshared pack. |
@@ -20,14 +22,14 @@ Omitting the key selects G2 on eligible launches in this candidate. It preserves
 | Build | Passed | Skipped | Failed on CPU | Same failing test on a CUDA worker |
 |---|---:|---:|---:|---|
 | Upstream Plugin2 | 666 | 201 | 1 | Passed |
-| Standalone PR4 | 746 | 201 | 1 | Passed |
-| F + PR4 | 1,011 | 201 | 1 | Passed |
+| Standalone #294 | 746 | 201 | 1 | Passed |
+| F + #294 | 1,011 | 201 | 1 | Passed |
 
 All three CPU runs failed the same pre-existing [Looped Qwen test](https://github.com/InferMatrixLab/vllm-rlt/blob/7a4070d43eb2a33b59989cc3f2e19ed1438bb411/tests/plugin/test_looped_qwen35.py). It calls `torch.cuda.is_current_stream_capturing()` without a usable CUDA device. A separate CUDA run passed on each revision. The CPU-only suite remains red. The 80 targeted policy cases passed. Ruff, formatting, Mypy and the Git whitespace check passed on the frozen standalone head.
 
 [CPU result table](data/pr4/local/cpu.csv) · [Targeted tests](https://github.com/NEMOyota/vllm-rlt/blob/e309a490f697d219b2816109aed00c31d75864a1/tests/plugin/test_first_decode_lookahead.py) · [Sharing tests](https://github.com/NEMOyota/vllm-rlt/blob/e309a490f697d219b2816109aed00c31d75864a1/tests/plugin/test_prefill_sharing.py)
 
-**Deterministic replay.** Real schedulers and allocators consumed fixed request arrivals and synthetic receipts. All 153 cases produced the same trace on repetition. All 27 upstream controls matched legacy, Sync and Priority on the candidate. All 63 standalone PR4 traces matched the combined tree. All nine default G2 traces matched explicit G2. In the small CPU pressure case, legacy issued 129 Core dispatches with four preemptions. G2 issued 123 with three. This measures scheduling decisions only.
+**Deterministic replay.** Real schedulers and allocators consumed fixed request arrivals and synthetic receipts. All 153 cases produced the same trace on repetition. All 27 upstream controls matched legacy, Sync and Priority on the candidate. All 63 standalone #294 traces matched the combined tree. All nine default G2 traces matched explicit G2. In the small CPU pressure case, legacy issued 129 Core dispatches with four preemptions. G2 issued 123 with three. This measures scheduling decisions only.
 
 [Traces and counters](data/pr4/local/cpu-replay.csv) · [Pair checks](data/pr4/local/cpu-summary.json) · [Replay code](tools/pr4/tools/replay.py)
 
@@ -85,7 +87,7 @@ A supplemental SM86 diagnostic stopped before submitting requests. The developme
 
 ## Independent TP2 speed check
 
-The comparison was unmodified Plugin2 against that same tree plus PR4 with the key omitted. Each service used async scheduling, a 256-token chunk budget, eight slots and 1,024 blocks. The two builds ran simultaneously on separate GPU pairs, then swapped pairs with fresh services. Deltas below compare the medians of three measured windows per service. Latency increases are unfavorable.
+The comparison was unmodified Plugin2 against that same tree plus #294 with the key omitted. Each service used async scheduling, a 256-token chunk budget, eight slots and 1,024 blocks. The two builds ran simultaneously on separate GPU pairs, then swapped pairs with fresh services. Deltas below compare the medians of three measured windows per service. Latency increases are unfavorable.
 
 | Test | Output tok/s Δ, pair assignment 1 / 2 | TTFT P95 Δ | TPOT P95 Δ |
 |---|---:|---:|---:|
@@ -93,6 +95,6 @@ The comparison was unmodified Plugin2 against that same tree plus PR4 with the k
 | Fixed C8, 128/20 | −0.9% / −7.0% | −7.5% / −12.9% | −11.9% / −13.6% |
 | Mixed C8 | −2.1% / −2.6% | +27.1% / −4.8% | −2.3% / −0.8% |
 
-Standalone PR4 reduced fixed C8 TPOT P95 in both assignments while losing throughput. Mixed C8 TTFT P95 changed direction after swapping devices. Additional single-request checks at 65 and 72 input tokens changed throughput by −0.01% to +1.72%. These short diagnostics use different lengths and hardware from W1–W7.
+Standalone #294 reduced fixed C8 TPOT P95 in both assignments while losing throughput. Mixed C8 TTFT P95 changed direction after swapping devices. Additional single-request checks at 65 and 72 input tokens changed throughput by −0.01% to +1.72%. These short diagnostics use different lengths and hardware from W1–W7.
 
 [All 60 windows](data/pr4/local/sm86-speed.csv) · [Median changes](data/pr4/local/sm86-speed-contrast.csv)

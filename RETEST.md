@@ -1,5 +1,7 @@
 # Retest · F and first-decode lookahead
 
+[Current submissions](reports/STATUS.md) · [W1–W7](reports/W1-W7.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294)
+
 [Wiki](README.md) · [Joint](JOINT.md) · [Retest](RETEST.md) · [Limitations](LIMITATIONS.md) · [Fairness](FAIRNESS.md) · [Coverage](data/comparison/coverage.csv)
 
 Open a workload to see three-window medians. Times are in **ms**. Parentheses show attainment against native vLLM. Rates use candidate / A and times use A / candidate. Bold metric names identify the five primary measures on eight serving workloads. Bold **values** flag scores below 95% for inspection, including supplementary measures. Each percentile is computed within a window first.

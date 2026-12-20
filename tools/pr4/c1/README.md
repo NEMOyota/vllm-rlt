@@ -1,4 +1,4 @@
-# Reproduce the PR4 single-request comparison
+# Reproduce the #294 single-request comparison
 
 [Plots and findings](../../../PR4-PROFILING.md) · [Data and trace excerpts](../../../data/pr4/c1/README.md) · [Parent harness](../README.md)
 
@@ -21,8 +21,8 @@ ls -lh "$T/plots"
 | Native vLLM | `6b013f57739fd3d7d3d009921b5391b27825cc49` |
 | Inkling-2 Mini VarLoop | `657b53ba5da7baefe9ff15dca5cd25f5bd3dbaa2` |
 | F · #257 + #292 + #293 | `61466c52061654236e3d69a28ad9b72c7e5915a4` |
-| G2 · F with PR4 running-first and lookahead | `48cb5a02b7bd1a4e5f4dfe9bd954dc5f844a5573` |
-| Standalone PR4 in G2 | [e309a49](https://github.com/NEMOyota/vllm-rlt/commit/e309a490f697d219b2816109aed00c31d75864a1) |
+| G2 · F with #294 running-first and lookahead | `48cb5a02b7bd1a4e5f4dfe9bd954dc5f844a5573` |
+| Standalone #294 in G2 | [e309a49](https://github.com/NEMOyota/vllm-rlt/commit/e309a490f697d219b2816109aed00c31d75864a1) |
 
 The [original study](../README.md#1-recover-the-source-trees-without-updating-any-branch) provides the source bundle and base commit. Use an existing Git clone of Plugin2 with the base object `7a4070d43eb2a33b59989cc3f2e19ed1438bb411` available. The checkout can stay on its current branch. The materializer creates a new directory and restores the recorded files there.
 

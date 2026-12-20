@@ -1,10 +1,24 @@
 # Inkling TP performance wiki
 
-[**#257** · Graph padding](https://github.com/InferMatrixLab/vllm-rlt/pull/257) · [**#292** · Async TP execution](https://github.com/InferMatrixLab/vllm-rlt/pull/292) · [**#293** · FULL prefill and warmup](https://github.com/InferMatrixLab/vllm-rlt/pull/293) · [**PR4** · Inkling scheduling proposal](PR4-LOCAL.md)
+[**#257** · Graph padding](https://github.com/InferMatrixLab/vllm-rlt/pull/257) · [**#292** · Async TP execution](https://github.com/InferMatrixLab/vllm-rlt/pull/292) · [**#293** · FULL prefill and warmup](https://github.com/InferMatrixLab/vllm-rlt/pull/293) · [**Draft #294** · Inkling scheduling](https://github.com/InferMatrixLab/vllm-rlt/pull/294)
+
+**[Read the maintainer briefing](MERGE-REVIEW.md) · [中文合入汇报](MERGE-REVIEW.zh-CN.md)**
+
+On two H100s, 32 concurrent long prompts went from **193 to 431 output tokens/s** with the three TP changes, then **510** with the scheduling change. For a shrinking batch, #257 alone raised throughput by **68.4%** in a separate comparison. The trade-off to review first is how long a newly arrived short prompt can wait under #294.
+
+| What do you want to check? | Evidence |
+|---|---|
+| Does #257 address the review, including exact hits, multi-rank failures and DP2? | [Ten review threads mapped to code](reports/257-REVIEW.md) |
+| What does each PR add over its control? | [#257](profiles/PROFILE-257.md) · [#292](profiles/PROFILE-292.md) · [#293](profiles/PROFILE-293.md) · [#294 over the combined stack](PR4-PROFILING.md) |
+| How much of native vLLM performance do users get? | [W1–W7 for all three builds](reports/W1-W7.md) · [126 measured windows](reports/data/w-windows.csv) |
+| What needs an explicit setting? | [Defaults and controls](MERGE-REVIEW.md#what-changes-for-an-existing-server) · [Exact experiment setup](tools/pr4/README.md) |
+| What remains open? | [Queueing cost](QUALIFICATION.md#fairness-when-a-long-queue-forms) · [Output repeatability](QUALIFICATION.md#output-behavior-and-evidence-limits) · [CI and PR status](reports/STATUS.md) |
+
+**Review order.** #292 and #293 each build on #257. The latter two can be reviewed independently on that base. Draft #294 applies directly to the Plugin2 base. Where old figures or paths say PR1, PR2, PR3 and PR4, these identify the work that became #257, #292, #293 and #294 respectively. Historical builds and results keep their original identities.
 
 ## Study 03 · W1–W7 and the scheduling decision
 
-**F and G2 each cleared all 70 performance checks against native vLLM.** F combines #257, #292 and #293 with explicit graph capacities and striped replies. G2 adds the [PR4 scheduling candidate](PR4-LOCAL.md). The largest gain came on W4, where 32 long prompts could run concurrently. G2 raised output rate by **18.37%** over F and reduced TTFT P95 by **22.00%**.
+**F and G2 each cleared all 70 performance checks against native vLLM.** F combines #257, #292 and #293 with explicit graph capacities and striped replies. G2 adds [#294 with running-first and lookahead](PR4-LOCAL.md). The largest gain came on W4, where 32 long prompts could run concurrently. G2 raised output rate by **18.37%** over F and reduced TTFT P95 by **22.00%**.
 
 | Two H100 SXMs, TP2 | A · native vLLM | F · three TP changes | G2 · F + running-first and lookahead |
 |---|---:|---:|---:|
@@ -28,7 +42,7 @@ Study 03 used a fresh native run and a newly frozen public ShareGPT sample. It r
 
 ## Earlier studies · 01 and 02
 
-The following figures retain their original services, request plans and revisions. The earlier 40 checks and the new 70 checks cover different workloads.
+The following figures retain their original services, request plans and revisions. D and E here predate the submitted executor and prefill configuration changes. Use the [matched head comparisons](profiles/README.md) for the current defaults. The earlier 40 checks and the new 70 checks cover different workloads.
 
 **F cleared the 95% native reference on all 40 primary measurements across eight serving workloads. G3 did too.** The reversed run repeated 25 of those measurements and both cleared all 25. F combines the first three changes. G3 already includes F and adds the shared-prefill scheduling policy. Their output rates reached **106.0–154.8%** and **106.5–160.1%** of native vLLM, respectively, in the main run.
 
@@ -58,15 +72,15 @@ Both studies used two H100 SXMs, TP2, Inkling-2 Mini VarLoop, BF16, three full C
 | A | [Native vLLM](https://github.com/vllm-project/vllm/commit/6b013f57739fd3d7d3d009921b5391b27825cc49) | Native scheduler, model runner and graph policy | Reference |
 | B | [Plugin2](https://github.com/InferMatrixLab/vllm-rlt/commit/7a4070d43eb2a33b59989cc3f2e19ed1438bb411) | Unmodified upstream with the same RLT capture sizes | Starting point |
 | C | [PR1 · #257](https://github.com/InferMatrixLab/vllm-rlt/pull/257) | Common TP graph inventory for FULL decode and PIECEWISE prefill | [B → C](https://github.com/NEMOyota/vllm-rlt/compare/7a4070d43eb2a33b59989cc3f2e19ed1438bb411...15e856083a5952c9cbca0e66646557e9f2a2dfec) |
-| D | PR1 + #292 | Combined MP call, Core input reuse and distributed non-sampling replies | [C → D](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...7d8f5339b3092c14da10ccce09799575cb9fc7ca) |
-| E | PR1 + #293 | Capacity-based FULL prefill, Auto selection and layout-aware warmup | [C → E](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...0c4ee3f83557b5af683f3cac7361b336fb691139) |
+| D | C + #292 prototype | Combined MP call, Core input reuse and distributed non-sampling replies | [C → D](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...7d8f5339b3092c14da10ccce09799575cb9fc7ca) |
+| E | C + #293 prototype | Capacity-based FULL prefill, Auto selection and layout-aware warmup | [C → E](https://github.com/NEMOyota/vllm-rlt/compare/15e856083a5952c9cbca0e66646557e9f2a2dfec...0c4ee3f83557b5af683f3cac7361b336fb691139) |
 | **F** | **#257 + #292 + #293** | **The three changes under review together** | B for cumulative gain, A for native performance |
-| G1 / G2 / G3 | PR4 (benPR) | First-decode lookahead, running-first or shared admission on top of F | [F → G](#scheduling-experiments) |
+| G1 / G2 / G3 | Earlier #294 prototypes | First-decode lookahead, running-first or shared admission on top of F | [F → G](#scheduling-experiments) |
 
 
-Both #292 and #293 start from #257. D and E test those two branches separately. F excludes all PR4 scheduling changes. G1 adds lookahead, G2 adds running-first to lookahead, and G3 adds bounded sharing to G2.
+Both #292 and #293 start from #257. D and E test those two branches separately. F excludes all #294 scheduling changes. G1 adds lookahead, G2 adds running-first to lookahead, and G3 adds bounded sharing to G2.
 
-These are **measured configurations**. The H100 builds used #257 at `15e8560`, the #292 implementation at `7d8f533` with explicit reply rotation, and the #293 implementation at `0c4ee3f` with configured FULL prefill capacities. The #292 and #293 heads subsequently changed their configuration paths. The charts do not predict out-of-the-box performance. [Builds and flags](METHODS.md#builds)
+These are **measured configurations**. The earlier H100 builds in Studies 01 and 02 used #257 at `15e8560`, the #292 implementation at `7d8f533` with explicit reply rotation, and the #293 implementation at `0c4ee3f` with configured FULL prefill capacities. The #292 and #293 heads subsequently changed their configuration paths. The charts do not predict out-of-the-box performance. [Builds and flags](METHODS.md#builds)
 
 ## Individual effects
 
@@ -160,7 +174,7 @@ Study 02 ran F → G1, then G1 → F with fresh processes. **First-gap P95 impro
 
 ## Scheduling experiments
 
-**PR4 (benPR)** is a proposal. G1 is the smallest change worth reviewing on its own. It targets the interval after the first token. G2 and G3 also change who gets to run. Keep F as the serving baseline while evaluating them.
+**[Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294)** now proposes G2 by default on eligible Inkling deployments. G1 starts the first decode step sooner and keeps the old admission order. G2 and G3 also change how requests compete. These older measurements use prototype revisions. See the [submitted policy and new queue comparisons](QUALIFICATION.md#fairness-when-a-long-queue-forms).
 
 For the short request arriving 370 ms into the staggered trace, G3 reduced median TTFT versus G2 from **457 to 281 ms** in main and **453 to 278 ms** in reverse. It also brought token 8 forward. At half the KV budget, the same request waited longer. The [fairness analysis](FAIRNESS.md) includes every arrival, the 11-long-request backlog, long-request completion times and the [2,532 client timing records](data/comparison/queue-timings.csv).
 
@@ -177,7 +191,7 @@ For the short request arriving 370 ms into the staggered trace, G3 reduced media
 
 ## Four-GPU check
 
-A separate H100 TP4 study tested **PR1 only**, with a smaller graph inventory. These results should not be extrapolated from the TP2 stack.
+A separate H100 TP4 study tested **#257 only**, with a smaller graph inventory. These results should not be extrapolated from the TP2 stack.
 
 | Output tok/s | Upstream sparse | PR1 sparse | Upstream dense | Native | PR1 / dense | PR1 / native |
 |---|---:|---:|---:|---:|---:|---:|

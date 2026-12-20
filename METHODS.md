@@ -1,6 +1,8 @@
 # How to read and verify the TP results
 
-> **Methods for Studies 01 and 02.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone PR4 candidate](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
+[English briefing](MERGE-REVIEW.md) · [中文汇报](MERGE-REVIEW.zh-CN.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294) · [Review heads](reports/STATUS.md)
+
+> **Methods for Studies 01 and 02.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone #294 checks](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
 
 [Performance wiki](README.md) · [Service arguments](data/tp2/plan.json) · [Request manifest](data/tp2/requests.csv) · [Joint windows](data/tp2/windows.csv) · [Retest windows](data/retest/windows.csv) · [Data index](data/comparison/README.md) · [CPU regression](#cpu-regression)
 
@@ -17,7 +19,7 @@ All main runs used **Inkling-2 Mini VarLoop** (checkpoint revision prefix `657b5
 | F | Local merge `a10291c` | Tree `3b93601bdeac14390f92d8f55df80a421a6a6110` |
 | G1–G3 | Local merge `39f2d56` | Separate scheduling experiments, data only |
 
-**PR mapping.** [#257](https://github.com/InferMatrixLab/vllm-rlt/pull/257) matches the archived PR1 revision. [#292](https://github.com/InferMatrixLab/vllm-rlt/pull/292) and [#293](https://github.com/InferMatrixLab/vllm-rlt/pull/293) describe the changes evaluated as PR2 and PR3. Their review heads at publication were [`bf81f8d`](https://github.com/NEMOyota/vllm-rlt/commit/bf81f8dd140d6e90e6f432a2cf76ebd9d381be0d) and [`a3aff04`](https://github.com/NEMOyota/vllm-rlt/commit/a3aff04c0f014d27bcb3509d56668ef00cba6bfe). The H100 trees above predate changes to executor selection and prefill configuration. Reply rotation was enabled explicitly. In the reviewed #292 configuration it remains opt-in. #293 chooses the prefill route automatically once the user supplies capacities. PR4 (benPR) names a scheduling proposal and has no assigned PR number in this report.
+**PR mapping.** [#257](https://github.com/InferMatrixLab/vllm-rlt/pull/257) matches the archived PR1 revision. [#292](https://github.com/InferMatrixLab/vllm-rlt/pull/292) and [#293](https://github.com/InferMatrixLab/vllm-rlt/pull/293) describe the changes evaluated as PR2 and PR3. Their review heads at publication were [`bf81f8d`](https://github.com/NEMOyota/vllm-rlt/commit/bf81f8dd140d6e90e6f432a2cf76ebd9d381be0d) and [`a3aff04`](https://github.com/NEMOyota/vllm-rlt/commit/a3aff04c0f014d27bcb3509d56668ef00cba6bfe). The H100 trees above predate changes to executor selection and prefill configuration. Reply rotation was enabled explicitly. In the reviewed #292 configuration it remains opt-in. #293 chooses the prefill route automatically once the user supplies capacities. Draft [#294](https://github.com/InferMatrixLab/vllm-rlt/pull/294) is the submitted scheduling change. Studies 01 and 02 used earlier scheduling prototypes. See the [current head comparisons](profiles/README.md) and [the combined measurements](reports/W1-W7.md).
 
 To reconstruct F without altering a working branch, fetch the **tested commits** in a Git repository with Git 2.38 or later.
 

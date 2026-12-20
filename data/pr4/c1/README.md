@@ -2,7 +2,7 @@
 
 [Results and plots](../../../PR4-PROFILING.md) · [Reproduce](../../../tools/pr4/c1/README.md) · [Main study](../../../QUALIFICATION.md)
 
-F combines #257, #292 and #293 with the original Inkling scheduling policy. G2 adds PR4 with `running_first`. Each request ran alone on a TP2 server. This lets us observe the first Decode lookahead without contention between requests. W1 used 128 input tokens and W3 used 4,096. Both generated 128 tokens.
+F combines #257, #292 and #293 with the original Inkling scheduling policy. G2 adds #294 with `running_first`. Each request ran alone on a TP2 server. This lets us observe the first Decode lookahead without contention between requests. W1 used 128 input tokens and W3 used 4,096. Both generated 128 tokens.
 
 ## Unprofiled measurements
 

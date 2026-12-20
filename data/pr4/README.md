@@ -8,8 +8,8 @@
 |---|---|---|
 | Does the stack reach native performance in every fixed-depth case? | [All 140 checks](rfc236.csv) · [Misses and open checks](below-95.csv) · [Pass counts](gates.json) | A, native vLLM, measured in this study |
 | Why did token two arrive sooner at concurrency one? | [First Decode profiles](../../PR4-PROFILING.md) · [Separate timing and trace files](c1/README.md) | F → G2 with one active request, outside the 330-window matrix |
-| What does PR4 add to the three TP changes? | [Per-metric comparisons](contrasts.csv) | F → G2 for the cumulative scheduling effect |
-| Which part of PR4 changes the result? | [Medians](medians.csv) · [All measured windows](windows.csv) | F → G1 for first Decode lookahead, G1 → G2 for running-first, G2 → G3 for optional sharing |
+| What does #294 add to the three TP changes? | [Per-metric comparisons](contrasts.csv) | F → G2 for the cumulative scheduling effect |
+| Which part of #294 changes the result? | [Medians](medians.csv) · [All measured windows](windows.csv) | F → G1 for first Decode lookahead, G1 → G2 for running-first, G2 → G3 for optional sharing |
 | Does the standalone change help without the TP stack? | [Standalone comparison](local/sm86-speed-contrast.csv) · [All 60 windows](local/sm86-speed.csv) | Unmodified Plugin2, on two pairs of RTX 3080s with a device swap |
 | Does the backlog result repeat? | [Independent services and earlier studies](retests.csv) · [Wait opportunities](opportunities.csv) | Compare F, G1, G2 and G3 within each order and block budget |
 | Does the model produce identical outputs? | [Summary](output-summary.csv) · [Pairs](pairs.csv) · [Mismatches](differences.csv) · [Within-service](repeatability.csv) · [Across services](paired-stability.csv) · [Three-arm agreement](three-arm-repeatability.csv) · [Repeatable F/G2 differences](repeat-differences.csv) | W tests compare text and length. Custom tests compare token IDs. |

@@ -8,13 +8,13 @@ For the separate W1 and W3 **single-request profiling** follow-up, use the [F/G2
 
 ## 1. Recover the source trees without updating any branch
 
-Run the commands below from this directory in the performance wiki checkout. The separate code checkout must contain the [base revision](https://github.com/InferMatrixLab/vllm-rlt/commit/7a4070d43eb2a33b59989cc3f2e19ed1438bb411). The [Git bundle](series.bundle) includes the exact PR4 commit and both qualification merges on top of this base. It contains no weights.
+Run the commands below from this directory in the performance wiki checkout. The separate code checkout must contain the [base revision](https://github.com/InferMatrixLab/vllm-rlt/commit/7a4070d43eb2a33b59989cc3f2e19ed1438bb411). The [Git bundle](series.bundle) includes the exact #294 commit and both qualification merges on top of this base. It contains no weights.
 
 | Source | Commit | Git tree |
 |---|---|---|
-| PR4 standalone | `e309a490f697d219b2816109aed00c31d75864a1` | `4cd6cef825f0e1bc2234afc400c94abbc382c7b5` |
+| #294 standalone | `e309a490f697d219b2816109aed00c31d75864a1` | `4cd6cef825f0e1bc2234afc400c94abbc382c7b5` |
 | F · #257 + #292 + #293 | `61466c52061654236e3d69a28ad9b72c7e5915a4` | `f3219df19d2109c4540d1becd4df86ac75fd3621` |
-| G1 / G2 / G3 · F + PR4 | `48cb5a02b7bd1a4e5f4dfe9bd954dc5f844a5573` | `9ac2b63bfcdda5e1fd28b23dd63f326fa93a7b96` |
+| G1 / G2 / G3 · F + #294 | `48cb5a02b7bd1a4e5f4dfe9bd954dc5f844a5573` | `9ac2b63bfcdda5e1fd28b23dd63f326fa93a7b96` |
 
 ```bash
 set -euo pipefail
@@ -60,7 +60,7 @@ If the two frozen files are already available, use `--corpus /path/to/ShareGPT-W
 | Runtime | vLLM 0.35.0rc0 at [6b013f5](https://github.com/vllm-project/vllm/commit/6b013f57739fd3d7d3d009921b5391b27825cc49), PyTorch 2.14.0, Triton 3.8.0, Transformers 5.24.1, flashinfer-python 0.7.6 |
 | Common serving | Async depth 2, Prefill interval 1, chunk 512, 128 active slots, max length 4,608, prefix caching and extensible KV off, 90% memory setting and explicit 3,072 or 1,536 block override |
 | Native | Native scheduler, model runner, MP and graph policy. No RLT plugin. |
-| F and G | Striped executor selected explicitly, JIT warmup enabled and C+72 graph configuration. F runs without PR4. The G settings differ only by policy. |
+| F and G | Striped executor selected explicitly, JIT warmup enabled and C+72 graph configuration. F runs without #294. The G settings differ only by policy. |
 
 The [manifest](h100/pins.json) includes source hashes covering the serving client, model, scheduler and worker. Use the same local model path on the test host. A symlink to the local checkpoint at that path is sufficient. Run in a new results directory and avoid `python -O`.
 

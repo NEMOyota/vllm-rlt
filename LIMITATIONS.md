@@ -1,6 +1,8 @@
 # H100 TP2 · where the stack still falls short
 
-> **Limitations of Studies 01 and 02.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone PR4 candidate](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
+[Current submissions](reports/STATUS.md) · [W1–W7](reports/W1-W7.md) · [Draft #294](https://github.com/InferMatrixLab/vllm-rlt/pull/294)
+
+> **Limitations of Studies 01 and 02.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone #294 checks](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
 
 [Wiki](README.md) · [Full joint tables](JOINT.md) · [F/G1 retest](RETEST.md) · [Fairness](FAIRNESS.md) · [All scores below 95%](data/comparison/below-95.csv)
 
