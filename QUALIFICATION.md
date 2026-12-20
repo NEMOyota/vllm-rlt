@@ -152,21 +152,97 @@ The independent [CPU arrival test](PR4-LOCAL.md#can-older-work-still-progress-un
 
 ## Output behavior and evidence limits
 
-The custom C8 and fairness comparisons matched on every output ID, covering 216 and 465 paired requests respectively for each policy comparison. **Free generation in the W benchmarks often differed.** We compared the same input position in the same numbered round across services. Each combination has 3,144 pairs.
+**What does 1,559 mean?** F and G2 produced different complete text or output lengths in **1,559 of 3,144 matched pairs (49.59%)**. When the same native vLLM service repeated the workload, **1,451 of 3,144 round pairs (46.15%)** differed. A single changed character counts as a difference even if the two answers mean the same thing. Neither comparison scores answer quality.
 
-| Compared builds | Different text or output length | Different lengths | Pairs with differences on W6/W7 |
+Here A is native vLLM. F runs Plugin2 with #257, #292 and #293. G2 adds first decode lookahead and running-first scheduling to F. All three used the same frozen input order, seed 0, temperature 0 and BF16 on two H100s.
+
+![Within-service and cross-service differences for the full study, W1–W5 and ShareGPT](charts/pr4/en/output-agreement.svg)
+
+### How the pairs were formed
+
+The [126 W1–W7 windows](data/pr4/windows.csv) cover 1,048 workload and request positions per round per service. Each position is defined by its workload, concurrency, request count and zero-based index. The same prompt can occur in multiple cases.
+
+- **Within a service**, compare rounds 1–2, 1–3 and 2–3 for each position. This measures repeatability under the same serving configuration.
+- **Across services**, compare the same position in the same numbered round. This measures agreement between two configurations.
+- Both produce 1,048 × 3 pairs. They reuse responses and ask different questions. Subtracting the two rates cannot estimate how many differences PR4 caused.
+
+| Workload | Pairs | Native, repeated | F, repeated | G2, repeated | F vs G2 |
+|---|---:|---:|---:|---:|---:|
+| W1 · 128/128, serial | 216 | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) | 0 (0.00%) |
+| W2 · 128/128, C32 | 192 | 48 (25.00%) | 54 (28.13%) | 31 (16.15%) | 55 (28.65%) |
+| W3 · 4,096/128, C1–C16 | 336 | 15 (4.46%) | 35 (10.42%) | 10 (2.98%) | 31 (9.23%) |
+| W4 · 4,096/128, C32 | 192 | 15 (7.81%) | 45 (23.44%) | 10 (5.21%) | 38 (19.79%) |
+| W5 · 1,024/512, C8 | 288 | 15 (5.21%) | 41 (14.24%) | 14 (4.86%) | 31 (10.76%) |
+| W6 · ShareGPT, C8 | 960 | 649 (67.60%) | 609 (63.44%) | 505 (52.60%) | 695 (72.40%) |
+| W7 · ShareGPT, C32 | 960 | 709 (73.85%) | 720 (75.00%) | 527 (54.90%) | 709 (73.85%) |
+| **All cases** | 3,144 | 1,451 (46.15%) | 1,504 (47.84%) | 1,097 (34.89%) | 1,559 (49.59%) |
+
+**ShareGPT accounts for 1,404 of the 1,559 differences (90.06%).** W6 and W7 use the same 256 prompts and also test their first 64. This weighting reflects the benchmark design. W5 also generates 512 tokens, yet its disagreement rate is 10.76%. Length alone cannot explain the pattern.
+
+<details>
+<summary>All cross-service counts, length changes and per-case sources</summary>
+
+| Compared services | Different text or length | Different lengths | Differences on W6/W7 |
 |---|---:|---:|---:|
-| A and F | 1,628 | 44 | 1,451 / 1,920 |
-| A and G2 | 1,383 | 41 | 1,274 / 1,920 |
-| F and G2 | 1,559 | 37 | 1,404 / 1,920 |
+| A and F | 1,628 / 3,144 | 44 | 1,451 / 1,920 |
+| A and G2 | 1,383 / 3,144 | 41 | 1,274 / 1,920 |
+| F and G2 | 1,559 / 3,144 | 37 | 1,404 / 1,920 |
 
-On W1 all three arms matched. Over all 1,048 workload and input positions per arm, outputs varied from round to round at 547 positions on A, 577 on F and 444 on G2. Of 433 positions where both F and G2 individually repeated the same result three times, **20 produced different results between them**. Eighteen of those were ShareGPT cases. The runs did not force the same physical batches, replay a common token history or compare logits. The cause of the disagreement remains open. The total W6/W7 output counts for F and G2 were close, 974,987 and 975,111, but individual requests did different work.
+All 1,559 F/G2 pairs differed in text. Of those, 37 also differed in length. W1–W5 required exact output counts. W6 and W7 allowed EOS and capped generation at 512 tokens. F and G2 generated 974,987 and 975,111 tokens on W6/W7 respectively. Individual requests could still do different amounts of work.
 
-**How did native behave at those positions?** At 406 of the 1,048 positions, all three builds repeated their own text and length across all three rounds. Of those, 396 matched across builds. At eight only native and G2 matched. At two only F and G2 matched. At the other 642 positions at least one build varied. Selecting the repeatable subset conditions on the output itself. Use these [examples](data/pr4/repeat-differences.csv) to locate cases for further study. They cannot estimate accuracy. [Counts by case](data/pr4/three-arm-repeatability.csv) · [Recompute](tools/pr4/align_output.py)
+![Cross-service differences for all 14 cases](charts/pr4/en/outputs.png)
 
-![Paired free-generation differences by case](charts/pr4/en/outputs.png)
+[All 14 cases and subtotals](data/pr4/output-context.csv) · [Within-service rounds](data/pr4/repeatability.csv) · [Across services](data/pr4/paired-stability.csv) · [Individual mismatches](data/pr4/differences.csv)
 
-W1–W5 required exact output counts. W6–W7 permitted EOS, so changed completions can also change the work performed. The W client stores generated text and length. The C8 and fairness client stores output token IDs. No claim of accuracy, identical logits or numerical equivalence follows from these timings. [Cross-arm comparisons](data/pr4/output-summary.csv) · [Differences within one service](data/pr4/repeatability.csv) · [Stable but distinct outputs](data/pr4/paired-stability.csv)
+</details>
+
+### What changed with concurrency?
+
+**All 432 serial pairs matched** between F and G2. All three services also reproduced their serial outputs across rounds. To check what happened at higher concurrency, we compared cases **within each service** whose [ordered prompt and token fingerprints](tools/pr4/plans/community-inputs.json), output cap and EOS policy matched. Each cell counts differences across the three matched rounds.
+
+| Same input plan | Pairs per service | Native | F | G2 |
+|---|---:|---:|---:|---:|
+| W1 → W2 · C1 to C32, 64 prompts | 192 | 70 | 70 | 72 |
+| W3 · C1 to C4, 8 prompts | 24 | 12 | 9 | 12 |
+| W3 → W4 · C1 to C32, 64 prompts | 192 | 39 | 50 | 38 |
+| W6 → W7 · C8 to C32, 64 prompts | 192 | 149 | 150 | 145 |
+| W6 → W7 · C8 to C32, 256 prompts | 768 | 610 | 623 | 615 |
+
+Even native vLLM produced different completions in 70/192 pairs when concurrency changed from 1 to 32 on the same 64 short prompts. These were separate windows. Actual batch membership, request timing and physical layout could all change. [Per-round counts](data/pr4/same-input-concurrency.csv)
+
+### Where did the text diverge?
+
+Among the 1,404 different ShareGPT pairs, the median shared prefix was **269 Unicode characters**. Only four pairs differed at the first character. One later change can alter subsequent autoregressive generation and make a whole answer count as different.
+
+<details>
+<summary>ShareGPT differences by prefix length</summary>
+
+| First characters compared | Pairs already different | Share of all 1,920 pairs |
+|---:|---:|---:|
+| 1 | 4 | 0.21% |
+| 32 | 142 | 7.40% |
+| 64 | 247 | 12.86% |
+| 128 | 429 | 22.34% |
+| 256 | 681 | 35.47% |
+| 512 | 984 | 51.25% |
+| 1,024 | 1,226 | 63.85% |
+| Complete output | 1,404 | 73.13% |
+
+The denominator stays at 1,920. At each cutoff we compare the strings up to that many Unicode code points, including any earlier end of text. The [per-pair prefix counts](data/pr4/output-prefixes.csv) cannot locate the first differing model token. The W client saved generated text and output lengths.
+
+</details>
+
+The separate C8 and queue clients saved token IDs, which matched on all 216 and 465 paired requests respectively for each [custom policy comparison](data/pr4/output-summary.csv). These workloads have different output budgets and arrival patterns.
+
+### Which differences remain open?
+
+Across the 1,048 positions, outputs varied between rounds at 547 positions on native vLLM, 577 on F and 444 on G2. **1,499 of the 1,559 mismatched pairs** came from positions where F or G2 varied across its own three rounds. That overlap alone cannot tell us why a particular pair differed.
+
+F and G2 each repeated their own result at 433 positions. At **20 of those 433** they consistently disagreed with each other, accounting for the other 60 pairs. Eighteen positions came from ShareGPT. Native also repeated its output at eight of the 20, matching G2 in all eight. Across the full set, all three services independently repeated their outputs at 406 positions. Of those, 396 matched across all three, eight matched only between native and G2, and two matched only between F and G2. This subset was selected for repeatability, so those eight matches cannot establish a quality advantage. [Twenty positions for replay](data/pr4/repeat-differences.csv) · [All three services](data/pr4/three-arm-repeatability.csv)
+
+**Interpretation.** The pattern is consistent with sensitivity to batch composition. With greedy decoding, a small numerical change can alter the winning token when two logits are close. Each service then conditions the rest of its answer on a different history. We did not record stepwise logits or hold token history and physical batch geometry fixed. The data cannot identify a responsible operator, establish numerical equivalence or rule out a scheduler state error. The next diagnostic would replay the 20 positions with a common token history, compare logits at the first differing step and check KV, Short Conv state and sampling receipt order.
+
+[Data definitions](data/pr4/README.md#repeatability) · [Recompute from the published tables or original runs](tools/pr4/README.md#4-regenerate-tables-and-the-dashboard)
 
 ## Measurement and reproduction
 

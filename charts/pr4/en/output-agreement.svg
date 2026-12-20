@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1260" height="632" viewBox="0 0 1260 632" role="img" aria-labelledby="title desc">
+<title id="title">Exact output differences by comparison and workload</title>
+<desc id="desc">For the full matrix, 46.15% of native vLLM round pairs differed, and 49.59% of matched F and G2 pairs differed. These measure repeatability and agreement, respectively. Neither scores accuracy.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Arial, Liberation Sans, sans-serif" fill="#193648" style="font-variant-numeric:tabular-nums">
+<text x="30" y="34" font-size="16" font-weight="700" fill="#006e65" text-anchor="start">STUDY 03    /    FREE GENERATION</text>
+<text x="1230" y="34" font-size="16" font-weight="400" fill="#486678" text-anchor="end">2 × H100 SXM    /    Inkling-2 Mini VarLoop    /    BF16    /    TP2</text>
+<text x="30" y="78" font-size="32" font-weight="700" fill="#193648" text-anchor="start">How often did complete outputs differ?</text>
+<text x="30" y="109" font-size="18" font-weight="400" fill="#486678" text-anchor="start">Each pair counts once if the text or output token count changed. These percentages do not measure answer accuracy.</text>
+<text x="456" y="151" font-size="19" font-weight="700" fill="#193648" text-anchor="middle">All 14 cases</text>
+<text x="456" y="176" font-size="16" font-weight="400" fill="#486678" text-anchor="middle">3,144 pairs per row</text>
+<text x="769" y="151" font-size="19" font-weight="700" fill="#193648" text-anchor="middle">W1–W5   ·   Synthetic</text>
+<text x="769" y="176" font-size="16" font-weight="400" fill="#486678" text-anchor="middle">1,224 pairs per row</text>
+<text x="1082" y="151" font-size="19" font-weight="700" fill="#193648" text-anchor="middle">W6–W7   ·   ShareGPT</text>
+<text x="1082" y="176" font-size="16" font-weight="400" fill="#486678" text-anchor="middle">1,920 pairs per row</text>
+<rect x="24" y="190" width="1212.00" height="35" rx="5" fill="#eaf3f8"/>
+<text x="40" y="214" font-size="18" font-weight="700" fill="#165b7c" text-anchor="start">Within each service</text>
+<text x="318" y="214" font-size="17" font-weight="400" fill="#165b7c" text-anchor="start">Compare rounds 1 vs 2, 1 vs 3 and 2 vs 3.</text>
+<rect x="24" y="380" width="1212.00" height="35" rx="5" fill="#faf1df"/>
+<text x="40" y="404" font-size="18" font-weight="700" fill="#75511a" text-anchor="start">Across services</text>
+<text x="318" y="404" font-size="17" font-weight="400" fill="#75511a" text-anchor="start">Match the same request position in the same round.</text>
+<text x="40" y="255" font-size="19" font-weight="700" fill="#193648" text-anchor="start">Native vLLM</text>
+<rect x="317" y="240" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="317" y="240" width="87.69" height="15" rx="3" fill="#23789e"/>
+<text x="593" y="255" font-size="19" font-weight="700" fill="#193648" text-anchor="end">46.15%</text>
+<rect x="630" y="240" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="630" y="240" width="14.44" height="15" rx="3" fill="#23789e"/>
+<text x="906" y="255" font-size="19" font-weight="700" fill="#193648" text-anchor="end">7.60%</text>
+<rect x="943" y="240" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="943" y="240" width="134.39" height="15" rx="3" fill="#23789e"/>
+<text x="1219" y="255" font-size="19" font-weight="700" fill="#193648" text-anchor="end">70.73%</text>
+<text x="40" y="302" font-size="19" font-weight="400" fill="#193648" text-anchor="start">F   ·   Original scheduling</text>
+<rect x="317" y="287" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="317" y="287" width="90.89" height="15" rx="3" fill="#23789e"/>
+<text x="593" y="302" font-size="19" font-weight="400" fill="#193648" text-anchor="end">47.84%</text>
+<rect x="630" y="287" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="630" y="287" width="27.17" height="15" rx="3" fill="#23789e"/>
+<text x="906" y="302" font-size="19" font-weight="400" fill="#193648" text-anchor="end">14.30%</text>
+<rect x="943" y="287" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="943" y="287" width="131.52" height="15" rx="3" fill="#23789e"/>
+<text x="1219" y="302" font-size="19" font-weight="400" fill="#193648" text-anchor="end">69.22%</text>
+<text x="40" y="349" font-size="19" font-weight="400" fill="#193648" text-anchor="start">G2   ·   Default policy</text>
+<rect x="317" y="334" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="317" y="334" width="66.29" height="15" rx="3" fill="#23789e"/>
+<text x="593" y="349" font-size="19" font-weight="400" fill="#193648" text-anchor="end">34.89%</text>
+<rect x="630" y="334" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="630" y="334" width="10.09" height="15" rx="3" fill="#23789e"/>
+<text x="906" y="349" font-size="19" font-weight="400" fill="#193648" text-anchor="end">5.31%</text>
+<rect x="943" y="334" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="943" y="334" width="102.12" height="15" rx="3" fill="#23789e"/>
+<text x="1219" y="349" font-size="19" font-weight="400" fill="#193648" text-anchor="end">53.75%</text>
+<text x="40" y="445" font-size="19" font-weight="400" fill="#193648" text-anchor="start">Native vLLM vs F</text>
+<rect x="317" y="430" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="317" y="430" width="98.38" height="15" rx="3" fill="#b8771b"/>
+<text x="593" y="445" font-size="19" font-weight="400" fill="#193648" text-anchor="end">51.78%</text>
+<rect x="630" y="430" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="630" y="430" width="27.48" height="15" rx="3" fill="#b8771b"/>
+<text x="906" y="445" font-size="19" font-weight="400" fill="#193648" text-anchor="end">14.46%</text>
+<rect x="943" y="430" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="943" y="430" width="143.59" height="15" rx="3" fill="#b8771b"/>
+<text x="1219" y="445" font-size="19" font-weight="400" fill="#193648" text-anchor="end">75.57%</text>
+<text x="40" y="492" font-size="19" font-weight="400" fill="#193648" text-anchor="start">Native vLLM vs G2</text>
+<rect x="317" y="477" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="317" y="477" width="83.58" height="15" rx="3" fill="#b8771b"/>
+<text x="593" y="492" font-size="19" font-weight="400" fill="#193648" text-anchor="end">43.99%</text>
+<rect x="630" y="477" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="630" y="477" width="16.92" height="15" rx="3" fill="#b8771b"/>
+<text x="906" y="492" font-size="19" font-weight="400" fill="#193648" text-anchor="end">8.91%</text>
+<rect x="943" y="477" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="943" y="477" width="126.07" height="15" rx="3" fill="#b8771b"/>
+<text x="1219" y="492" font-size="19" font-weight="400" fill="#193648" text-anchor="end">66.35%</text>
+<text x="40" y="539" font-size="19" font-weight="700" fill="#193648" text-anchor="start">F vs G2</text>
+<rect x="317" y="524" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="317" y="524" width="94.21" height="15" rx="3" fill="#b8771b"/>
+<text x="593" y="539" font-size="19" font-weight="700" fill="#193648" text-anchor="end">49.59%</text>
+<rect x="630" y="524" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="630" y="524" width="24.06" height="15" rx="3" fill="#b8771b"/>
+<text x="906" y="539" font-size="19" font-weight="700" fill="#193648" text-anchor="end">12.66%</text>
+<rect x="943" y="524" width="190.00" height="15" rx="3" fill="#e9eef1"/>
+<rect x="943" y="524" width="138.94" height="15" rx="3" fill="#b8771b"/>
+<text x="1219" y="539" font-size="19" font-weight="700" fill="#193648" text-anchor="end">73.13%</text>
+<rect x="26" y="562" width="1208.00" height="1" rx="0" fill="#dbe7eb"/>
+<text x="30" y="590" font-size="17" font-weight="400" fill="#486678" text-anchor="start">F includes #257, #292 and #293. G2 adds running-first and first decode lookahead. All bars use a 0–100% scale.</text>
+<text x="30" y="615" font-size="17" font-weight="400" fill="#486678" text-anchor="start">The comparisons reuse outputs. Subtracting the two rates cannot isolate an effect of the scheduler.</text>
+</g></svg>

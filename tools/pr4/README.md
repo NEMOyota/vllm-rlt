@@ -88,8 +88,11 @@ For the published CSVs, run these commands from this directory. The optional PNG
 cd "$ROOT"
 python -B aggregate.py
 python -B verify_timing.py
+python -B output_context.py
 python -B dashboard.py --out "$T/charts" --chrome /usr/bin/chromium
 ```
+
+The offline `output_context.py` command rebuilds [within-service and cross-service counts](../../data/pr4/output-context.csv) using the published tables. It checks the workload, round and request index of every F/G2 mismatch against the original export. The `--runs` form below also rebuilds the [character prefixes](../../data/pr4/output-prefixes.csv) and [same-input concurrency comparison](../../data/pr4/same-input-concurrency.csv) from the original windows without exporting text.
 
 To process raw evidence, point the exporter at the run directory. Use a separate copy of the wiki data tree for comparisons with earlier studies. The runs directory must sit next to the harness and the `metadata` directory containing clock anchors.
 
@@ -100,6 +103,7 @@ python -B mechanism.py "$T/run/runs" "$T/review-data/pr4"
 python -B queue_detail.py "$T/run/runs" "$T/review-data/pr4"
 python -B repeatability.py "$T/run/runs" "$T/review-data/pr4"
 python -B align_output.py "$T/run/runs" "$T/review-data/pr4"
+python -B output_context.py "$T/review-data/pr4" --runs "$T/run/runs"
 python -B profile_summary.py "$T/run/runs" "$T/review-data/pr4"
 python -B aggregate.py "$T/review-data/pr4"
 python -B verify_timing.py "$T/review-data/pr4"

@@ -40,6 +40,13 @@
 
 ### Repeatability
 
+[Output context](output-context.csv) reports counts. Divide a comparison count by `pairs` in the same row to obtain its rate. The first four rows are overlapping summaries, followed by seven workload totals and 14 individual cases. Do not add subtotals to the case rows.
+
+- `A_within`, `F_within` and `G2_within` sum the three pairwise comparisons between rounds on one service. `A_F`, `A_G2` and `F_G2` compare the same round across services.
+- `both_stable` and `stable_different` count positions. `variable_pairs` counts F/G2 mismatched pairs at positions where at least one of those two services varied. Each stable disagreement accounts for three mismatched pairs.
+- [Prefix counts](output-prefixes.csv) contain one row per F/G2 mismatch, keyed by workload, zero-based round and request index. `median_prefix_chars` is conditional on unequal text. `different_by_N_chars` counts pairs whose text differs within the first N Unicode code points, with all pairs as the rate denominator. A missing median means no text differed.
+- [Concurrency comparisons](same-input-concurrency.csv) use two different configurations on one service. Their ordered inputs, output cap and EOS setting match. Columns `round1` through `round3` count different text or lengths in corresponding rounds. The workload ID gives the concurrency in `c` and total requests in `n`.
+
 One position is one workload and request index across three rounds. The two ShareGPT sizes overlap, so positions are not distinct underlying prompts. We count a build as repeatable at that position only when all three output texts and lengths match exactly. In the three-arm table, `all_equal` and `all_distinct` compare the three repeatable builds. `A_F`, `A_G2` and `F_G2` count exclusive matches of that pair. We keep positions with any variation in the [overall comparison](output-summary.csv).
 
 For repeatable F/G2 disagreements, the request index starts at zero within the workload. `common_prefix_characters` counts identical leading Unicode code points. A shared character prefix cannot locate the first token or logit difference. The digests cover UTF-8 text. No generated text is distributed in this table.

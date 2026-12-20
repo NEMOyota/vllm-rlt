@@ -14,7 +14,9 @@
 | Tight backlog, short TTFT P95 | Unmeasured | 434 ms | 2,251 ms |
 | Tight backlog, long E2E P95 | Unmeasured | 2,782 ms | 2,341 ms |
 
-**The default is a separate decision.** Prioritizing admitted work helped long requests finish sooner in all twelve queue scenarios. Short requests waited longer for their first token in ten. In a backlog of eleven long prompts, reversing service order confirmed the short-request penalty. G1, which overlaps the first Decode Prelude and retains the existing ordering, was the better starting point for short-request latency. [Output differences](QUALIFICATION.md#output-behavior-and-evidence-limits) also remain open.
+**The default is a separate decision.** Prioritizing admitted work helped long requests finish sooner in all twelve queue scenarios. Short requests waited longer for their first token in ten. In a backlog of eleven long prompts, reversing service order confirmed the short-request penalty. G1, which overlaps the first Decode Prelude and retains the existing ordering, was the better starting point for short-request latency.
+
+**Output agreement.** Across W1–W7, the native vLLM service produced different complete outputs in 1,451/3,144 comparisons between rounds (46.15%). F and G2 differed in 1,559/3,144 comparisons between builds in the same round (49.59%). ShareGPT accounted for 1,404 of those differences. These are exact-match comparisons. The [repeatability analysis](QUALIFICATION.md#output-behavior-and-evidence-limits) explains the two denominators and the 20 positions where F and G2 each repeated their answer but disagreed with each other.
 
 [**Results, trade-offs and limitations**](QUALIFICATION.md) · [Policy and compatibility](PR4-LOCAL.md) · [Interactive dashboard](charts/pr4/study-03.html) · [Data](data/pr4/README.md) · [Reproduce](tools/pr4/README.md)
 
