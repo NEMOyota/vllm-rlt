@@ -595,6 +595,16 @@ outstanding sample and room within the length limits. Subsequent
 operations of the new span wait for the parent Coda receipt to resolve
 the dependency. Cancellation removes ready work and holds resources
 needed by in-flight operations until their receipts arrive.
+
+[First decode lookahead](serving.md#first-decode-lookahead) extends
+the same dependency to the final sampling Coda of Prefill. The layout
+must support device sample reuse across this boundary. A reduced-depth
+prompt keeps its entire final prompt cohort on the receipt path.
+Preempted requests, exhausted length budgets and insufficient KV headroom
+also suppress lookahead. Only the Prelude can run early. The first Core
+depends on the committed sample, and a terminal receipt prevents it from
+running.
+
 [Architecture](architecture.md#synchronous-and-asynchronous-execution) ·
 [Model runner](model-runner.md)
 

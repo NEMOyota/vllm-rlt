@@ -121,6 +121,7 @@ class LoopScheduler(SchedulerInterface):
         self._prefill_window_blocked = False
         self._priority_policy = getattr(config, "policy", "fcfs") == "priority"
         self._core_fcfs = self.layout.prefer_running_core and not self._priority_policy
+        self._first_decode_lookahead = self._resolve_first_decode_lookahead(vllm_config)
         self.self_speculation = options.self_speculation
         self.speculative_tokens = options.speculative_tokens
         self.trace_steps = options.trace_steps
@@ -311,6 +312,13 @@ class LoopScheduler(SchedulerInterface):
             )
             spans.append(span)
             submissions.append(_Submission(state, work, span, advanced_after_schedule))
+        # Splitting a mixed-depth sampling batch changes the first Decode
+        # geometry for its short-depth requests. Keep that cohort together.
+        if self._first_decode_lookahead and context_requests and selected_op is LoopOp.CODA:
+            final_prompts = [sub for sub in submissions if sub.span.prefill and sub.span.sample]
+            if all(self._can_replay_at_full_depth(sub.state.request) for sub in final_prompts):
+                for sub in final_prompts:
+                    sub.work.first_decode_eligible = True
         if submissions:
             self._submissions_by_output_id[id(output)] = tuple(submissions)
             self._num_dispatches += 1
@@ -335,6 +343,38 @@ class LoopScheduler(SchedulerInterface):
             num_decode_tokens=output.total_num_scheduled_tokens - context_tokens,
         )
         return output
+
+    def _resolve_first_decode_lookahead(self, config: VllmConfig) -> bool:
+        """A layout must opt in before its final prompt sample can feed Decode."""
+        requested = self.options.first_decode_lookahead
+        if requested is False:
+            return False
+        parallel = config.parallel_config
+        eligible = (
+            self.layout.supports_first_decode_lookahead
+            and self.layout.has_prelude
+            and self.layout.has_coda
+            and not self.layout.early_exit
+            and config.scheduler_config.policy == "fcfs"
+            and config.scheduler_config.async_scheduling is True
+            and self.options.async_prefill_lookahead
+            and not self.options.self_speculation
+            and not self.options.decode_pipeline
+            and not config.cache_config.enable_prefix_caching
+            and config.kv_transfer_config is None
+            and config.speculative_config is None
+            and config.lora_config is None
+            and parallel.prefill_context_parallel_size == parallel.decode_context_parallel_size == 1
+            and getattr(parallel, "pipeline_parallel_size", 1) == 1
+            and getattr(parallel, "data_parallel_size", 1) == 1
+            and not parallel.use_ubatching
+        )
+        if requested and not eligible:
+            raise ValueError(
+                "rlt_first_decode_lookahead requires a supported layout and async FCFS "
+                "without prefix caching, speculation, adapters, KV transfer or non-TP parallelism"
+            )
+        return eligible
 
     def _select_and_reserve_batch(
         self, ready: list[ReadyWork], capacity: int, throttle_prefills: bool

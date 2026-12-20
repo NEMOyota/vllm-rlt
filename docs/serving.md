@@ -32,6 +32,21 @@ The runtime picks its internal batch, layout, and prefill policy from
 readiness and compatibility.
 [CLI mapping](../vllm_rlt/entrypoints/runtime_args.py) · [Scheduling policy](scheduling-policy.md)
 
+## First decode lookahead
+
+On eligible Inkling runs, the scheduler can submit the first Decode
+Prelude using the final Prefill sample on the device while its receipt
+is still in flight. The first Core waits for the receipt. Queue ordering,
+aging and the configured loop depth are unchanged.
+
+This is automatic for async FCFS with independent per-pass KV on one
+device or TP. Other layouts, sync or priority scheduling, prefix caching,
+speculation, adapters, KV transfer and other parallelism keep their
+previous behavior. To wait for the receipt as before, pass
+`--additional-config '{"rlt_first_decode_lookahead":false}'`.
+Use `true` to require support at startup. Per-request safety checks still
+apply. See [Asynchronous progress](scheduling-policy.md#asynchronous-progress).
+
 ## API and Streaming
 
 The examples use `POST /v1/completions`. Text chat requests can use the
