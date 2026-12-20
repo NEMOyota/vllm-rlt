@@ -4,6 +4,8 @@
 
 These scripts operate on an existing checkout and, for the GPU run, an already provisioned machine. The scripts do not manage cloud resources. Use Python 3.12, a recent Git version and the vLLM environment in [the runtime table](#runtime). Keep the subdirectories intact.
 
+For the separate W1 and W3 **single-request profiling** follow-up, use the [F/G2 reproduction guide](c1/README.md). It reuses the frozen trees here and needs no ShareGPT corpus.
+
 ## 1. Recover the source trees without updating any branch
 
 Run the commands below from this directory in the performance wiki checkout. The separate code checkout must contain the [base revision](https://github.com/InferMatrixLab/vllm-rlt/commit/7a4070d43eb2a33b59989cc3f2e19ed1438bb411). The [Git bundle](series.bundle) includes the exact PR4 commit and both qualification merges on top of this base. It contains no weights.

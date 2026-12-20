@@ -16,6 +16,8 @@
 
 **The default is a separate decision.** Prioritizing admitted work helped long requests finish sooner in all twelve queue scenarios. Short requests waited longer for their first token in ten. In a backlog of eleven long prompts, reversing service order confirmed the short-request penalty. G1, which overlaps the first Decode Prelude and retains the existing ordering, was the better starting point for short-request latency.
 
+**Single-request follow-up.** On the same TP2 configuration, G2 shortened the median gap between the first two streamed tokens from **8.66 to 5.15 ms** for W1 and **8.88 to 5.19 ms** for W3. Later intervals changed little. [See the paired CPU/GPU timelines, both ranks and unprofiled results](PR4-PROFILING.md).
+
 **Output agreement.** Across W1–W7, the native vLLM service produced different complete outputs in 1,451/3,144 comparisons between rounds (46.15%). F and G2 differed in 1,559/3,144 comparisons between builds in the same round (49.59%). ShareGPT accounted for 1,404 of those differences. These are exact-match comparisons. The [repeatability analysis](QUALIFICATION.md#output-behavior-and-evidence-limits) explains the two denominators and the 20 positions where F and G2 each repeated their answer but disagreed with each other.
 
 [**Results, trade-offs and limitations**](QUALIFICATION.md) · [Policy and compatibility](PR4-LOCAL.md) · [Interactive dashboard](charts/pr4/study-03.html) · [Data](data/pr4/README.md) · [Reproduce](tools/pr4/README.md)

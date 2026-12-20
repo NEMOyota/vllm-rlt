@@ -53,6 +53,19 @@ The narrowest margin for F was W1 with one active request and 64 completions, on
 
 Here each case contributes one relative change, computed as G2 / F − 1. Lower latency is better. We use this summary to describe the distribution of results. It is not a pooled rate, a weighted average or a confidence interval.
 
+## First Decode at concurrency one
+
+A [separate F/G2 comparison](PR4-PROFILING.md) repeated W1 and W3 at concurrency 1 with eight requests per window. It added 12 timing windows and eight diagnostic requests, each traced on two ranks. The original study totals and native comparisons above are unchanged.
+
+| First gap, client P50 | F | G2 | Change | Complete pairs | Output tok/s change |
+|---|---:|---:|---:|---:|---:|
+| W1 · 128/128 | 8.66 ms | 5.15 ms | −40.56% | 24/24 | +1.30% |
+| W3 · 4,096/128 | 8.88 ms | 5.19 ms | −41.61% | 23/24 | +1.45% |
+
+All 47 complete pairs had a shorter first interval. All 96 requests count toward the speed results. In both profiling modes, G2 submitted the first Decode Prelude with the sample pending. Core 0 waited for commit. At concurrency one, running-first has no other request to order. Lookahead explains the earlier submission, while the observed TTFT changes remain unattributed.
+
+[W1 handoff](charts/pr4/c1/W1-handoff.png) · [W3 handoff](charts/pr4/c1/W3-handoff.png) · [Full comparison and limitations](PR4-PROFILING.md#why-the-timings-stay-separate) · [Follow-up data](data/pr4/c1/README.md)
+
 ## C8 policy comparison
 
 ![Three C8 loads with each policy and incremental effect](charts/pr4/en/c8.png)
@@ -246,7 +259,7 @@ F and G2 each repeated their own result at 433 positions. At **20 of those 433**
 
 ## Measurement and reproduction
 
-All 330 formal windows completed. All 12,156 requests succeeded and produced 3,782,484 output tokens. Thirteen services ran timed windows with profiling off. Eight additional services ran 48 instrumented scenarios. The [G2 trace](data/pr4/profile-traces.csv) for one separate 128/8 request had 40 graph launches and 7,990 kernel events per device. It cannot explain elapsed time across a serving workload.
+All 330 formal windows completed. All 12,156 requests succeeded and produced 3,782,484 output tokens. Thirteen services ran timed windows with profiling off. Eight additional services ran 48 instrumented scenarios. The [G2 trace](data/pr4/profile-traces.csv) for one separate 128/8 request had 40 graph launches and 7,990 kernel events per device. That original trace lacked a matching control. The [follow-up](PR4-PROFILING.md) pairs F and G2 in both profiler modes.
 
 | Formal measurement | Arms | Windows | Requests |
 |---|---|---:|---:|
