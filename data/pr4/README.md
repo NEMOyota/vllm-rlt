@@ -11,7 +11,7 @@
 | Which part of PR4 changes the result? | [Medians](medians.csv) · [All measured windows](windows.csv) | F → G1 for first Decode lookahead, G1 → G2 for running-first, G2 → G3 for optional sharing |
 | Does the standalone change help without the TP stack? | [Standalone comparison](local/sm86-speed-contrast.csv) · [All 60 windows](local/sm86-speed.csv) | Unmodified Plugin2, on two pairs of RTX 3080s with a device swap |
 | Does the backlog result repeat? | [Independent services and earlier studies](retests.csv) · [Wait opportunities](opportunities.csv) | Compare F, G1, G2 and G3 within each order and block budget |
-| Does the model produce identical outputs? | [Summary](output-summary.csv) · [Pairs](pairs.csv) · [Mismatches](differences.csv) · [Within-service](repeatability.csv) · [Across services](paired-stability.csv) | W tests compare text and length. Custom tests compare token IDs. |
+| Does the model produce identical outputs? | [Summary](output-summary.csv) · [Pairs](pairs.csv) · [Mismatches](differences.csv) · [Within-service](repeatability.csv) · [Across services](paired-stability.csv) · [Three-arm agreement](three-arm-repeatability.csv) · [Repeatable F/G2 differences](repeat-differences.csv) | W tests compare text and length. Custom tests compare token IDs. |
 | What is the sampling coverage? | [Request-level observations](request-timings.csv) · [Window device samples](window-devices.csv) · [Service samples](devices.csv) | Use the window key to join rows. GPU totals are per device. |
 | Which scheduling decisions actually happened? | [Audit summaries](efficiency.csv) · [Stage counts and padding](stage-counts.csv) · [Releases](releases.csv) · [Waits](wait-requests.csv) | Eight instrumented service starts, separate from all timed windows |
 | How can I verify a median? | [Verifier output](verification.json) · [Timing cross-check](timing-crosscheck.csv) · [Recompute from raw files](../../tools/pr4/offline_check.py) · [Score from CSVs](../../tools/pr4/aggregate.py) | Includes prompt identity, output lengths, warmup exclusion and service checks |
@@ -37,6 +37,12 @@
 | refill-long | Ten long with five short, last arrival at 1,125 ms | 15 | 4,096/32 and 128/24 |
 | refill-short | Two long with twelve short, last arrival at 850 ms | 14 | 2,048–4,096/32–48 and 64–128/16 |
 | active | Two short, then five long starting at 80 ms | 7 | 128/64 and 4,096/16 |
+
+### Repeatability
+
+One position is one workload and request index across three rounds. The two ShareGPT sizes overlap, so positions are not distinct underlying prompts. We count a build as repeatable at that position only when all three output texts and lengths match exactly. In the three-arm table, `all_equal` and `all_distinct` compare the three repeatable builds. `A_F`, `A_G2` and `F_G2` count exclusive matches of that pair. We keep positions with any variation in the [overall comparison](output-summary.csv).
+
+For repeatable F/G2 disagreements, the request index starts at zero within the workload. `common_prefix_characters` counts identical leading Unicode code points. A shared character prefix cannot locate the first token or logit difference. The digests cover UTF-8 text. No generated text is distributed in this table.
 
 ### Metric definitions
 
