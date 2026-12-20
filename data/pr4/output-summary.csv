@@ -1,0 +1,32 @@
+test,reference,arm,comparison,requests,identical,different,unequal_lengths,first_token_changed
+W1,A,F,text+length,216,216,0,0,
+W1,A,G2,text+length,216,216,0,0,
+W1,F,G2,text+length,216,216,0,0,
+W2,A,F,text+length,192,133,59,0,
+W2,A,G2,text+length,192,149,43,0,
+W2,F,G2,text+length,192,137,55,0,
+W3,A,F,text+length,336,301,35,0,
+W3,A,G2,text+length,336,316,20,0,
+W3,F,G2,text+length,336,305,31,0,
+W4,A,F,text+length,192,146,46,0,
+W4,A,G2,text+length,192,160,32,0,
+W4,F,G2,text+length,192,154,38,0,
+W5,A,F,text+length,288,251,37,0,
+W5,A,G2,text+length,288,274,14,0,
+W5,F,G2,text+length,288,257,31,0,
+W6,A,F,text+length,960,245,715,23,
+W6,A,G2,text+length,960,345,615,21,
+W6,F,G2,text+length,960,265,695,21,
+W7,A,F,text+length,960,224,736,21,
+W7,A,G2,text+length,960,301,659,20,
+W7,F,G2,text+length,960,251,709,16,
+custom C8,F,G1,token IDs,216,216,0,0,0
+custom C8,F,G2,token IDs,216,216,0,0,0
+custom C8,F,G3,token IDs,216,216,0,0,0
+custom C8,G1,G2,token IDs,216,216,0,0,0
+custom C8,G2,G3,token IDs,216,216,0,0,0
+fairness,F,G1,token IDs,465,465,0,0,0
+fairness,F,G2,token IDs,465,465,0,0,0
+fairness,F,G3,token IDs,465,465,0,0,0
+fairness,G1,G2,token IDs,465,465,0,0,0
+fairness,G2,G3,token IDs,465,465,0,0,0

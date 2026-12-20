@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling · TP2 | PR4 and the Native vLLM reference</title>
+<style>
+:root{font-family:"Inter","Noto Sans","Noto Sans CJK SC",sans-serif;color:#193648;background:white;--ink:#193648;--mute:#486678;--line:#dbe7eb;--green:#006e65;--red:#ae381f;--gold:#785909;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f6}main,nav{max-width:1570px;margin:auto}
+nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:18px 20px}
+button,select{cursor:pointer;font:inherit;border:1px solid transparent;border-radius:7px;background:transparent;color:#3b5566;padding:7px 13px;font-size:14px}
+button:hover,select:hover{border-color:#c6d9dc}
+button.on{background:#143f46;color:white}button:focus-visible,select:focus-visible{outline:3px solid #23b09e}
+#lang,select{border-color:#ccdee1;background:white}
+#lang{margin-left:auto}
+main{padding:0 14px 28px}
+#paper,#details{padding:26px 30px 22px;background:white;border-radius:13px}
+#details{margin-top:12px}
+#details:empty{display:none}
+h1,h2,p{margin:0}
+.kicker{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--mute);font-size:15px}
+.kicker b{font-size:15px;color:var(--green);letter-spacing:.045em}
+h1{margin:10px 0 6px;letter-spacing:-.014em;line-height:1.27;font-size:30px}
+h2{font-size:19px;line-height:1.4;margin:0 0 8px}
+.desc{font-size:16px;line-height:1.62;color:var(--mute);margin-bottom:16px}
+.scroll{overflow:auto;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:4px 3px;text-align:center;width:100%;font-size:15.7px;line-height:1.32;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:8px 5px}
+thead th{font-size:14px;font-weight:550;color:var(--ink);white-space:nowrap}
+th span{color:var(--mute);font-weight:400;display:block;margin-top:3px;font-size:13px}
+tbody th{font-weight:490}
+tbody td{min-width:75px;border-radius:5px}
+tbody td[data] {cursor:pointer}
+tbody tr:hover th{color:var(--green)}
+tbody td[data]:hover{outline:1.5px solid #aac2cc}
+.group th{font-size:16px;font-weight:630;color:#254c5c;padding:6px;border-bottom:2px solid #a0bfbe}
+.group .accent{color:var(--green);border-bottom-color:#23877c}
+.sep>*{border-top:6px solid white;background-clip:padding-box}
+.left,.name{text-align:left}
+.name{color:var(--mute)}
+.name b,.left b{font-weight:550;color:var(--ink)}
+.ref{color:#294a60;background:#f3f6f7}
+.num{font-weight:630;letter-spacing:-.01em}
+.divide{box-shadow:inset 3px 0 0 #fff}
+.na{font-weight:460;color:#78909e}
+small{color:var(--mute);font-size:13.5px}
+.legend{display:flex;align-items:center;flex-wrap:wrap;gap:9px 21px;margin:11px 3px 13px;color:var(--mute);font-size:14px}
+.legend b{font-weight:500}
+.legend b::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:currentColor;margin-right:7px}
+.g{color:var(--green)}
+.o{color:var(--gold)}
+.r{color:var(--red)}
+footer{border-top:1px solid var(--line);padding-top:10px;color:var(--mute);line-height:1.68;font-size:14px}
+footer b{color:var(--ink);font-weight:540}
+#hint{margin:14px 8px 0;color:var(--mute);font-size:14px}
+#grid tbody td[aria-selected=true]{outline:2px solid #006e65}
+#details table{font-size:14px} #details td{background:#f3f7f7}
+#details table th:first-child{text-align:left}
+.compact th,.compact td{padding:6px 5px}
+#details p{color:var(--mute);line-height:1.65}
+@media (max-width:800px){main{padding:6px}nav{padding:10px}button,select{font-size:13px;padding:6px 9px}.kicker{font-size:12px;flex-wrap:wrap}h1{font-size:23px}#paper,#details{padding:16px}.desc{font-size:14px}table{font-size:14px} #grid th.left{position:sticky;left:0;background:white;z-index:1}}
+@media print{body{background:white}nav,#hint,#details{display:none}#paper{padding:0}main{max-width:100%;padding:0}.scroll{overflow:visible}table{font-size:11px;border-spacing:2px}thead th,th span{font-size:10px}th,td{padding:4px 2px!important;min-width:unset!important}*{print-color-adjust:exact} @page{size:landscape;margin:6mm}}
+</style>
+</head>
+<body>
+<nav aria-label="Study views" id="nav"></nav>
+<main>
+<section id="paper">
+<div class="kicker"><b id="topic"></b><span>H100 SXM × 2　 /　Inkling-2 Mini VarLoop　 /　BF16　 /　TP2</span></div>
+<h1 id="title"></h1><p id="desc" class="desc"></p>
+<div class="scroll"><table id="grid" aria-labelledby="title"></table></div>
+<div id="legend" class="legend"></div>
+<footer id="note"></footer>
+</section>
+<div id="hint"></div><section aria-live="polite" id="details"></section>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+let lang=new URLSearchParams(location.search).get('lang')==='zh'?'zh':'en';
+let shown='native',mode='ratio',custom='scheduling',arm='G2',idx=0;
+const enc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const tr=(en,zh)=>lang==='en'?en:zh;
+const arms=['F','G1','G2','G3'];
+const labels={
+ native:['W1–W7 vs native','对照原生'],delta:['G2 vs F','PR4 增量'],c8:['C8 ablation','C8 消融'],
+ fair:['Fairness','公平性'],flow:['Early Decode','输出连续性'],scheduler:['Scheduler','调度实测'],outputs:['Outputs','生成差异'],memory:['GPU & KV','显存与 KV']};
+const tests=D.tests, names={
+ CB8:['Fixed C8','固定 C8'],V8:['Variable C8','变长 C8'],'Mixed-C8':['Mixed C8','混合 C8'],
+ 'one-long':['One long first','单长阻塞'],arrivals:['Staggered mix','长短错峰'],pressure:['11 long + 5 short','11 长 + 5 短积压'],
+ 'refill-long':['Long refill','持续补长'],'refill-short':['Short refill','持续补短'],active:['Active Decode','活跃 Decode']};
+const name=t=>names[t]?tr(...names[t]):t;
+const phases={main:['3,072','3,072'],tight:['1,536','1,536'],reverse:['1,536 · rev','1,536 · 反序']};
+const metricLabels={output_tps:['Output','输出吞吐'],completed_rps:['Requests/s','请求/秒'],short_firstgap95:['Token 1 → 2','第 1 → 2 个 Token'],short_t895:['Time to 8','到第 8 个 Token']};
+const prime=D.primary;
+const measure=(k)=>metricLabels[k]?tr(...metricLabels[k]):k.replace('_ms','').replaceAll('_',' ').toUpperCase();
+const pct=x=>x==null?'—':(100*x).toFixed(1)+'%';
+const num=(v,n=2)=>v==null||v===''?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:n,minimumFractionDigits:n});
+const sign=x=>x==null?'—':(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1)+'%';
+const speed=k=>['output_tps','completed_rps'].includes(k);
+const ratio=(x,y,k)=>x>0&&y>0?(speed(k)?y/x:x/y):null;
+const change=(x,y)=>x>0&&y!=null?(y/x-1)*100:null;
+const median=(p,t,a)=>D.med[[p,t,a].join('/')];
+const timed=(p,t,a)=>D.win[[p,t,a].join('/')];
+const tit=(label,sub)=>'<th>'+label+(sub?'<span>'+sub+'</span>':'')+'</th>';
+const section=(label,count,accent)=>'<th colspan="'+count+'" class="'+(accent?'accent':'')+'">'+label+'</th>';
+const row=(a,cl='')=>'<tr class="'+cl+'">'+a.join('')+'</tr>';
+const left=(txt)=>'<th class="left">'+txt+'</th>';
+const label=(txt)=>'<th class="name">'+txt+'</th>';
+const ref=(x,n=2)=>'<td class="ref">'+num(x,n)+'</td>';
+const unit=k=>k==='output_tps'?'tok/s':k==='completed_rps'?'req/s':'ms';
+const summary=()=>tr('F combines #257, #292 and #293 with explicit graph capacities and striped replies. G1 adds first Decode lookahead, G2 adds running-first, G3 adds bounded Prefill sharing.','F 为 #257、#292、#293 联合配置，显式使用捕获容量与轮换回执。G1 加入首次 Decode 前瞻，G2 再优先已准入请求，G3 进一步允许共享 Prefill 预算。');
+const baseline=()=>tr('Three measured windows per cell. W6/W7 use a new frozen public sample, with natural EOS and a 512-token cap. All other W tests generate a fixed token count.','每格取三个正式窗口的中位数。W6/W7 使用本次冻结的公开语料，允许自然 EOS，最多生成 512 个 Token。W1–W5 固定输出长度。');
+const hatch=(v,gated=true)=>{
+ if(v==null||!Number.isFinite(v))return '';
+ let good=v>=1,bad=v<.95;
+ let c=good?'0,118,108':'182,62,36';
+ let ink=good?'#006a61':'#ae351f';
+ let intensity=0.093+Math.min(.235,Math.abs(v-1)*.32);
+ if(gated&&!good&&!bad){c='156,126,43';ink='#795c08';intensity=.115}
+ if(!gated&&Math.abs(v-1)<.005){c='82,106,122';ink='#425f72';intensity=.06}
+ return 'background-color:rgba('+c+','+intensity.toFixed(3)+');color:'+ink;
+}
+function cell(text,score,info=null,gated=false,cl=''){
+ let x=info?' data="'+enc(info.join('~'))+'" tabindex="0" role="button"':'';
+ return '<td class="num '+cl+(score==null?' na':'')+'" style="'+hatch(score,gated)+'"'+x+'>'+text+'</td>';
+}
+function setup(id,title,desc,head,rows,legend,notes){
+ $('topic').textContent='03　/　'+id;
+ $('title').textContent=title;$('desc').textContent=desc;
+ $('grid').innerHTML='<thead>'+head+'</thead><tbody>'+rows.join('')+'</tbody>';
+ $('grid').className=rows.length>16?'compact':'';
+ $('note').innerHTML=notes.map(x=>'<div>'+x+'</div>').join('');
+ $('legend').innerHTML=legend;
+ $('details').innerHTML='';
+ $('hint').textContent=$('grid').querySelector('[data]')?tr('Select a colored cell for the three windows, unit, request counts and sampling coverage.','点选着色单元格可查看三轮原值、单位、请求量和采样覆盖。'):'';
+}
+function key(gate,base){
+ if(gate)return '<b class=g>≥ 100%</b><b class=o>95% – &lt;100%</b><b class=r>&lt; 95%</b>'+tr('100% = native vLLM · ratios use unrounded medians','100% 表示与原生持平 · 使用未取整的中位数判定');
+ return '<b class=g>'+tr('Better than ','优于 ')+base+'</b><b class=r>'+tr('Worse than ','弱于 ')+base+'</b>'+tr('Color shows direction only. No 95% gate.','颜色仅表示相对变化方向，此处不使用 95% 门槛。');
+}
+function shape(t){
+ const [w,c,n]=t.split('-');let size={'W1':'128/128','W2':'128/128','W3':'4096/128','W4':'4096/128','W5':'1024/512','W6':'ShareGPT','W7':'ShareGPT'}[w];
+ return [left('<b>'+w+'</b>　'+size),label(c.toUpperCase()+' · '+n.slice(1))];
+}
+function navigation(){
+ const picker=(tag,items,sel)=>'<select aria-label="'+tag+'" id="'+tag+'">'+items.map(([k,v])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+v+'</option>').join('')+'</select>';
+ let html=Object.keys(labels).map(k=>'<button class="'+(shown===k?'on':'')+'" data-view="'+k+'">'+tr(...labels[k])+'</button>').join('');
+ if(shown==='native')html+=picker('mode',[['ratio',tr('Attainment','达成率')],['raw',tr('Measured values','实测值')],['baseline',tr('Native only','原生数据')]],mode);
+ if(shown==='flow')html+=picker('cohort',[['short',tr('Short prompts','短输入')],['long',tr('Long prompts','长输入')]],custom);
+ if(shown==='fair')html+=picker('custom',[['scheduling',tr('TTFT & completion','首字与完成时间')],['decode',tr('ITL P95 & P99','输出间隔 P95/P99')],['speed',tr('Rate & first token','吞吐与首字')]],custom);
+ if(shown==='delta')html+=picker('arm',[['G2','G2/F'],['F','F/A'],['A','G2/A']],arm);
+ $('nav').innerHTML=html+'<button id="lang">'+tr('中文','English')+'</button>';
+ document.querySelectorAll('button[data-view]').forEach(b=>b.onclick=()=>{shown=b.dataset.view;custom=shown==='flow'?'short':'scheduling';render()});
+ $('lang').onclick=()=>{lang=lang==='en'?'zh':'en';render()};
+ if($('mode'))$('mode').onchange=e=>{mode=e.target.value;render()};
+ if($('cohort'))$('cohort').onchange=e=>{custom=e.target.value;render()};
+ if($('custom'))$('custom').onchange=e=>{custom=e.target.value;render()};
+ if($('arm'))$('arm').onchange=e=>{arm=e.target.value;render()};
+}
+function native(){
+ const raw=mode!=='ratio',only=mode==='baseline',groups=only?['A']:['F','G2'];
+ const block=a=>a==='A'?'Native vLLM':a==='F'?tr('F　·　#257 + #292 + #293','F　·　#257 + #292 + #293'):tr('G2　·　F + running-first + lookahead','G2　·　F + 已准入优先与前瞻');
+ const metrics=only?[...prime,'itl_p95_ms','e2e_p95_ms']:prime;
+ const head=row(['<th colspan=2></th>',...groups.map(a=>section(block(a),metrics.length,a==='G2'))],'group')
+  +row([left(tr('Input / output','输入 / 输出')),label(tr('C · N','并发 · 请求')), ...groups.flatMap(()=>metrics.map(k=>tit(measure(k),raw?unit(k):'')))]);
+ const rows=tests.map(t=>row([...shape(t),...groups.flatMap(a=>metrics.map(k=>{
+  const x=median('main',t,'A')[k],v=median('main',t,a)[k],p=ratio(x,v,k);
+  const blocked=['A',a].some(z=>{const r=median('main',t,z);return r.failed>0||r.invalid_lengths>0});
+  return only?ref(v):cell(raw?num(v):blocked?'—':pct(p),blocked?null:p,['main',t,k,'A',a],true);
+ }))],D.breaks.includes(t)?'sep':''));
+ const q=a=>Object.entries(D.gates[a].measurements).find(([k])=>k==='PASS')?.[1]||0;
+ setup('W1–W7　·　3,072 KV '+tr('blocks','块'),only?tr('Native vLLM, measured on the same node','同一节点上的原生 vLLM 实测'):tr('How close to native vLLM?','同一负载下，达到原生 vLLM 的多少'),
+ only?tr('Latency is in milliseconds. The ITL and E2E columns are supplementary.','时延单位为毫秒。ITL 和 E2E 为附加观测指标。'):
+ tr('F passed '+q('F')+'/70 and G2 passed '+q('G2')+'/70 primary comparisons. All five metrics cleared 95% in '+D.gates.F.complete_cases+'/14 and '+D.gates.G2.complete_cases+'/14 cases, respectively.',
+ 'F 达标 '+q('F')+'/70 项，G2 达标 '+q('G2')+'/70 项。五项同时达到 95% 的工况分别为 '+D.gates.F.complete_cases+'/14 和 '+D.gates.G2.complete_cases+'/14。'),
+ head,rows,only?'':key(true),[tr('Output uses candidate / native. Latency uses native / candidate. C is concurrency and N is the number of measured requests per window.','吞吐用候选除以原生，延迟用原生除以候选。C 表示并发上限，N 表示逐窗请求数。'),baseline(),summary()]);
+}
+
+function delta(){
+ const a=arm==='G2'?'F':'A',b=arm==='F'?'F':'G2';
+ const direct=a==='F';
+ const metrics=[...prime,'itl_p95_ms','e2e_p95_ms'];
+ const head=row(['<th colspan=2></th>',section(tr('Output · tok/s','输出吞吐 · tok/s'),2),section(tr('Change in measured values','实际指标变化'),metrics.length,true)],'group')+
+ row([left(tr('Input / output','输入 / 输出')),label(tr('C · N','并发 · 请求')),tit(a),tit(b),...metrics.map(k=>tit(measure(k)))]);
+ const rows=tests.map(t=>{
+  const x=median('main',t,a),y=median('main',t,b);
+  return row([...shape(t),ref(x.output_tps),ref(y.output_tps),...metrics.map(k=>cell(sign(change(x[k],y[k])),ratio(x[k],y[k],k),['main',t,k,a,b]))],D.breaks.includes(t)?'sep':'');
+ });
+ const wins=metrics.map(k=>tests.filter(t=>ratio(median('main',t,a)[k],median('main',t,b)[k],k)>1).length);
+ setup('W1–W7　·　'+a+' → '+b,(direct?tr('What changes when we add PR4?','加上 PR4，性能改变了多少？'):tr('Combined change from native vLLM','联合配置相对原生 vLLM 的变化')),
+ tr('Throughput improved in '+wins[0]+'/14 cases. TTFT P95 fell in '+wins[2]+'/14 and TPOT P95 fell in '+wins[4]+'/14. Lower latency is better.','吞吐上升 '+wins[0]+'/14 项，TTFT P95 下降 '+wins[2]+'/14 项，TPOT P95 下降 '+wins[4]+'/14 项。时延负值表示改善。'),
+ head,rows,key(false,a),[tr('Change = '+b+' / '+a+' − 1 for every column. These are per-metric median changes. ITL and E2E are reported separately from the RFC criteria.','各列均使用 '+b+' / '+a+' − 1 计算相对变化。ITL、E2E 仅作附加观察。'),baseline(),summary()]);
+}
+function c8(){
+ const contrasts=[['F','G1'],['G1','G2'],['G2','G3'],['F','G2']];
+ const head=row(['<th colspan=2></th>',section(tr('Measured · tok/s or ms','实测 · tok/s 或 ms'),4),section(tr('Change from the preceding policy and net change','逐项贡献与累计变化'),4,true)],'group')
+ +row([left(tr('Workload','负载')),label(tr('Metric','指标')),...arms.map(a=>tit(a)),...contrasts.map(pair=>tit(pair.join(' → ')))]);
+ let rows=[];
+ D.c8.forEach(t=>['output_tps','ttft_p50_ms','ttft_p95_ms','tpot_p95_ms','itl_p95_ms','e2e_p95_ms'].forEach((k,i)=>{
+  const v=a=>median('main',t,a)[k];
+  rows.push(row([left(i===0?name(t):''),label(measure(k)),...arms.map(a=>ref(v(a))),
+   ...contrasts.map(([a,b])=>cell(sign(change(v(a),v(b))),ratio(v(a),v(b),k),['main',t,k,a,b]))],i===0&&t!==D.c8[0]?'sep':''));
+ }));
+ setup(tr('C8　·　Policy ablation','C8　·　策略消融'),tr('Where the scheduling gains come from','调度优化的收益来自哪一步'),
+ tr('The last column compares the default candidate with F. The three preceding steps isolate lookahead, running-first and shared admission.','最后一列为默认候选相对 F 的净变化，前三列增量依次对应前瞻、已准入优先和共享准入。'),
+ head,rows,key(false,tr('reference','对照')),[tr('Fixed and variable C8 use 32 requests, with at most eight outstanding. Mixed C8 launches eight requests together. Each value is the median of three windows.','固定与变长 C8 每窗 32 个请求、并发上限 8。混合 C8 同时提交 8 个请求。每格取三个正式窗口中位数。'),
+ tr('Negative latency changes are favorable. ITL excludes whole requests with merged token events. The rows measure this TP stack only.','时延负值表示改善。ITL 排除存在合并 Token 事件的整条请求。结论限定在本轮 TP 联合配置。'),summary()]);
+}
+function fair(flow){
+ const cohort=custom==='long'?'long':'short';
+ const opts=flow?[cohort+'_firstgap95',cohort+'_t895']:custom==='speed'?['output_tps','short_ttft_p95_ms']:custom==='decode'?['short_itl_p95_ms','short_itl_p99_ms']:['short_ttft_p95_ms','long_e2e_p95_ms'];
+ const pairs=flow?[tr('First → second token · P95','首个至第二个 Token 间隔 · P95'),tr('Request → eighth token · P95','请求发出至第八个 Token · P95')]:
+ custom==='speed'?[tr('Output · tok/s','输出吞吐 · tok/s'),tr('Short TTFT · P95','短请求 TTFT · P95')]:custom==='decode'?['ITL · P95','ITL · P99']:[tr('Short TTFT · P95','短请求首字 · P95'),tr('Long E2E · P95','长请求完成 · P95')];
+ const head=row(['<th colspan=2></th>',section(pairs[0],4),section(pairs[1],4,true)],'group')+
+ row([left(tr('Request pattern','请求到达模式')),label(tr('KV blocks','KV 块')), ...opts.flatMap(k=>arms.map(a=>tit(a)))]);
+ const rows=D.fair.map(([p,t],i)=>{
+  let cls=i&&D.fair[i-1][0]!==p?'sep':'';
+  return row([left(name(t)),label(tr(...phases[p])),...opts.flatMap(k=>arms.map(a=>{
+    const x=median(p,t,'F')[k],v=median(p,t,a)[k],digits=speed(k)||v>=100?1:2;
+    return a==='F'?ref(v,digits):cell(num(v,digits),ratio(x,v,k),[p,t,k,'F',a]);
+  }))],cls);
+ });
+ setup(tr('Contention　·　Two KV budgets','请求竞争　·　两档 KV 预算'),flow?(cohort==='short'?tr('After the first token, do short prompts keep moving?','短请求首字之后，输出是否连续？'):tr('After the first token, do long prompts keep moving?','长请求首字之后，输出是否连续？')):tr('What changes when requests compete?','长短请求竞争时，谁需要等待？'),
+ tr('Numbers are per-window P95 medians unless marked otherwise. Latencies are in ms. The last two rows use fresh services in reverse order, G3 → G2 → G1 → F.','时延单位为 ms。每格先计算单窗分位数，再取三窗中位数。末两行重新启动服务，以 G3 → G2 → G1 → F 的顺序复测。'),
+ head,rows,key(false,'F'),[flow||custom==='decode'?tr('Each request with a multi-token event is excluded from gap statistics. Time to eight starts at the client request. Missing data is shown as a dash.','合并到达的整条请求不计入连续性统计。到第八个 Token 的时间从客户端发起请求算起。横线表示无可用样本。'):
+ tr('Short prompts have 256 tokens or fewer. The long prompts contain 2,048 or 4,096 tokens. Finite bursts cannot establish starvation freedom.','短输入不超过 256 个 Token，长输入为 2,048 或 4,096 个 Token。有限的持续到达实验无法证明无限负载下永不饥饿。'),summary()]);
+}
+function schedule(){
+ const head=row([left(tr('KV blocks','KV 块')),label(tr('Policy','策略')),...[
+  ['Prelude'],['Core'],['Coda'],[tr('Empty','空调度')],[tr('Forwards','实际前向'),tr('per rank','每 Rank')],[tr('Decode','Decode'),tr('live rows','真实行数')],[tr('Lookahead','前瞻'),tr('requests','请求数')],[tr('Running-first','运行优先'),tr('contests / sorts','竞争 / 重排')],[tr('Shared','共享'),tr('hits','命中')],[tr('Preempt','抢占')],[tr('Resume','恢复')],[tr('Max wait','最长等待'),tr('dispatches','有效调度')],[tr('Released','释放'),tr('requests','请求数')]
+ ].map(x=>tit(...x))]);
+ const rows=D.eff.map((x,i)=>row([left(num(x.blocks,0)),label(x.arm),...['prelude','core','coda','empty','physical_per_rank','width','early','rf_reordered','shared','preempted','resumed','wait_max','released'].map(k=>k==='rf_reordered'?'<td class="ref">'+num(x.rf_contested,0)+' / '+num(x.rf_reordered,0)+'</td>':ref(x[k],k==='width'?2:0))],i===4?'sep':''));
+ setup(tr('Observer only　·　48 runs','独立诊断　·　48 个场景'),tr('Logical dispatches and physical forwards','调度次数与实际前向执行'),
+ tr('Six traffic patterns per service. Counts are summed, except the maximum wait and the mean number of live rows per pure Decode Core forward.','每组运行六种竞争场景。除最长等待、纯 Decode Core 前向的平均真实行数外，其余均为累计次数。'),
+ head,rows,'',[tr('Running-first counts dispatches selecting admitted work with a waiting contender, then views where running-first sorting changed the ready order. The two ranks must agree on all forward records.','运行优先第一项为有等待者竞争时选中已准入工作的调度次数，第二项为按运行状态排序实际改变就绪队列顺序的次数。两 Rank 的完整前向记录须一致。'),
+ tr('Wait counts nonempty scheduler calls before first admission. Probe services and the separate single-request profile contribute no timed windows.','等待只统计首次准入前的非空调度。诊断服务及单请求剖析均不进入正式计时。'),summary()]);
+}
+function outputs(){
+ const ordered=[['A','F'],['A','G2'],['F','G2']];
+ const head=row(['<th colspan=2></th>',...ordered.map(pair=>section(pair.join(' ↔ '),3,pair[1]==='G2'))],'group')+
+ row([left(tr('Input / output','输入 / 输出')),label(tr('C · N','并发 · 请求')),...ordered.flatMap(()=>[tit(tr('Compared','比较数')),tit(tr('Different','差异数')),tit(tr('Length ≠','长度不同'))])]);
+ const rows=tests.map(t=>row([...shape(t),...ordered.flatMap(([a,b])=>{
+  const r=D.outputs[[t,a,b].join('/')];
+  return [ref(r.n,0),'<td class="num '+(r.d?'r':'g')+'">'+r.d+'</td>',ref(r.l,0)];
+ })],D.breaks.includes(t)?'sep':''));
+ setup(tr('W1–W7　·　Output comparisons','W1–W7　·　输出比较'),tr('Same prompt, how often does the output change?','相同输入下有多少输出发生变化？'),
+ tr('Each request is paired by workload, round and input position. A difference means the returned text or output count changed. Length differences are included in that total.','逐工况、逐轮、逐输入位置配对。任一返回文本或输出长度发生变化均计为差异，长度不同已计入差异总数。'),
+ head,rows,'',[tr('W6/W7 allow natural EOS. These are free-generation comparisons. The benchmark does not capture exact logits or a matched schedule.','W6/W7 允许自然 EOS。此处比较自由生成结果，基准没有采集完整 logits，也没有固定调度轨迹。'),summary()]);
+}
+function memory(){
+ const head=row([left(tr('Service','服务')),tit(tr('Ready','启动'),'s'),tit(tr('Blocks','KV 块')),tit(tr('Capacity','有效容量'),'tokens'),tit(tr('Graphs','图条目')),tit('GPU 0','MiB'),tit('GPU 1','MiB'),tit('GPU 0','util %'),tit('GPU 1','util %'),tit(tr('JIT warnings','JIT 告警'))]);
+ const rows=D.devices.filter(x=>x.sample_basis==='formal requests').map((r,i)=>row([left(r.label),ref(r.startup_s,1),ref(r.blocks,0),ref(r.effective_tokens,0),ref(r.entries,0),ref(r.gpu0_peak_used_mib,0),ref(r.gpu1_peak_used_mib,0),ref(r.gpu0_avg_util_pct,1),ref(r.gpu1_avg_util_pct,1),ref(r.jit_warning_lines,0)],i===5||i===9?'sep':''));
+ setup(tr('Measured services　·　13 launches','正式性能　·　13 次启动'),tr('Actual KV capacity and device memory','实际 KV 容量与设备显存占用'),
+ tr('Memory is the peak observed at 1 Hz while measured requests were active. Utilization is the average over those samples. Startup includes cache effects.','每秒一次采样，仅统计正式请求活跃时段内的显存峰值与平均利用率。不同服务的启动时间受缓存状态影响。'),
+ head,rows,'',[tr('Native capture positions and RLT per-pass entries use different counting units. JIT warnings cover each whole service, including warmup. A warning does not prove a latency spike.','原生按捕获规模计数，RLT 按逐 Pass 条目计数。JIT 告警覆盖整个服务及预热期，无法单独证明延迟成因。'),summary()]);
+}
+function detail(elem){
+ const [p,t,k,a,b]=elem.getAttribute('data').split('~');
+ document.querySelectorAll('[aria-selected]').forEach(e=>e.removeAttribute('aria-selected'));
+ elem.setAttribute('aria-selected','true');
+ const campaign=tests.includes(t);
+ const title=tr('Matched windows','对应窗口')+'　/　'+name(t)+'　·　'+measure(k)+'　·　'+a+' → '+b;
+ let details='<h2>'+enc(title)+'</h2><div class=scroll><table><thead>'+row([tr('Arm','组别'),tr('Round 1','第 1 轮'),tr('Round 2','第 2 轮'),tr('Round 3','第 3 轮'),tr('Median','中位数'),tr('Requests','请求数'),tr('Output tokens','输出 Token'),tr('Failed','失败'),campaign?tr('ITL count mismatch','间隔数不符'):tr('Merged','合并到达')].map(x=>tit(x)))+'</thead><tbody>';
+ for(const arm of [a,b]){
+   const r=timed(p,t,arm),x=median(p,t,arm);
+   details+=row([left(arm),...r.map(z=>ref(z[k],3)),ref(x[k],3),ref(x.requests,0),ref(x.tokens,0),ref(x.failed,0),ref(campaign?x.count_mismatch:x.merged_excluded,0)]);
+ }
+ const x=median(p,t,a)[k],y=median(p,t,b)[k];
+ const desc=tr('Change in '+unit(k)+' values','单位 '+unit(k)+'，实测变化')+' '+sign(change(x,y))+'　·　'+tr('Performance ratio','性能比')+' '+pct(ratio(x,y,k))+'　·　'+tr('Request and event counts cover all three rounds.','请求与事件覆盖三轮。');
+ $('details').innerHTML=details+'</tbody></table></div><p>'+desc+'</p>';
+ $('details').scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function render(){
+ document.documentElement.lang=lang==='zh'?'zh-CN':'en';
+ navigation();
+ ({native,delta,c8,fair:()=>fair(false),flow:()=>fair(true),scheduler:schedule,outputs,memory})[shown]();
+ $('grid').querySelectorAll('[data]').forEach(td=>{
+   td.onclick=()=>detail(td);
+   td.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();detail(td)}};
+ });
+}
+render();
+</script></body></html>

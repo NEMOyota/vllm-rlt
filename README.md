@@ -1,6 +1,30 @@
 # Inkling TP performance wiki
 
-[**#257** · Graph padding](https://github.com/InferMatrixLab/vllm-rlt/pull/257) · [**#292** · Async TP execution](https://github.com/InferMatrixLab/vllm-rlt/pull/292) · [**#293** · FULL prefill and warmup](https://github.com/InferMatrixLab/vllm-rlt/pull/293) · [**PR4 (benPR)** · Scheduling proposal](FAIRNESS.md)
+[**#257** · Graph padding](https://github.com/InferMatrixLab/vllm-rlt/pull/257) · [**#292** · Async TP execution](https://github.com/InferMatrixLab/vllm-rlt/pull/292) · [**#293** · FULL prefill and warmup](https://github.com/InferMatrixLab/vllm-rlt/pull/293) · [**PR4** · Inkling scheduling proposal](PR4-LOCAL.md)
+
+## Study 03 · W1–W7 and the scheduling decision
+
+**F and G2 each cleared all 70 performance checks against native vLLM.** F combines #257, #292 and #293 with explicit graph capacities and striped replies. G2 adds the [PR4 scheduling candidate](PR4-LOCAL.md). The largest gain came on W4, where 32 long prompts could run concurrently. G2 raised output rate by **18.37%** over F and reduced TTFT P95 by **22.00%**.
+
+| Two H100 SXMs, TP2 | A · native vLLM | F · three TP changes | G2 · F + running-first and lookahead |
+|---|---:|---:|---:|
+| W cases clearing all five 95% checks | Reference | 14/14 | 14/14 |
+| W output rate as a share of native | 100% | 104.0–240.2% | 104.3–268.7% |
+| W4 output tok/s | 192.6 | 430.9 | 510.0 |
+| Tight backlog, short TTFT P95 | Unmeasured | 434 ms | 2,251 ms |
+| Tight backlog, long E2E P95 | Unmeasured | 2,782 ms | 2,341 ms |
+
+**The default is a separate decision.** Prioritizing admitted work helped long requests finish sooner in all twelve queue scenarios. Short requests waited longer for their first token in ten. In a backlog of eleven long prompts, reversing service order confirmed the short-request penalty. G1, which overlaps the first Decode Prelude and retains the existing ordering, was the better starting point for short-request latency. [Output differences](QUALIFICATION.md#output-behavior-and-evidence-limits) also remain open.
+
+[**Results, trade-offs and limitations**](QUALIFICATION.md) · [Policy and compatibility](PR4-LOCAL.md) · [Interactive dashboard](charts/pr4/study-03.html) · [Data](data/pr4/README.md) · [Reproduce](tools/pr4/README.md)
+
+![Fixed-depth W1 to W7 comparison with the new native reference](charts/pr4/en/native.png)
+
+Study 03 used a fresh native run and a newly frozen public ShareGPT sample. It recorded 330 measured windows and 12,156 successful requests. The dashboard includes all three windows behind each median. Download the HTML file and open it locally. It includes English and Chinese views.
+
+## Earlier studies · 01 and 02
+
+The following figures retain their original services, request plans and revisions. The earlier 40 checks and the new 70 checks cover different workloads.
 
 **F cleared the 95% native reference on all 40 primary measurements across eight serving workloads. G3 did too.** The reversed run repeated 25 of those measurements and both cleared all 25. F combines the first three changes. G3 already includes F and adds the shared-prefill scheduling policy. Their output rates reached **106.0–154.8%** and **106.5–160.1%** of native vLLM, respectively, in the main run.
 

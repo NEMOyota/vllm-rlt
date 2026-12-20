@@ -1,0 +1,15 @@
+{
+  "full": {
+    "failures": [],
+    "coverage": 20,
+    "perf": 60,
+    "total": 24
+  },
+  "requests": 1334,
+  "cancellation_checks": 8,
+  "pressure_preemptions": 4,
+  "targeted_cpu_passed": 80,
+  "additional_upstream_tp1_services": 2,
+  "observer_supplement": "Failed before requests. The native development route serializes rank integers as strings. The client assertion was corrected and tested with the pinned HTTP route and mock replies. The SM86 supplemental observer was not rerun.",
+  "archive_sha256": "17688776cba85d7d85ab8208595aff010579114f55546d4952e59b121e82a5e7"
+}

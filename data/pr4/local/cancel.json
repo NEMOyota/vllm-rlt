@@ -1,0 +1,10 @@
+{
+  "accepted_after_sampler": true,
+  "held_until_receipt": true,
+  "pending": true,
+  "late_sampling_receipt": true,
+  "zero_accounts": true,
+  "no_late_delivery": true,
+  "page_reuse": true,
+  "successor_slot_reuse": true
+}

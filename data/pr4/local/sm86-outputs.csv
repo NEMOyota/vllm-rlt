@@ -1,0 +1,20 @@
+reference,candidate,total,tokens,identical,diverged,examples
+base-2a,pr4-2a,72,554,72,0,[]
+base-2a,pr4-2legacy,72,554,72,0,[]
+pr4-2legacy,pr4-2a,72,554,72,0,[]
+stack-f,stack-g1,84,612,84,0,[]
+stack-f,stack-g2,84,612,84,0,[]
+stack-f,stack-g3,84,612,84,0,[]
+pr4-1s,pr4-1se,54,419,45,9,"[['mixed.ids.json', 5, 1], ['ranged.ids.json', 1, 0], ['ranged.ids.json', 4, 0], ['tempA.ids.json', 4, 6], ['tempB.ids.json', 4, 6], ['w3.ids.json', 0, 1], ['w3reuse.ids.json', 0, 1], ['w5.ids.json', 0, 1], ['w8.ids.json', 0, 1]]"
+pr4-1a,pr4-1ae,54,419,45,9,"[['mixed.ids.json', 5, 1], ['ranged.ids.json', 1, 0], ['ranged.ids.json', 4, 0], ['tempA.ids.json', 4, 6], ['tempB.ids.json', 4, 6], ['w3.ids.json', 0, 1], ['w3reuse.ids.json', 0, 1], ['w5.ids.json', 0, 1], ['w8.ids.json', 0, 1]]"
+pr4-2s,pr4-2se,72,554,72,0,[]
+pr4-2a,pr4-2ae,72,554,72,0,[]
+pr4-4s,pr4-4se,72,554,72,0,[]
+pr4-4a,pr4-4ae,72,554,72,0,[]
+pr4-1s,pr4-1a,54,419,54,0,[]
+pr4-2s,pr4-2a,72,554,72,0,[]
+pr4-4s,pr4-4a,72,554,72,0,[]
+base-1a,pr4-1a,54,419,54,0,[]
+base-1a,pr4-1s,54,419,54,0,[]
+base-1ae,pr4-1ae,54,419,54,0,[]
+base-1ae,pr4-1se,54,419,54,0,[]

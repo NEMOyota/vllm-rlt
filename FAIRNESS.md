@@ -1,5 +1,7 @@
 # PR4 (benPR) · who gets to make progress?
 
+> **Earlier PR4 prototypes.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone PR4 candidate](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
+
 [Wiki](README.md) · [Joint measurements](JOINT.md) · [F/G1 retest](RETEST.md) · [Limits](LIMITATIONS.md) · [Per-request timing](data/comparison/queue-timings.csv)
 
 **Sharing helped the short request that arrived during a long prefill.** At 3,072 KV blocks, its median wait fell by 176 ms versus running-first. The same request waited 29 ms longer with sharing at 1,536 blocks. For a queue of eleven long requests, F or G1 served the short requests considerably sooner than either running-first policy.

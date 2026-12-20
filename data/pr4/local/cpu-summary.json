@@ -1,0 +1,11 @@
+{
+  "sets": {
+    "base": 27,
+    "pr4": 63,
+    "stack": 63
+  },
+  "total_double_replays": 153,
+  "upstream_trace_matches": 27,
+  "pr4_stack_matches": 63,
+  "implicit_explicit_g2": 9
+}

@@ -1,0 +1,14 @@
+64 unique token sequences, 18457 input tokens
+256 unique token sequences, 64635 input tokens
+Full source: 92886 multi-turn conversations
+Full source: 64/256 prompts and 8 archived warmups match
+PASS: compact JSON, 64 requests, seed=0, text and token order, no oversampling
+PASS: compact JSON, 256 requests, seed=0, text and token order, no oversampling
+DRY RUN: W6, C8, n=64: 3 commands OK (no service started)
+DRY RUN: W6, C8, n=256: 3 commands OK (no service started)
+DRY RUN: W7, C32, n=64: 3 commands OK (no service started)
+DRY RUN: W7, C32, n=256: 3 commands OK (no service started)
+CPU sampler PASS: vLLM bench serve CLI and get_samples, W6, C8, n=64, 3/3 identical inputs.
+CPU sampler PASS: vLLM bench serve CLI and get_samples, W6, C8, n=256, 3/3 identical inputs.
+CPU sampler PASS: vLLM bench serve CLI and get_samples, W7, C32, n=64, 3/3 identical inputs.
+CPU sampler PASS: vLLM bench serve CLI and get_samples, W7, C32, n=256, 3/3 identical inputs.

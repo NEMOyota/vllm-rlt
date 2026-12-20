@@ -1,0 +1,9 @@
+label,rank,kernel,warnings
+main-A,0,_seq_metadata_kernel,1
+main-A,0,_rel_attention_kernel,1
+main-A,0,_gate_sink_kernel,1
+main-A,0,_k_group_kernel,1
+main-A,0,_select_kernel,1
+main-A,0,_combine_kernel,1
+main-A,0,_rel_decode_combine_kernel,1
+main-F,0,_rel_decode_combine_kernel,1

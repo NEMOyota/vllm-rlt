@@ -1,0 +1,382 @@
+phase,workload,rep,ref,arm,n,different,comparison
+main,W1-c1-n8,0,A,F,8,0,text+length
+main,W1-c1-n8,0,A,G2,8,0,text+length
+main,W1-c1-n8,0,F,G2,8,0,text+length
+main,W1-c1-n64,0,A,F,64,0,text+length
+main,W1-c1-n64,0,A,G2,64,0,text+length
+main,W1-c1-n64,0,F,G2,64,0,text+length
+main,W2-c32-n64,0,A,F,64,20,text+length
+main,W2-c32-n64,0,A,G2,64,17,text+length
+main,W2-c32-n64,0,F,G2,64,18,text+length
+main,W3-c1-n8,0,A,F,8,0,text+length
+main,W3-c1-n8,0,A,G2,8,0,text+length
+main,W3-c1-n8,0,F,G2,8,0,text+length
+main,W3-c1-n64,0,A,F,64,0,text+length
+main,W3-c1-n64,0,A,G2,64,0,text+length
+main,W3-c1-n64,0,F,G2,64,0,text+length
+main,W3-c4-n8,0,A,F,8,4,text+length
+main,W3-c4-n8,0,A,G2,8,2,text+length
+main,W3-c4-n8,0,F,G2,8,4,text+length
+main,W3-c16-n32,0,A,F,32,8,text+length
+main,W3-c16-n32,0,A,G2,32,5,text+length
+main,W3-c16-n32,0,F,G2,32,6,text+length
+main,W4-c32-n64,0,A,F,64,17,text+length
+main,W4-c32-n64,0,A,G2,64,10,text+length
+main,W4-c32-n64,0,F,G2,64,12,text+length
+main,W5-c8-n32,0,A,F,32,5,text+length
+main,W5-c8-n32,0,A,G2,32,2,text+length
+main,W5-c8-n32,0,F,G2,32,4,text+length
+main,W5-c8-n64,0,A,F,64,7,text+length
+main,W5-c8-n64,0,A,G2,64,4,text+length
+main,W5-c8-n64,0,F,G2,64,5,text+length
+main,W6-c8-n64,0,A,F,64,43,text+length
+main,W6-c8-n64,0,A,G2,64,41,text+length
+main,W6-c8-n64,0,F,G2,64,46,text+length
+main,W6-c8-n256,0,A,F,256,194,text+length
+main,W6-c8-n256,0,A,G2,256,163,text+length
+main,W6-c8-n256,0,F,G2,256,188,text+length
+main,W7-c32-n64,0,A,F,64,49,text+length
+main,W7-c32-n64,0,A,G2,64,31,text+length
+main,W7-c32-n64,0,F,G2,64,44,text+length
+main,W7-c32-n256,0,A,F,256,192,text+length
+main,W7-c32-n256,0,A,G2,256,185,text+length
+main,W7-c32-n256,0,F,G2,256,192,text+length
+main,W1-c1-n8,1,A,F,8,0,text+length
+main,W1-c1-n8,1,A,G2,8,0,text+length
+main,W1-c1-n8,1,F,G2,8,0,text+length
+main,W1-c1-n64,1,A,F,64,0,text+length
+main,W1-c1-n64,1,A,G2,64,0,text+length
+main,W1-c1-n64,1,F,G2,64,0,text+length
+main,W2-c32-n64,1,A,F,64,19,text+length
+main,W2-c32-n64,1,A,G2,64,14,text+length
+main,W2-c32-n64,1,F,G2,64,20,text+length
+main,W3-c1-n8,1,A,F,8,0,text+length
+main,W3-c1-n8,1,A,G2,8,0,text+length
+main,W3-c1-n8,1,F,G2,8,0,text+length
+main,W3-c1-n64,1,A,F,64,0,text+length
+main,W3-c1-n64,1,A,G2,64,0,text+length
+main,W3-c1-n64,1,F,G2,64,0,text+length
+main,W3-c4-n8,1,A,F,8,4,text+length
+main,W3-c4-n8,1,A,G2,8,1,text+length
+main,W3-c4-n8,1,F,G2,8,4,text+length
+main,W3-c16-n32,1,A,F,32,10,text+length
+main,W3-c16-n32,1,A,G2,32,7,text+length
+main,W3-c16-n32,1,F,G2,32,8,text+length
+main,W4-c32-n64,1,A,F,64,14,text+length
+main,W4-c32-n64,1,A,G2,64,9,text+length
+main,W4-c32-n64,1,F,G2,64,13,text+length
+main,W5-c8-n32,1,A,F,32,6,text+length
+main,W5-c8-n32,1,A,G2,32,2,text+length
+main,W5-c8-n32,1,F,G2,32,6,text+length
+main,W5-c8-n64,1,A,F,64,9,text+length
+main,W5-c8-n64,1,A,G2,64,2,text+length
+main,W5-c8-n64,1,F,G2,64,7,text+length
+main,W6-c8-n64,1,A,F,64,50,text+length
+main,W6-c8-n64,1,A,G2,64,38,text+length
+main,W6-c8-n64,1,F,G2,64,48,text+length
+main,W6-c8-n256,1,A,F,256,190,text+length
+main,W6-c8-n256,1,A,G2,256,158,text+length
+main,W6-c8-n256,1,F,G2,256,186,text+length
+main,W7-c32-n64,1,A,F,64,47,text+length
+main,W7-c32-n64,1,A,G2,64,39,text+length
+main,W7-c32-n64,1,F,G2,64,45,text+length
+main,W7-c32-n256,1,A,F,256,204,text+length
+main,W7-c32-n256,1,A,G2,256,188,text+length
+main,W7-c32-n256,1,F,G2,256,188,text+length
+main,W1-c1-n8,2,A,F,8,0,text+length
+main,W1-c1-n8,2,A,G2,8,0,text+length
+main,W1-c1-n8,2,F,G2,8,0,text+length
+main,W1-c1-n64,2,A,F,64,0,text+length
+main,W1-c1-n64,2,A,G2,64,0,text+length
+main,W1-c1-n64,2,F,G2,64,0,text+length
+main,W2-c32-n64,2,A,F,64,20,text+length
+main,W2-c32-n64,2,A,G2,64,12,text+length
+main,W2-c32-n64,2,F,G2,64,17,text+length
+main,W3-c1-n8,2,A,F,8,0,text+length
+main,W3-c1-n8,2,A,G2,8,0,text+length
+main,W3-c1-n8,2,F,G2,8,0,text+length
+main,W3-c1-n64,2,A,F,64,0,text+length
+main,W3-c1-n64,2,A,G2,64,0,text+length
+main,W3-c1-n64,2,F,G2,64,0,text+length
+main,W3-c4-n8,2,A,F,8,3,text+length
+main,W3-c4-n8,2,A,G2,8,0,text+length
+main,W3-c4-n8,2,F,G2,8,3,text+length
+main,W3-c16-n32,2,A,F,32,6,text+length
+main,W3-c16-n32,2,A,G2,32,5,text+length
+main,W3-c16-n32,2,F,G2,32,6,text+length
+main,W4-c32-n64,2,A,F,64,15,text+length
+main,W4-c32-n64,2,A,G2,64,13,text+length
+main,W4-c32-n64,2,F,G2,64,13,text+length
+main,W5-c8-n32,2,A,F,32,3,text+length
+main,W5-c8-n32,2,A,G2,32,1,text+length
+main,W5-c8-n32,2,F,G2,32,3,text+length
+main,W5-c8-n64,2,A,F,64,7,text+length
+main,W5-c8-n64,2,A,G2,64,3,text+length
+main,W5-c8-n64,2,F,G2,64,6,text+length
+main,W6-c8-n64,2,A,F,64,48,text+length
+main,W6-c8-n64,2,A,G2,64,39,text+length
+main,W6-c8-n64,2,F,G2,64,44,text+length
+main,W6-c8-n256,2,A,F,256,190,text+length
+main,W6-c8-n256,2,A,G2,256,176,text+length
+main,W6-c8-n256,2,F,G2,256,183,text+length
+main,W7-c32-n64,2,A,F,64,50,text+length
+main,W7-c32-n64,2,A,G2,64,32,text+length
+main,W7-c32-n64,2,F,G2,64,50,text+length
+main,W7-c32-n256,2,A,F,256,194,text+length
+main,W7-c32-n256,2,A,G2,256,184,text+length
+main,W7-c32-n256,2,F,G2,256,190,text+length
+main,CB8,0,F,G1,32,0,token IDs
+main,CB8,0,F,G2,32,0,token IDs
+main,CB8,0,F,G3,32,0,token IDs
+main,CB8,0,G1,G2,32,0,token IDs
+main,CB8,0,G2,G3,32,0,token IDs
+main,V8,0,F,G1,32,0,token IDs
+main,V8,0,F,G2,32,0,token IDs
+main,V8,0,F,G3,32,0,token IDs
+main,V8,0,G1,G2,32,0,token IDs
+main,V8,0,G2,G3,32,0,token IDs
+main,Mixed-C8,0,F,G1,8,0,token IDs
+main,Mixed-C8,0,F,G2,8,0,token IDs
+main,Mixed-C8,0,F,G3,8,0,token IDs
+main,Mixed-C8,0,G1,G2,8,0,token IDs
+main,Mixed-C8,0,G2,G3,8,0,token IDs
+main,one-long,0,F,G1,7,0,token IDs
+main,one-long,0,F,G2,7,0,token IDs
+main,one-long,0,F,G3,7,0,token IDs
+main,one-long,0,G1,G2,7,0,token IDs
+main,one-long,0,G2,G3,7,0,token IDs
+main,arrivals,0,F,G1,7,0,token IDs
+main,arrivals,0,F,G2,7,0,token IDs
+main,arrivals,0,F,G3,7,0,token IDs
+main,arrivals,0,G1,G2,7,0,token IDs
+main,arrivals,0,G2,G3,7,0,token IDs
+main,pressure,0,F,G1,16,0,token IDs
+main,pressure,0,F,G2,16,0,token IDs
+main,pressure,0,F,G3,16,0,token IDs
+main,pressure,0,G1,G2,16,0,token IDs
+main,pressure,0,G2,G3,16,0,token IDs
+main,refill-long,0,F,G1,15,0,token IDs
+main,refill-long,0,F,G2,15,0,token IDs
+main,refill-long,0,F,G3,15,0,token IDs
+main,refill-long,0,G1,G2,15,0,token IDs
+main,refill-long,0,G2,G3,15,0,token IDs
+main,refill-short,0,F,G1,14,0,token IDs
+main,refill-short,0,F,G2,14,0,token IDs
+main,refill-short,0,F,G3,14,0,token IDs
+main,refill-short,0,G1,G2,14,0,token IDs
+main,refill-short,0,G2,G3,14,0,token IDs
+main,active,0,F,G1,7,0,token IDs
+main,active,0,F,G2,7,0,token IDs
+main,active,0,F,G3,7,0,token IDs
+main,active,0,G1,G2,7,0,token IDs
+main,active,0,G2,G3,7,0,token IDs
+main,CB8,1,F,G1,32,0,token IDs
+main,CB8,1,F,G2,32,0,token IDs
+main,CB8,1,F,G3,32,0,token IDs
+main,CB8,1,G1,G2,32,0,token IDs
+main,CB8,1,G2,G3,32,0,token IDs
+main,V8,1,F,G1,32,0,token IDs
+main,V8,1,F,G2,32,0,token IDs
+main,V8,1,F,G3,32,0,token IDs
+main,V8,1,G1,G2,32,0,token IDs
+main,V8,1,G2,G3,32,0,token IDs
+main,Mixed-C8,1,F,G1,8,0,token IDs
+main,Mixed-C8,1,F,G2,8,0,token IDs
+main,Mixed-C8,1,F,G3,8,0,token IDs
+main,Mixed-C8,1,G1,G2,8,0,token IDs
+main,Mixed-C8,1,G2,G3,8,0,token IDs
+main,one-long,1,F,G1,7,0,token IDs
+main,one-long,1,F,G2,7,0,token IDs
+main,one-long,1,F,G3,7,0,token IDs
+main,one-long,1,G1,G2,7,0,token IDs
+main,one-long,1,G2,G3,7,0,token IDs
+main,arrivals,1,F,G1,7,0,token IDs
+main,arrivals,1,F,G2,7,0,token IDs
+main,arrivals,1,F,G3,7,0,token IDs
+main,arrivals,1,G1,G2,7,0,token IDs
+main,arrivals,1,G2,G3,7,0,token IDs
+main,pressure,1,F,G1,16,0,token IDs
+main,pressure,1,F,G2,16,0,token IDs
+main,pressure,1,F,G3,16,0,token IDs
+main,pressure,1,G1,G2,16,0,token IDs
+main,pressure,1,G2,G3,16,0,token IDs
+main,refill-long,1,F,G1,15,0,token IDs
+main,refill-long,1,F,G2,15,0,token IDs
+main,refill-long,1,F,G3,15,0,token IDs
+main,refill-long,1,G1,G2,15,0,token IDs
+main,refill-long,1,G2,G3,15,0,token IDs
+main,refill-short,1,F,G1,14,0,token IDs
+main,refill-short,1,F,G2,14,0,token IDs
+main,refill-short,1,F,G3,14,0,token IDs
+main,refill-short,1,G1,G2,14,0,token IDs
+main,refill-short,1,G2,G3,14,0,token IDs
+main,active,1,F,G1,7,0,token IDs
+main,active,1,F,G2,7,0,token IDs
+main,active,1,F,G3,7,0,token IDs
+main,active,1,G1,G2,7,0,token IDs
+main,active,1,G2,G3,7,0,token IDs
+main,CB8,2,F,G1,32,0,token IDs
+main,CB8,2,F,G2,32,0,token IDs
+main,CB8,2,F,G3,32,0,token IDs
+main,CB8,2,G1,G2,32,0,token IDs
+main,CB8,2,G2,G3,32,0,token IDs
+main,V8,2,F,G1,32,0,token IDs
+main,V8,2,F,G2,32,0,token IDs
+main,V8,2,F,G3,32,0,token IDs
+main,V8,2,G1,G2,32,0,token IDs
+main,V8,2,G2,G3,32,0,token IDs
+main,Mixed-C8,2,F,G1,8,0,token IDs
+main,Mixed-C8,2,F,G2,8,0,token IDs
+main,Mixed-C8,2,F,G3,8,0,token IDs
+main,Mixed-C8,2,G1,G2,8,0,token IDs
+main,Mixed-C8,2,G2,G3,8,0,token IDs
+main,one-long,2,F,G1,7,0,token IDs
+main,one-long,2,F,G2,7,0,token IDs
+main,one-long,2,F,G3,7,0,token IDs
+main,one-long,2,G1,G2,7,0,token IDs
+main,one-long,2,G2,G3,7,0,token IDs
+main,arrivals,2,F,G1,7,0,token IDs
+main,arrivals,2,F,G2,7,0,token IDs
+main,arrivals,2,F,G3,7,0,token IDs
+main,arrivals,2,G1,G2,7,0,token IDs
+main,arrivals,2,G2,G3,7,0,token IDs
+main,pressure,2,F,G1,16,0,token IDs
+main,pressure,2,F,G2,16,0,token IDs
+main,pressure,2,F,G3,16,0,token IDs
+main,pressure,2,G1,G2,16,0,token IDs
+main,pressure,2,G2,G3,16,0,token IDs
+main,refill-long,2,F,G1,15,0,token IDs
+main,refill-long,2,F,G2,15,0,token IDs
+main,refill-long,2,F,G3,15,0,token IDs
+main,refill-long,2,G1,G2,15,0,token IDs
+main,refill-long,2,G2,G3,15,0,token IDs
+main,refill-short,2,F,G1,14,0,token IDs
+main,refill-short,2,F,G2,14,0,token IDs
+main,refill-short,2,F,G3,14,0,token IDs
+main,refill-short,2,G1,G2,14,0,token IDs
+main,refill-short,2,G2,G3,14,0,token IDs
+main,active,2,F,G1,7,0,token IDs
+main,active,2,F,G2,7,0,token IDs
+main,active,2,F,G3,7,0,token IDs
+main,active,2,G1,G2,7,0,token IDs
+main,active,2,G2,G3,7,0,token IDs
+tight,one-long,0,F,G1,7,0,token IDs
+tight,one-long,0,F,G2,7,0,token IDs
+tight,one-long,0,F,G3,7,0,token IDs
+tight,one-long,0,G1,G2,7,0,token IDs
+tight,one-long,0,G2,G3,7,0,token IDs
+tight,arrivals,0,F,G1,7,0,token IDs
+tight,arrivals,0,F,G2,7,0,token IDs
+tight,arrivals,0,F,G3,7,0,token IDs
+tight,arrivals,0,G1,G2,7,0,token IDs
+tight,arrivals,0,G2,G3,7,0,token IDs
+tight,pressure,0,F,G1,16,0,token IDs
+tight,pressure,0,F,G2,16,0,token IDs
+tight,pressure,0,F,G3,16,0,token IDs
+tight,pressure,0,G1,G2,16,0,token IDs
+tight,pressure,0,G2,G3,16,0,token IDs
+tight,refill-long,0,F,G1,15,0,token IDs
+tight,refill-long,0,F,G2,15,0,token IDs
+tight,refill-long,0,F,G3,15,0,token IDs
+tight,refill-long,0,G1,G2,15,0,token IDs
+tight,refill-long,0,G2,G3,15,0,token IDs
+tight,refill-short,0,F,G1,14,0,token IDs
+tight,refill-short,0,F,G2,14,0,token IDs
+tight,refill-short,0,F,G3,14,0,token IDs
+tight,refill-short,0,G1,G2,14,0,token IDs
+tight,refill-short,0,G2,G3,14,0,token IDs
+tight,active,0,F,G1,7,0,token IDs
+tight,active,0,F,G2,7,0,token IDs
+tight,active,0,F,G3,7,0,token IDs
+tight,active,0,G1,G2,7,0,token IDs
+tight,active,0,G2,G3,7,0,token IDs
+tight,one-long,1,F,G1,7,0,token IDs
+tight,one-long,1,F,G2,7,0,token IDs
+tight,one-long,1,F,G3,7,0,token IDs
+tight,one-long,1,G1,G2,7,0,token IDs
+tight,one-long,1,G2,G3,7,0,token IDs
+tight,arrivals,1,F,G1,7,0,token IDs
+tight,arrivals,1,F,G2,7,0,token IDs
+tight,arrivals,1,F,G3,7,0,token IDs
+tight,arrivals,1,G1,G2,7,0,token IDs
+tight,arrivals,1,G2,G3,7,0,token IDs
+tight,pressure,1,F,G1,16,0,token IDs
+tight,pressure,1,F,G2,16,0,token IDs
+tight,pressure,1,F,G3,16,0,token IDs
+tight,pressure,1,G1,G2,16,0,token IDs
+tight,pressure,1,G2,G3,16,0,token IDs
+tight,refill-long,1,F,G1,15,0,token IDs
+tight,refill-long,1,F,G2,15,0,token IDs
+tight,refill-long,1,F,G3,15,0,token IDs
+tight,refill-long,1,G1,G2,15,0,token IDs
+tight,refill-long,1,G2,G3,15,0,token IDs
+tight,refill-short,1,F,G1,14,0,token IDs
+tight,refill-short,1,F,G2,14,0,token IDs
+tight,refill-short,1,F,G3,14,0,token IDs
+tight,refill-short,1,G1,G2,14,0,token IDs
+tight,refill-short,1,G2,G3,14,0,token IDs
+tight,active,1,F,G1,7,0,token IDs
+tight,active,1,F,G2,7,0,token IDs
+tight,active,1,F,G3,7,0,token IDs
+tight,active,1,G1,G2,7,0,token IDs
+tight,active,1,G2,G3,7,0,token IDs
+tight,one-long,2,F,G1,7,0,token IDs
+tight,one-long,2,F,G2,7,0,token IDs
+tight,one-long,2,F,G3,7,0,token IDs
+tight,one-long,2,G1,G2,7,0,token IDs
+tight,one-long,2,G2,G3,7,0,token IDs
+tight,arrivals,2,F,G1,7,0,token IDs
+tight,arrivals,2,F,G2,7,0,token IDs
+tight,arrivals,2,F,G3,7,0,token IDs
+tight,arrivals,2,G1,G2,7,0,token IDs
+tight,arrivals,2,G2,G3,7,0,token IDs
+tight,pressure,2,F,G1,16,0,token IDs
+tight,pressure,2,F,G2,16,0,token IDs
+tight,pressure,2,F,G3,16,0,token IDs
+tight,pressure,2,G1,G2,16,0,token IDs
+tight,pressure,2,G2,G3,16,0,token IDs
+tight,refill-long,2,F,G1,15,0,token IDs
+tight,refill-long,2,F,G2,15,0,token IDs
+tight,refill-long,2,F,G3,15,0,token IDs
+tight,refill-long,2,G1,G2,15,0,token IDs
+tight,refill-long,2,G2,G3,15,0,token IDs
+tight,refill-short,2,F,G1,14,0,token IDs
+tight,refill-short,2,F,G2,14,0,token IDs
+tight,refill-short,2,F,G3,14,0,token IDs
+tight,refill-short,2,G1,G2,14,0,token IDs
+tight,refill-short,2,G2,G3,14,0,token IDs
+tight,active,2,F,G1,7,0,token IDs
+tight,active,2,F,G2,7,0,token IDs
+tight,active,2,F,G3,7,0,token IDs
+tight,active,2,G1,G2,7,0,token IDs
+tight,active,2,G2,G3,7,0,token IDs
+reverse,pressure,0,F,G1,16,0,token IDs
+reverse,pressure,0,F,G2,16,0,token IDs
+reverse,pressure,0,F,G3,16,0,token IDs
+reverse,pressure,0,G1,G2,16,0,token IDs
+reverse,pressure,0,G2,G3,16,0,token IDs
+reverse,active,0,F,G1,7,0,token IDs
+reverse,active,0,F,G2,7,0,token IDs
+reverse,active,0,F,G3,7,0,token IDs
+reverse,active,0,G1,G2,7,0,token IDs
+reverse,active,0,G2,G3,7,0,token IDs
+reverse,pressure,1,F,G1,16,0,token IDs
+reverse,pressure,1,F,G2,16,0,token IDs
+reverse,pressure,1,F,G3,16,0,token IDs
+reverse,pressure,1,G1,G2,16,0,token IDs
+reverse,pressure,1,G2,G3,16,0,token IDs
+reverse,active,1,F,G1,7,0,token IDs
+reverse,active,1,F,G2,7,0,token IDs
+reverse,active,1,F,G3,7,0,token IDs
+reverse,active,1,G1,G2,7,0,token IDs
+reverse,active,1,G2,G3,7,0,token IDs
+reverse,pressure,2,F,G1,16,0,token IDs
+reverse,pressure,2,F,G2,16,0,token IDs
+reverse,pressure,2,F,G3,16,0,token IDs
+reverse,pressure,2,G1,G2,16,0,token IDs
+reverse,pressure,2,G2,G3,16,0,token IDs
+reverse,active,2,F,G1,7,0,token IDs
+reverse,active,2,F,G2,7,0,token IDs
+reverse,active,2,F,G3,7,0,token IDs
+reverse,active,2,G1,G2,7,0,token IDs
+reverse,active,2,G2,G3,7,0,token IDs

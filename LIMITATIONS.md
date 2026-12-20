@@ -1,5 +1,7 @@
 # H100 TP2 · where the stack still falls short
 
+> **Limitations of Studies 01 and 02.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone PR4 candidate](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
+
 [Wiki](README.md) · [Full joint tables](JOINT.md) · [F/G1 retest](RETEST.md) · [Fairness](FAIRNESS.md) · [All scores below 95%](data/comparison/below-95.csv)
 
 **On the eight serving workloads in Study 01, all overall results below 95% for F and G3 were ITL measurements.** This statement covers the 14 overall metrics per workload, including requests/s, E2E and P99s. It excludes boundary probes, individual short/long cohorts and arrival traces. Those reveal additional costs.

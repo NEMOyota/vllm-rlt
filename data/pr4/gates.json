@@ -1,0 +1,30 @@
+{
+  "F": {
+    "measurements": {
+      "PASS": 70
+    },
+    "complete_cases": 14,
+    "failed_cases": [],
+    "passed_by_metric": {
+      "output_tps": 14,
+      "ttft_p50_ms": 14,
+      "ttft_p95_ms": 14,
+      "tpot_p50_ms": 14,
+      "tpot_p95_ms": 14
+    }
+  },
+  "G2": {
+    "measurements": {
+      "PASS": 70
+    },
+    "complete_cases": 14,
+    "failed_cases": [],
+    "passed_by_metric": {
+      "output_tps": 14,
+      "ttft_p50_ms": 14,
+      "ttft_p95_ms": 14,
+      "tpot_p50_ms": 14,
+      "tpot_p95_ms": 14
+    }
+  }
+}

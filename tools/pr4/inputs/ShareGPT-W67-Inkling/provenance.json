@@ -1,0 +1,30 @@
+{
+  "version": "sharegpt-v3-6b013f5-seed0-r1",
+  "url": "https://huggingface.co/datasets/anon8231489123/ShareGPT_Vicuna_unfiltered/resolve/192ab2185289094fc556ec8ce5ce1e8e587154ca/ShareGPT_V3_unfiltered_cleaned_split.json",
+  "source_sha256": "35f0e213ce091ed9b9af2a1f0755e9d39f9ccec34ab281cd4ca60d70f6479ba4",
+  "source_length": 672837942,
+  "vllm_dataset_sha256": "9381b2ba31b0e748f54966e388f153b4f9b338422c91d5f51f629ff358f27b47",
+  "tokenizer_sha256": "7f332727f9a3f093dd452a39cc978e6757627e5dad1b0673aa4e75174f236dd6",
+  "tokenizer": "CachedTokenizersBackend",
+  "historical_sha256": "402a7edbcc3019ef0897cbcd64da5329e0d5475b81a48f995b9c48dc77f845e2",
+  "qualification": "Fresh matched replay only. The original corpus is unverified.",
+  "selection": {
+    "64": {
+      "hash": "db49615f7d688f6ec9c988049f8c845fbabec5569c709d4f8097eeb85ada3022",
+      "prompts": 64,
+      "min": 6,
+      "max": 1016,
+      "input_tokens": 18457,
+      "unique": 64
+    },
+    "256": {
+      "hash": "9fd005b77c2bbf95a0620c4e8cf8ed0e24abeba19a9b29b34ea049b8321cc3c4",
+      "prompts": 256,
+      "min": 4,
+      "max": 1016,
+      "input_tokens": 64635,
+      "unique": 256
+    }
+  },
+  "plan_sha256": "856991000f2cc966072ed537054657ff1a6488929c28892de9ddac74d62835dd"
+}

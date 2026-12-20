@@ -1,0 +1,18 @@
+{
+  "services": 21,
+  "windows": 330,
+  "unique": 93,
+  "requests": 12156,
+  "failed": 0,
+  "invalid": 0,
+  "output_tokens": 3782484,
+  "problems": [],
+  "audit_failures": [],
+  "observations": 48,
+  "admissions": 528,
+  "profile_files": [
+    "audit-G2/profile/trace-00.json.gz",
+    "audit-G2/profile/trace-01.json.gz"
+  ],
+  "public_metadata": "Profile filenames anonymized. Use profile-traces.csv for SHA-256."
+}

@@ -1,5 +1,7 @@
 # How to read and verify the TP results
 
+> **Methods for Studies 01 and 02.** See [Study 03](QUALIFICATION.md) for a new native control, the full fixed-depth W1–W7 matrix and the [standalone PR4 candidate](PR4-LOCAL.md). The numbers below remain tied to the original builds and services.
+
 [Performance wiki](README.md) · [Service arguments](data/tp2/plan.json) · [Request manifest](data/tp2/requests.csv) · [Joint windows](data/tp2/windows.csv) · [Retest windows](data/retest/windows.csv) · [Data index](data/comparison/README.md) · [CPU regression](#cpu-regression)
 
 ## Builds
