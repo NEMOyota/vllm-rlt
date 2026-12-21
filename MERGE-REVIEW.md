@@ -4,11 +4,11 @@
 
 ## Overview & Review Order
 
-I split the Inkling TP work into four PRs. #257 pads shrinking batches for replay across ranks, while #292 cuts worker RPCs and reuses Core inputs between passes. #293 adds FULL replay for short prefills and layout-aware JIT warmup. #294 overlaps the first decode Prelude with sampling and prioritizes admitted requests.
+For Inkling TP, #257 pads shrinking batches for replay across ranks. #292 cuts worker RPCs and reuses Core inputs between passes. #293 adds short-prompt FULL prefill and layout-aware JIT warmup. #294 overlaps the first decode Prelude with sampling and prioritizes admitted requests.
 
-On W4, output rose **193 → 431 → 510 tok/s** and TTFT P95 fell **19.45 → 8.67 → 6.76 s** across native vLLM, the three TP changes and all four PRs.
+On TP2 W4, throughput (native → first three PRs → all four) reached **193 → 431 → 510 tok/s**. TTFT P95 fell **19.45 → 8.67 → 6.76 s**.
 
-I'd merge **#257 first**, then #292 and #293, which depend only on #257 and can be reviewed in parallel. I left **#294 in Draft** against Plugin2 for a separate decision on defaults.
+I’d merge **#257 first**. #292 and #293 depend only on #257, so review can proceed in parallel. I kept **#294 in Draft** to settle defaults.
 
 <a id="what-changes-for-an-existing-server"></a>
 
@@ -49,7 +49,7 @@ For #294, set `rlt_inkling_scheduling` in JSON to `lookahead` (G1), `running_fir
 
 ## Combined Results vs Native vLLM
 
-I used the explicit settings above for [F (`61466c5`, #257 + #292 + #293) and G2 (`48cb5a0`, F + #294)](tools/pr4/README.md#1-recover-the-source-trees-without-updating-any-branch) on two H100 SXMs running Inkling-2 Mini VarLoop, TP2, BF16, three Core passes and 3,072 KV blocks.
+I tested [F (`61466c5`, #257 + #292 + #293) and G2 (`48cb5a0`, F + #294)](tools/pr4/README.md#1-recover-the-source-trees-without-updating-any-branch) with the explicit settings above on two H100 SXMs, Inkling-2 Mini VarLoop, BF16, three Core passes and 3,072 KV blocks.
 
 | [W1–W7](reports/W1-W7.md) · output tok/s and TTFT P95 | Native | F | G2 |
 |---|---:|---:|---:|
@@ -58,6 +58,8 @@ I used the explicit settings above for [F (`61466c5`, #257 + #292 + #293) and G2
 | Cases clearing all five thresholds | Reference | **14/14** | **14/14** |
 
 ![F and G2 vs native across W1–W7](reports/tp2-w1-w7-en.svg)
+
+**[TP4 heatmap](reports/tp4-joint-en.png).** With reply rotation, F and G2 cleared [19/20 checks each](reports/TP4-JOINT.md). G2 delivered **2.50×** native throughput on W4. Both missed W1 TPOT P95 (5.57/5.67 ms vs 4.77 ms native).
 
 ## Review Focus: #257 Contracts & #294 Default Policy
 
@@ -68,7 +70,7 @@ I used the explicit settings above for [F (`61466c5`, #257 + #292 + #293) and G2
 - **Agreement.** The TP CPU group intersects captures once at startup by mode, operation, pass and layout. All ranks fall back to eager together without a match. Once selected, even exact hits require group shutdown on binding or replay failure.
 - **Eligibility.** I require independent per-pass KV, masked attention and Short Conv slots, and monitored MP. A CPU test protects DP-synchronized width 3 from padding to 4. `LoopWorker` requires DP=PP=1, so I need the [DP2 reproducer](reports/257-REVIEW.md#what-remains-open) for end-to-end verification.
 
-**#294 · Should G1 or G2 be the default?** G1 only adds lookahead, while G2 also prioritizes admitted work. G2 beat F on throughput in 14/14 cases (median +1.31%), though TTFT P95 rose in four and ITL P95 in eight.
+**#294 · Should G1 or G2 be the default?** G2 adds running-first to G1’s lookahead. On TP2 it beat F in throughput 14/14 times (median +1.31%). TTFT P95 rose in four cases and ITL P95 in eight.
 
 ![Scheduling effects relative to F](reports/scheduling-en.png)
 
@@ -86,8 +88,8 @@ Against F, G2 reduced long-request E2E P95 in 12/12 scenarios and G1 reduced sho
 
 ## Verification, Limits & CI
 
-- **[RFC #236](https://github.com/InferMatrixLab/vllm-rlt/issues/236).** F and G2 each cleared 95% on 70/70 three-round medians, with [five individual TPOT P95 misses](reports/W1-W7.md#thresholds-and-individual-rounds). I used a newly frozen public ShareGPT sample for W6/W7.
+- **[RFC #236](https://github.com/InferMatrixLab/vllm-rlt/issues/236).** F and G2 each cleared 95% on 70/70 three-round medians, with [five individual TPOT P95 misses](reports/W1-W7.md#thresholds-and-individual-rounds). W6/W7 use newly frozen public ShareGPT prompts.
 - **State.** With matched layouts [#257](data/padding/correctness.json) reproduced 2,136 token IDs and selected logprobs across 89 targets, preserving 288 guarded pages. [#294](data/pr4/releases.csv) released resources for all 528 audited requests.
-- **Free generation.** F and G2 differed on 1,559/3,144 pairs. [Within-service differences](QUALIFICATION.md#output-behavior-and-evidence-limits) totaled 1,451/3,144 on native, 1,504/3,144 on F and 1,097/3,144 on G2. I can investigate the [20 consistent disagreements](data/pr4/repeat-differences.csv) among 433 internally stable positions before merge.
-- **Coverage.** [TP4 covered #257 alone](README.md#four-gpu-check), reaching 73.6–80.9% of native throughput while saving 880 MiB/GPU over dense capture. The [65- and 72-token probes](LIMITATIONS.md) trailed native on TTFT.
+- **Free generation.** F and G2 differed on 1,559/3,144 pairs. [Within-service differences](QUALIFICATION.md#output-behavior-and-evidence-limits) totaled 1,451/3,144 on native, 1,504/3,144 on F and 1,097/3,144 on G2. I can investigate [20 disagreements](data/pr4/repeat-differences.csv) among 433 stable positions.
+- **Scope.** [#257 alone on TP4](README.md#four-gpu-check) reached 73.6–80.9% of native and saved 880 MiB/GPU over dense capture. The joint run used more KV. [65/72-token TTFT](LIMITATIONS.md) trailed native on TP2.
 - **[CI](reports/STATUS.md).** Docs passed, but missing `torchvision` blocked all four CPU jobs. I also found an existing CPU test calling CUDA. I’ll rerun after the upstream fix.

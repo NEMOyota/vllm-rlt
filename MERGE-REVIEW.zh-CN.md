@@ -6,7 +6,7 @@
 
 我沿着 Inkling 多卡执行链路把改动拆成了四个 PR。一个批次里有请求先结束时，#257 让各个 Rank 选中同一张稍大的图继续回放。有了稳定的回放路径，#292 再减少每个 Pass 的 RPC 派发，复用相邻 Core 的输入。短提示的首 Token 还受分段图启动开销影响，#293 为此增加 FULL Prefill，并按实际布局预热 JIT 算子。最后，#294 利用等待采样回执的时间提前提交首次 Decode 的 Prelude，有新请求到达时优先让已准入请求继续执行。
 
-在 W4 上，从原生 vLLM 到前三个 PR 联合运行，再叠加 #294，输出吞吐依次为 **193 → 431 → 510 tok/s**，TTFT P95 从 **19.45 s 降到 8.67 s，再降到 6.76 s**。
+在 TP2 的 W4 上，从原生 vLLM 到前三个 PR 联合运行，再叠加 #294，输出吞吐依次为 **193 → 431 → 510 tok/s**，TTFT P95 从 **19.45 s 降到 8.67 s，再降到 6.76 s**。
 
 我建议**先合 #257**。#292 和 #293 只依赖 #257，可以并行审阅，分别合入。#294 直接基于 Plugin2，我特意保留 **Draft**，想和大家一起定下调度默认值，不耽误前三个 PR 合入。
 
@@ -57,6 +57,8 @@
 
 ![W1–W7 上 F 和 G2 相对原生 vLLM 的吞吐、TTFT 与 TPOT](reports/tp2-w1-w7-zh.svg)
 
+**[TP4 联合热力图](reports/tp4-joint-zh.png)**。开启回执轮换后，F 和 G2 各有 [19/20 项达标](reports/TP4-JOINT.md)。G2 的 W4 吞吐达到原生的 **2.50 倍**。两组都差在 W1 的 TPOT P95，分别为 5.57 和 5.67 ms，原生为 4.77 ms。
+
 ## 审阅重点：#257 的回放契约与 #294 的默认策略
 
 **#257 · 各 Rank 能否安全地回放同一张图？** [逐条审阅意见、代码与测试](reports/257-REVIEW.md)
@@ -66,7 +68,7 @@
 - **何时可以回退。** TP CPU 组只在启动时按模式、操作、Pass 和布局对实际捕获的图取一次交集。派发前找不到共同可用的图，各 Rank 就一起走 Eager。选定后，其他 Rank 可能已进入集合通信，任何一端绑定或回放失败都要整组退出，精确命中也一样。
 - **能力检查与 DP2。** 我检查各 Pass 是否有独立 KV、Attention 和 Short Conv 后端能否屏蔽无效槽位，以及 MP 能否监控各进程退出。CPU 测试已确认，原生 DP 同步出的宽度 3 会原样保留，不再补到 4。`LoopWorker` 仍要求 DP=PP=1，我还需要[复现分支](reports/257-REVIEW.md#what-remains-open)验证 DP2。
 
-**#294 · 默认选 G1 还是 G2？** G1 只做前瞻，G2 还优先推进已准入请求。相对 F，G2 的吞吐在 14 个工况中都更高，增幅中位数为 1.31%，但有 4 项 TTFT P95、8 项 ITL P95 上升。
+**#294 · 默认选 G1 还是 G2？** G1 只做前瞻，G2 还优先推进已准入请求。在 TP2 上，G2 的吞吐在 14 个工况中都高于 F，增幅中位数为 1.31%，但有 4 项 TTFT P95、8 项 ITL P95 上升。
 
 ![在 F 上叠加 #294 后的吞吐和时延变化](reports/scheduling-zh.png)
 
@@ -87,5 +89,5 @@
 - **[RFC #236](https://github.com/InferMatrixLab/vllm-rlt/issues/236)。** 以三轮中位数逐项对照 95% 门槛，F、G2 各通过 70/70 项。拆开每一轮看，共有 [5 次 TPOT P95 未达标](reports/W1-W7.md#thresholds-and-individual-rounds)。W6、W7 用的是我重新冻结的公开 ShareGPT 样本。
 - **状态检查。** 在物理布局相同的对照里，[#257](data/padding/correctness.json) 的 89 个检查目标共 2,136 个 Token ID 和对应的 logprob 全部匹配，288 个保护页内容保持不变。[#294](data/pr4/releases.csv) 审计的 528 个请求都已释放资源。
 - **自由生成。** F 和 G2 同轮有 1,559/3,144 对输出不同。[各自重复运行](QUALIFICATION.md#output-behavior-and-evidence-limits)的 3,144 对中，原生、F、G2 分别有 1,451、1,504、1,097 对不同。筛出 F 和 G2 各自跑三轮都能重复输出的 433 个位置后，两者仍有 [20 处稳定分歧](data/pr4/repeat-differences.csv)。合入前如果需要深查，我可以按清单继续追。
-- **覆盖范围。** [TP4 只测了 #257](README.md#four-gpu-check)，吞吐达到原生的 73.6%–80.9%，比密集捕获每卡节省 880 MiB。[65 和 72 Token 的短提示](LIMITATIONS.md)在 TTFT 上仍落后于原生。
+- **覆盖范围。** [TP4 单测 #257](README.md#four-gpu-check) 时吞吐达到原生的 73.6%–80.9%，比密集捕获每卡节省 880 MiB。联合补测用了更大的 KV 池。TP2 的 [65 和 72 Token 短提示](LIMITATIONS.md)仍有 TTFT 差距。
 - **[CI](reports/STATUS.md)。** 四个 PR 的文档检查都通过了，CPU 任务因缺少 `torchvision` 中断。我在本地还发现已有 CPU 测试调用了 CUDA，等上游修复后会重跑四个 PR。

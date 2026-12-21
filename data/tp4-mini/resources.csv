@@ -1,0 +1,10 @@
+name,stage,arm,revision,requested_blocks,blocks,kv_tokens,ready_s,gpu0_MiB,gpu1_MiB,gpu2_MiB,gpu3_MiB,rlt_graphs,native_capture_counts,ranks_joined,backend,selection,service_exit
+probe-A,preflight,A,6b013f57739fd3d7d3d009921b5391b27825cc49,3072,3072,7930,234.533,10039,10039,10039,10039,,"{""PIECEWISE"": 35, ""FULL"": 19}",0,mp,explicit,0
+main-A,formal,A,6b013f57739fd3d7d3d009921b5391b27825cc49,5504,5504,14208,75.182,11255,11255,11255,11255,,"{""PIECEWISE"": 35, ""FULL"": 19}",0,mp,explicit,0
+main-F-loop,formal,F-loop,61466c52061654236e3d69a28ad9b72c7e5915a4,5504,5504,14208,75.199,11515,11515,11515,11515,185,,4,LoopMultiprocExecutor,auto,0
+main-F-striped,formal,F-striped,61466c52061654236e3d69a28ad9b72c7e5915a4,5504,5504,14208,76.187,11515,11515,11515,11515,185,,4,StripedLoopMultiprocExecutor,explicit,0
+main-G2-striped,formal,G2-striped,48cb5a02b7bd1a4e5f4dfe9bd954dc5f844a5573,5504,5504,14208,80.195,11515,11515,11515,11515,185,,4,StripedLoopMultiprocExecutor,explicit,0
+profile-A,diagnostic,A,6b013f57739fd3d7d3d009921b5391b27825cc49,5504,5504,14208,76.195,11255,11255,11255,11255,,"{""PIECEWISE"": 35, ""FULL"": 19}",0,mp,explicit,0
+profile-F-loop,diagnostic,F-loop,61466c52061654236e3d69a28ad9b72c7e5915a4,5504,5504,14208,76.179,11515,11515,11515,11515,185,,4,LoopMultiprocExecutor,explicit,0
+profile-F-striped,diagnostic,F-striped,61466c52061654236e3d69a28ad9b72c7e5915a4,5504,5504,14208,77.184,11515,11515,11515,11515,185,,4,StripedLoopMultiprocExecutor,explicit,0
+profile-G2-striped,diagnostic,G2-striped,48cb5a02b7bd1a4e5f4dfe9bd954dc5f844a5573,5504,5504,14208,76.183,11515,11515,11515,11515,185,,4,StripedLoopMultiprocExecutor,explicit,0

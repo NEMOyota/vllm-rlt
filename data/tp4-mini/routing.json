@@ -1,0 +1,65 @@
+[
+  {
+    "arm": "F-loop",
+    "counts": {
+      "0": 640
+    },
+    "executors": [
+      "LoopMultiprocExecutor"
+    ],
+    "running_first": [
+      false
+    ],
+    "lookahead": [
+      false
+    ],
+    "sampling": {
+      "0": 128
+    },
+    "steps": 640
+  },
+  {
+    "arm": "F-striped",
+    "counts": {
+      "0": 259,
+      "1": 127,
+      "2": 127,
+      "3": 127
+    },
+    "executors": [
+      "StripedLoopMultiprocExecutor"
+    ],
+    "running_first": [
+      false
+    ],
+    "lookahead": [
+      false
+    ],
+    "sampling": {
+      "0": 128
+    },
+    "steps": 640
+  },
+  {
+    "arm": "G2-striped",
+    "counts": {
+      "0": 259,
+      "1": 127,
+      "2": 127,
+      "3": 127
+    },
+    "executors": [
+      "StripedLoopMultiprocExecutor"
+    ],
+    "running_first": [
+      true
+    ],
+    "lookahead": [
+      true
+    ],
+    "sampling": {
+      "0": 128
+    },
+    "steps": 640
+  }
+]
