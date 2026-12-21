@@ -1,0 +1,353 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1117" viewBox="0 0 1520 1117" role="img" aria-labelledby="title desc" lang="zh">
+<title id="title">前三项优化叠加 #294，和原生 vLLM 相比表现如何？</title>
+<desc id="desc">左右各 14 组工况和 5 项指标。W4 上 F 和 G2 的吞吐分别是原生的 223.8% 和 264.9%。</desc>
+<rect width="1520" height="1117" fill="#ffffff" rx="16"/>
+<g font-family="Arial, Liberation Sans, Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="32" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#006d62">实验 03    /    RFC #236    /    W1–W7</text>
+<text x="1488" y="44" text-anchor="end" font-size="19" font-weight="400" fill="#425e71">2 × H100 SXM    /    Inkling-2 Mini VarLoop    /    BF16    /    TP2    /    3,072 个 KV 块</text>
+<text x="32" y="99" text-anchor="start" font-size="38" font-weight="700" fill="#142f42" data-width="1450">前三项优化叠加 #294，和原生 vLLM 相比表现如何？</text>
+<text x="32" y="141" text-anchor="start" font-size="21" font-weight="400" fill="#425e71" data-width="1450">两组各有 70/70 项中位数达到 95% 参考线。左右两组都与同一次原生实测对比，数值越高越好。</text>
+<rect x="299" y="172" width="586" height="41" rx="6" fill="#e8f4f2"/>
+<text x="592" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#006d62" data-width="574">F    /    #257 + #292 + #293</text>
+<rect x="902" y="172" width="586" height="41" rx="6" fill="#eaf1f7"/>
+<text x="1195" y="200" text-anchor="middle" font-size="20" font-weight="700" fill="#25587b" data-width="574">G2    /    F + #294 已准入优先与首次解码前瞻</text>
+<text x="34" y="248" text-anchor="start" font-size="19" font-weight="700" fill="#142f42">输入 / 输出上限</text>
+<text x="240.5" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#142f42" data-width="99">C × N</text>
+<text x="356" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">输出吞吐</text>
+<text x="474" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TTFT P50</text>
+<text x="592" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TTFT P95</text>
+<text x="710" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TPOT P50</text>
+<text x="828" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TPOT P95</text>
+<text x="959" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">输出吞吐</text>
+<text x="1077" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TTFT P50</text>
+<text x="1195" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TTFT P95</text>
+<text x="1313" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TPOT P50</text>
+<text x="1431" y="248" text-anchor="middle" font-size="19" font-weight="700" fill="#425e71" data-width="112">TPOT P95</text>
+<text x="34" y="293" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W1</text>
+<text x="84" y="293" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">128/128</text>
+<text x="240.5" y="293" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">1 × 8</text>
+<rect x="299" y="265" width="114" height="42" rx="5" fill="#e1f2ee"/>
+<text x="356" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.1%</text>
+<rect x="417" y="265" width="114" height="42" rx="5" fill="#d4ece7"/>
+<text x="474" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">120.2%</text>
+<rect x="535" y="265" width="114" height="42" rx="5" fill="#d1eae6"/>
+<text x="592" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">125.1%</text>
+<rect x="653" y="265" width="114" height="42" rx="5" fill="#e1f2ee"/>
+<text x="710" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.8%</text>
+<rect x="771" y="265" width="114" height="42" rx="5" fill="#e4f3ef"/>
+<text x="828" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">102.9%</text>
+<rect x="902" y="265" width="114" height="42" rx="5" fill="#dff1ed"/>
+<text x="959" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">106.9%</text>
+<rect x="1020" y="265" width="114" height="42" rx="5" fill="#d3ebe7"/>
+<text x="1077" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">122.4%</text>
+<rect x="1138" y="265" width="114" height="42" rx="5" fill="#d0eae5"/>
+<text x="1195" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">126.0%</text>
+<rect x="1256" y="265" width="114" height="42" rx="5" fill="#e0f1ee"/>
+<text x="1313" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.9%</text>
+<rect x="1374" y="265" width="114" height="42" rx="5" fill="#e1f1ee"/>
+<text x="1431" y="293" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.3%</text>
+<text x="34" y="339" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W1</text>
+<text x="84" y="339" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">128/128</text>
+<text x="240.5" y="339" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">1 × 64</text>
+<rect x="299" y="311" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="356" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.3%</text>
+<rect x="417" y="311" width="114" height="42" rx="5" fill="#d6ede9"/>
+<text x="474" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">117.1%</text>
+<rect x="535" y="311" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="592" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.8%</text>
+<rect x="653" y="311" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="710" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.6%</text>
+<rect x="771" y="311" width="114" height="42" rx="5" fill="#e8f5f2"/>
+<text x="828" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">100.2%</text>
+<rect x="902" y="311" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="959" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.3%</text>
+<rect x="1020" y="311" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="1077" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.4%</text>
+<rect x="1138" y="311" width="114" height="42" rx="5" fill="#d8eee9"/>
+<text x="1195" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">115.2%</text>
+<rect x="1256" y="311" width="114" height="42" rx="5" fill="#e1f1ee"/>
+<text x="1313" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.6%</text>
+<rect x="1374" y="311" width="114" height="42" rx="5" fill="#e4f3f0"/>
+<text x="1431" y="339" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">102.3%</text>
+<text x="34" y="395" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W2</text>
+<text x="84" y="395" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">128/128</text>
+<text x="240.5" y="395" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">32 × 64</text>
+<rect x="299" y="367" width="114" height="42" rx="5" fill="#cee9e4"/>
+<text x="356" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">129.5%</text>
+<rect x="417" y="367" width="114" height="42" rx="5" fill="#96d1c8"/>
+<text x="474" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">246.4%</text>
+<rect x="535" y="367" width="114" height="42" rx="5" fill="#8cccc3"/>
+<text x="592" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">270.9%</text>
+<rect x="653" y="367" width="114" height="42" rx="5" fill="#d9eeea"/>
+<text x="710" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">114.3%</text>
+<rect x="771" y="367" width="114" height="42" rx="5" fill="#cfeae5"/>
+<text x="828" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">128.1%</text>
+<rect x="902" y="367" width="114" height="42" rx="5" fill="#cde9e4"/>
+<text x="959" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">131.3%</text>
+<rect x="1020" y="367" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1077" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">358.3%</text>
+<rect x="1138" y="367" width="114" height="42" rx="5" fill="#92cfc6"/>
+<text x="1195" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">256.3%</text>
+<rect x="1256" y="367" width="114" height="42" rx="5" fill="#d8ede9"/>
+<text x="1313" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">115.5%</text>
+<rect x="1374" y="367" width="114" height="42" rx="5" fill="#cce8e3"/>
+<text x="1431" y="395" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">132.5%</text>
+<text x="34" y="451" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W3</text>
+<text x="84" y="451" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">4096/128</text>
+<text x="240.5" y="451" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">1 × 8</text>
+<rect x="299" y="423" width="114" height="42" rx="5" fill="#c8e7e1"/>
+<text x="356" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">139.0%</text>
+<rect x="417" y="423" width="114" height="42" rx="5" fill="#91cec5"/>
+<text x="474" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">258.2%</text>
+<rect x="535" y="423" width="114" height="42" rx="5" fill="#97d1c8"/>
+<text x="592" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">243.3%</text>
+<rect x="653" y="423" width="114" height="42" rx="5" fill="#e3f2ef"/>
+<text x="710" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">103.8%</text>
+<rect x="771" y="423" width="114" height="42" rx="5" fill="#e6f4f0"/>
+<text x="828" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">101.5%</text>
+<rect x="902" y="423" width="114" height="42" rx="5" fill="#c6e6e0"/>
+<text x="959" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">141.9%</text>
+<rect x="1020" y="423" width="114" height="42" rx="5" fill="#91cec5"/>
+<text x="1077" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">258.1%</text>
+<rect x="1138" y="423" width="114" height="42" rx="5" fill="#95d0c7"/>
+<text x="1195" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">247.6%</text>
+<rect x="1256" y="423" width="114" height="42" rx="5" fill="#e0f1ed"/>
+<text x="1313" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">106.0%</text>
+<rect x="1374" y="423" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="1431" y="451" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.3%</text>
+<text x="34" y="497" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W3</text>
+<text x="84" y="497" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">4096/128</text>
+<text x="240.5" y="497" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">1 × 64</text>
+<rect x="299" y="469" width="114" height="42" rx="5" fill="#c7e6e0"/>
+<text x="356" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">141.5%</text>
+<rect x="417" y="469" width="114" height="42" rx="5" fill="#91cec5"/>
+<text x="474" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">258.3%</text>
+<rect x="535" y="469" width="114" height="42" rx="5" fill="#90cec5"/>
+<text x="592" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">261.2%</text>
+<rect x="653" y="469" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="710" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.3%</text>
+<rect x="771" y="469" width="114" height="42" rx="5" fill="#e4f3f0"/>
+<text x="828" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">102.4%</text>
+<rect x="902" y="469" width="114" height="42" rx="5" fill="#c6e6e0"/>
+<text x="959" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">141.7%</text>
+<rect x="1020" y="469" width="114" height="42" rx="5" fill="#91cec5"/>
+<text x="1077" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">258.9%</text>
+<rect x="1138" y="469" width="114" height="42" rx="5" fill="#94d0c6"/>
+<text x="1195" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">251.6%</text>
+<rect x="1256" y="469" width="114" height="42" rx="5" fill="#e1f2ee"/>
+<text x="1313" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.1%</text>
+<rect x="1374" y="469" width="114" height="42" rx="5" fill="#e7f4f1"/>
+<text x="1431" y="497" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">100.7%</text>
+<text x="34" y="543" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W3</text>
+<text x="84" y="543" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">4096/128</text>
+<text x="240.5" y="543" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">4 × 8</text>
+<rect x="299" y="515" width="114" height="42" rx="5" fill="#abdad3"/>
+<text x="356" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">195.4%</text>
+<rect x="417" y="515" width="114" height="42" rx="5" fill="#addbd4"/>
+<text x="474" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">191.1%</text>
+<rect x="535" y="515" width="114" height="42" rx="5" fill="#8acbc1"/>
+<text x="592" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">277.2%</text>
+<rect x="653" y="515" width="114" height="42" rx="5" fill="#a8d8d1"/>
+<text x="710" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">203.6%</text>
+<rect x="771" y="515" width="114" height="42" rx="5" fill="#a9d9d2"/>
+<text x="828" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">199.8%</text>
+<rect x="902" y="515" width="114" height="42" rx="5" fill="#a9d9d2"/>
+<text x="959" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">199.6%</text>
+<rect x="1020" y="515" width="114" height="42" rx="5" fill="#91cfc5"/>
+<text x="1077" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">257.5%</text>
+<rect x="1138" y="515" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1195" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">288.4%</text>
+<rect x="1256" y="515" width="114" height="42" rx="5" fill="#b0dcd5"/>
+<text x="1313" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">184.5%</text>
+<rect x="1374" y="515" width="114" height="42" rx="5" fill="#acdad3"/>
+<text x="1431" y="543" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">193.5%</text>
+<text x="34" y="589" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W3</text>
+<text x="84" y="589" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">4096/128</text>
+<text x="240.5" y="589" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">16 × 32</text>
+<rect x="299" y="561" width="114" height="42" rx="5" fill="#98d2c9"/>
+<text x="356" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">240.2%</text>
+<rect x="417" y="561" width="114" height="42" rx="5" fill="#a5d7cf"/>
+<text x="474" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">210.1%</text>
+<rect x="535" y="561" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="592" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">285.9%</text>
+<rect x="653" y="561" width="114" height="42" rx="5" fill="#91cfc5"/>
+<text x="710" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">257.8%</text>
+<rect x="771" y="561" width="114" height="42" rx="5" fill="#91cfc5"/>
+<text x="828" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">257.5%</text>
+<rect x="902" y="561" width="114" height="42" rx="5" fill="#8dcdc3"/>
+<text x="959" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">268.7%</text>
+<rect x="1020" y="561" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1077" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">409.6%</text>
+<rect x="1138" y="561" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1195" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">328.4%</text>
+<rect x="1256" y="561" width="114" height="42" rx="5" fill="#94d0c7"/>
+<text x="1313" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">251.4%</text>
+<rect x="1374" y="561" width="114" height="42" rx="5" fill="#88cbc1"/>
+<text x="1431" y="589" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">281.5%</text>
+<text x="34" y="645" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W4</text>
+<text x="84" y="645" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">4096/128</text>
+<text x="240.5" y="645" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">32 × 64</text>
+<rect x="299" y="617" width="114" height="42" rx="5" fill="#9fd5cc"/>
+<text x="356" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">223.8%</text>
+<rect x="417" y="617" width="114" height="42" rx="5" fill="#a2d6ce"/>
+<text x="474" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">217.6%</text>
+<rect x="535" y="617" width="114" height="42" rx="5" fill="#9fd4cc"/>
+<text x="592" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">224.3%</text>
+<rect x="653" y="617" width="114" height="42" rx="5" fill="#9ad2ca"/>
+<text x="710" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">235.7%</text>
+<rect x="771" y="617" width="114" height="42" rx="5" fill="#98d1c9"/>
+<text x="828" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">241.6%</text>
+<rect x="902" y="617" width="114" height="42" rx="5" fill="#8fcdc4"/>
+<text x="959" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">264.9%</text>
+<rect x="1020" y="617" width="114" height="42" rx="5" fill="#88cac0"/>
+<text x="1077" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">283.1%</text>
+<rect x="1138" y="617" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1195" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">287.5%</text>
+<rect x="1256" y="617" width="114" height="42" rx="5" fill="#95d0c7"/>
+<text x="1313" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">248.9%</text>
+<rect x="1374" y="617" width="114" height="42" rx="5" fill="#8dcdc3"/>
+<text x="1431" y="645" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">268.9%</text>
+<text x="34" y="701" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W5</text>
+<text x="84" y="701" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">1024/512</text>
+<text x="240.5" y="701" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">8 × 32</text>
+<rect x="299" y="673" width="114" height="42" rx="5" fill="#d3ebe7"/>
+<text x="356" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">121.8%</text>
+<rect x="417" y="673" width="114" height="42" rx="5" fill="#a5d7cf"/>
+<text x="474" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">210.3%</text>
+<rect x="535" y="673" width="114" height="42" rx="5" fill="#8bccc2"/>
+<text x="592" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">274.1%</text>
+<rect x="653" y="673" width="114" height="42" rx="5" fill="#d9eeea"/>
+<text x="710" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">113.3%</text>
+<rect x="771" y="673" width="114" height="42" rx="5" fill="#d6ede8"/>
+<text x="828" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">117.7%</text>
+<rect x="902" y="673" width="114" height="42" rx="5" fill="#d2ebe7"/>
+<text x="959" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">122.6%</text>
+<rect x="1020" y="673" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1077" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">287.6%</text>
+<rect x="1138" y="673" width="114" height="42" rx="5" fill="#89cbc1"/>
+<text x="1195" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">280.6%</text>
+<rect x="1256" y="673" width="114" height="42" rx="5" fill="#daeeea"/>
+<text x="1313" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">113.1%</text>
+<rect x="1374" y="673" width="114" height="42" rx="5" fill="#d5ece8"/>
+<text x="1431" y="701" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">119.1%</text>
+<text x="34" y="747" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W5</text>
+<text x="84" y="747" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">1024/512</text>
+<text x="240.5" y="747" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">8 × 64</text>
+<rect x="299" y="719" width="114" height="42" rx="5" fill="#d5ece8"/>
+<text x="356" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">119.5%</text>
+<rect x="417" y="719" width="114" height="42" rx="5" fill="#a5d7cf"/>
+<text x="474" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">210.2%</text>
+<rect x="535" y="719" width="114" height="42" rx="5" fill="#a3d6ce"/>
+<text x="592" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">213.5%</text>
+<rect x="653" y="719" width="114" height="42" rx="5" fill="#daeeea"/>
+<text x="710" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">112.6%</text>
+<rect x="771" y="719" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="828" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.1%</text>
+<rect x="902" y="719" width="114" height="42" rx="5" fill="#d4ece7"/>
+<text x="959" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">120.3%</text>
+<rect x="1020" y="719" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1077" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">289.3%</text>
+<rect x="1138" y="719" width="114" height="42" rx="5" fill="#8dcdc3"/>
+<text x="1195" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">268.4%</text>
+<rect x="1256" y="719" width="114" height="42" rx="5" fill="#dbefeb"/>
+<text x="1313" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">111.5%</text>
+<rect x="1374" y="719" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="1431" y="747" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.6%</text>
+<text x="34" y="803" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W6</text>
+<text x="84" y="803" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">ShareGPT</text>
+<text x="240.5" y="803" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">8 × 64</text>
+<rect x="299" y="775" width="114" height="42" rx="5" fill="#e1f2ee"/>
+<text x="356" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.8%</text>
+<rect x="417" y="775" width="114" height="42" rx="5" fill="#9dd4cb"/>
+<text x="474" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">227.8%</text>
+<rect x="535" y="775" width="114" height="42" rx="5" fill="#8dccc3"/>
+<text x="592" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">270.1%</text>
+<rect x="653" y="775" width="114" height="42" rx="5" fill="#e4f3f0"/>
+<text x="710" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">102.4%</text>
+<rect x="771" y="775" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="828" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.5%</text>
+<rect x="902" y="775" width="114" height="42" rx="5" fill="#e0f1ed"/>
+<text x="959" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">106.1%</text>
+<rect x="1020" y="775" width="114" height="42" rx="5" fill="#96d0c8"/>
+<text x="1077" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">246.5%</text>
+<rect x="1138" y="775" width="114" height="42" rx="5" fill="#95d0c7"/>
+<text x="1195" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">247.4%</text>
+<rect x="1256" y="775" width="114" height="42" rx="5" fill="#e4f3ef"/>
+<text x="1313" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">103.0%</text>
+<rect x="1374" y="775" width="114" height="42" rx="5" fill="#e0f1ed"/>
+<text x="1431" y="803" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">106.1%</text>
+<text x="34" y="849" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W6</text>
+<text x="84" y="849" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">ShareGPT</text>
+<text x="240.5" y="849" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">8 × 256</text>
+<rect x="299" y="821" width="114" height="42" rx="5" fill="#e2f2ef"/>
+<text x="356" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.0%</text>
+<rect x="417" y="821" width="114" height="42" rx="5" fill="#b3ddd7"/>
+<text x="474" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">178.3%</text>
+<rect x="535" y="821" width="114" height="42" rx="5" fill="#96d0c7"/>
+<text x="592" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">247.1%</text>
+<rect x="653" y="821" width="114" height="42" rx="5" fill="#e4f3f0"/>
+<text x="710" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">102.5%</text>
+<rect x="771" y="821" width="114" height="42" rx="5" fill="#e2f2ee"/>
+<text x="828" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">104.7%</text>
+<rect x="902" y="821" width="114" height="42" rx="5" fill="#e1f1ee"/>
+<text x="959" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.3%</text>
+<rect x="1020" y="821" width="114" height="42" rx="5" fill="#b0dcd5"/>
+<text x="1077" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">184.7%</text>
+<rect x="1138" y="821" width="114" height="42" rx="5" fill="#95d0c7"/>
+<text x="1195" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">249.3%</text>
+<rect x="1256" y="821" width="114" height="42" rx="5" fill="#e3f2ef"/>
+<text x="1313" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">103.3%</text>
+<rect x="1374" y="821" width="114" height="42" rx="5" fill="#e0f1ee"/>
+<text x="1431" y="849" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">105.8%</text>
+<text x="34" y="905" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W7</text>
+<text x="84" y="905" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">ShareGPT</text>
+<text x="240.5" y="905" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">32 × 64</text>
+<rect x="299" y="877" width="114" height="42" rx="5" fill="#d9eeea"/>
+<text x="356" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">113.9%</text>
+<rect x="417" y="877" width="114" height="42" rx="5" fill="#a6d8d0"/>
+<text x="474" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">207.1%</text>
+<rect x="535" y="877" width="114" height="42" rx="5" fill="#9ad2ca"/>
+<text x="592" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">236.6%</text>
+<rect x="653" y="877" width="114" height="42" rx="5" fill="#daefeb"/>
+<text x="710" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">112.1%</text>
+<rect x="771" y="877" width="114" height="42" rx="5" fill="#daeeea"/>
+<text x="828" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">113.2%</text>
+<rect x="902" y="877" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="959" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.4%</text>
+<rect x="1020" y="877" width="114" height="42" rx="5" fill="#89cbc1"/>
+<text x="1077" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">278.8%</text>
+<rect x="1138" y="877" width="114" height="42" rx="5" fill="#93cfc6"/>
+<text x="1195" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">254.4%</text>
+<rect x="1256" y="877" width="114" height="42" rx="5" fill="#d9eeea"/>
+<text x="1313" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">114.3%</text>
+<rect x="1374" y="877" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="1431" y="905" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.7%</text>
+<text x="34" y="951" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">W7</text>
+<text x="84" y="951" text-anchor="start" font-size="19" font-weight="400" fill="#142f42" data-width="106">ShareGPT</text>
+<text x="240.5" y="951" text-anchor="middle" font-size="19" font-weight="400" fill="#425e71" data-width="99">32 × 256</text>
+<rect x="299" y="923" width="114" height="42" rx="5" fill="#d9eeea"/>
+<text x="356" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">113.9%</text>
+<rect x="417" y="923" width="114" height="42" rx="5" fill="#a8d8d1"/>
+<text x="474" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">203.0%</text>
+<rect x="535" y="923" width="114" height="42" rx="5" fill="#8acbc1"/>
+<text x="592" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">277.8%</text>
+<rect x="653" y="923" width="114" height="42" rx="5" fill="#dcefec"/>
+<text x="710" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">110.0%</text>
+<rect x="771" y="923" width="114" height="42" rx="5" fill="#d8ede9"/>
+<text x="828" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">115.7%</text>
+<rect x="902" y="923" width="114" height="42" rx="5" fill="#d8eee9"/>
+<text x="959" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">115.0%</text>
+<rect x="1020" y="923" width="114" height="42" rx="5" fill="#89cbc1"/>
+<text x="1077" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">278.3%</text>
+<rect x="1138" y="923" width="114" height="42" rx="5" fill="#87cac0"/>
+<text x="1195" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">304.3%</text>
+<rect x="1256" y="923" width="114" height="42" rx="5" fill="#dcefeb"/>
+<text x="1313" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">110.8%</text>
+<rect x="1374" y="923" width="114" height="42" rx="5" fill="#d7ede9"/>
+<text x="1431" y="951" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="110">116.5%</text>
+<rect x="32" y="985" width="1456" height="1" rx="0" fill="#d4e2e7"/>
+<text x="34" y="1022" text-anchor="start" font-size="20" font-weight="700" fill="#006d62" data-width="1440">100% 表示与原生 vLLM 持平。吞吐用候选除以原生，时延用原生除以候选。</text>
+<text x="34" y="1057" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="1440">C 为并发数，N 为每窗请求数。每个得分比较三轮中位数。W6、W7 允许提前结束，最多输出 512 个 token。</text>
+<text x="34" y="1089" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="1440">两组均启用回执轮换和 JIT 预热，配置五档 FULL 容量和 72 token 的 PIECEWISE 桶。</text>
+</g>
+</svg>

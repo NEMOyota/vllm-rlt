@@ -1,0 +1,382 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1520" height="1228" viewBox="0 0 1520 1228" role="img" aria-labelledby="title desc" lang="zh">
+<title id="title">同一负载下，九组配置达到原生 vLLM 的多少？</title>
+<desc id="desc">历史九组对照。固定 C8 下前三项联合吞吐达到原生的 138.5%，变长 C8 的 ITL P95 得分为 82.3%。</desc>
+<rect width="1520" height="1228" fill="#ffffff" rx="16"/>
+<g font-family="Arial, Liberation Sans, Noto Sans CJK SC, Microsoft YaHei, PingFang SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="32" y="44" text-anchor="start" font-size="20" font-weight="700" fill="#006d62">实验 01    /    早期版本</text>
+<text x="1488" y="44" text-anchor="end" font-size="19" font-weight="400" fill="#425e71">2 × H100 SXM    /    Inkling-2 Mini VarLoop    /    BF16    /    TP2    /    3,072 个 KV 块</text>
+<text x="32" y="99" text-anchor="start" font-size="38" font-weight="700" fill="#142f42" data-width="1450">同一负载下，九组配置达到原生 vLLM 的多少？</text>
+<text x="32" y="141" text-anchor="start" font-size="21" font-weight="400" fill="#425e71" data-width="1450">A 列是原生实测值。B 到 G3 显示相对原生的表现，越高越好，100% 表示持平。</text>
+<rect x="328" y="168" width="252" height="41" rx="6" fill="#eff3f6"/>
+<text x="454" y="196" text-anchor="middle" font-size="20" font-weight="700" fill="#425e71" data-width="240">基线</text>
+<rect x="593" y="168" width="508" height="41" rx="6" fill="#e8f4f2"/>
+<text x="847" y="196" text-anchor="middle" font-size="20" font-weight="700" fill="#006d62" data-width="496">TP 优化   ·   #257、#292、#293</text>
+<rect x="1114" y="168" width="380" height="41" rx="6" fill="#eaf1f7"/>
+<text x="1304" y="196" text-anchor="middle" font-size="20" font-weight="700" fill="#25587b" data-width="368">F + #294 调度策略</text>
+<text x="35" y="263" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">请求负载</text>
+<text x="211" y="263" text-anchor="start" font-size="20" font-weight="700" fill="#142f42">指标</text>
+<text x="390" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#142f42" data-width="122">A</text>
+<text x="390" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">原生 vLLM</text>
+<text x="518" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#142f42" data-width="122">B</text>
+<text x="518" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">Plugin2</text>
+<text x="655" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#006d62" data-width="122">C</text>
+<text x="655" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">#257</text>
+<text x="783" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#006d62" data-width="122">D</text>
+<text x="783" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">C + #292</text>
+<text x="911" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#006d62" data-width="122">E</text>
+<text x="911" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">C + #293</text>
+<text x="1039" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#006d62" data-width="122">F</text>
+<text x="1039" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">前三项联合</text>
+<text x="1176" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#25587b" data-width="122">G1</text>
+<text x="1176" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">仅前瞻</text>
+<text x="1304" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#25587b" data-width="122">G2</text>
+<text x="1304" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">已准入优先</text>
+<text x="1432" y="235" text-anchor="middle" font-size="21" font-weight="700" fill="#25587b" data-width="122">G3</text>
+<text x="1432" y="263" text-anchor="middle" font-size="18.5" font-weight="400" fill="#425e71" data-width="122">共享准入</text>
+<text x="35" y="306" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">C1 · 128/128</text>
+<text x="211" y="306" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="279" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="306" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">173.49</text>
+<rect x="456" y="279" width="124" height="40" rx="5" fill="#f7dfd7"/>
+<text x="518" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">80.0%</text>
+<rect x="593" y="279" width="124" height="40" rx="5" fill="#f7dfd8"/>
+<text x="655" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">80.9%</text>
+<rect x="721" y="279" width="124" height="40" rx="5" fill="#dbefeb"/>
+<text x="783" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">105.0%</text>
+<rect x="849" y="279" width="124" height="40" rx="5" fill="#f8e1da"/>
+<text x="911" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">83.0%</text>
+<rect x="977" y="279" width="124" height="40" rx="5" fill="#d9eeea"/>
+<text x="1039" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">106.0%</text>
+<rect x="1114" y="279" width="124" height="40" rx="5" fill="#d9eeea"/>
+<text x="1176" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">106.0%</text>
+<rect x="1242" y="279" width="124" height="40" rx="5" fill="#daeeea"/>
+<text x="1304" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">105.7%</text>
+<rect x="1370" y="279" width="124" height="40" rx="5" fill="#d8eee9"/>
+<text x="1432" y="306" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">106.5%</text>
+<text x="35" y="350" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">C1 · 128/128</text>
+<text x="211" y="350" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">TTFT P50</text>
+<rect x="328" y="323" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="350" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">24.42</text>
+<rect x="456" y="323" width="124" height="40" rx="5" fill="#f7dfd8"/>
+<text x="518" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">80.9%</text>
+<rect x="593" y="323" width="124" height="40" rx="5" fill="#f7e0d8"/>
+<text x="655" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">81.0%</text>
+<rect x="721" y="323" width="124" height="40" rx="5" fill="#f8e3dc"/>
+<text x="783" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">85.5%</text>
+<rect x="849" y="323" width="124" height="40" rx="5" fill="#dcf0ec"/>
+<text x="911" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">104.2%</text>
+<rect x="977" y="323" width="124" height="40" rx="5" fill="#ddf0ec"/>
+<text x="1039" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">104.0%</text>
+<rect x="1114" y="323" width="124" height="40" rx="5" fill="#e2f2ef"/>
+<text x="1176" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">101.7%</text>
+<rect x="1242" y="323" width="124" height="40" rx="5" fill="#e5f3f0"/>
+<text x="1304" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">100.7%</text>
+<rect x="1370" y="323" width="124" height="40" rx="5" fill="#dbefeb"/>
+<text x="1432" y="350" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">105.1%</text>
+<text x="35" y="394" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">C1 · 128/128</text>
+<text x="211" y="394" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">TTFT P95</text>
+<rect x="328" y="367" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="394" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">27.16</text>
+<rect x="456" y="367" width="124" height="40" rx="5" fill="#f8e3dd"/>
+<text x="518" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">86.7%</text>
+<rect x="593" y="367" width="124" height="40" rx="5" fill="#f8e4de"/>
+<text x="655" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">88.3%</text>
+<rect x="721" y="367" width="124" height="40" rx="5" fill="#f8e6e0"/>
+<text x="783" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">90.4%</text>
+<rect x="849" y="367" width="124" height="40" rx="5" fill="#cfeae5"/>
+<text x="911" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">112.0%</text>
+<rect x="977" y="367" width="124" height="40" rx="5" fill="#cfeae5"/>
+<text x="1039" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">111.9%</text>
+<rect x="1114" y="367" width="124" height="40" rx="5" fill="#d2ebe6"/>
+<text x="1176" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">110.2%</text>
+<rect x="1242" y="367" width="124" height="40" rx="5" fill="#fcf2d8"/>
+<text x="1304" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#775200" data-width="120">98.0%</text>
+<rect x="1370" y="367" width="124" height="40" rx="5" fill="#cde9e4"/>
+<text x="1432" y="394" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">113.4%</text>
+<text x="35" y="445" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">固定 C8</text>
+<text x="211" y="445" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="418" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="445" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">451.59</text>
+<rect x="456" y="418" width="124" height="40" rx="5" fill="#f9e8e2"/>
+<text x="518" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">92.8%</text>
+<rect x="593" y="418" width="124" height="40" rx="5" fill="#b2ddd6"/>
+<text x="655" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">135.4%</text>
+<rect x="721" y="418" width="124" height="40" rx="5" fill="#afdbd4"/>
+<text x="783" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">137.9%</text>
+<rect x="849" y="418" width="124" height="40" rx="5" fill="#b3ded7"/>
+<text x="911" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">133.7%</text>
+<rect x="977" y="418" width="124" height="40" rx="5" fill="#aedbd4"/>
+<text x="1039" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">138.5%</text>
+<rect x="1114" y="418" width="124" height="40" rx="5" fill="#a8d8d1"/>
+<text x="1176" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">144.5%</text>
+<rect x="1242" y="418" width="124" height="40" rx="5" fill="#acdad3"/>
+<text x="1304" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">140.6%</text>
+<rect x="1370" y="418" width="124" height="40" rx="5" fill="#a8d8d1"/>
+<text x="1432" y="445" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">144.5%</text>
+<text x="35" y="489" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">固定 C8</text>
+<text x="211" y="489" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">TPOT P95</text>
+<rect x="328" y="462" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="489" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">15.94</text>
+<rect x="456" y="462" width="124" height="40" rx="5" fill="#f9e8e2"/>
+<text x="518" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">93.0%</text>
+<rect x="593" y="462" width="124" height="40" rx="5" fill="#acdad3"/>
+<text x="655" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">140.8%</text>
+<rect x="721" y="462" width="124" height="40" rx="5" fill="#a6d8d0"/>
+<text x="783" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">146.1%</text>
+<rect x="849" y="462" width="124" height="40" rx="5" fill="#b0dcd5"/>
+<text x="911" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">136.6%</text>
+<rect x="977" y="462" width="124" height="40" rx="5" fill="#a4d7cf"/>
+<text x="1039" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">148.9%</text>
+<rect x="1114" y="462" width="124" height="40" rx="5" fill="#9ed4cc"/>
+<text x="1176" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">154.2%</text>
+<rect x="1242" y="462" width="124" height="40" rx="5" fill="#9ed4cc"/>
+<text x="1304" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">154.1%</text>
+<rect x="1370" y="462" width="124" height="40" rx="5" fill="#9cd3cb"/>
+<text x="1432" y="489" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">156.2%</text>
+<text x="35" y="533" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">固定 C8</text>
+<text x="211" y="533" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">ITL P95</text>
+<rect x="328" y="506" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="533" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">20.20</text>
+<rect x="456" y="506" width="124" height="40" rx="5" fill="#f3c5b7"/>
+<text x="518" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">33.1%</text>
+<rect x="593" y="506" width="124" height="40" rx="5" fill="#f9e8e3"/>
+<text x="655" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">93.4%</text>
+<rect x="721" y="506" width="124" height="40" rx="5" fill="#fcf2d8"/>
+<text x="783" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#775200" data-width="120">95.6%</text>
+<rect x="849" y="506" width="124" height="40" rx="5" fill="#f7dfd8"/>
+<text x="911" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">80.5%</text>
+<rect x="977" y="506" width="124" height="40" rx="5" fill="#fcf2d8"/>
+<text x="1039" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#775200" data-width="120">95.7%</text>
+<rect x="1114" y="506" width="124" height="40" rx="5" fill="#f8e3dd"/>
+<text x="1176" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">86.5%</text>
+<rect x="1242" y="506" width="124" height="40" rx="5" fill="#f7dfd7"/>
+<text x="1304" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">80.0%</text>
+<rect x="1370" y="506" width="124" height="40" rx="5" fill="#f8e3dc"/>
+<text x="1432" y="533" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">85.7%</text>
+<text x="35" y="584" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">变长 C8</text>
+<text x="211" y="584" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="557" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="584" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">511.58</text>
+<rect x="456" y="557" width="124" height="40" rx="5" fill="#f7ddd6"/>
+<text x="518" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">78.0%</text>
+<rect x="593" y="557" width="124" height="40" rx="5" fill="#bfe3dd"/>
+<text x="655" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">123.7%</text>
+<rect x="721" y="557" width="124" height="40" rx="5" fill="#b8e0d9"/>
+<text x="783" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">129.3%</text>
+<rect x="849" y="557" width="124" height="40" rx="5" fill="#c0e3dd"/>
+<text x="911" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">123.2%</text>
+<rect x="977" y="557" width="124" height="40" rx="5" fill="#bae0da"/>
+<text x="1039" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">128.1%</text>
+<rect x="1114" y="557" width="124" height="40" rx="5" fill="#b9e0d9"/>
+<text x="1176" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">129.0%</text>
+<rect x="1242" y="557" width="124" height="40" rx="5" fill="#b9e0da"/>
+<text x="1304" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">128.6%</text>
+<rect x="1370" y="557" width="124" height="40" rx="5" fill="#b8e0d9"/>
+<text x="1432" y="584" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">129.7%</text>
+<text x="35" y="628" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">变长 C8</text>
+<text x="211" y="628" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">TPOT P95</text>
+<rect x="328" y="601" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="628" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">14.70</text>
+<rect x="456" y="601" width="124" height="40" rx="5" fill="#e1f1ee"/>
+<text x="518" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">102.4%</text>
+<rect x="593" y="601" width="124" height="40" rx="5" fill="#aedbd4"/>
+<text x="655" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">138.4%</text>
+<rect x="721" y="601" width="124" height="40" rx="5" fill="#a7d8d0"/>
+<text x="783" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">145.2%</text>
+<rect x="849" y="601" width="124" height="40" rx="5" fill="#b5ded7"/>
+<text x="911" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">132.7%</text>
+<rect x="977" y="601" width="124" height="40" rx="5" fill="#addbd3"/>
+<text x="1039" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">139.6%</text>
+<rect x="1114" y="601" width="124" height="40" rx="5" fill="#a9d9d2"/>
+<text x="1176" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">143.2%</text>
+<rect x="1242" y="601" width="124" height="40" rx="5" fill="#aad9d2"/>
+<text x="1304" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">142.8%</text>
+<rect x="1370" y="601" width="124" height="40" rx="5" fill="#a6d7d0"/>
+<text x="1432" y="628" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">146.8%</text>
+<text x="35" y="672" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">变长 C8</text>
+<text x="211" y="672" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">ITL P95</text>
+<rect x="328" y="645" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="672" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">19.60</text>
+<rect x="456" y="645" width="124" height="40" rx="5" fill="#f3c5b7"/>
+<text x="518" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">40.3%</text>
+<rect x="593" y="645" width="124" height="40" rx="5" fill="#fcf2d8"/>
+<text x="655" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#775200" data-width="120">95.4%</text>
+<rect x="721" y="645" width="124" height="40" rx="5" fill="#f9e8e3"/>
+<text x="783" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">93.3%</text>
+<rect x="849" y="645" width="124" height="40" rx="5" fill="#f7ddd5"/>
+<text x="911" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">77.8%</text>
+<rect x="977" y="645" width="124" height="40" rx="5" fill="#f8e0d9"/>
+<text x="1039" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">82.3%</text>
+<rect x="1114" y="645" width="124" height="40" rx="5" fill="#f8e2db"/>
+<text x="1176" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">84.6%</text>
+<rect x="1242" y="645" width="124" height="40" rx="5" fill="#f7ded7"/>
+<text x="1304" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">79.5%</text>
+<rect x="1370" y="645" width="124" height="40" rx="5" fill="#f8e1da"/>
+<text x="1432" y="672" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">82.9%</text>
+<text x="35" y="723" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">C1 · 4096/128</text>
+<text x="211" y="723" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="696" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="723" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">104.80</text>
+<rect x="456" y="696" width="124" height="40" rx="5" fill="#cce8e3"/>
+<text x="518" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">114.3%</text>
+<rect x="593" y="696" width="124" height="40" rx="5" fill="#d1eae6"/>
+<text x="655" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">110.8%</text>
+<rect x="721" y="696" width="124" height="40" rx="5" fill="#afdcd4"/>
+<text x="783" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">137.7%</text>
+<rect x="849" y="696" width="124" height="40" rx="5" fill="#cfe9e5"/>
+<text x="911" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">112.3%</text>
+<rect x="977" y="696" width="124" height="40" rx="5" fill="#b0dcd5"/>
+<text x="1039" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">136.7%</text>
+<text x="1176" y="723" text-anchor="middle" font-size="22" font-weight="400" fill="#657986" data-width="122">—</text>
+<rect x="1242" y="696" width="124" height="40" rx="5" fill="#afdbd4"/>
+<text x="1304" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">138.1%</text>
+<rect x="1370" y="696" width="124" height="40" rx="5" fill="#afdbd4"/>
+<text x="1432" y="723" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">138.2%</text>
+<text x="35" y="767" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">C1 · 4096/128</text>
+<text x="211" y="767" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">TTFT P50</text>
+<rect x="328" y="740" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="767" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">497.98</text>
+<rect x="456" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="518" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">244.6%</text>
+<rect x="593" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="655" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">243.8%</text>
+<rect x="721" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="783" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">244.5%</text>
+<rect x="849" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="911" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">245.5%</text>
+<rect x="977" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1039" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">245.3%</text>
+<text x="1176" y="767" text-anchor="middle" font-size="22" font-weight="400" fill="#657986" data-width="122">—</text>
+<rect x="1242" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1304" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">244.2%</text>
+<rect x="1370" y="740" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1432" y="767" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">245.8%</text>
+<text x="35" y="818" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">C1 · 1024/512</text>
+<text x="211" y="818" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="791" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="818" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">169.57</text>
+<rect x="456" y="791" width="124" height="40" rx="5" fill="#f8e1da"/>
+<text x="518" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">83.2%</text>
+<rect x="593" y="791" width="124" height="40" rx="5" fill="#f8e2db"/>
+<text x="655" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">84.1%</text>
+<rect x="721" y="791" width="124" height="40" rx="5" fill="#d4ece7"/>
+<text x="783" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">109.1%</text>
+<rect x="849" y="791" width="124" height="40" rx="5" fill="#f8e2db"/>
+<text x="911" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">84.0%</text>
+<rect x="977" y="791" width="124" height="40" rx="5" fill="#d4ece7"/>
+<text x="1039" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">108.9%</text>
+<text x="1176" y="818" text-anchor="middle" font-size="22" font-weight="400" fill="#657986" data-width="122">—</text>
+<rect x="1242" y="791" width="124" height="40" rx="5" fill="#d4ece7"/>
+<text x="1304" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">109.1%</text>
+<rect x="1370" y="791" width="124" height="40" rx="5" fill="#d3ebe7"/>
+<text x="1432" y="818" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">109.8%</text>
+<text x="35" y="869" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">Mixed C8</text>
+<text x="211" y="869" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="842" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="869" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">192.56</text>
+<rect x="456" y="842" width="124" height="40" rx="5" fill="#f5d3c9"/>
+<text x="518" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">62.6%</text>
+<rect x="593" y="842" width="124" height="40" rx="5" fill="#addbd4"/>
+<text x="655" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">139.4%</text>
+<rect x="721" y="842" width="124" height="40" rx="5" fill="#9fd4cc"/>
+<text x="783" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">153.8%</text>
+<rect x="849" y="842" width="124" height="40" rx="5" fill="#b1dcd5"/>
+<text x="911" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">136.3%</text>
+<rect x="977" y="842" width="124" height="40" rx="5" fill="#9ed4cc"/>
+<text x="1039" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">154.8%</text>
+<rect x="1114" y="842" width="124" height="40" rx="5" fill="#9dd4cb"/>
+<text x="1176" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">155.2%</text>
+<rect x="1242" y="842" width="124" height="40" rx="5" fill="#9bd3ca"/>
+<text x="1304" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">158.0%</text>
+<rect x="1370" y="842" width="124" height="40" rx="5" fill="#99d2c9"/>
+<text x="1432" y="869" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">160.1%</text>
+<text x="35" y="913" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">Mixed C8</text>
+<text x="211" y="913" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">TTFT P50</text>
+<rect x="328" y="886" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="913" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">569.56</text>
+<rect x="456" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="518" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">212.0%</text>
+<rect x="593" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="655" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">224.4%</text>
+<rect x="721" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="783" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">323.0%</text>
+<rect x="849" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="911" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">211.3%</text>
+<rect x="977" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1039" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">246.5%</text>
+<rect x="1114" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1176" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">325.6%</text>
+<rect x="1242" y="886" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1304" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">388.1%</text>
+<rect x="1370" y="886" width="124" height="40" rx="5" fill="#9ad2ca"/>
+<text x="1432" y="913" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">158.8%</text>
+<text x="35" y="957" text-anchor="start" font-size="20" font-weight="400" fill="#425e71" data-width="174">Mixed C8</text>
+<text x="211" y="957" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">ITL P95</text>
+<rect x="328" y="930" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="957" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">67.85</text>
+<rect x="456" y="930" width="124" height="40" rx="5" fill="#c8e7e1"/>
+<text x="518" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">116.8%</text>
+<rect x="593" y="930" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="655" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">237.9%</text>
+<rect x="721" y="930" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="783" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">236.7%</text>
+<rect x="849" y="930" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="911" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">233.0%</text>
+<rect x="977" y="930" width="124" height="40" rx="5" fill="#9dd4cb"/>
+<text x="1039" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">155.5%</text>
+<rect x="1114" y="930" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1176" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">245.8%</text>
+<rect x="1242" y="930" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1304" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">259.3%</text>
+<rect x="1370" y="930" width="124" height="40" rx="5" fill="#87cac0"/>
+<text x="1432" y="957" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">267.8%</text>
+<text x="35" y="1008" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">Dynamic C64</text>
+<text x="211" y="1008" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="981" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="1008" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">1,730.19</text>
+<rect x="456" y="981" width="124" height="40" rx="5" fill="#f4c8bb"/>
+<text x="518" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">47.0%</text>
+<rect x="593" y="981" width="124" height="40" rx="5" fill="#b3ddd7"/>
+<text x="655" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">133.8%</text>
+<rect x="721" y="981" width="124" height="40" rx="5" fill="#addad3"/>
+<text x="783" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">140.1%</text>
+<rect x="849" y="981" width="124" height="40" rx="5" fill="#addbd4"/>
+<text x="911" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">139.4%</text>
+<rect x="977" y="981" width="124" height="40" rx="5" fill="#abdad2"/>
+<text x="1039" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">141.7%</text>
+<text x="1176" y="1008" text-anchor="middle" font-size="22" font-weight="400" fill="#657986" data-width="122">—</text>
+<rect x="1242" y="981" width="124" height="40" rx="5" fill="#addad3"/>
+<text x="1304" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">140.1%</text>
+<rect x="1370" y="981" width="124" height="40" rx="5" fill="#a8d8d1"/>
+<text x="1432" y="1008" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">144.8%</text>
+<text x="35" y="1059" text-anchor="start" font-size="20" font-weight="700" fill="#142f42" data-width="174">Dynamic C128</text>
+<text x="211" y="1059" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="111">输出吞吐</text>
+<rect x="328" y="1032" width="124" height="40" rx="5" fill="#f0f4f7"/>
+<text x="390" y="1059" text-anchor="middle" font-size="21" font-weight="400" fill="#425e71" data-width="120">2,333.73</text>
+<rect x="456" y="1032" width="124" height="40" rx="5" fill="#f4cdc1"/>
+<text x="518" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#a83921" data-width="120">53.9%</text>
+<rect x="593" y="1032" width="124" height="40" rx="5" fill="#aad9d2"/>
+<text x="655" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">142.3%</text>
+<rect x="721" y="1032" width="124" height="40" rx="5" fill="#c7e6e1"/>
+<text x="783" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">117.7%</text>
+<rect x="849" y="1032" width="124" height="40" rx="5" fill="#b1dcd6"/>
+<text x="911" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">135.8%</text>
+<rect x="977" y="1032" width="124" height="40" rx="5" fill="#b0dcd5"/>
+<text x="1039" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">136.5%</text>
+<text x="1176" y="1059" text-anchor="middle" font-size="22" font-weight="400" fill="#657986" data-width="122">—</text>
+<rect x="1242" y="1032" width="124" height="40" rx="5" fill="#b1dcd5"/>
+<text x="1304" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">136.0%</text>
+<rect x="1370" y="1032" width="124" height="40" rx="5" fill="#a4d7cf"/>
+<text x="1432" y="1059" text-anchor="middle" font-size="21" font-weight="700" fill="#06564f" data-width="120">148.7%</text>
+<rect x="34" y="1098" width="13" height="13" rx="3" fill="#006d62"/>
+<text x="57" y="1112" text-anchor="start" font-size="19" font-weight="700" fill="#006d62">≥ 100%  达到或超过原生</text>
+<rect x="368" y="1098" width="13" height="13" rx="3" fill="#805e07"/>
+<text x="391" y="1112" text-anchor="start" font-size="19" font-weight="700" fill="#805e07">95% 至不足 100%  接近原生</text>
+<rect x="737" y="1098" width="13" height="13" rx="3" fill="#a83921"/>
+<text x="760" y="1112" text-anchor="start" font-size="19" font-weight="700" fill="#a83921">&lt; 95%  低于参考线</text>
+<text x="1488" y="1112" text-anchor="end" font-size="19" font-weight="400" fill="#425e71">—  此轮没有配对数据</text>
+<rect x="32" y="1133" width="1456" height="1" rx="0" fill="#d4e2e7"/>
+<text x="34" y="1166" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="1450">吞吐单位为 tok/s，时延单位为 ms。吞吐用候选除以原生，时延用原生除以候选。每项取三个正式窗口的中位数。</text>
+<text x="34" y="1198" text-anchor="start" font-size="19" font-weight="400" fill="#425e71" data-width="1450">ITL 仅作参考。G1 本轮覆盖四种负载。#292、#293、#294 使用当时的实验版本，提交版本见 W1–W7 图。</text>
+</g>
+</svg>
