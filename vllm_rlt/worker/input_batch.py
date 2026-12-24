@@ -1032,12 +1032,30 @@ class LoopInputBuilder:
                 prepared.attn_inputs = _prepare_base_attn(runner, input_batch)
         return prepared.attn_inputs
 
+    def reset_graph_capture(self) -> None:
+        """Drop eligibility before warming a new or temporary capture pool."""
+        self.clear_prepared_batch()
+        self.tp_graph_padding = False
+        self._supports_core_replay = False
+
+    def discard_replay_frame(self) -> None:
+        if self.prepared_batch is not None:
+            self.prepared_batch.replay_frame = None
+
     def configure_core_replay(self, runner: LoopModelRunner) -> None:
         """Resolve once after final capture, when model state and connectors are bound."""
-        # Direct replay skips MRv2's input preparation and per-forward hooks.
+        self.discard_replay_frame()
+        graphs = runner._loop_cudagraph_manager
+        supports = getattr(runner.model_state, "supports_direct_core_replay", None)
+        # The replay bypasses MRv2 input preparation and its per-forward hooks.
         self._supports_core_replay = (
-            getattr(runner.model_state, "supports_direct_core_replay", False) is True
-            and self._supports_graph_dispatch(runner)
+            self._supports_graph_dispatch(runner)
+            and graphs is not None
+            and graphs.mode.decode_mode() is CUDAGraphMode.FULL
+            and bool(graphs.full_decode_sizes)
+            and callable(supports)
+            and supports(runner) is True
+            and not runner.parallel_config.enable_eplb
             and runner.ubatch_runner is None
             and not runner.uses_inputs_embeds
             and not runner.use_aux_hidden_state_outputs

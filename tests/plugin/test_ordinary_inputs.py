@@ -551,6 +551,8 @@ def test_decode_core_replay_follows_real_scheduler_plans(
 ):
     """Use actual scheduler deltas, row preparation and forward context on CPU."""
     from vllm.config.compilation import CUDAGraphMode
+    from vllm.models.inkling.nvidia.sconv_swa_attn import InklingSconvBackend
+    from vllm.models.inkling2.nvidia.attention import Inkling2AttentionBackend
     from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR
     from vllm.v1.worker.gpu.kv_connector import NO_OP_KV_CONNECTOR
 
@@ -567,7 +569,16 @@ def test_decode_core_replay_follows_real_scheduler_plans(
     runner.kv_connector, runner.ec_connector = NO_OP_KV_CONNECTOR, NO_OP_EC_CONNECTOR
     runner.aux_output_connector = None
     runner.observability_config = SimpleNamespace(cudagraph_metrics=False)
-    runner.vllm_config = SimpleNamespace(parallel_config=runner.parallel_config)
+    runner.parallel_config.enable_eplb = False
+    runner.vllm_config = runner.model_state.vllm_config = SimpleNamespace(
+        parallel_config=runner.parallel_config,
+        model_config=SimpleNamespace(hf_text_config=SimpleNamespace(loop_share_cache=False)),
+    )
+    runner.model_state.rope_state = None
+    runner.attn_groups = [
+        [SimpleNamespace(backend=Inkling2AttentionBackend)],
+        [SimpleNamespace(backend=InklingSconvBackend)],
+    ]
     runner.step_timing = MagicMock()
     graphs = runner._loop_cudagraph_manager = object.__new__(LoopCudaGraphManager)
     graphs.mode = CUDAGraphMode.FULL_DECODE_ONLY

@@ -45,10 +45,18 @@ logger = init_logger("vllm_rlt.models.inkling2.model")
 class LoopInklingModelState(DefaultModelState):
     """Prepare per-operation state while preserving MRv2 buffer ownership."""
 
-    supports_direct_core_replay = True
     _packed_loop_cache: PackedInklingCache | None = None
 
+    def supports_direct_core_replay(self, runner: LoopModelRunner) -> bool:
+        """The next Core can consume the same positions and per-pass cache views."""
+        # DefaultModelState.prepare_inputs would regenerate special RoPE positions.
+        # A replay borrows the existing device inputs and consumes no UVA staging slot.
+        return self.rope_state is None and self._supports_decode_views(runner)
+
     def supports_tp_graph_padding(self, runner: LoopModelRunner) -> bool:
+        return self._supports_decode_views(runner)
+
+    def _supports_decode_views(self, runner: LoopModelRunner) -> bool:
         from vllm.models.inkling.nvidia.sconv_swa_attn import InklingSconvBackend
         from vllm.models.inkling2.nvidia.attention import Inkling2AttentionBackend
 

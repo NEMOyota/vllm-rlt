@@ -5,13 +5,17 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+import torch
 
 pytest.importorskip("vllm")
 
 from vllm.config.compilation import CUDAGraphMode
+from vllm.forward_context import get_forward_context, is_forward_context_available
+from vllm.v1.worker.gpu.async_utils import StepTimingCollector
 from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
 from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR
 from vllm.v1.worker.gpu.kv_connector import NO_OP_KV_CONNECTOR
+from vllm.v1.worker.gpu.model_runner import ExecuteModelState
 
 from tests.plugin._runner_helpers import _make_runner
 from vllm_rlt.core.loop_types import LoopOp, LoopSpan
@@ -32,7 +36,7 @@ def make_continuation(*, tp, coordinated, dp=1, width=4):
     r._trace_steps = r._prefill_pipeline = r._coda_tail_moe = False
     r._pending_loop_output = None
     r.model = SimpleNamespace(rlt_loop_ops=True)
-    r.model_state = SimpleNamespace(supports_direct_core_replay=True)
+    r.model_state = SimpleNamespace(supports_direct_core_replay=lambda runner: True)
     r.observability_config = SimpleNamespace(cudagraph_metrics=False)
     r.ubatch_runner = r.aux_output_connector = None
     r.kv_connector, r.ec_connector = NO_OP_KV_CONNECTOR, NO_OP_EC_CONNECTOR
@@ -40,6 +44,7 @@ def make_continuation(*, tp, coordinated, dp=1, width=4):
     r.req_states = SimpleNamespace(req_id_to_index={"a": 1, "b": 0}, num_computed_tokens_np=[21, 9])
     r.parallel_config = SimpleNamespace(
         tensor_parallel_size=tp,
+        enable_eplb=False,
         data_parallel_size=dp,
         distributed_executor_backend="uni" if tp == 1 else "mp",
     )
@@ -58,10 +63,13 @@ def make_continuation(*, tp, coordinated, dp=1, width=4):
         packed_state=Mock(),
         decode_slots_prepared=True,
     )
-    r.execute_model_state = SimpleNamespace(
+    r.execute_model_state = ExecuteModelState(
+        hidden_states=None,
+        finished_req_ids=set(),
+        cudagraph_stats=None,
         input_batch=batch.input_batch,
         attn_metadata=batch.attn_metadata,
-        slot_mappings_by_layer={},
+        slot_mappings_by_layer={"layer": torch.arange(width)},
         aux_hidden_states=None,
         ec_connector_output=None,
         dp_sync_state=None,
@@ -99,6 +107,22 @@ def bind(r, out, step):
     )
 
 
+def install_cpu_forward(r, forward):
+    """Use MRv2's actual context and timing collector with host-backed views."""
+    r.parallel_config.use_sequence_parallel_moe = False
+    r.vllm_config.compilation_config = SimpleNamespace(
+        fast_moe_cold_start=False, static_forward_context={}
+    )
+    r.step_timing = StepTimingCollector()
+    batch = r._loop_input_builder.prepared_batch.input_batch
+    batch.num_reqs = batch.num_tokens = len(batch.req_ids)
+    batch.input_ids = torch.zeros(batch.num_tokens_after_padding, dtype=torch.int32)
+    batch.positions = torch.arange(batch.num_tokens_after_padding)
+    batch.is_padding = batch.positions >= batch.num_reqs
+    forward.rlt_loop_ops = True
+    r.model = forward
+
+
 @pytest.mark.parametrize("tp", [1, 2, 4])
 @pytest.mark.parametrize("width", [2, 4])
 def test_native_dispatch_reuses_full_frame_without_executor_permission(tp, width):
@@ -107,17 +131,29 @@ def test_native_dispatch_reuses_full_frame_without_executor_permission(tp, width
     assert batch.descriptor.num_tokens == width
     assert batch.replay_frame is not None
     r._submit_forward = Mock()
-    r._replay_core = Mock()
+    calls = []
+
+    def forward(input_ids, positions):
+        ctx = get_forward_context()
+        assert ctx.attn_metadata is batch.attn_metadata
+        assert ctx.slot_mapping is batch.replay_frame.slot_mapping
+        assert ctx.is_padding is batch.input_batch.is_padding
+        assert input_ids is batch.input_batch.input_ids
+        assert positions is batch.input_batch.positions
+        calls.append(loop_execution.get())
+
+    install_cpu_forward(r, forward)
     for depth in range(2):
         out.spans = tuple(replace(s, depth=depth) for s in step.spans)
         assert r.execute_model(out, None) is None
         assert r.sample_tokens(None).req_ids == ["a", "b"]
-        bound = r._replay_core.call_args.args[0]
+        assert not is_forward_context_available()
+        bound = calls[-1]
         assert bound.prepared_batch is batch
         assert bound.ordered_spans == out.spans
         assert bound.cudagraph_mode_override is CUDAGraphMode.FULL
         assert bound.num_tokens_after_padding == (width if width > 2 else None)
-    assert r._replay_core.call_count == 2
+    assert len(calls) == 2
     r._submit_forward.assert_not_called()
 
 
@@ -138,7 +174,6 @@ def test_local_full_hit_cannot_authorize_replay(tp, dp, coordinated):
     publish_frame(r, step.spans, force_uniform=True)
     assert batch.replay_frame is None
     assert_miss(r, out, step)
-    assert not r._loop_input_builder._supports_core_replay
 
 
 @pytest.mark.parametrize("change", ["dp", "lost_coordination"])
@@ -307,7 +342,9 @@ def test_frame_still_matches_mrv2(continuation, change):
     "field,value",
     [
         ("model_state", object()),
-        ("model_state", SimpleNamespace(supports_direct_core_replay=False)),
+        ("model_state", SimpleNamespace(supports_direct_core_replay=True)),
+        ("model_state", SimpleNamespace(supports_direct_core_replay=lambda runner: False)),
+        ("model_state", SimpleNamespace(supports_direct_core_replay=lambda runner: 1)),
         ("ubatch_runner", object()),
         ("uses_inputs_embeds", True),
         ("use_aux_hidden_state_outputs", True),
@@ -340,7 +377,7 @@ def test_static_incompatibility_prevents_publication(continuation, field, value)
 )
 def test_mrv2_side_effects_discard_the_previous_frame(continuation, field, value):
     r, out, step = continuation
-    setattr(r.execute_model_state, field, value)
+    r.execute_model_state = r.execute_model_state._replace(**{field: value})
     publish_frame(r, step.spans)
     assert r._loop_input_builder.prepared_batch.replay_frame is None
     assert not bind(r, out, step)
@@ -376,3 +413,141 @@ def test_failed_continuation_must_stop_the_rank(continuation):
         r._execute_loop_group(step, out, (None,), {}, single_group=True)
     r._submit_forward.assert_not_called()
     assert loop_execution.get() is None
+    assert r._loop_input_builder.prepared_batch.replay_frame is None
+
+
+@pytest.mark.parametrize("tp", [1, 2])
+def test_missing_entry_uses_real_mrv2_context_or_stops_tp(tp):
+    r, out, step = make_continuation(tp=tp, coordinated=tp > 1)
+    graphs = step.cudagraph_manager
+    graphs.config = r.vllm_config
+    graphs.warming_up = False
+    graphs.sizes = (1, 2, 4)
+    graphs.entries, graphs._full_layout_ids = {}, {}
+    observed = []
+
+    def eager(ids, positions):
+        ctx = get_forward_context()
+        desc = ctx.batch_descriptor
+        observed.append((desc.num_tokens, desc.num_active_loras, ctx.cudagraph_runtime_mode))
+        return ids
+
+    def forward(input_ids, positions):
+        graphs.run(
+            "missing",
+            step,
+            eager,
+            input_ids,
+            positions,
+            mode=CUDAGraphMode.FULL,
+            stack_input_blocks=0,
+            stack_output_blocks=0,
+            positions_index=1,
+        )
+
+    install_cpu_forward(r, forward)
+    if tp == 1:
+        r._execute_loop_group(step, out, (), {}, single_group=True)
+        assert observed == [(4, 0, CUDAGraphMode.NONE)]
+    else:
+        with pytest.raises(SystemExit, match="TP graph replay failed.*missing graph entry"):
+            r._execute_loop_group(step, out, (), {}, single_group=True)
+        assert not observed
+        assert r._loop_input_builder.prepared_batch.replay_frame is None
+    assert loop_execution.get() is None
+    assert not is_forward_context_available()
+
+
+@pytest.mark.parametrize("tp", [1, 2])
+def test_eplb_keeps_every_core_on_mrv2(tp):
+    r, out, step = make_continuation(tp=tp, coordinated=tp > 1)
+    r.parallel_config.enable_eplb = True
+    builder = r._loop_input_builder
+    builder.configure_core_replay(r)
+    assert builder.prepared_batch.replay_frame is None
+    publish_frame(r, step.spans)
+    r._submit_forward = Mock(return_value="native hooks")
+    assert r._execute_loop_group(step, out, (), {}, single_group=True) == "native hooks"
+    r._submit_forward.assert_called_once_with(out)
+
+
+@pytest.mark.parametrize("case", ["full", "shared_kv", "backend", "rope"])
+def test_inkling_direct_replay_requires_compatible_local_views(case):
+    from vllm.models.inkling.nvidia.sconv_swa_attn import InklingSconvBackend
+    from vllm.models.inkling2.nvidia.attention import Inkling2AttentionBackend
+
+    from vllm_rlt.models.inkling2.model_state import LoopInklingModelState
+
+    r, out, step = make_continuation(tp=1, coordinated=False)
+    r.model_state = object.__new__(LoopInklingModelState)
+    r.model_state.vllm_config = r.vllm_config
+    r.model_state.rope_state = object() if case == "rope" else None
+    text = SimpleNamespace(loop_share_cache=case == "shared_kv")
+    r.vllm_config.model_config = SimpleNamespace(hf_text_config=text)
+    backends = (Inkling2AttentionBackend, object if case == "backend" else InklingSconvBackend)
+    r.attn_groups = [[SimpleNamespace(backend=b)] for b in backends]
+    r._loop_input_builder.configure_core_replay(r)
+    publish_frame(r, step.spans)
+    assert bind(r, out, step) is (case == "full")
+
+
+@pytest.mark.parametrize("capture", ["profile", "failed", "serving"])
+def test_only_completed_serving_capture_can_reauthorize_replay(continuation, monkeypatch, capture):
+    from contextlib import nullcontext
+
+    from vllm.v1.worker.gpu.model_runner import GPUModelRunner
+
+    from vllm_rlt.worker import model_runner
+
+    r, out, step = continuation
+    builder, graphs = r._loop_input_builder, step.cudagraph_manager
+    original = builder.prepared_batch
+    graphs.sizes, graphs.warmed_up = (1, 4), False
+    r.model_state.create_loop_graph_capture = Mock()
+    supports = r.model_state.supports_direct_core_replay = Mock(return_value=True)
+    r.model_config = SimpleNamespace(
+        hf_text_config=SimpleNamespace(
+            model_type="inkling2", loop_config={"is_varloop": True}, num_loop_passes=3
+        )
+    )
+    monkeypatch.setattr(GPUModelRunner, "needs_cudagraph_capture", lambda self: False)
+    monkeypatch.setattr(model_runner, "coordinate_tp_graphs", lambda *args: True)
+    monkeypatch.setattr(model_runner, "freeze_gc_for_cudagraph_capture", nullcontext)
+    monkeypatch.setattr(model_runner, "lock_workspace", lambda: None)
+    r._empty_device_cache, r._free_device_memory = Mock(), Mock(return_value=0)
+
+    def warmup(*args, **kwargs):
+        assert original.replay_frame is None
+        assert not builder.tp_graph_padding
+        if capture == "failed":
+            raise RuntimeError("capture failed")
+
+    graphs.warmup = warmup
+    graphs.discard_profile_captures = Mock()
+    if capture == "failed":
+        with pytest.raises(RuntimeError, match="capture failed"):
+            r.capture_model()
+    else:
+        r.capture_model(profile_only=capture == "profile")
+    assert graphs.discard_profile_captures.called is (capture == "profile")
+    assert builder.tp_graph_padding is (capture == "serving")
+    # Force a matching local batch even for a failed/temporary capture.
+    builder.tp_graph_padding = True
+    builder.prepared_batch = original
+    original.packed_state = Mock()
+    publish_frame(r, step.spans, force_uniform=True)
+    assert bind(r, out, step) is (capture == "serving")
+    assert supports.call_count == int(capture == "serving")
+
+
+def test_native_capture_alone_cannot_publish_a_loop_frame(monkeypatch):
+    from vllm.v1.worker.gpu.model_runner import GPUModelRunner
+
+    r, out, step = make_continuation(tp=1, coordinated=False)
+    builder = r._loop_input_builder
+    batch = builder.prepared_batch
+    r._loop_cudagraph_manager = None
+    monkeypatch.setattr(GPUModelRunner, "capture_model", lambda *args, **kwargs: 17)
+    assert r.capture_model() == 17
+    assert builder.prepared_batch is None and batch.replay_frame is None
+    assert_miss(r, out, step)

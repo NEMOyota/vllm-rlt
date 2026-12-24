@@ -294,9 +294,10 @@ class LoopModelRunner(GPUModelRunner):
 
     @torch.inference_mode()
     def capture_model(self, *, profile_only: bool = False) -> int:
-        self._loop_input_builder.clear_prepared_batch()
         if not self._needs_loop_graph_capture():
+            self._loop_input_builder.clear_prepared_batch()
             return super().capture_model(profile_only=profile_only)
+        self._loop_input_builder.reset_graph_capture()
         memory = 0
         if super().needs_cudagraph_capture():
             memory += super().capture_model(profile_only=profile_only)
@@ -824,9 +825,11 @@ class LoopModelRunner(GPUModelRunner):
                 self, step, single_group=single_group, forward_args=forward_args
             )
             return result
-        except Exception as error:
-            # Covers exceptions while staging local inputs or launching the graph.
-            check_graph_fallback(self.vllm_config, step, str(error))
+        except BaseException as error:
+            # Even a fail-stop launch may have overwritten the borrowed buffers.
+            builder.discard_replay_frame()
+            if isinstance(error, Exception):
+                check_graph_fallback(self.vllm_config, step, str(error))
             raise
         finally:
             loop_execution.reset(context)
