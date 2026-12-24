@@ -1,0 +1,1 @@
+{"scheduled":640,"rpc":{"execute_model":640,"sample_tokens":640},"workers":[{"rank":0,"decode_cores":381,"direct":0,"regular":381,"graph":640,"eager":0,"matches":0,"fused":0,"input_calls":1280,"prep_ms":123.770399},{"rank":1,"decode_cores":381,"direct":0,"regular":381,"graph":640,"eager":0,"matches":0,"fused":0,"input_calls":1280,"prep_ms":78.710335}]}

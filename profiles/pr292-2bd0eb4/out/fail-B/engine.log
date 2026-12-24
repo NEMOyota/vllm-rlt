@@ -1,0 +1,413 @@
+Module mooncake.ep was found but failed to import
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/utils/import_utils.py", line 415, in _has_module
+    importlib.import_module(module_name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/mooncake/ep.py", line 11, in <module>
+    backend_module = importlib.import_module("mooncake._ep")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "<frozen importlib._bootstrap_external>", line 1289, in create_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+2026-12-24 18:11:53,621 pid=25318 INFO vllm.entrypoints.launchers.launcher vLLM server version 0.35.0rc0, serving model /opt/rlt-runtime/models/inkling-mini-varloop
+2026-12-24 18:11:53,625 pid=25318 INFO vllm.entrypoints.common.startup non-default args: {'model_tag': '/opt/rlt-runtime/models/inkling-mini-varloop', 'host': '127.0.0.1', 'port': 18829, 'model': '/opt/rlt-runtime/models/inkling-mini-varloop', 'dtype': 'bfloat16', 'max_model_len': 4608, 'served_model_name': ['inkling'], 'hf_overrides': {'text_config': {'loop_num_passes': 3, 'loop_share_cache': False}}, 'generation_config': 'vllm', 'tensor_parallel_size': 2, 'worker_cls': 'vllm_rlt.worker.gpu_worker.LoopWorker', 'worker_extension_cls': 'diag292.DiagnosticSnapshot', 'gpu_memory_utilization': 0.9, 'kv_cache_memory_bytes': 4000000000, 'enable_extensible_kv_cache': False, 'num_gpu_blocks_override': 3072, 'enable_prefix_caching': False, 'language_model_only': True, 'jit_monitor_verbose': True, 'max_num_batched_tokens': 512, 'max_num_seqs': 128, 'enable_chunked_prefill': True, 'scheduler_cls': 'vllm_rlt.core.async_scheduler.LoopAsyncScheduler', 'async_scheduling': True, 'compilation_config': {'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': [], 'ir_enable_torch_wrap': None, 'splitting_ops': None, 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': None, 'compile_ranges_endpoints': None, 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': True, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': None, 'prefill_cudagraph_capture_token_sizes': [16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512], 'max_prefill_cudagraph_capture_tokens': None, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128], 'max_decode_cudagraph_capture_requests': None, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': None, 'pass_config': {}, 'max_cudagraph_capture_size': None, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': None, 'static_all_moe_layers': []}}
+2026-12-24 18:11:53,631 pid=25318 INFO vllm.config.model Resolved architecture: Inkling2LoopForConditionalGeneration
+2026-12-24 18:11:53,631 pid=25318 INFO vllm.config.model Defaulting to tokenizer_mode='inkling' for Inkling2LoopForConditionalGeneration
+2026-12-24 18:11:53,631 pid=25318 INFO vllm.config.model Using max model len 4608
+2026-12-24 18:11:54,453 pid=25318 INFO vllm.config.model All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+2026-12-24 18:11:54,453 pid=25318 INFO vllm.config.model Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+2026-12-24 18:11:55,380 pid=25318 INFO vllm.config.scheduler Chunked prefill is enabled with max_num_batched_tokens=512.
+2026-12-24 18:11:55,381 pid=25318 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)
+2026-12-24 18:11:55,381 pid=25318 INFO vllm.config.vllm Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+2026-12-24 18:11:55,381 pid=25318 INFO vllm.config.kernel Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+2026-12-24 18:11:55,382 pid=25318 INFO vllm.config.compilation Enabled custom fusions: norm_quant, act_quant, allreduce_rms
+2026-12-24 18:11:59,711 pid=25318 INFO vllm.utils.numa_utils Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+Module mooncake.ep was found but failed to import
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/utils/import_utils.py", line 415, in _has_module
+    importlib.import_module(module_name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/mooncake/ep.py", line 11, in <module>
+    backend_module = importlib.import_module("mooncake._ep")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "<frozen importlib._bootstrap_external>", line 1289, in create_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+2026-12-24 18:12:11,109 pid=25464 INFO vllm.v1.engine.core Initializing a V1 LLM engine (v0.35.0rc0) with config: model='/opt/rlt-runtime/models/inkling-mini-varloop', speculative_config=None, tokenizer='/opt/rlt-runtime/models/inkling-mini-varloop', skip_tokenizer_init=False, tokenizer_mode=inkling, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4608, download_dir=None, load_format=auto, tensor_parallel_size=2, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=inkling2, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=True), seed=0, served_model_name=inkling, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': True, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 72, 80, 96, 112, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512], 'prefill_cudagraph_capture_token_sizes': [16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128], 'max_decode_cudagraph_capture_requests': 128, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': True, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native']), enable_flashinfer_autotune=True, enable_flashinfer_mm_encoder_autotune=False, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)
+2026-12-24 18:12:11,111 pid=25464 INFO vllm.v1.executor.multiproc_executor DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=LOCAL_TP_NETWORK (local), world_size=2, local_world_size=2
+2026-12-24 18:12:19,959 pid=25584 WARNING vllm.utils.import_utils Module mooncake.ep was found but failed to import
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/utils/import_utils.py", line 415, in _has_module
+    importlib.import_module(module_name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/mooncake/ep.py", line 11, in <module>
+    backend_module = importlib.import_module("mooncake._ep")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "<frozen importlib._bootstrap_external>", line 1289, in create_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+2026-12-24 18:12:20,046 pid=25585 WARNING vllm.utils.import_utils Module mooncake.ep was found but failed to import
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/utils/import_utils.py", line 415, in _has_module
+    importlib.import_module(module_name)
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/mooncake/ep.py", line 11, in <module>
+    backend_module = importlib.import_module("mooncake._ep")
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/importlib/__init__.py", line 90, in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 921, in _load_unlocked
+  File "<frozen importlib._bootstrap>", line 813, in module_from_spec
+  File "<frozen importlib._bootstrap_external>", line 1289, in create_module
+  File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+2026-12-24 18:12:22,986 pid=25584 INFO vllm.v1.worker.worker_base Injected <class 'diag292.DiagnosticSnapshot'> into <class 'vllm_rlt.worker.gpu_worker.LoopWorker'> for extended collective_rpc calls ['flush292', 'out_of_window292']
+2026-12-24 18:12:23,093 pid=25585 INFO vllm.v1.worker.worker_base Injected <class 'diag292.DiagnosticSnapshot'> into <class 'vllm_rlt.worker.gpu_worker.LoopWorker'> for extended collective_rpc calls ['flush292', 'out_of_window292']
+2026-12-24 18:12:23,738 pid=25585 INFO vllm.distributed.parallel_state world_size=2 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_8c6aef16056244c5a9d27ffc74b60615 backend=nccl
+2026-12-24 18:12:23,869 pid=25584 INFO vllm.distributed.parallel_state world_size=2 rank=1 local_rank=1 distributed_init_method=file:///tmp/vllm_dist_8c6aef16056244c5a9d27ffc74b60615 backend=nccl
+2026-12-24 18:12:26,619 pid=25585 INFO vllm.distributed.device_communicators.pynccl vLLM is using nccl==2.30.7
+2026-12-24 18:12:27,806 pid=25585 INFO vllm.distributed.device_communicators.cuda_communicator Using ['FLASHINFER', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+2026-12-24 18:12:28,186 pid=25585 INFO vllm.distributed.device_communicators.cuda_communicator Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'ep:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+2026-12-24 18:12:28,187 pid=25585 INFO vllm.distributed.parallel_state rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+2026-12-24 18:12:28,188 pid=25585 WARNING vllm.utils.flashinfer FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.6 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them.
+2026-12-24 18:12:28,755 pid=25585 INFO vllm.platforms.cuda NVIDIA Confidential Computing not detected via NVML
+2026-12-24 18:12:28,764 pid=25585 INFO vllm.v1.worker.gpu.model_runner Loading model from scratch...
+2026-12-24 18:12:28,765 pid=25584 INFO vllm.platforms.cuda NVIDIA Confidential Computing not detected via NVML
+WARNING:flashinfer.comm.mnnvl:[MNNVL] FABRIC handles failed on this host; using POSIX file descriptors instead:
+  rank 0: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+  rank 1: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+FABRIC handles need IMEX channel 0 (/dev/nvidia-caps-imex-channels/channel0; pass it into containers with --device or NVIDIA_IMEX_CHANNELS=0) and, across hosts, the nvidia-imex service on every node of the NVLink domain.
+WARNING:flashinfer.comm.mnnvl:[MNNVL] FABRIC handles failed on this host; using POSIX file descriptors instead:
+  rank 0: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+  rank 1: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+FABRIC handles need IMEX channel 0 (/dev/nvidia-caps-imex-channels/channel0; pass it into containers with --device or NVIDIA_IMEX_CHANNELS=0) and, across hosts, the nvidia-imex service on every node of the NVLink domain.
+2026-12-24 18:12:29,320 pid=25585 INFO vllm.model_executor.model_loader.base_loader Initializing model took 0.555253 seconds
+2026-12-24 18:12:29,324 pid=25585 INFO vllm.model_executor.model_loader.weight_utils Filesystem type for checkpoints: OVERLAY. Checkpoint size: 18.19 GiB. Available RAM: 411.23 GiB.
+2026-12-24 18:12:29,324 pid=25585 INFO vllm.model_executor.model_loader.weight_utils Auto-prefetch is disabled because the filesystem (OVERLAY) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:03<00:00,  3.90s/it]
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:03<00:00,  3.90s/it]
+
+2026-12-24 18:12:33,341 pid=25585 INFO vllm.model_executor.model_loader.default_loader Loading weights took 4.02 seconds
+2026-12-24 18:12:41,042 pid=25585 INFO vllm.model_executor.model_loader.utils Backends selected for LoopInklingForConditionalGeneration (/opt/rlt-runtime/models/inkling-mini-varloop):
+  layer     | count | backend                  | modules
+  attention |    24 | INKLING_SCONV_SWA        | model.layers.[0-23].conv_state
+  attention |    48 | FLASH_ATTN               | model.layers.[0-23].attn, model.layers.[6-17].attn.pass_caches.[0-1]
+  linear    |    50 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-23].attn.{qkvr,wo_ud}, lm_head
+2026-12-24 18:12:41,056 pid=25585 INFO vllm.v1.worker.gpu.model_runner Model loading took 8.88 GiB memory and 12.292488 seconds
+2026-12-24 18:12:41,068 pid=25584 INFO vllm.v1.worker.gpu.model_runner Model loading took 8.88 GiB memory and 12.294734 seconds
+2026-12-24 18:12:41,091 pid=25585 INFO vllm.v1.sample.ops.topk_topp_sampler Using FlashInfer for top-p & top-k sampling.
+2026-12-24 18:12:41,091 pid=25585 INFO vllm.utils.torch_utils Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+2026-12-24 18:12:41,126 pid=25464 INFO vllm.utils.torch_utils Reducing Torch threads from 16 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+2026-12-24 18:12:41,134 pid=25464 INFO vllm.v1.attention.backends.utils Using LBNHC KV cache layout.
+2026-12-24 18:12:41,272 pid=25585 INFO vllm.distributed.device_communicators.flashinfer_all_reduce Initialized FlashInfer Allreduce norm fusion workspace with backend=mnnvl
+2026-12-24 18:12:44,866 pid=25585 INFO vllm.v1.worker.gpu_worker Initial free memory 76.91 GiB, reserved 3.73 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+2026-12-24 18:12:44,937 pid=25584 INFO vllm.v1.worker.gpu_worker Initial free memory 76.91 GiB, reserved 3.73 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+2026-12-24 18:12:44,944 pid=25464 INFO vllm.v1.core.kv_cache_planning Overriding num_gpu_blocks=3814 with num_gpu_blocks_override=3072
+2026-12-24 18:12:44,945 pid=25464 INFO vllm.v1.core.kv_cache_planning Overriding num_gpu_blocks=3814 with num_gpu_blocks_override=3072
+2026-12-24 18:12:44,952 pid=25464 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+2026-12-24 18:12:44,952 pid=25464 INFO vllm.v1.core.kv_cache_utils kv cache group sizes (8, 8, 8, 8, 8, 8, 64, 64, 64, 64, 64, 64)
+2026-12-24 18:12:44,952 pid=25464 INFO vllm.v1.core.kv_cache_utils kv lcm block sizes 64
+2026-12-24 18:12:44,969 pid=25584 INFO vllm.model_executor.warmup.kernel_warmup JIT kernel warmup starting.
+2026-12-24 18:12:44,969 pid=25584 INFO vllm.model_executor.warmup.kernel_warmup JIT kernel warmup finished in 0.00s.
+2026-12-24 18:12:44,970 pid=25585 INFO vllm.model_executor.warmup.kernel_warmup JIT kernel warmup starting.
+2026-12-24 18:12:44,970 pid=25585 INFO vllm.model_executor.warmup.kernel_warmup JIT kernel warmup finished in 0.00s.
+2026-12-24 18:12:45,104 pid=25584 INFO vllm.config.kernel Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+2026-12-24 18:12:45,117 pid=25585 INFO vllm.model_executor.warmup.flashinfer_autotune_cache Using legacy FlashInfer autotune cache synchronization for multi-rank deployments until FlashInfer coordinates cache hits.
+2026-12-24 18:12:45,118 pid=25585 INFO vllm.config.vllm Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+2026-12-24 18:12:45,118 pid=25585 INFO vllm.config.kernel Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+2026-12-24 18:12:45,118 pid=25585 INFO vllm.config.compilation Enabled custom fusions: norm_quant, act_quant, allreduce_rms
+2026-12-24 18:12:45,121 pid=25585 INFO vllm.model_executor.warmup.kernel_warmup Using FlashInfer autotune cache file: /opt/rlt-runtime/cache/vllm/flashinfer_autotune_cache/0.7.6/90a/47bbc33406df899d40f6d8217e4242ee0df8b02f6a3412cdb97bb2aa0dd9ed62/autotune_configs_dp0_rank0.json. Pass --disable-flashinfer-autotune to skip autotuning.
+2026-12-24 18:12:45,124 - INFO - autotuner.py:1260 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-12-24 18:12:45,124 - INFO - autotuner.py:1260 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+2026-12-24 18:12:45,432 pid=25584 INFO vllm.model_executor.warmup.kernel_warmup Running FlashInfer autotune with 512 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512).
+2026-12-24 18:12:45,437 pid=25585 INFO vllm.model_executor.warmup.kernel_warmup Running FlashInfer autotune with 512 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512).
+2026-12-24 18:12:45,520 - INFO - autotuner.py:1286 - flashinfer.jit: [Autotuner]: Autotuning process ends
+2026-12-24 18:12:45,522 - INFO - autotuner.py:1286 - flashinfer.jit: [Autotuner]: Autotuning process ends
+2026-12-24 18:12:48,290 pid=25585 INFO vllm.compilation.breakable_cudagraph Breakable CUDA graph enabled
+2026-12-24 18:12:50,498 pid=25584 INFO vllm.rlt.loop_graph RLT CUDA Graph startup warmup complete: 160 per-op graphs, FULL decode batches=[1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128], PIECEWISE prefill capture sizes=[16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512]
+2026-12-24 18:12:50,498 pid=25585 INFO vllm.rlt.loop_graph RLT CUDA Graph startup warmup complete: 160 per-op graphs, FULL decode batches=[1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128], PIECEWISE prefill capture sizes=[16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512]
+2026-12-24 18:12:51,142 pid=25584 INFO vllm.rlt.parallel_graph RLT shared TP graphs: FULL=(1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128) PIECEWISE=(16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512)
+2026-12-24 18:12:51,142 pid=25585 INFO vllm.rlt.parallel_graph RLT shared TP graphs: FULL=(1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128) PIECEWISE=(16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512)
+2026-12-24 18:12:52,254 pid=25585 INFO vllm.utils.jit_monitor Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+2026-12-24 18:12:52,258 pid=25584 INFO vllm.utils.jit_monitor Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+2026-12-24 18:12:52,841 pid=25464 INFO vllm.v1.engine.core init engine (profile, create kv cache, warmup model) took 11.71 s
+2026-12-24 18:12:53,573 pid=25464 WARNING vllm.config.scheduler Using custom scheduler class vllm_rlt.core.async_scheduler.LoopAsyncScheduler. This scheduler interface is not public and compatibility may not be maintained. If you have subclassed Scheduler instead of AsyncScheduler, you will see degraded performance due to async scheduling being disabled.
+2026-12-24 18:12:53,865 pid=25464 INFO vllm.config.vllm Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+2026-12-24 18:12:53,865 pid=25464 INFO vllm.config.kernel Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+2026-12-24 18:12:53,865 pid=25464 INFO vllm.config.compilation Enabled custom fusions: norm_quant, act_quant, allreduce_rms
+2026-12-24 18:12:53,906 pid=25318 INFO vllm.entrypoints.launchers.api_server.entry Supported tasks: ['generate']
+2026-12-24 18:12:54,055 pid=25318 WARNING vllm.entrypoints.serve SECURITY WARNING: Development endpoints are enabled! This should NOT be used in production!
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.api_server.entry Starting vLLM server on http://127.0.0.1:18829
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Available routes are:
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /openapi.json, Methods: GET, HEAD
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /docs, Methods: GET, HEAD
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /docs/oauth2-redirect, Methods: GET, HEAD
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /redoc, Methods: GET, HEAD
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /load, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /version, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /kv_event_sources, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /health, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /health_generate, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /metrics, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /tokenize, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /detokenize, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/models, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/systemone, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/decisions, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /ping, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /ping, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /invocations, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /reset_prefix_cache, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /reset_mm_cache, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /reset_encoder_cache, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /collective_rpc, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /server_info, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /sleep, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /release_kv_cache_memory, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /wake_up, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /is_sleeping, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /pause, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /resume, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /abort_requests, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /is_paused, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /init_weight_transfer_engine, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /shutdown_weight_transfer_engine, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /start_weight_update, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /start_draft_weight_update, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /update_weights, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /finish_weight_update, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /update_weight_version, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /weight_info, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /weight_checker, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /get_world_size, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/chat/completions, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/chat/completions/batch, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/responses, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/responses/{response_id}, Methods: GET
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/responses/{response_id}/cancel, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/completions, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/messages, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/messages/count_tokens, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /generative_scoring, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /scale_elastic_ep, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /is_scaling_elastic_ep, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/chat/completions/render, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/messages/render, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/completions/render, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/responses/render, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/chat/completions/derender, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /v1/completions/derender, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /inference/v1/generate, Methods: POST
+2026-12-24 18:12:54,226 pid=25318 INFO vllm.entrypoints.launchers.launcher Route: /inference/v1/abort_requests, Methods: POST
+2026-12-24 18:12:55,059 pid=25584 WARNING vllm.utils.jit_monitor Triton kernel JIT compilation during inference: _copy_graph_inputs (constexprs={tile=1024}; signature={DstA='*fp32', DstB='*bf16', DstC='*fp32', SrcA='*fp32', SrcB='*bf16', SrcC='*fp32', a='i32', b='i32', c='i32', tile='constexpr'}; extra_compile_info={configs=[{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (3,): [['tt.divi..., device=1, enable_fp_fusion=True, extern_libs=(('libdevice', '/opt/rlt-runtime/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib/libdevice.10.bc'),), is_warmup=False, launch_cooperative_grid=False, num_ctas=1, num_stages=3, num_warps=4, specialization_data='{"name": "vllm_rlt.worker.cuda_graph._copy_graph_inputs", "signature": {"DstA": "*fp32", "SrcA": "*fp32", "DstB": "*...}; key="[('*fp32', 'D'), ('*fp32', 'D'), ('*bf16', 'D'), ('*bf16', 'D'), ('*fp32', 'D'), ('*fp32', 'D'), ('i32', 'D'), ('i32...). This causes a latency spike; consider extending warmup to cover this shape/config.
+2026-12-24 18:12:55,061 pid=25585 WARNING vllm.utils.jit_monitor Triton kernel JIT compilation during inference: _copy_graph_inputs (constexprs={tile=1024}; signature={DstA='*fp32', DstB='*bf16', DstC='*fp32', SrcA='*fp32', SrcB='*bf16', SrcC='*fp32', a='i32', b='i32', c='i32', tile='constexpr'}; extra_compile_info={configs=[{(0,): [['tt.divisibility', 16]], (1,): [['tt.divisibility', 16]], (2,): [['tt.divisibility', 16]], (3,): [['tt.divi..., device=0, enable_fp_fusion=True, extern_libs=(('libdevice', '/opt/rlt-runtime/venv/lib/python3.12/site-packages/triton/backends/nvidia/lib/libdevice.10.bc'),), is_warmup=False, launch_cooperative_grid=False, num_ctas=1, num_stages=3, num_warps=4, specialization_data='{"name": "vllm_rlt.worker.cuda_graph._copy_graph_inputs", "signature": {"DstA": "*fp32", "SrcA": "*fp32", "DstB": "*...}; key="[('*fp32', 'D'), ('*fp32', 'D'), ('*bf16', 'D'), ('*bf16', 'D'), ('*fp32', 'D'), ('*fp32', 'D'), ('i32', 'D'), ('i32...). This causes a latency spike; consider extending warmup to cover this shape/config.
+2026-12-24 18:12:55,130 pid=25584 ERROR vllm_rlt.worker.gpu_worker Fused loop step failed on rank 1 (op=core, phase=execute_model)
+Traceback (most recent call last):
+  File "/opt/pr292/sources/B/vllm_rlt/worker/gpu_worker.py", line 20, in execute_loop_step
+    result = self.execute_model(scheduler_output)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pr292/kit/diag/probe292.py", line 29, in call
+    def call(self,*args,**kw):return f(orig,self,*args,**kw)
+                                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/pr292/kit/diag/probe292.py", line 59, in fail
+    raise RuntimeError('PR292 deliberate failure after rank 1 forward')
+RuntimeError: PR292 deliberate failure after rank 1 forward
+2026-12-24 18:12:55,131 pid=25584 WARNING vllm.v1.executor.multiproc_executor WorkerProc was terminated
+Fused loop step failed: PR292 deliberate failure after rank 1 forward
+2026-12-24 18:12:59,131 pid=25464 ERROR vllm.v1.executor.multiproc_executor Worker proc VllmWorker-1 died unexpectedly (exit code: None), shutting down executor.
+2026-12-24 18:12:59,131 pid=25464 INFO vllm.v1.executor.multiproc_executor [shutdown] Executor: waiting for worker exit count=2
+2026-12-24 18:12:59,132 pid=25585 INFO vllm.v1.executor.multiproc_executor Parent process exited, terminating worker queues
+2026-12-24 18:13:04,141 pid=25464 WARNING vllm.v1.executor.multiproc_executor [shutdown] Executor: workers still running after grace period; sending SIGTERM count=1
+2026-12-24 18:13:04,678 pid=25318 INFO vllm.v1.metrics.loggers Engine 000: Avg prompt throughput: 11.8 tokens/s, Avg generation throughput: 0.4 tokens/s, Running: 1 reqs, Waiting: 0 reqs, Finished: 1 reqs, GPU KV cache usage: 3.5%, Corrupted: 0 reqs
+2026-12-24 18:13:08,148 pid=25464 WARNING vllm.v1.executor.multiproc_executor [shutdown] Executor: workers still running after SIGTERM; sending SIGKILL count=1
+2026-12-24 18:13:08,151 pid=25464 ERROR vllm.logging_utils.dump_input Dumping input data for V1 LLM engine (v0.35.0rc0) with config: model='/opt/rlt-runtime/models/inkling-mini-varloop', speculative_config=None, tokenizer='/opt/rlt-runtime/models/inkling-mini-varloop', skip_tokenizer_init=False, tokenizer_mode=inkling, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=4608, download_dir=None, load_format=auto, tensor_parallel_size=2, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=inkling2, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=True), seed=0, served_model_name=inkling, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'use_breakable_cudagraph': True, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 72, 80, 96, 112, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512], 'prefill_cudagraph_capture_token_sizes': [16, 32, 64, 72, 128, 136, 192, 256, 264, 320, 384, 392, 448, 512], 'max_prefill_cudagraph_capture_tokens': 512, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 12, 16, 20, 24, 28, 32, 40, 48, 56, 64, 80, 96, 112, 128], 'max_decode_cudagraph_capture_requests': 128, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': True, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native']), enable_flashinfer_autotune=True, enable_flashinfer_mm_encoder_autotune=False, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False), 
+2026-12-24 18:13:08,151 pid=25464 ERROR vllm.logging_utils.dump_input Dumping scheduler output for model execution: LoopSchedulerOutput(scheduled_new_reqs=[], scheduled_cached_reqs=CachedRequestData(req_ids=['cmpl-p292tripr000-0-8392dcd5'],new_token_ids_lens=[],new_block_ids=[None],num_computed_tokens=[0],num_output_tokens=[0]), num_scheduled_tokens={cmpl-p292tripr000-0-8392dcd5: 128}, total_num_scheduled_tokens=128, scheduled_spec_decode_tokens={}, scheduled_encoder_inputs={}, finished_req_ids=[], free_encoder_mm_hashes=[], encoder_input_updates={}, iteration_details=IterationDetails(num_prefill_requests=1, num_prefill_tokens=128, num_decode_requests=0, num_decode_tokens=0, num_encoder_inputs=0, num_encoder_output_tokens=0, scheduled_workload=null), preempted_req_ids=null, has_structured_output_requests=false, has_structured_output_spec_decode=false, pending_structured_output_tokens=false, kv_connector_metadata=null, has_sync_kv_loads=false, has_pending_kv_transfers=false, aux_output_connector_metadata=null, ec_connector_metadata=null, new_block_ids_to_zero=null, kv_cache_block_copies=null, kv_connector_block_state=null, num_spec_tokens_to_schedule=0, skip_drafts=false, encoder_cache_events=null, encoder_cache_epoch=0, op='coda', spans=[LoopSpan(request_id='cmpl-p292tripr000-0-8392dcd5', token_start=0, token_count=128, depth=2, prefill=true, last_core=false, sample=true, exit_threshold=null, min_loops=1, propose_draft=false, draft_coda=false, input_token=null, coda_remainder=0, chunk_id=0, explicit_position=false, block_start=null)], discarded_states={})
+2026-12-24 18:13:08,151 pid=25464 ERROR vllm.logging_utils.dump_input Dumping scheduler stats: SchedulerStats(num_running_reqs=1, num_waiting_reqs=0, num_skipped_waiting_reqs=0, num_preempted_reqs=0, num_kv_fetch_reqs_by_stage={}, step_counter=0, current_wave=0, kv_cache_usage=0.0351676978183002, iteration_records=[], queued_workload=None, prefix_cache_stats=PrefixCacheStats(reset=False, requests=0, queries=0, hits=0, preempted_requests=0, preempted_queries=0, preempted_hits=0, hits_by_source={}), connector_prefix_cache_stats=None, kv_cache_eviction_events=[], spec_decoding_stats=None, kv_connector_stats=None, ec_connector_stats=None, waiting_lora_adapters={}, running_lora_adapters={}, cudagraph_stats=None, perf_stats=None)
+2026-12-24 18:13:08,152 pid=25464 ERROR vllm.v1.engine.core EngineCore encountered a fatal error.
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1794, in run_engine_core
+    engine_core.run_busy_loop()
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/fault_tolerance/engine_core_sentinel.py", line 568, in run_with_fault_tolerance
+    busy_loop_func(self)
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1868, in run_busy_loop
+    self._process_engine_step()
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1933, in _process_engine_step
+    outputs, model_executed = self.step_fn()
+                              ^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 856, in step_with_batch_queue
+    model_output = self._wait_for_output(future)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 754, in _wait_for_output
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 122, in result
+    return super().result()
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 142, in _wait_for_response
+    response = self.aggregate(self.get_response())
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 532, in get_response
+    status, result = mq.dequeue(timeout=dequeue_timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 1028, in dequeue
+    with self.acquire_read(timeout, indefinite) as buf:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 931, in acquire_read
+    if not self._wait_until_readable(metadata_buffer, read_timeout):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 874, in _wait_until_readable
+    raise RuntimeError("cancelled")
+RuntimeError: cancelled
+2026-12-24 18:13:08,154 pid=25318 ERROR vllm.v1.engine.async_llm AsyncLLM output_handler failed.
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 907, in output_handler
+    outputs = await engine_core.get_output_async()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1320, in get_output_async
+    raise self._format_exception(outputs) from None
+vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+2026-12-24 18:13:08,155 pid=25318 ERROR vllm.entrypoints.openai.completion.serving Error in completion stream generator.
+Traceback (most recent call last):
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/entrypoints/openai/completion/serving.py", line 428, in completion_stream_generator
+    async for prompt_idx, res in result_generator:
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/utils/async_utils.py", line 104, in merge_async_iterators
+    async for item in iterator:  # type: ignore[union-attr]
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 822, in generate
+    out = q.get_nowait() or await q.get()
+                            ^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/output_processor.py", line 94, in get
+    raise output
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 907, in output_handler
+    outputs = await engine_core.get_output_async()
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1320, in get_output_async
+    raise self._format_exception(outputs) from None
+vllm.v1.engine.exceptions.EngineDeadError: EngineCore encountered an issue. See stack trace (above) for the root cause.
+Process EngineCore:
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.12/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1812, in run_engine_core
+    raise e
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1794, in run_engine_core
+    engine_core.run_busy_loop()
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/fault_tolerance/engine_core_sentinel.py", line 568, in run_with_fault_tolerance
+    busy_loop_func(self)
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1868, in run_busy_loop
+    self._process_engine_step()
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 1933, in _process_engine_step
+    outputs, model_executed = self.step_fn()
+                              ^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 856, in step_with_batch_queue
+    model_output = self._wait_for_output(future)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/engine/core.py", line 754, in _wait_for_output
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 122, in result
+    return super().result()
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 142, in _wait_for_response
+    response = self.aggregate(self.get_response())
+                              ^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/executor/multiproc_executor.py", line 532, in get_response
+    status, result = mq.dequeue(timeout=dequeue_timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 1028, in dequeue
+    with self.acquire_read(timeout, indefinite) as buf:
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 931, in acquire_read
+    if not self._wait_until_readable(metadata_buffer, read_timeout):
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/distributed/device_communicators/shm_broadcast.py", line 874, in _wait_until_readable
+    raise RuntimeError("cancelled")
+RuntimeError: cancelled
+2026-12-24 18:13:09,489 pid=25318 INFO vllm.v1.engine.core_client [shutdown] MPClient: start timeout=0s
+2026-12-24 18:13:09,490 pid=25318 INFO vllm.v1.engine.core_client [shutdown] MPClient: stopping engine manager
+2026-12-24 18:13:09,490 pid=25318 INFO vllm.v1.utils [shutdown] Process manager: send sigterm to process EngineCore
+2026-12-24 18:13:09,491 pid=25318 WARNING vllm.v1.utils [shutdown] Process manager: force killing remaining processes count=1
+2026-12-24 18:13:09,491 pid=25318 WARNING vllm.v1.utils [shutdown] Process manager: force killing remaining process EngineCore pid 25464
+2026-12-24 18:13:09,493 pid=25318 INFO vllm.v1.engine.core_client [shutdown] MPClient: engine manager stopped
+2026-12-24 18:13:09,493 pid=25318 INFO vllm.v1.engine.core_client [shutdown] MPClient: cleaning up background resources
+2026-12-24 18:13:09,493 pid=25318 INFO vllm.v1.engine.core_client [shutdown] MPClient: complete
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 3 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '

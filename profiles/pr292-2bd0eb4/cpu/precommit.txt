@@ -1,0 +1,53 @@
+Ruff lint................................................................Passed
+- hook id: ruff-check
+- duration: 0.09s
+
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+All checks passed!
+
+Ruff format..............................................................Passed
+- hook id: ruff-format
+- duration: 0.1s
+
+25 files already formatted
+25 files already formatted
+25 files already formatted
+25 files already formatted
+21 files already formatted
+
+Core runtime type checks.................................................Passed
+- hook id: mypy
+- duration: 81.1s
+
+Success: no issues found in 37 source files
+
+C++ and CUDA format......................................................Passed
+- hook id: clang-format
+- duration: 0.06s
+CPU regression tests.....................................................Passed
+- hook id: pytest
+- duration: 39.1s
+
+.............ssssssssssssssssssssssssss........................ssss..... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+........................................................................ [ 27%]
+.......................................................s................ [ 33%]
+........................................................................ [ 39%]
+.................................s...................................... [ 44%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 67%]
+..............................................ss....s.s.s..s............ [ 72%]
+.................................sssssssssssssssssssssssssssssssssssssss [ 78%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 83%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssss.................... [ 89%]
+..............sss.s................................s....sssssss......... [ 95%]
+......................s..............sssssssssssssssss........           [100%]
+1055 passed, 231 skipped in 35.80s
+

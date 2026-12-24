@@ -1,0 +1,96 @@
+2026-12-24 17:58:06 HOST 0, NVIDIA H100 80GB HBM3, GPU-sxm-0, 00000000:AB:00.0, 595.112.07, 81559 MiB
+1, NVIDIA H100 80GB HBM3, GPU-sxm-1, 00000000:BA:00.0, 595.112.07, 81559 MiB {'torch': '2.14.0', 'triton': '3.8.0', 'transformers': '5.24.1', 'vllm': '0.35.0rc0', 'requests': '2.34.2', 'prometheus_client': '0.26.0', 'numpy': '2.3.5'} bindings [52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83] [98, 99, 100, 101, 102]
+2026-12-24 17:58:06 A1 starting A no-probe
+2026-12-24 17:59:23 A1 ready 76.34 s 160 graphs 3072 blocks mp ['13,919']
+2026-12-24 17:59:34 A1 all-shape warm 1 jit 26
+2026-12-24 17:59:44 A1 all-shape warm 2 jit 8
+2026-12-24 17:59:55 A1 extra warm 6 [2, 10, 0, 8, 0, 4]
+2026-12-24 18:00:05 A1 extra warm 12 [0, 0, 4, 0, 2, 0]
+2026-12-24 18:00:16 A1 extra warm 18 [0, 4, 0, 6, 0, 0]
+2026-12-24 18:00:26 A1 warm gate 1 jit 0 clean 1
+2026-12-24 18:00:37 A1 warm gate 2 jit 0 clean 2
+2026-12-24 18:00:45 A1 C1 138.49 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:00:46 A1 Mixed-C8 262.59 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:00:47 A1 Variable-C8 627.23 tok/s 32 requests 0 failed 0 jit
+2026-12-24 18:00:48 A1 Dynamic-C128 3374.03 tok/s 128 requests 0 failed 0 jit
+2026-12-24 18:00:50 A1 closed 0 gpu processes none
+2026-12-24 18:00:50 B1 starting B no-probe
+2026-12-24 18:02:00 B1 ready 70.28 s 160 graphs 3072 blocks vllm_rlt.worker.multiproc_executor.LoopMultiprocExecutor ['13,919']
+2026-12-24 18:02:09 B1 all-shape warm 1 jit 30
+2026-12-24 18:02:17 B1 all-shape warm 2 jit 10
+2026-12-24 18:02:27 B1 extra warm 6 [0, 4, 0, 0, 0, 4]
+2026-12-24 18:02:36 B1 extra warm 12 [0, 2, 2, 6, 0, 0]
+2026-12-24 18:02:45 B1 extra warm 18 [0, 0, 0, 0, 2, 0]
+2026-12-24 18:02:54 B1 warm gate 1 jit 0 clean 1
+2026-12-24 18:03:03 B1 warm gate 2 jit 2 clean 0
+2026-12-24 18:03:12 B1 warm gate 3 jit 6 clean 0
+2026-12-24 18:03:21 B1 warm gate 4 jit 0 clean 1
+2026-12-24 18:03:30 B1 warm gate 5 jit 0 clean 2
+2026-12-24 18:03:36 B1 C1 183.19 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:03:37 B1 Mixed-C8 288.84 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:03:38 B1 Variable-C8 603.7 tok/s 32 requests 0 failed 0 jit
+2026-12-24 18:03:39 B1 Dynamic-C128 3346.07 tok/s 128 requests 0 failed 0 jit
+2026-12-24 18:03:40 B1 closed 0 gpu processes none
+2026-12-24 18:03:40 B2 starting B no-probe
+2026-12-24 18:04:53 B2 ready 72.34 s 160 graphs 3072 blocks vllm_rlt.worker.multiproc_executor.LoopMultiprocExecutor ['13,919']
+2026-12-24 18:05:02 B2 all-shape warm 1 jit 30
+2026-12-24 18:05:10 B2 all-shape warm 2 jit 0
+2026-12-24 18:05:20 B2 extra warm 6 [10, 2, 6, 0, 2, 0]
+2026-12-24 18:05:29 B2 extra warm 12 [4, 0, 0, 2, 2, 2]
+2026-12-24 18:05:38 B2 extra warm 18 [2, 0, 0, 6, 0, 2]
+2026-12-24 18:05:47 B2 warm gate 1 jit 0 clean 1
+2026-12-24 18:05:56 B2 warm gate 2 jit 0 clean 2
+2026-12-24 18:06:02 B2 C1 174.06 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:06:03 B2 Mixed-C8 290.01 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:06:04 B2 Variable-C8 657.38 tok/s 32 requests 0 failed 0 jit
+2026-12-24 18:06:05 B2 Dynamic-C128 2950.24 tok/s 128 requests 0 failed 4 jit
+2026-12-24 18:06:06 B2 closed 0 gpu processes none
+2026-12-24 18:06:07 A2 starting A no-probe
+2026-12-24 18:07:18 A2 ready 71.27 s 160 graphs 3072 blocks mp ['13,919']
+2026-12-24 18:07:27 A2 all-shape warm 1 jit 24
+2026-12-24 18:07:37 A2 all-shape warm 2 jit 8
+2026-12-24 18:07:47 A2 extra warm 6 [4, 0, 6, 8, 0, 2]
+2026-12-24 18:07:56 A2 extra warm 12 [0, 2, 4, 2, 0, 0]
+2026-12-24 18:08:06 A2 extra warm 18 [2, 4, 0, 6, 0, 0]
+2026-12-24 18:08:17 A2 warm gate 1 jit 0 clean 1
+2026-12-24 18:08:27 A2 warm gate 2 jit 0 clean 2
+2026-12-24 18:08:35 A2 C1 138.92 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:08:36 A2 Mixed-C8 267.34 tok/s 8 requests 0 failed 0 jit
+2026-12-24 18:08:37 A2 Variable-C8 652.45 tok/s 32 requests 0 failed 0 jit
+2026-12-24 18:08:38 A2 Dynamic-C128 3478.72 tok/s 128 requests 0 failed 2 jit
+2026-12-24 18:08:39 A2 closed 0 gpu processes none
+2026-12-24 18:08:39 forks [('C1', 0), ('Mixed-C8', 0), ('Variable-C8', 0), ('Dynamic-C128', 14)]
+2026-12-24 18:08:39 diag-A starting A diagnostic
+2026-12-24 18:09:54 diag-A ready 75.34 s 160 graphs 3072 blocks mp ['13,919']
+2026-12-24 18:10:00 diag-A count steps 640 {'execute_model': 640, 'sample_tokens': 640} core reuse [(0, 0, 381), (0, 0, 381)]
+2026-12-24 18:10:07 diag-A ops steps 640 {'execute_model': 640, 'sample_tokens': 640} core reuse [(0, 0, 381), (0, 0, 381)]
+2026-12-24 18:10:07 diag-A traces [('p292ops_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1798135803249566890.pt.trace.json.gz', 5391030), ('p292ops_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1798135803252431793.pt.trace.json.gz', 5400044)]
+2026-12-24 18:10:09 diag-A proof steps 640 {'execute_model': 640, 'sample_tokens': 640} core reuse [(0, 0, 381), (0, 0, 381)]
+2026-12-24 18:10:10 diag-A fork targets 14
+2026-12-24 18:10:11 diag-A closed 0 gpu processes none
+2026-12-24 18:10:11 diag-B starting B diagnostic
+2026-12-24 18:11:26 diag-B ready 74.39 s 160 graphs 3072 blocks vllm_rlt.worker.multiproc_executor.LoopMultiprocExecutor ['13,919']
+2026-12-24 18:11:30 diag-B count steps 640 {'execute_loop_step': 640} core reuse [(381, 381, 381), (381, 381, 381)]
+2026-12-24 18:11:36 diag-B ops steps 640 {'execute_loop_step': 640} core reuse [(381, 381, 381), (381, 381, 381)]
+2026-12-24 18:11:36 diag-B traces [('p292ops_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1798135892880105361.pt.trace.json.gz', 5129645), ('p292ops_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1798135892883561247.pt.trace.json.gz', 5139971)]
+2026-12-24 18:11:38 diag-B proof steps 640 {'execute_loop_step': 640} core reuse [(381, 381, 381), (381, 381, 381)]
+2026-12-24 18:11:39 diag-B fork targets 14
+2026-12-24 18:11:40 diag-B closed 0 gpu processes none
+2026-12-24 18:11:40 fail-B starting B diagnostic
+2026-12-24 18:12:54 fail-B ready 73.88 s 160 graphs 3072 blocks vllm_rlt.worker.multiproc_executor.LoopMultiprocExecutor ['13,919']
+2026-12-24 18:13:09 fail-B natural exit 0 14.76 s pass True
+2026-12-24 18:13:10 fail-B closed 0 gpu processes none
+2026-12-24 18:13:10 complete flags [['B2', 'Dynamic-C128', 'review', 4, 0, []], ['A2', 'Dynamic-C128', 'review', 2, 0, []]]
+OBSERVED 704 17732 flags [['B2', 'Dynamic-C128', 4, 0, [], 2796], ['A2', 'Dynamic-C128', 2, 0, [], 2796]]
+C1 output_tps 138.49 183.19 174.06 138.92 32.28 25.29 overlap False
+C1 itl_p95_ms 8.17 6.49 6.54 8.08 -20.6 -19.11 overlap False
+Mixed-C8 output_tps 262.59 288.84 290.01 267.34 10.0 8.48 overlap False
+Mixed-C8 itl_p95_ms 28.71 31.46 26.3 29.14 9.57 -9.77 overlap True
+Variable-C8 output_tps 627.23 603.7 657.38 652.45 -3.75 0.76 overlap True
+Variable-C8 itl_p95_ms 15.37 26.68 13.09 15.21 73.61 -13.95 overlap True
+Dynamic-C128 output_tps 3374.03 3346.07 2950.24 3478.72 -0.83 -15.19 overlap False
+Dynamic-C128 itl_p95_ms 57.69 64.49 123.47 49.83 11.79 147.8 overlap False
+LOGITS 56 missing 0
+PROOF 0 {'hidden_comparisons': 20, 'hidden_exact': 20, 'hidden_finite': 20, 'hidden_dtype_torch.bfloat16/torch.bfloat16': 20, 'states_comparisons': 384, 'states_exact': 384, 'states_finite': 384, 'states_dtype_torch.bfloat16/torch.bfloat16': 384, 'sample_hidden_comparisons': 128, 'sample_hidden_exact': 128, 'sample_hidden_finite': 128, 'sample_hidden_dtype_torch.bfloat16/torch.bfloat16': 128, 'logits_comparisons': 128, 'logits_exact': 128, 'logits_finite': 128, 'logits_dtype_torch.float32/torch.float32': 128}
+PROOF 1 {'hidden_comparisons': 20, 'hidden_exact': 20, 'hidden_finite': 20, 'hidden_dtype_torch.bfloat16/torch.bfloat16': 20, 'states_comparisons': 384, 'states_exact': 384, 'states_finite': 384, 'states_dtype_torch.bfloat16/torch.bfloat16': 384, 'sample_hidden_comparisons': 128, 'sample_hidden_exact': 128, 'sample_hidden_finite': 128, 'sample_hidden_dtype_torch.bfloat16/torch.bfloat16': 128, 'logits_comparisons': 128, 'logits_exact': 128, 'logits_finite': 128, 'logits_dtype_torch.float32/torch.float32': 128}
+REPORTED {'windows': 16, 'requests': 704, 'complete': 704, 'outputs': 17732, 'merged': 3, 'flags': [['B2', 'Dynamic-C128', 4, 0, [], 2796], ['A2', 'Dynamic-C128', 2, 0, [], 2796]], 'drained': True, 'version': '2bd0eb4fee4a6103b6cabc6aaabb42cf54fafcd5', 'fork_vectors': 56, 'missing_vectors': 0, 'tensor_flags': 0, 'fail_stop': True, 'paths_A': {'scheduled': 640, 'rpc': {'execute_model': 640, 'sample_tokens': 640}, 'workers': [{'rank': 0, 'decode_cores': 381, 'direct': 0, 'regular': 381, 'graph': 640, 'eager': 0, 'matches': 0, 'fused': 0, 'input_calls': 1280, 'prep_ms': 109.506591}, {'rank': 1, 'decode_cores': 381, 'direct': 0, 'regular': 381, 'graph': 640, 'eager': 0, 'matches': 0, 'fused': 0, 'input_calls': 1280, 'prep_ms': 59.92288}]}, 'paths_B': {'scheduled': 640, 'rpc': {'execute_loop_step': 640}, 'workers': [{'rank': 0, 'decode_cores': 381, 'direct': 381, 'regular': 0, 'graph': 640, 'eager': 0, 'matches': 381, 'fused': 640, 'input_calls': 518, 'prep_ms': 60.789189}, {'rank': 1, 'decode_cores': 381, 'direct': 381, 'regular': 0, 'graph': 640, 'eager': 0, 'matches': 381, 'fused': 640, 'input_calls': 518, 'prep_ms': 47.857436}]}}

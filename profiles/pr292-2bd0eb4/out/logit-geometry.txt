@@ -1,0 +1,4 @@
+fixed 0 14 {'history': 14, 'same_order': 14, 'client_geometry_match': 0, 'finite': 14, 'exact': 14, 'same_argmax': 14} 0.0
+fixed 1 14 {'history': 14, 'same_order': 14, 'client_geometry_match': 0, 'finite': 14, 'exact': 14, 'same_argmax': 14} 0.0
+fork 0 14 {'history': 7, 'same_order': 0, 'client_geometry_match': 0, 'finite': 14, 'exact': 0, 'same_argmax': 5} 35.694252014160156
+fork 1 14 {'history': 7, 'same_order': 0, 'client_geometry_match': 0, 'finite': 14, 'exact': 0, 'same_argmax': 5} 35.694252014160156

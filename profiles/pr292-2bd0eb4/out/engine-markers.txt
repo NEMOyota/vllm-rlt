@@ -1,0 +1,21 @@
+[A1]
+170 2026-12-24 17:59:13,164 pid=6121 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+[B1]
+36 2026-12-24 18:01:04,121 pid=10139 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)
+171 2026-12-24 18:01:50,863 pid=10257 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+[B2]
+36 2026-12-24 18:03:55,764 pid=14756 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)
+171 2026-12-24 18:04:43,662 pid=14880 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+Dynamic-C128-drain 4 Triton notifications
+[A2]
+170 2026-12-24 18:07:08,341 pid=18994 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+Dynamic-C128-drain 2 Triton notifications
+[diag-A]
+170 2026-12-24 18:09:45,468 pid=23223 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+[diag-B]
+36 2026-12-24 18:10:25,887 pid=24183 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)
+171 2026-12-24 18:11:16,470 pid=24337 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+[fail-B]
+36 2026-12-24 18:11:55,381 pid=25318 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)
+171 2026-12-24 18:12:44,952 pid=25464 INFO vllm.v1.core.kv_cache_utils GPU KV cache size: 13,919 tokens, Maximum concurrency for 4,608 tokens per request: 3.02x
+268 2026-12-24 18:12:55,130 pid=25584 ERROR vllm_rlt.worker.gpu_worker Fused loop step failed on rank 1 (op=core, phase=execute_model)

@@ -8,6 +8,7 @@ On two H100s, 32 concurrent long prompts went from **193 to 431 output tokens/s*
 
 | What do you want to check? | Evidence |
 |---|---|
+| How did #292 at `2bd0eb4` perform on its own? | [H100 TP2 ABBA](profiles/pr292-2bd0eb4/README.md) · [Per-pair results](profiles/pr292-2bd0eb4/PR292-paired.png) · [CPU/GPU timeline](profiles/pr292-2bd0eb4/out/timeline.png) |
 | Does #257 address the review, including exact hits, multi-rank failures and DP2? | [Ten review threads mapped to code](reports/257-REVIEW.md) |
 | What does each PR add over its control? | [#257](profiles/PROFILE-257.md) · [#292](profiles/PROFILE-292.md) · [#293](profiles/PROFILE-293.md) · [#294 over the combined stack](PR4-PROFILING.md) |
 | How much of native vLLM performance do users get? | [W1–W7 for all three builds](reports/W1-W7.md) · [126 measured windows](reports/data/w-windows.csv) |

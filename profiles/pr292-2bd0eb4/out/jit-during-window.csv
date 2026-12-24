@@ -1,0 +1,7 @@
+session,workload,pid,offset_ms,block_ms,inside_driver_markers,kernel,splits
+B2,Dynamic-C128,15001,363.45,918.859,True,_rel_decode_combine_kernel,2
+B2,Dynamic-C128,15000,365.45,918.859,True,_rel_decode_combine_kernel,2
+B2,Dynamic-C128,15000,478.45,918.859,True,_rel_decode_combine_kernel,12
+B2,Dynamic-C128,15001,479.45,918.859,True,_rel_decode_combine_kernel,12
+A2,Dynamic-C128,19129,158.94,760.029,True,_rel_decode_combine_kernel,15
+A2,Dynamic-C128,19128,159.94,760.029,True,_rel_decode_combine_kernel,15

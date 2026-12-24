@@ -1,0 +1,23 @@
+ docs/serving.md                              |  13 +
+ pyproject.toml                               |   4 +
+ tests/plugin/test_core_continuation.py       | 675 +++++++++++++++++++++++++++
+ tests/plugin/test_executor_selection.py      | 268 +++++++++++
+ tests/plugin/test_mp_loop_step.py            | 297 ++++++++++++
+ tests/plugin/test_ordinary_inputs.py         | 106 ++++-
+ tests/plugin/test_ouro_adaptive_fast_path.py |   3 +-
+ tests/plugin/test_span_serialization.py      |  26 ++
+ vllm_rlt/config.py                           |   3 +
+ vllm_rlt/core/loop_types.py                  |  24 +-
+ vllm_rlt/core/output.py                      |  11 +
+ vllm_rlt/entrypoints/auto_executor.py        |  81 ++++
+ vllm_rlt/entrypoints/cli.py                  |   5 +-
+ vllm_rlt/entrypoints/runtime_args.py         |   6 +-
+ vllm_rlt/models/inkling2/model_state.py      |   9 +
+ vllm_rlt/plugin.py                           |  26 +-
+ vllm_rlt/worker/core_replay.py               | 208 +++++++++
+ vllm_rlt/worker/gpu_worker.py                |  24 +
+ vllm_rlt/worker/input_batch.py               | 119 ++++-
+ vllm_rlt/worker/loop_execution.py            |  12 +
+ vllm_rlt/worker/model_runner.py              |  67 ++-
+ vllm_rlt/worker/multiproc_executor.py        |  83 ++++
+ 22 files changed, 2014 insertions(+), 56 deletions(-)
