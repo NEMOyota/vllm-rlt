@@ -22,6 +22,10 @@ from vllm_rlt.worker.loop_execution import LoopExecution, PreparedBatch, loop_ex
 
 @pytest.fixture
 def continuation():
+    return make_continuation(tp=2, coordinated=True)
+
+
+def make_continuation(*, tp, coordinated, dp=1, width=4):
     r = _make_runner()
     r._loop_states = {}
     r._draft_states = {}
@@ -34,17 +38,22 @@ def continuation():
     r.kv_connector, r.ec_connector = NO_OP_KV_CONNECTOR, NO_OP_EC_CONNECTOR
     r.uses_inputs_embeds = r.use_aux_hidden_state_outputs = False
     r.req_states = SimpleNamespace(req_id_to_index={"a": 1, "b": 0}, num_computed_tokens_np=[21, 9])
-    r.parallel_config = SimpleNamespace(tensor_parallel_size=2, distributed_executor_backend="mp")
+    r.parallel_config = SimpleNamespace(
+        tensor_parallel_size=tp,
+        data_parallel_size=dp,
+        distributed_executor_backend="uni" if tp == 1 else "mp",
+    )
     r.vllm_config = SimpleNamespace(parallel_config=r.parallel_config)
     graphs = r._loop_cudagraph_manager = object.__new__(LoopCudaGraphManager)
     graphs.mode = CUDAGraphMode.FULL_AND_PIECEWISE
-    graphs.full_decode_sizes = (1, 4)
+    graphs.full_decode_sizes = (1, width)
     builder = r._loop_input_builder
+    builder.tp_graph_padding = coordinated
     builder.configure_core_replay(r)
     batch = builder.prepared_batch = PreparedBatch(
         row_keys=(("a", 1, 9, 1, False), ("b", 0, 21, 1, False)),
-        descriptor=BatchExecutionDescriptor(CUDAGraphMode.FULL, 4, 4, 1),
-        input_batch=SimpleNamespace(req_ids=["a", "b"], num_tokens_after_padding=4),
+        descriptor=BatchExecutionDescriptor(CUDAGraphMode.FULL, 2, 2, 1),
+        input_batch=SimpleNamespace(req_ids=["a", "b"], num_tokens_after_padding=width),
         attn_metadata={},
         packed_state=Mock(),
         decode_slots_prepared=True,
@@ -68,13 +77,19 @@ def continuation():
     return r, out, LoopExecution(out.op, spans, {}, {}, graphs)
 
 
-def publish_frame(r, spans, *, single_group=True):
+def publish_frame(r, spans, *, single_group=True, force_uniform=False):
+    builder = r._loop_input_builder
     previous = LoopExecution(LoopOp.PRELUDE, spans, {}, {}, r._loop_cudagraph_manager)
-    previous.prepared_batch = r._loop_input_builder.prepared_batch
-    previous.is_uniform_decode = True
-    r._loop_input_builder.update_replay_frame(
-        r, previous, single_group=single_group, forward_args=((), {})
-    )
+    previous.prepared_batch = batch = builder.prepared_batch
+    if force_uniform:
+        # A uniform local batch alone cannot authorize cross-rank reuse.
+        previous.is_uniform_decode = True
+    else:
+        state = SimpleNamespace(num_tokens=len(spans), has_prefill=False)
+        batch.descriptor = builder._pad_graph_inputs(
+            r, previous, state, batch.descriptor, batch.row_keys
+        )
+    builder.update_replay_frame(r, previous, single_group=single_group, forward_args=((), {}))
 
 
 def bind(r, out, step):
@@ -84,22 +99,13 @@ def bind(r, out, step):
     )
 
 
-@pytest.mark.parametrize(
-    "tp,backend,width", [(1, "uni", 2), (1, "uni", 4), (2, "mp", 4), (4, "mp", 2)]
-)
-def test_native_dispatch_reuses_full_frame_without_executor_permission(
-    continuation, tp, backend, width
-):
-    r, out, step = continuation
-    r.parallel_config.tensor_parallel_size = tp
-    r.parallel_config.distributed_executor_backend = backend
-    builder = r._loop_input_builder
-    assert not builder.tp_graph_padding
-    batch = builder.prepared_batch
-    batch.descriptor = BatchExecutionDescriptor(CUDAGraphMode.FULL, width, width, 1)
-    batch.input_batch.num_tokens_after_padding = width
-    step.cudagraph_manager.full_decode_sizes = (width,)
-    publish_frame(r, step.spans)
+@pytest.mark.parametrize("tp", [1, 2, 4])
+@pytest.mark.parametrize("width", [2, 4])
+def test_native_dispatch_reuses_full_frame_without_executor_permission(tp, width):
+    r, out, step = make_continuation(tp=tp, coordinated=tp > 1, width=width)
+    batch = r._loop_input_builder.prepared_batch
+    assert batch.descriptor.num_tokens == width
+    assert batch.replay_frame is not None
     r._submit_forward = Mock()
     r._replay_core = Mock()
     for depth in range(2):
@@ -120,6 +126,40 @@ def assert_miss(r, output, step):
     assert step.prepared_batch is None and step.ordered_spans == ()
     batch = r._loop_input_builder.prepared_batch
     assert batch is None or batch.replay_frame is None
+
+
+@pytest.mark.parametrize(
+    "tp,dp,coordinated", [(1, 2, False), (2, 2, True), (2, 1, False), (4, 1, False)]
+)
+def test_local_full_hit_cannot_authorize_replay(tp, dp, coordinated):
+    r, out, step = make_continuation(tp=tp, dp=dp, coordinated=coordinated, width=2)
+    batch = r._loop_input_builder.prepared_batch
+    assert batch.replay_frame is None
+    publish_frame(r, step.spans, force_uniform=True)
+    assert batch.replay_frame is None
+    assert_miss(r, out, step)
+    assert not r._loop_input_builder._supports_core_replay
+
+
+@pytest.mark.parametrize("change", ["dp", "lost_coordination"])
+def test_topology_change_rejects_saved_and_new_frames(continuation, change):
+    r, out, step = continuation
+    builder = r._loop_input_builder
+    assert builder.prepared_batch.replay_frame is not None
+    if change == "dp":
+        r.parallel_config.data_parallel_size = 2
+    else:
+        builder.tp_graph_padding = False
+    assert_miss(r, out, step)
+    publish_frame(r, step.spans, force_uniform=True)
+    assert builder.prepared_batch.replay_frame is None
+
+    # Restoring eligibility must not resurrect a frame after a miss.
+    r.parallel_config.data_parallel_size = 1
+    builder.tp_graph_padding = True
+    assert_miss(r, out, step)
+    publish_frame(r, step.spans)
+    assert bind(r, out, step)
 
 
 @pytest.mark.parametrize(

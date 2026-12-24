@@ -759,6 +759,13 @@ class LoopInputBuilder:
             cu_num_logits_np=batch.cu_num_logits_np[: count + 1],
         )
 
+    def _supports_graph_dispatch(self, runner: LoopModelRunner) -> bool:
+        # Native dispatch owns DP counts. TP ranks need a coordinated inventory
+        # even when a local FULL graph happens to fit without padding.
+        return runner.dp_size == 1 and (
+            runner.parallel_config.tensor_parallel_size == 1 or self.tp_graph_padding
+        )
+
     def _pad_graph_inputs(
         self,
         runner: LoopModelRunner,
@@ -769,12 +776,11 @@ class LoopInputBuilder:
     ) -> BatchExecutionDescriptor:
         graphs = runner._loop_cudagraph_manager
         assert graphs is not None
-        # Native dispatch has already synchronized DP counts at this point.
-        if runner.dp_size > 1:
+        if not self._supports_graph_dispatch(runner):
             return batch_desc
         tp = runner.parallel_config.tensor_parallel_size > 1
         if tp:
-            if not self.tp_graph_padding or not _direct_group(step):
+            if not _direct_group(step):
                 return batch_desc
         elif rows is None:
             return batch_desc
@@ -1031,6 +1037,7 @@ class LoopInputBuilder:
         # Direct replay skips MRv2's input preparation and per-forward hooks.
         self._supports_core_replay = (
             getattr(runner.model_state, "supports_direct_core_replay", False) is True
+            and self._supports_graph_dispatch(runner)
             and runner.ubatch_runner is None
             and not runner.uses_inputs_embeds
             and not runner.use_aux_hidden_state_outputs
@@ -1070,13 +1077,19 @@ class LoopInputBuilder:
 
     def _can_replay(
         self,
+        runner: LoopModelRunner,
         step: LoopExecution,
         batch: PreparedBatch,
         single_group: bool,
         forward_args: ForwardArgs,
     ) -> bool:
         """Publishing and borrowing agree on group shape, state lifetime and FULL width."""
-        if not self._supports_core_replay or not single_group:
+        # DP size can change after capture. Borrowing skips _pad_graph_inputs.
+        if (
+            not self._supports_core_replay
+            or not single_group
+            or not self._supports_graph_dispatch(runner)
+        ):
             return False
         # Worker passes intermediate_tensors=None. Other arguments belong to MRv2.
         args, kwargs = forward_args
@@ -1146,7 +1159,7 @@ class LoopInputBuilder:
         frame = batch.replay_frame
         if not (
             step.op is LoopOp.CORE
-            and self._can_replay(step, batch, single_group, forward_args)
+            and self._can_replay(runner, step, batch, single_group, forward_args)
             and batch.input_batch is frame.input_batch
             and batch.attn_metadata is frame.attn_metadata
             and batch.row_keys == frame.row_keys
@@ -1178,7 +1191,7 @@ class LoopInputBuilder:
         if batch is not step.prepared_batch or step.op not in (LoopOp.PRELUDE, LoopOp.CORE):
             return
         if not step.is_uniform_decode or not self._can_replay(
-            step, batch, single_group, forward_args
+            runner, step, batch, single_group, forward_args
         ):
             return
         state, metadata = runner.execute_model_state, batch.attn_metadata
