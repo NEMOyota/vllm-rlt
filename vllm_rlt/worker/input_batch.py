@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 import torch
@@ -13,11 +13,19 @@ from vllm.config.compilation import CUDAGraphMode
 from vllm.triton_utils import tl, triton
 from vllm.utils.torch_utils import async_tensor_h2d
 from vllm.v1.attention.backends.utils import PAD_SLOT_ID
+from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR
 from vllm.v1.worker.gpu.input_batch import InputBatch
+from vllm.v1.worker.gpu.kv_connector import NO_OP_KV_CONNECTOR
 from vllm.v1.worker.gpu.model_runner import BatchReqState, GPUModelRunner
 
-from vllm_rlt.core.loop_types import LoopOp, LoopSpan
-from vllm_rlt.worker.loop_execution import InputRowKey, LoopExecution, PreparedBatch, loop_execution
+from vllm_rlt.core.loop_types import LoopOp, LoopSpan, has_draft_work
+from vllm_rlt.worker.loop_execution import (
+    CoreReplayFrame,
+    InputRowKey,
+    LoopExecution,
+    PreparedBatch,
+    loop_execution,
+)
 from vllm_rlt.worker.parallel_graph import check_graph_fallback
 
 if TYPE_CHECKING:
@@ -27,7 +35,10 @@ if TYPE_CHECKING:
     from vllm.v1.worker.gpu.input_batch import InputBuffers
     from vllm.v1.worker.gpu.states import RequestState
 
+    from vllm_rlt.core.output import LoopSchedulerOutput
     from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    ForwardArgs = tuple[tuple[Any, ...], dict[str, Any]]
 
 
 @triton.jit
@@ -364,12 +375,9 @@ def _direct_group(step: LoopExecution) -> bool:
         step.compact_core
         or step.packed_core
         or step.merged_core
+        or has_draft_work(step.spans)
         or any(
-            s.input_token is not None
-            or s.check_exit
-            or s.block_start is not None
-            or s.propose_draft
-            or s.draft_coda
+            s.check_exit
             or (
                 step.op is LoopOp.CORE
                 and (s.depth != step.spans[0].depth or s.last_core != step.spans[0].last_core)
@@ -385,6 +393,7 @@ class LoopInputBuilder:
     def __init__(self, *, self_speculation: bool = False) -> None:
         self.self_speculation = self_speculation
         self.tp_graph_padding = False
+        self._supports_core_replay = False
         self.prepared_batch: PreparedBatch | None = None
         self.single_logit_builder: SingleLogitInputBuilder | None = None
 
@@ -1017,8 +1026,183 @@ class LoopInputBuilder:
                 prepared.attn_inputs = _prepare_base_attn(runner, input_batch)
         return prepared.attn_inputs
 
+    def configure_core_replay(self, runner: LoopModelRunner) -> None:
+        """Resolve once after final capture, when model state and connectors are bound."""
+        # Direct replay skips MRv2's input preparation and per-forward hooks.
+        self._supports_core_replay = (
+            getattr(runner.model_state, "supports_direct_core_replay", False) is True
+            and runner.ubatch_runner is None
+            and not runner.uses_inputs_embeds
+            and not runner.use_aux_hidden_state_outputs
+            and runner.aux_output_connector is None
+            and runner.kv_connector is NO_OP_KV_CONNECTOR
+            and runner.ec_connector is NO_OP_EC_CONNECTOR
+            and not runner.observability_config.cudagraph_metrics
+        )
+
+    def invalidate_replay_frame_if_needed(self, output: LoopSchedulerOutput) -> None:
+        prepared = self.prepared_batch
+        if prepared is None:
+            return
+        cached = output.scheduled_cached_reqs
+        # Unpack borrowed state before mutating the request or KV tables.
+        if (
+            output.finished_req_ids
+            or output.preempted_req_ids
+            or output.scheduled_new_reqs
+            or output.discarded_states
+            or output.new_block_ids_to_zero
+            or output.kv_cache_block_copies
+            or any(blocks is not None for blocks in cached.new_block_ids)
+        ):
+            self.clear_prepared_batch()
+        elif prepared.replay_frame is not None and (
+            output.op is None
+            or cached.new_token_ids
+            or len(cached.new_block_ids) != len(cached.req_ids)
+            or output.scheduled_encoder_inputs
+            or output.free_encoder_mm_hashes
+            or output.encoder_input_updates
+            or output.needs_sampling_control
+        ):
+            # MRv2 must process the update, but still owns the packed activations.
+            prepared.replay_frame = None
+
+    def _can_replay(
+        self,
+        step: LoopExecution,
+        batch: PreparedBatch,
+        single_group: bool,
+        forward_args: ForwardArgs,
+    ) -> bool:
+        """Publishing and borrowing agree on group shape, state lifetime and FULL width."""
+        if not self._supports_core_replay or not single_group:
+            return False
+        # Worker passes intermediate_tensors=None. Other arguments belong to MRv2.
+        args, kwargs = forward_args
+        if kwargs or (args and (len(args) != 1 or args[0] is not None)):
+            return False
+        if not (batch.keep_model_state and batch.packed_state is not None and _direct_group(step)):
+            return False
+        graphs = step.cudagraph_manager
+        return (
+            graphs is not None
+            and graphs.mode.decode_mode() is CUDAGraphMode.FULL
+            and batch.descriptor.cg_mode is CUDAGraphMode.FULL
+            and all(s.token_count == 1 and not s.prefill and not s.sample for s in step.spans)
+            and graphs.get_padded_num_reqs(len(step.spans))
+            == batch.descriptor.num_tokens
+            == batch.input_batch.num_tokens_after_padding
+        )
+
+    @staticmethod
+    def _matching_rows(
+        runner: LoopModelRunner,
+        step: LoopExecution,
+        output: SchedulerOutput,
+        frame: CoreReplayFrame,
+    ) -> bool:
+        cached = output.scheduled_cached_reqs
+        names = cached.req_ids
+        if names != frame.input_batch.req_ids or names != list(output.num_scheduled_tokens):
+            return False
+        n = len(frame.row_keys)
+        if not (
+            len(step.spans)
+            == len(names)
+            == len(cached.num_computed_tokens)
+            == output.total_num_scheduled_tokens
+            == n
+        ):
+            return False
+        states = runner.req_states
+        for i, span in enumerate(step.spans):
+            name = names[i]
+            start = cached.num_computed_tokens[i]
+            slot = states.req_id_to_index.get(name)
+            if (
+                slot is None
+                or frame.row_keys[i] != (name, slot, start, 1, False)
+                or span.request_id != name
+                or span.token_start != start
+                or states.num_computed_tokens_np[slot] != start
+                or output.num_scheduled_tokens[name] != 1
+            ):
+                return False
+        return True
+
+    def try_bind_core_replay(
+        self,
+        runner: LoopModelRunner,
+        step: LoopExecution,
+        output: LoopSchedulerOutput,
+        *,
+        single_group: bool,
+        forward_args: ForwardArgs,
+    ) -> bool:
+        batch = self.prepared_batch
+        if batch is None or batch.replay_frame is None:
+            return False
+        frame = batch.replay_frame
+        if not (
+            step.op is LoopOp.CORE
+            and self._can_replay(step, batch, single_group, forward_args)
+            and batch.input_batch is frame.input_batch
+            and batch.attn_metadata is frame.attn_metadata
+            and batch.row_keys == frame.row_keys
+            and batch.descriptor.num_tokens == frame.width
+            and self._matching_rows(runner, step, output, frame)
+        ):
+            batch.replay_frame = None
+            return False
+        step.cudagraph_mode_override = CUDAGraphMode.FULL
+        step.is_uniform_decode = True
+        if frame.width > len(step.spans):
+            step.num_tokens_after_padding = frame.width
+        step.ordered_spans = step.spans
+        step.prepared_batch = batch
+        return True
+
+    def update_replay_frame(
+        self,
+        runner: LoopModelRunner,
+        step: LoopExecution,
+        *,
+        single_group: bool,
+        forward_args: ForwardArgs,
+    ) -> None:
+        batch = self.prepared_batch
+        if batch is None:
+            return
+        batch.replay_frame = None
+        if batch is not step.prepared_batch or step.op not in (LoopOp.PRELUDE, LoopOp.CORE):
+            return
+        if not step.is_uniform_decode or not self._can_replay(
+            step, batch, single_group, forward_args
+        ):
+            return
+        state, metadata = runner.execute_model_state, batch.attn_metadata
+        if state is None or state.attn_metadata is not metadata or metadata is None:
+            return
+        if (
+            state.input_batch is batch.input_batch
+            and isinstance(state.slot_mappings_by_layer, dict)
+            and state.aux_hidden_states is None
+            and state.ec_connector_output is None
+            and state.dp_sync_state is None
+            and not state.num_spec_tokens_to_schedule
+        ):
+            batch.replay_frame = CoreReplayFrame(
+                batch.row_keys,
+                batch.descriptor.num_tokens,
+                batch.input_batch,
+                metadata,
+                state.slot_mappings_by_layer,
+            )
+
     def clear_prepared_batch(self) -> None:
         if self.prepared_batch is not None:
+            self.prepared_batch.replay_frame = None
             self.prepared_batch.unpack_state()
             self.prepared_batch.graph_cache = None
             self.prepared_batch = None

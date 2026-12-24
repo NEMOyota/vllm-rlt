@@ -97,3 +97,29 @@ These bucket sizes are an example, with prefill measured in tokens and
 decode measured in requests. With `--tensor-parallel-size 2`, eligible
 Inkling execution groups automatically reuse compatible buckets across
 both ranks. Shapes outside the captured range can run eagerly. [Graph modes and fallback](cuda-graphs.md)
+
+## Async TP execution
+
+When you omit the executor, `vllm-rlt serve` lets vLLM choose the backend.
+For a registered loop model using the RLT async scheduler and GPU worker,
+an implicit local CUDA MP launch with one TP group can use
+`LoopMultiprocExecutor`. Explicit backend choices, existing model config
+hooks, native GPU iteration timing and fault-tolerant MP keep precedence.
+Direct vLLM API calls keep their configured backend.
+
+On eligible generation steps the executor sends one RPC for
+`execute_model` and `sample_tokens(None)`. The scheduler still chooses each
+pass and vLLM owns the queue, future ordering and output rank. Blocking,
+empty, grammar-dependent and speculative steps use the native calls, as
+do steps that collect KV or encoder outputs from multiple ranks. A fused
+worker failure stops the group so a silent rank cannot lose an error.
+Use `--distributed-executor-backend mp` to isolate the cost of dispatch.
+
+Core input reuse works independently of RPC fusion, including on one GPU
+and native MP. A model state must opt in (currently Inkling). A single
+unsplit decode group can borrow the previous Prelude or Core inputs,
+attention metadata and slot mappings at the same FULL graph width.
+Each pass still reads and writes its own KV. Changes in request order,
+positions, slots, block ownership or required worker hooks send the step
+through regular MRv2 preparation. Prefill, packed Core and sampling steps
+also use regular preparation.

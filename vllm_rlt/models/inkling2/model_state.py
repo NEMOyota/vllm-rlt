@@ -45,6 +45,7 @@ logger = init_logger("vllm_rlt.models.inkling2.model")
 class LoopInklingModelState(DefaultModelState):
     """Prepare per-operation state while preserving MRv2 buffer ownership."""
 
+    supports_direct_core_replay = True
     _packed_loop_cache: PackedInklingCache | None = None
 
     def supports_tp_graph_padding(self, runner: LoopModelRunner) -> bool:
