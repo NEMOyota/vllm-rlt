@@ -1,6 +1,7 @@
 """Exercise the actual CLI, model config hook and vLLM executor factory on CPU."""
 
 import sys
+from contextvars import Context
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -187,17 +188,62 @@ def test_native_resolution_wins(config, backend):
 
 def test_existing_hook_is_preserved(config, monkeypatch):
     monkeypatch.setitem(MODELS_CONFIG_MAP, ARCH, VerifyAndUpdateConfig)
-    with auto_executor.executor_selection(None):
+    with (
+        patch.object(auto_executor.logger, "info_once") as log,
+        auto_executor.executor_selection(None),
+    ):
         config.try_verify_and_update_config()
+    log.assert_called_once()
+    assert ARCH in log.call_args.args
     assert MODELS_CONFIG_MAP[ARCH] is VerifyAndUpdateConfig
     assert Executor.get_class(config) is MultiprocExecutor
+
+
+def test_failed_hook_install_rolls_back_only_local_registrations(config, monkeypatch):
+    monkeypatch.setitem(MODELS_CONFIG_MAP, ARCH, auto_executor._LoopExecutorConfig)
+    install = auto_executor.register_model_config
+
+    def fail_later(architecture, hook):
+        if len(MODELS_CONFIG_MAP.keys() & LOOP_MODELS.keys()) > 1:
+            raise RuntimeError("registration failed")
+        install(architecture, hook)
+
+    monkeypatch.setattr(auto_executor, "register_model_config", fail_later)
+    with (
+        pytest.raises(RuntimeError, match="registration failed"),
+        auto_executor.executor_selection(None),
+    ):
+        pytest.fail("launch must not start")
+    assert MODELS_CONFIG_MAP.keys() & LOOP_MODELS.keys() == {ARCH}
+    assert MODELS_CONFIG_MAP[ARCH] is auto_executor._LoopExecutorConfig
 
 
 def test_launch_scope_ends_on_error(config):
     with pytest.raises(RuntimeError, match="aborted"), auto_executor.executor_selection(None):
         raise RuntimeError("aborted")
+    assert MODELS_CONFIG_MAP.keys().isdisjoint(LOOP_MODELS)
     config.try_verify_and_update_config()
     assert Executor.get_class(config) is MultiprocExecutor
+
+
+def test_overlapping_launches_release_only_their_own_hooks(config):
+    # Independent contexts may finish out of order in one API process.
+    other = Context()
+    second = auto_executor.executor_selection(None)
+    with auto_executor.executor_selection(None):
+        other.run(second.__enter__)
+    try:
+        config.try_verify_and_update_config()
+        assert Executor.get_class(config) is MultiprocExecutor
+        # vLLM marks each model config as verified after its first invocation.
+        config.model_config.config_updated = False
+        other.run(config.try_verify_and_update_config)
+        assert Executor.get_class(config) is LoopMultiprocExecutor
+        MODELS_CONFIG_MAP[ARCH] = VerifyAndUpdateConfig
+    finally:
+        other.run(second.__exit__, None, None, None)
+    assert MODELS_CONFIG_MAP[ARCH] is VerifyAndUpdateConfig
+    assert MODELS_CONFIG_MAP.keys() & LOOP_MODELS.keys() == {ARCH}
 
 
 def test_native_gpu_timing_keeps_mp(config, monkeypatch):

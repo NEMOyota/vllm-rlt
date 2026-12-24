@@ -17,7 +17,7 @@ from vllm.v1.outputs import ModelRunnerOutput
 
 from vllm_rlt.core.loop_types import LoopOp, LoopSpan
 from vllm_rlt.core.output import LoopModelRunnerOutput, LoopSchedulerOutput
-from vllm_rlt.worker import multiproc_executor
+from vllm_rlt.worker import gpu_worker, multiproc_executor
 from vllm_rlt.worker.gpu_worker import LoopWorker
 from vllm_rlt.worker.multiproc_executor import LoopMultiprocExecutor
 
@@ -73,8 +73,8 @@ def test_loop_pass_has_one_worker_receipt():
     next_step = mp.execute_model(step(LoopOp.CODA), non_block=True)
     assert mp.sample_tokens(None, non_block=True) is next_step
     assert next_step is not fut
-    fut.set_exception(ValueError("rank failure"))
-    with pytest.raises(ValueError, match="rank failure"):
+    fut.set_exception(RuntimeError("RPC transport failed"))
+    with pytest.raises(RuntimeError, match="RPC transport failed"):
         fut.result()
 
 
@@ -270,9 +270,9 @@ def test_native_future_order_across_passes():
 
 @pytest.mark.parametrize("rank", [0, 1])
 @pytest.mark.parametrize("failing_hook", ["execute_model", "sample_tokens"])
-def test_native_worker_cannot_drop_a_fused_failure(monkeypatch, rank, failing_hook):
+def test_native_worker_cannot_drop_a_fused_failure(monkeypatch, caplog, rank, failing_hook):
     monkeypatch.setattr("vllm.v1.executor.multiproc_executor.get_watch_dog", Mock())
-    worker = Mock()
+    worker = Mock(rank=rank)
     worker.execute_loop_step.side_effect = lambda out: LoopWorker.execute_loop_step(worker, out)
     receipt = LoopModelRunnerOutput(req_ids=["a"], sampled_token_ids=[[]], exit_depths=(None,))
     proc = SimpleNamespace(rank=rank, worker=worker, handle_output=Mock())
@@ -285,7 +285,13 @@ def test_native_worker_cannot_drop_a_fused_failure(monkeypatch, rank, failing_ho
     else:
         proc.handle_output.assert_not_called()
     proc.handle_output.reset_mock()
-    getattr(worker, failing_hook).side_effect = RuntimeError("failed on rank")
-    with pytest.raises(SystemExit, match="failed on rank"):
+    error = RuntimeError("failed on rank")
+    getattr(worker, failing_hook).side_effect = error
+    with pytest.raises(SystemExit, match="failed on rank") as stopped:
         WorkerProc._execute_worker_rpc(proc, rpc)
+    assert stopped.value.__cause__ is error
+    failures = [r for r in caplog.records if r.name == gpu_worker.logger.name]
+    assert len(failures) == 1
+    assert failures[0].exc_info[1] is error
+    assert f"rank {rank} (op=prelude, phase={failing_hook})" in failures[0].getMessage()
     proc.handle_output.assert_not_called()
