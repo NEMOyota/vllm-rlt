@@ -104,3 +104,8 @@ When vLLM selects local multiprocessing for async TP on CUDA,
 `vllm-rlt serve` can send a loop pass and its sampling call in one RPC.
 The scheduler still chooses each pass separately. To keep vLLM's usual
 dispatch, set `--distributed-executor-backend mp`.
+
+Inkling can reuse inputs, attention metadata and slot mappings across
+consecutive FULL decode passes, even on one GPU or with native MP.
+Each pass still uses its own KV. Changes to request order, token
+positions or KV blocks bring back regular input preparation.
