@@ -545,18 +545,21 @@ def test_ordinary_decode_pack_rebuilds_after_ineligible_inputs(
     assert after.query_start_loc_np.tolist() == [0, 1, 2, 2, 2]
 
 
+@pytest.mark.parametrize("eplb", [False, True])
 @pytest.mark.parametrize("async_scheduling", [False, True])
 def test_decode_core_replay_follows_real_scheduler_plans(
-    scheduler_factory, ordinary_runner, monkeypatch, async_scheduling
+    scheduler_factory, ordinary_runner, async_scheduling, eplb
 ):
     """Use actual scheduler deltas, row preparation and forward context on CPU."""
     from vllm.config.compilation import CUDAGraphMode
+    from vllm.forward_context import get_forward_context, is_forward_context_available
     from vllm.models.inkling.nvidia.sconv_swa_attn import InklingSconvBackend
     from vllm.models.inkling2.nvidia.attention import Inkling2AttentionBackend
+    from vllm.v1.worker.gpu.async_utils import StepTimingCollector
     from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR
     from vllm.v1.worker.gpu.kv_connector import NO_OP_KV_CONNECTOR
+    from vllm.v1.worker.gpu.model_runner import ExecuteModelState
 
-    from vllm_rlt.worker import model_runner
     from vllm_rlt.worker.cuda_graph import LoopCudaGraphManager
 
     scheduler = scheduler_factory(async_scheduling=async_scheduling, decode_graph_sizes=(1, 4))
@@ -569,40 +572,55 @@ def test_decode_core_replay_follows_real_scheduler_plans(
     runner.kv_connector, runner.ec_connector = NO_OP_KV_CONNECTOR, NO_OP_EC_CONNECTOR
     runner.aux_output_connector = None
     runner.observability_config = SimpleNamespace(cudagraph_metrics=False)
-    runner.parallel_config.enable_eplb = False
+    runner.parallel_config.enable_eplb = eplb
+    runner.parallel_config.use_sequence_parallel_moe = False
     runner.vllm_config = runner.model_state.vllm_config = SimpleNamespace(
         parallel_config=runner.parallel_config,
         model_config=SimpleNamespace(hf_text_config=SimpleNamespace(loop_share_cache=False)),
+        compilation_config=SimpleNamespace(fast_moe_cold_start=False, static_forward_context={}),
     )
     runner.model_state.rope_state = None
     runner.attn_groups = [
         [SimpleNamespace(backend=Inkling2AttentionBackend)],
         [SimpleNamespace(backend=InklingSconvBackend)],
     ]
-    runner.step_timing = MagicMock()
+    runner.step_timing = StepTimingCollector()
     graphs = runner._loop_cudagraph_manager = object.__new__(LoopCudaGraphManager)
     graphs.mode = CUDAGraphMode.FULL_DECODE_ONLY
     graphs.full_decode_sizes = (1, 4)
-    runner._loop_input_builder.configure_core_replay(runner)
-    runner.model = MagicMock(
-        rlt_loop_ops=True, rlt_core_samples=False, rlt_partition_core_variants=False
-    )
-    context = MagicMock()
-    monkeypatch.setattr(model_runner, "set_forward_context", context)
     prepare = runner._submit_forward
-    slots = {"kv": torch.tensor([3])}
+    slots = {}
+
+    def forward(input_ids, positions):
+        ctx = get_forward_context()
+        assert ctx.slot_mapping is slots
+        assert ctx.attn_metadata is runner._loop_input_builder.prepared_batch.attn_metadata
+        assert ctx.batch_descriptor.num_tokens == len(input_ids)
+
+    runner.model = MagicMock(
+        rlt_loop_ops=True,
+        rlt_core_samples=False,
+        rlt_partition_core_variants=False,
+        side_effect=forward,
+    )
+    runner._loop_input_builder.configure_core_replay(runner)
 
     def submit(output):
+        nonlocal slots
+        slots = {"kv": torch.tensor([len(output.spans)])}
         _, prepared = prepare(output)
         prepared.packed_state = MagicMock()
-        runner.execute_model_state = SimpleNamespace(
-            input_batch=prepared.input_batch,
-            attn_metadata=prepared.attn_metadata,
-            slot_mappings_by_layer=slots,
-            aux_hidden_states=None,
-            ec_connector_output=None,
-            dp_sync_state=None,
-            num_spec_tokens_to_schedule=0,
+        runner.execute_model_state = ExecuteModelState(
+            prepared.input_batch,
+            prepared.attn_metadata,
+            slots,
+            None,
+            None,
+            None,
+            set(),
+            None,
+            None,
+            0,
         )
 
     runner._submit_forward = MagicMock(side_effect=submit)
@@ -613,6 +631,7 @@ def test_decode_core_replay_follows_real_scheduler_plans(
         if plan.op is not LoopOp.CODA:
             assert runner.sample_tokens(None).req_ids == ["a"]
         complete(scheduler, plan)
-    assert runner.model.call_count == context.call_count == 3 * scheduler.layout.num_loops
-    assert runner._submit_forward.call_count == scheduler.layout.num_loops + 8
-    assert all(call.kwargs["slot_mapping"] is slots for call in context.call_args_list)
+        assert not is_forward_context_available()
+    replays = 0 if eplb else 3 * scheduler.layout.num_loops
+    assert runner.model.call_count == replays
+    assert runner._submit_forward.call_count == 4 * (scheduler.layout.num_loops + 2) - replays

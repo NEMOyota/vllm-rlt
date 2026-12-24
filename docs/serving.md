@@ -105,21 +105,30 @@ For a registered loop model using the RLT async scheduler and GPU worker,
 an implicit local CUDA MP launch with one TP group can use
 `LoopMultiprocExecutor`. Explicit backend choices, existing model config
 hooks, native GPU iteration timing and fault-tolerant MP keep precedence.
-Direct vLLM API calls keep their configured backend.
+Direct vLLM API calls keep their configured backend. The CLI registers
+its config hooks only for the duration of an implicit launch and logs
+when another hook already owns the architecture.
 
 On eligible generation steps the executor sends one RPC for
 `execute_model` and `sample_tokens(None)`. The scheduler still chooses each
 pass and vLLM owns the queue, future ordering and output rank. Blocking,
 empty, grammar-dependent and speculative steps use the native calls, as
 do steps that collect KV or encoder outputs from multiple ranks. A fused
-worker failure stops the group so a silent rank cannot lose an error.
-Use `--distributed-executor-backend mp` to isolate the cost of dispatch.
+worker exception logs the rank, loop operation and failing call before
+the worker exits. The MP monitor can then stop the group even if the
+failing rank would never send a reply. Use `--distributed-executor-backend mp`
+to isolate the cost of dispatch.
 
 Core input reuse works independently of RPC fusion, including on one GPU
-and native MP. A model state must opt in (currently Inkling). A single
-unsplit decode group can borrow the previous Prelude or Core inputs,
-attention metadata and slot mappings at the same FULL graph width.
-Each pass still reads and writes its own KV. Changes in request order,
-positions, slots, block ownership or required worker hooks send the step
-through regular MRv2 preparation. Prefill, packed Core and sampling steps
-also use regular preparation.
+and native MP. After serving capture, the runner asks the loaded model
+state whether a Core pass can use the same device inputs without running
+`preprocess_state` or `prepare_inputs` again. Inkling opts in for per-pass
+KV, ordinary positions and the Inkling attention and short-conv backends.
+EPLB and active connectors keep their per-forward hooks in MRv2.
+
+A single unsplit decode group can borrow the last Prelude or Core inputs,
+attention metadata and slot mappings at the same FULL graph width. Each
+pass still reads and writes its own KV. A new capture invalidates the old
+frame. Changes in request order, positions, slots or block ownership send
+the step through regular MRv2 preparation, as do prefill, packed Core and
+sampling steps.

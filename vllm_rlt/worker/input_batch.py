@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Sequence
 from dataclasses import replace
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import numpy as np
 import torch
@@ -13,14 +13,12 @@ from vllm.config.compilation import CUDAGraphMode
 from vllm.triton_utils import tl, triton
 from vllm.utils.torch_utils import async_tensor_h2d
 from vllm.v1.attention.backends.utils import PAD_SLOT_ID
-from vllm.v1.worker.gpu.ec_connector import NO_OP_EC_CONNECTOR
 from vllm.v1.worker.gpu.input_batch import InputBatch
-from vllm.v1.worker.gpu.kv_connector import NO_OP_KV_CONNECTOR
 from vllm.v1.worker.gpu.model_runner import BatchReqState, GPUModelRunner
 
 from vllm_rlt.core.loop_types import LoopOp, LoopSpan, has_draft_work
+from vllm_rlt.worker.core_replay import CoreReplayController
 from vllm_rlt.worker.loop_execution import (
-    CoreReplayFrame,
     InputRowKey,
     LoopExecution,
     PreparedBatch,
@@ -36,9 +34,8 @@ if TYPE_CHECKING:
     from vllm.v1.worker.gpu.states import RequestState
 
     from vllm_rlt.core.output import LoopSchedulerOutput
+    from vllm_rlt.worker.core_replay import ForwardArgs
     from vllm_rlt.worker.model_runner import LoopModelRunner
-
-    ForwardArgs = tuple[tuple[Any, ...], dict[str, Any]]
 
 
 @triton.jit
@@ -393,7 +390,7 @@ class LoopInputBuilder:
     def __init__(self, *, self_speculation: bool = False) -> None:
         self.self_speculation = self_speculation
         self.tp_graph_padding = False
-        self._supports_core_replay = False
+        self._core_replay: CoreReplayController | None = None
         self.prepared_batch: PreparedBatch | None = None
         self.single_logit_builder: SingleLogitInputBuilder | None = None
 
@@ -1036,7 +1033,7 @@ class LoopInputBuilder:
         """Drop eligibility before warming a new or temporary capture pool."""
         self.clear_prepared_batch()
         self.tp_graph_padding = False
-        self._supports_core_replay = False
+        self._core_replay = None
 
     def discard_replay_frame(self) -> None:
         if self.prepared_batch is not None:
@@ -1045,24 +1042,10 @@ class LoopInputBuilder:
     def configure_core_replay(self, runner: LoopModelRunner) -> None:
         """Resolve once after final capture, when model state and connectors are bound."""
         self.discard_replay_frame()
-        graphs = runner._loop_cudagraph_manager
-        supports = getattr(runner.model_state, "supports_direct_core_replay", None)
-        # The replay bypasses MRv2 input preparation and its per-forward hooks.
-        self._supports_core_replay = (
-            self._supports_graph_dispatch(runner)
-            and graphs is not None
-            and graphs.mode.decode_mode() is CUDAGraphMode.FULL
-            and bool(graphs.full_decode_sizes)
-            and callable(supports)
-            and supports(runner) is True
-            and not runner.parallel_config.enable_eplb
-            and runner.ubatch_runner is None
-            and not runner.uses_inputs_embeds
-            and not runner.use_aux_hidden_state_outputs
-            and runner.aux_output_connector is None
-            and runner.kv_connector is NO_OP_KV_CONNECTOR
-            and runner.ec_connector is NO_OP_EC_CONNECTOR
-            and not runner.observability_config.cudagraph_metrics
+        self._core_replay = (
+            CoreReplayController.for_runner(runner)
+            if self._supports_graph_dispatch(runner)
+            else None
         )
 
     def invalidate_replay_frame_if_needed(self, output: LoopSchedulerOutput) -> None:
@@ -1093,74 +1076,13 @@ class LoopInputBuilder:
             # MRv2 must process the update, but still owns the packed activations.
             prepared.replay_frame = None
 
-    def _can_replay(
-        self,
-        runner: LoopModelRunner,
-        step: LoopExecution,
-        batch: PreparedBatch,
-        single_group: bool,
-        forward_args: ForwardArgs,
-    ) -> bool:
-        """Publishing and borrowing agree on group shape, state lifetime and FULL width."""
+    def _replay_for_group(
+        self, runner: LoopModelRunner, single_group: bool
+    ) -> CoreReplayController | None:
         # DP size can change after capture. Borrowing skips _pad_graph_inputs.
-        if (
-            not self._supports_core_replay
-            or not single_group
-            or not self._supports_graph_dispatch(runner)
-        ):
-            return False
-        # Worker passes intermediate_tensors=None. Other arguments belong to MRv2.
-        args, kwargs = forward_args
-        if kwargs or (args and (len(args) != 1 or args[0] is not None)):
-            return False
-        if not (batch.keep_model_state and batch.packed_state is not None and _direct_group(step)):
-            return False
-        graphs = step.cudagraph_manager
-        return (
-            graphs is not None
-            and graphs.mode.decode_mode() is CUDAGraphMode.FULL
-            and batch.descriptor.cg_mode is CUDAGraphMode.FULL
-            and all(s.token_count == 1 and not s.prefill and not s.sample for s in step.spans)
-            and graphs.get_padded_num_reqs(len(step.spans))
-            == batch.descriptor.num_tokens
-            == batch.input_batch.num_tokens_after_padding
-        )
-
-    @staticmethod
-    def _matching_rows(
-        runner: LoopModelRunner,
-        step: LoopExecution,
-        output: SchedulerOutput,
-        frame: CoreReplayFrame,
-    ) -> bool:
-        cached = output.scheduled_cached_reqs
-        names = cached.req_ids
-        if names != frame.input_batch.req_ids or names != list(output.num_scheduled_tokens):
-            return False
-        n = len(frame.row_keys)
-        if not (
-            len(step.spans)
-            == len(names)
-            == len(cached.num_computed_tokens)
-            == output.total_num_scheduled_tokens
-            == n
-        ):
-            return False
-        states = runner.req_states
-        for i, span in enumerate(step.spans):
-            name = names[i]
-            start = cached.num_computed_tokens[i]
-            slot = states.req_id_to_index.get(name)
-            if (
-                slot is None
-                or frame.row_keys[i] != (name, slot, start, 1, False)
-                or span.request_id != name
-                or span.token_start != start
-                or states.num_computed_tokens_np[slot] != start
-                or output.num_scheduled_tokens[name] != 1
-            ):
-                return False
-        return True
+        if self._core_replay is not None and single_group and self._supports_graph_dispatch(runner):
+            return self._core_replay
+        return None
 
     def try_bind_core_replay(
         self,
@@ -1175,15 +1097,8 @@ class LoopInputBuilder:
         if batch is None or batch.replay_frame is None:
             return False
         frame = batch.replay_frame
-        if not (
-            step.op is LoopOp.CORE
-            and self._can_replay(runner, step, batch, single_group, forward_args)
-            and batch.input_batch is frame.input_batch
-            and batch.attn_metadata is frame.attn_metadata
-            and batch.row_keys == frame.row_keys
-            and batch.descriptor.num_tokens == frame.width
-            and self._matching_rows(runner, step, output, frame)
-        ):
+        replay = self._replay_for_group(runner, single_group)
+        if replay is None or not replay.matches(runner, step, output, batch, frame, forward_args):
             batch.replay_frame = None
             return False
         step.cudagraph_mode_override = CUDAGraphMode.FULL
@@ -1205,31 +1120,12 @@ class LoopInputBuilder:
         batch = self.prepared_batch
         if batch is None:
             return
-        batch.replay_frame = None
-        if batch is not step.prepared_batch or step.op not in (LoopOp.PRELUDE, LoopOp.CORE):
-            return
-        if not step.is_uniform_decode or not self._can_replay(
-            runner, step, batch, single_group, forward_args
-        ):
-            return
-        state, metadata = runner.execute_model_state, batch.attn_metadata
-        if state is None or state.attn_metadata is not metadata or metadata is None:
-            return
-        if (
-            state.input_batch is batch.input_batch
-            and isinstance(state.slot_mappings_by_layer, dict)
-            and state.aux_hidden_states is None
-            and state.ec_connector_output is None
-            and state.dp_sync_state is None
-            and not state.num_spec_tokens_to_schedule
-        ):
-            batch.replay_frame = CoreReplayFrame(
-                batch.row_keys,
-                batch.descriptor.num_tokens,
-                batch.input_batch,
-                metadata,
-                state.slot_mappings_by_layer,
-            )
+        replay = self._replay_for_group(runner, single_group)
+        batch.replay_frame = (
+            replay.make_frame(step, batch, runner.execute_model_state, forward_args)
+            if replay is not None
+            else None
+        )
 
     def clear_prepared_batch(self) -> None:
         if self.prepared_batch is not None:

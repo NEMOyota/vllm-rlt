@@ -225,6 +225,9 @@ def test_request_and_kv_deltas_unpack_once(continuation, field, value):
         ("scheduled_encoder_inputs", {"a": [0]}),
         ("encoder_input_updates", {"a": {0: None}}),
         ("pending_structured_output_tokens", True),
+        ("has_structured_output_requests", True),
+        ("has_structured_output_spec_decode", True),
+        ("num_spec_tokens_to_schedule", 1),
         ("scheduled_spec_decode_tokens", {"a": [21]}),
         ("op", None),
         ("num_scheduled_tokens", {"a": 2, "b": 1}),
@@ -264,15 +267,19 @@ def test_cached_requests_match_the_frame(continuation, field, value):
         {"token_start": 11},
         {"token_count": 2},
         {"exit_threshold": 0.5},
+        {"explicit_position": True},
         {"draft_coda": True},
         {"propose_draft": True},
         {"block_start": 0},
         {"input_token": 0},
     ],
 )
-def test_only_direct_single_token_decode_can_continue(continuation, changes):
+@pytest.mark.parametrize("row", [0, 1])
+def test_only_direct_single_token_decode_can_continue(continuation, changes, row):
     r, out, step = continuation
-    step.spans = replace(step.spans[0], **changes), step.spans[1]
+    spans = list(step.spans)
+    spans[row] = replace(spans[row], **changes)
+    step.spans = tuple(spans)
     assert_miss(r, out, step)
 
 
@@ -305,6 +312,11 @@ def test_non_core_or_non_direct_group(continuation, field, value):
         "metadata",
         "mapping",
         "metadata-replaced",
+        "manager-replaced",
+        "active-lora",
+        "missing-slot",
+        "row-keys",
+        "scheduled-size",
         "input-width",
         "eager",
         "unpacked",
@@ -329,6 +341,18 @@ def test_frame_still_matches_mrv2(continuation, change):
         batch.replay_frame = None
     elif change == "metadata-replaced":
         batch.attn_metadata = {}
+    elif change == "manager-replaced":
+        from copy import copy
+
+        step.cudagraph_manager = copy(step.cudagraph_manager)
+    elif change == "active-lora":
+        batch.descriptor = replace(batch.descriptor, num_active_loras=1)
+    elif change == "missing-slot":
+        del r.req_states.req_id_to_index["b"]
+    elif change == "row-keys":
+        batch.row_keys = batch.row_keys[::-1]
+    elif change == "scheduled-size":
+        del out.num_scheduled_tokens["b"]
     elif change == "input-width":
         batch.input_batch.num_tokens_after_padding = 2
     elif change == "eager":
@@ -550,4 +574,29 @@ def test_native_capture_alone_cannot_publish_a_loop_frame(monkeypatch):
     monkeypatch.setattr(GPUModelRunner, "capture_model", lambda *args, **kwargs: 17)
     assert r.capture_model() == 17
     assert builder.prepared_batch is None and batch.replay_frame is None
+    assert_miss(r, out, step)
+
+
+@pytest.mark.parametrize("samples_on_last_core", [False, True])
+def test_final_core_cannot_skip_a_model_sampling_hook(continuation, samples_on_last_core):
+    r, out, step = continuation
+    r.model.rlt_core_samples = samples_on_last_core
+    r._loop_input_builder.configure_core_replay(r)
+    publish_frame(r, step.spans)
+    # Some models sample at the last Core regardless of the individual span flags.
+    out.spans = step.spans = tuple(replace(span, last_core=True) for span in step.spans)
+    assert bind(r, out, step) is (not samples_on_last_core)
+
+
+@pytest.mark.parametrize("state", ["no_full", "piecewise"])
+def test_local_shape_cannot_promote_ineligible_capture(continuation, state):
+    r, out, step = continuation
+    graphs = step.cudagraph_manager
+    if state == "no_full":
+        graphs.full_decode_sizes = ()
+    else:
+        graphs.mode = CUDAGraphMode.PIECEWISE
+    r._loop_input_builder.configure_core_replay(r)
+    graphs.full_decode_sizes, graphs.mode = (1, 4), CUDAGraphMode.FULL_DECODE_ONLY
+    publish_frame(r, step.spans, force_uniform=True)
     assert_miss(r, out, step)
