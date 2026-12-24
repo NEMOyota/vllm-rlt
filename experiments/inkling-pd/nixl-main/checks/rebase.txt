@@ -1,0 +1,43 @@
+Historical source, before rebase
+de06210cac67ebfb3e0b300fc162979fb57a67b0 Integrate Inkling NIXL handoff with exact decode graph replay
+90ed6c836d44b826e0fe1bc4acef24c5d307dba7 Allow opt-in PD-safe decode padding with shared TP graph buckets
+59f7df4b0b79c5cd16333c4e059cc67dbb60b81d Use PIECEWISE graphs for committed Inkling PD prefill chunks
+git range-diff 24ef763dfdb6c1d8e8d8461eb2c3ef8f7c394351..59f7df4b0b79c5cd16333c4e059cc67dbb60b81d 22e334ebfae753d77e1c81b03bc8cc7e4c4234ca..c246299d2e09be9f3ce418d357c09f320373b073
+1:  de06210 = 1:  03eba53 Integrate Inkling NIXL handoff with exact decode graph replay
+2:  90ed6c8 = 2:  ac4d8ae Allow opt-in PD-safe decode padding with shared TP graph buckets
+3:  59f7df4 = 3:  c246299 Use PIECEWISE graphs for committed Inkling PD prefill chunks
+Historical and rebased runtime and examples subtrees
+59f7df4b0b79c5cd16333c4e059cc67dbb60b81d
+661152de52661bd4e17ff6ca6426e062b7d3722c
+4243c192e7577176934c6e1ab33934e0ed799dd2
+c246299d2e09be9f3ce418d357c09f320373b073
+661152de52661bd4e17ff6ca6426e062b7d3722c
+4243c192e7577176934c6e1ab33934e0ed799dd2
+df4ce8fd6b8f5a4d5a2df0b273333eb983ea64ba
+568ba168200f0b620aaccc77af7ad467b9721763
+a8dfbfaeafda0361cec8e0c125c1992d29e8f18f
+Rebase-only changes (historical source to c246299)
+ .github/ISSUE_TEMPLATE/100-documentation.yml          | 2 +-
+ .github/ISSUE_TEMPLATE/200-installation.yml           | 2 +-
+ .github/ISSUE_TEMPLATE/400-bug-report.yml             | 2 +-
+ .github/ISSUE_TEMPLATE/500-feature-request.yml        | 2 +-
+ .github/ISSUE_TEMPLATE/600-new-model.yml              | 4 ++--
+ .github/ISSUE_TEMPLATE/700-performance-discussion.yml | 4 ++--
+ .github/ISSUE_TEMPLATE/750-RFC.yml                    | 2 +-
+ .github/ISSUE_TEMPLATE/config.yml                     | 2 +-
+ .github/workflows/cpu-tests.yml                       | 2 +-
+ .github/workflows/docs.yml                            | 2 +-
+ docs/compatibility.md                                 | 5 ++---
+ docs/getting-started.md                               | 2 +-
+ docs/recipes/looped-qwen38-27b.md                     | 2 +-
+ 13 files changed, 16 insertions(+), 17 deletions(-)
+Later changes (c246299 to reviewed head)
+ examples/inkling_pd/bench.py |  5 ++++-
+ examples/inkling_pd/proxy.py | 15 ++++++++++++-
+ tests/plugin/test_pd_nixl.py | 53 +++++++++++++++++++++++++++++++++++++++++++-
+ vllm_rlt/core/pd_nixl.py     |  5 ++++-
+ 4 files changed, 74 insertions(+), 4 deletions(-)
+Main is an ancestor of the review head
+Merge result tree and review tree
+50f0b3ab7215913809792fb13f2d71cf76b80bc9
+50f0b3ab7215913809792fb13f2d71cf76b80bc9

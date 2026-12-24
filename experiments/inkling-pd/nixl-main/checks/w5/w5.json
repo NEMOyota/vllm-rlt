@@ -1,0 +1,156 @@
+{
+  "source_archive_sha256": "d101de992cdc4a2133e861e91930247f36867441133dee9b537ef7522d0afc38",
+  "window": "W5-c8-n64-0",
+  "all_attempts_including_W_warmups": 1254,
+  "scope_http": "before/after all formal windows and W warmups in this service. No per-request access log.",
+  "http": {
+    "P": {
+      "http_2xx": 1253.0,
+      "http_other": 0,
+      "metrics_delta": {
+        "http_request_size_bytes_count{handler=\"/v1/completions\"}": 1253.0,
+        "http_requests_total{handler=\"/v1/completions\",method=\"POST\",status=\"2xx\"}": 1253.0,
+        "http_response_size_bytes_count{handler=\"/v1/completions\"}": 1253.0,
+        "vllm:prompt_tokens_total{engine=\"0\",model_name=\"inkling\"}": 1290729.0,
+        "vllm:request_generation_tokens_count{engine=\"0\",model_name=\"inkling\"}": 1253.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"abort\",model_name=\"inkling\"}": 0.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"error\",model_name=\"inkling\"}": 0.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"length\",model_name=\"inkling\"}": 1253.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"repetition\",model_name=\"inkling\"}": 0.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"stop\",model_name=\"inkling\"}": 0.0
+      },
+      "access_log_lines": 0,
+      "nearby_log_excerpt": [
+        "(APIServer pid=12772) INFO 12-23 14:22:04 [loggers.py:347] Engine 000: Avg prompt throughput: 1638.1 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 16 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=12772) INFO 12-23 14:22:14 [loggers.py:347] Engine 000: Avg prompt throughput: 1638.3 tokens/s, Avg generation throughput: 1.6 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 16 reqs, GPU KV cache usage: 0.0%",
+        "(APIServer pid=12772) INFO 12-23 14:22:24 [loggers.py:347] Engine 000: Avg prompt throughput: 819.0 tokens/s, Avg generation throughput: 0.8 tokens/s, Running: 0 reqs, Waiting: 0 reqs, Finished: 8 reqs, GPU KV cache usage: 0.0%"
+      ]
+    },
+    "D": {
+      "http_2xx": 1253.0,
+      "http_other": 0,
+      "metrics_delta": {
+        "http_request_size_bytes_count{handler=\"/v1/completions\"}": 1253.0,
+        "http_requests_total{handler=\"/v1/completions\",method=\"POST\",status=\"2xx\"}": 1253.0,
+        "http_response_size_bytes_count{handler=\"/v1/completions\"}": 1253.0,
+        "vllm:prompt_tokens_total{engine=\"0\",model_name=\"inkling\"}": 1291982.0,
+        "vllm:request_generation_tokens_count{engine=\"0\",model_name=\"inkling\"}": 1253.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"abort\",model_name=\"inkling\"}": 0.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"error\",model_name=\"inkling\"}": 0.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"length\",model_name=\"inkling\"}": 1238.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"repetition\",model_name=\"inkling\"}": 0.0,
+        "vllm:request_success_total{engine=\"0\",finished_reason=\"stop\",model_name=\"inkling\"}": 15.0
+      },
+      "access_log_lines": 0,
+      "nearby_log_excerpt": [
+        "(APIServer pid=12773) INFO 12-23 14:22:04 [loggers.py:347] Engine 000: Avg prompt throughput: 1.6 tokens/s, Avg generation throughput: 709.8 tokens/s, Running: 8 reqs, Waiting: 0 reqs, Finished: 16 reqs, GPU KV cache usage: 5.5%",
+        "(APIServer pid=12773) INFO 12-23 14:22:04 [metrics.py:108] KV Transfer metrics: Num successful transfers=16, Avg xfer time (ms)=42.012, P90 xfer time (ms)=54.335, Avg post time (ms)=17.109, P90 post time (ms)=25.189, Avg MB per transfer=204.0, Throughput (MB/s)=4855.77, Avg number of descriptors=816.0, Num failed transfers=0, Num KV expired reqs=0, Num notifs after expiry=0, Num declined expired reads=0",
+        "(APIServer pid=12773) INFO 12-23 14:22:14 [loggers.py:347] Engine 000: Avg prompt throughput: 1.6 tokens/s, Avg generation throughput: 710.4 tokens/s, Running: 8 reqs, Waiting: 0 reqs, Finished: 16 reqs, GPU KV cache usage: 5.4%",
+        "(APIServer pid=12773) INFO 12-23 14:22:14 [metrics.py:108] KV Transfer metrics: Num successful transfers=16, Avg xfer time (ms)=54.652, P90 xfer time (ms)=81.029, Avg post time (ms)=21.889, P90 post time (ms)=33.685, Avg MB per transfer=204.0, Throughput (MB/s)=3732.692, Avg number of descriptors=816.0, Num failed transfers=0, Num KV expired reqs=0, Num notifs after expiry=0, Num declined expired reads=0",
+        "(APIServer pid=12773) INFO 12-23 14:22:24 [loggers.py:347] Engine 000: Avg prompt throughput: 1.1 tokens/s, Avg generation throughput: 751.2 tokens/s, Running: 5 reqs, Waiting: 1 reqs, Finished: 14 reqs, GPU KV cache usage: 4.1%",
+        "(APIServer pid=12773) INFO 12-23 14:22:24 [metrics.py:108] KV Transfer metrics: Num successful transfers=12, Avg xfer time (ms)=42.154, P90 xfer time (ms)=48.709, Avg post time (ms)=14.561, P90 post time (ms)=27.143, Avg MB per transfer=204.0, Throughput (MB/s)=4839.398, Avg number of descriptors=816.0, Num failed transfers=0, Num KV expired reqs=0, Num notifs after expiry=0, Num declined expired reads=0"
+      ]
+    }
+  },
+  "window_engine_deltas": {
+    "P": {
+      "nixl_xfer_time_seconds_sum": 0.0,
+      "nixl_xfer_time_seconds_count": 0.0,
+      "nixl_post_time_seconds_sum": 0.0,
+      "nixl_bytes_transferred_sum": 0.0,
+      "nixl_num_descriptors_sum": 0.0,
+      "num_preemptions_total": 0.0,
+      "num_requests_running": 0.0,
+      "num_requests_waiting": 0.0,
+      "kv_cache_usage_perc": 0.0,
+      "request_success_total": 63.0
+    },
+    "D": {
+      "nixl_xfer_time_seconds_sum": 2.652092,
+      "nixl_xfer_time_seconds_count": 63.0,
+      "nixl_post_time_seconds_sum": 0.951722,
+      "nixl_bytes_transferred_sum": 13476298752.0,
+      "nixl_num_descriptors_sum": 51408.0,
+      "num_preemptions_total": 0.0,
+      "num_requests_running": 0.0,
+      "num_requests_waiting": 0.0,
+      "kv_cache_usage_perc": 0.0,
+      "request_success_total": 63.0
+    }
+  },
+  "offered": 64,
+  "p_returns": 63,
+  "submitted_to_D": 63,
+  "completed": 63,
+  "failure": {
+    "j": 8,
+    "ids": [],
+    "events": [],
+    "start": 3049428.900990094,
+    "status": "FAIL",
+    "handoff": false,
+    "error": "",
+    "finish": 3049428.903835439,
+    "endpoint": "P",
+    "scheduled": 3049423.318040021,
+    "wake": 3049423.325197997,
+    "arrival": 0,
+    "queue_ms": 5582.95007282868
+  },
+  "estimated_start_utc": "2026-12-23T14:22:13.461305+00:00",
+  "since_first_completion_ms": 0.06184913218021393,
+  "admission_to_failure_ms": 2.845345064997673,
+  "prior_returns": [
+    {
+      "idx": 0,
+      "return_utc": "2026-12-23T14:22:07.973109+00:00",
+      "age_ms": 5488.195963203907,
+      "finished_before_target": true
+    },
+    {
+      "idx": 1,
+      "return_utc": "2026-12-23T14:22:08.077991+00:00",
+      "age_ms": 5383.314189966768,
+      "finished_before_target": false
+    },
+    {
+      "idx": 2,
+      "return_utc": "2026-12-23T14:22:08.143575+00:00",
+      "age_ms": 5317.729808855802,
+      "finished_before_target": false
+    },
+    {
+      "idx": 3,
+      "return_utc": "2026-12-23T14:22:08.268378+00:00",
+      "age_ms": 5192.926720250398,
+      "finished_before_target": false
+    },
+    {
+      "idx": 4,
+      "return_utc": "2026-12-23T14:22:08.351557+00:00",
+      "age_ms": 5109.748143237084,
+      "finished_before_target": false
+    },
+    {
+      "idx": 5,
+      "return_utc": "2026-12-23T14:22:08.429109+00:00",
+      "age_ms": 5032.196464017034,
+      "finished_before_target": false
+    },
+    {
+      "idx": 6,
+      "return_utc": "2026-12-23T14:22:08.464681+00:00",
+      "age_ms": 4996.62414425984,
+      "finished_before_target": false
+    },
+    {
+      "idx": 7,
+      "return_utc": "2026-12-23T14:22:08.486778+00:00",
+      "age_ms": 4974.527345970273,
+      "finished_before_target": false
+    }
+  ],
+  "minimum_successful_p_latency_ms": 72.32849486172199,
+  "next_index_started_ms": 2.8974548913538456,
+  "next_succeeded": true
+}

@@ -1,0 +1,85 @@
+{
+  "model": false,
+  "workload": "two consecutive 1024/512 cases at C1",
+  "server_keepalive_s": 5,
+  "checkout_pause_ms": 120.0,
+  "error": null,
+  "calls": 6,
+  "reached": [
+    [
+      "P",
+      "stream"
+    ],
+    [
+      "P",
+      "generate"
+    ],
+    [
+      "D",
+      "stream"
+    ],
+    [
+      "P",
+      "stream"
+    ],
+    [
+      "P",
+      "generate"
+    ],
+    [
+      "D",
+      "stream"
+    ]
+  ],
+  "rows": 4,
+  "fourth_http_call": [
+    [
+      "connection.connect_tcp.started",
+      4938.13
+    ],
+    [
+      "connection.connect_tcp.complete",
+      4938.84
+    ],
+    [
+      "http11.send_request_headers.started",
+      4938.91
+    ],
+    [
+      "http11.send_request_headers.complete",
+      5059.6
+    ],
+    [
+      "http11.send_request_body.started",
+      5059.61
+    ],
+    [
+      "http11.send_request_body.complete",
+      5059.76
+    ],
+    [
+      "http11.receive_response_headers.started",
+      5059.76
+    ],
+    [
+      "http11.receive_response_headers.complete",
+      5060.05
+    ],
+    [
+      "http11.receive_response_body.started",
+      5060.19
+    ],
+    [
+      "http11.response_closed.started",
+      5060.27
+    ],
+    [
+      "http11.response_closed.complete",
+      5060.34
+    ],
+    [
+      "http11.receive_response_body.failed",
+      5061.64
+    ]
+  ]
+}

@@ -1,0 +1,6 @@
+arm,complete,error,precision,prof_count,native,controller
+A,True,False,True,16,True,c2d076d0404a916f5498eed79652d2196f16d8942bf0bf5eef03942f062a6cf3
+F,True,False,True,16,False,c2d076d0404a916f5498eed79652d2196f16d8942bf0bf5eef03942f062a6cf3
+G,True,False,True,16,False,c2d076d0404a916f5498eed79652d2196f16d8942bf0bf5eef03942f062a6cf3
+H,True,False,True,8,False,c2d076d0404a916f5498eed79652d2196f16d8942bf0bf5eef03942f062a6cf3
+S,True,False,True,16,True,c2d076d0404a916f5498eed79652d2196f16d8942bf0bf5eef03942f062a6cf3

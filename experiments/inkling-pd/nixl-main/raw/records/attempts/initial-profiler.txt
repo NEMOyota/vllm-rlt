@@ -1,0 +1,5 @@
+ 930 (Worker pid=2933) ERROR 12-23 13:24:04 [multiproc_executor.py:1235]     with self.annotate_profile(scheduler_output):
+ 931 (Worker pid=2933) ERROR 12-23 13:24:04 [multiproc_executor.py:1235]          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ 932 (Worker pid=2933) ERROR 12-23 13:24:04 [multiproc_executor.py:1235]   File "/opt/rlt-runtime/venv/lib/python3.12/site-packages/vllm/v1/worker/gpu_worker.py", line 1413, in annotate_profile
+ 933 (Worker pid=2933) ERROR 12-23 13:24:04 [multiproc_executor.py:1235]     assert iteration_details is not None
+ 934 (Worker pid=2933) ERROR 12-23 13:24:04 [multiproc_executor.py:1235]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

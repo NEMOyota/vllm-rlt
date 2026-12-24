@@ -1,0 +1,61 @@
+{
+  "model": false,
+  "workload": "two consecutive 1024/512 cases at C1",
+  "server_keepalive_s": 5,
+  "checkout_pause_ms": 120.0,
+  "error": {
+    "type": "ReadError",
+    "text": "",
+    "cause": "ReadError(BrokenResourceError())"
+  },
+  "calls": 4,
+  "reached": [
+    [
+      "P",
+      "stream"
+    ],
+    [
+      "P",
+      "generate"
+    ],
+    [
+      "D",
+      "stream"
+    ]
+  ],
+  "rows": 2,
+  "fourth_http_call": [
+    [
+      "http11.send_request_headers.started",
+      4940.37
+    ],
+    [
+      "http11.send_request_headers.complete",
+      5063.19
+    ],
+    [
+      "http11.send_request_body.started",
+      5063.21
+    ],
+    [
+      "http11.send_request_body.complete",
+      5063.46
+    ],
+    [
+      "http11.receive_response_headers.started",
+      5063.47
+    ],
+    [
+      "http11.receive_response_headers.failed",
+      5063.58
+    ],
+    [
+      "http11.response_closed.started",
+      5063.59
+    ],
+    [
+      "http11.response_closed.complete",
+      5063.62
+    ]
+  ]
+}

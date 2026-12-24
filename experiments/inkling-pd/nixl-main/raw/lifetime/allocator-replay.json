@@ -1,0 +1,13 @@
+{
+  "scope": "CPU block allocator replay of 11 archived warmup requests, not a GPU trace",
+  "d_requests": 11,
+  "matched_physical_snapshots": 33,
+  "matched_read_targets": 11,
+  "warnings": 12,
+  "sliding_releases_before_reuse": 12,
+  "concurrent_owners_in_cpu_replay": 0,
+  "same_with_reuse_check_disabled": true,
+  "inflight_aliases_observed": 0,
+  "minimum_receipt_margin_ms": 59.830311,
+  "events": 2376
+}

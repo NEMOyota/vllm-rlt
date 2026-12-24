@@ -1,0 +1,379 @@
+{
+  "code": "df4ce8fd6b8f5a4d5a2df0b273333eb983ea64ba",
+  "base": "22e334ebfae753d77e1c81b03bc8cc7e4c4234ca",
+  "h100_timed_source": "59f7df4b0b79c5cd16333c4e059cc67dbb60b81d",
+  "overall": "LOCAL CHECKS PASSED WITH OPEN DEVICE AND ATTRIBUTION CHECKS",
+  "cpu": {
+    "process_exit": {
+      "annotation": 0,
+      "pd": 0,
+      "mypy": 0,
+      "sse": 0,
+      "imports": 0,
+      "ruff": 0,
+      "shell": 0,
+      "full": 0,
+      "format": 0,
+      "docs": 0,
+      "clang": 0
+    },
+    "full": {
+      "tests": 1210,
+      "errors": 0,
+      "skipped": 231,
+      "failures": 0,
+      "passed": 979
+    },
+    "pd": {
+      "tests": 134,
+      "errors": 0,
+      "skipped": 0,
+      "failures": 0,
+      "passed": 134
+    },
+    "pd_is_subset": true,
+    "scopes": {
+      "Prompt boundaries and handoff identity": 30,
+      "Control steps, page leases, cancellation and progress": 19,
+      "Cache plan, TP mapping and feature gates": 22,
+      "Trusted proxy and example client": 3,
+      "Decode replay and shared graph gates": 34,
+      "Prefill replay and logical spans": 26
+    },
+    "code_tree": "50f0b3ab7215913809792fb13f2d71cf76b80bc9",
+    "local_ci_scope": "PASS",
+    "remote_ci": "NOT RUN on this head",
+    "mypy_ci_scope_clean_files": 34
+  },
+  "performance": {
+    "timed": 280,
+    "w_series": 210,
+    "controls": 70,
+    "excluded_prior_G": 26,
+    "offered": 16190,
+    "completed": 16189,
+    "tokens": 6303848,
+    "failed": 1,
+    "rlt_reads": 6475,
+    "groups": {
+      "G/A": {
+        "scored": 14,
+        "incomplete": [],
+        "passed_all_five": [
+          "W3-c1-n8",
+          "W3-c1-n64"
+        ],
+        "passed_metrics": 39,
+        "total_metrics": 70,
+        "passed_by_metric": {
+          "tps": 12,
+          "tpot_p50": 11,
+          "tpot_p95": 10,
+          "ttft_p50": 4,
+          "ttft_p95": 2
+        },
+        "throughput_ratio_median_pct": 96.66468771772804,
+        "faster_than_reference": 0,
+        "cells_with_a_round_below_95": 6
+      },
+      "F/S": {
+        "scored": 13,
+        "incomplete": [
+          "W5-c8-n64"
+        ],
+        "passed_all_five": [
+          "W3-c1-n8",
+          "W3-c1-n64"
+        ],
+        "passed_metrics": 41,
+        "total_metrics": 65,
+        "passed_by_metric": {
+          "tps": 13,
+          "tpot_p50": 9,
+          "tpot_p95": 11,
+          "ttft_p50": 4,
+          "ttft_p95": 4
+        },
+        "throughput_ratio_median_pct": 97.78758254518394,
+        "faster_than_reference": 0,
+        "cells_with_a_round_below_95": 5
+      },
+      "F/H": {
+        "scored": 13,
+        "incomplete": [
+          "W5-c8-n64"
+        ],
+        "passed_all_five": [
+          "W1-c1-n8"
+        ],
+        "passed_metrics": 21,
+        "total_metrics": 65,
+        "passed_by_metric": {
+          "tps": 3,
+          "ttft_p50": 5,
+          "ttft_p95": 3,
+          "tpot_p50": 5,
+          "tpot_p95": 5
+        },
+        "throughput_ratio_median_pct": 79.4578974519571,
+        "faster_than_reference": 1,
+        "cells_with_a_round_below_95": 13
+      }
+    },
+    "launch_records": 38,
+    "W4_by_arm_ms_and_tps": {
+      "H": {
+        "tps": 703.5443477510421,
+        "ttft_p50": 1079.2143864091486,
+        "ttft_p95": 4490.842118114232,
+        "tpot_p50": 34.70744811709765,
+        "tpot_p95": 38.67063769927673,
+        "e2e_p95": 8851.853270898573
+      },
+      "F": {
+        "tps": 449.93501144623804,
+        "ttft_p50": 7022.696625441313,
+        "ttft_p95": 7853.082403331062,
+        "tpot_p50": 10.7924998187878,
+        "tpot_p95": 11.006245051701297,
+        "e2e_p95": 9227.628036891108
+      },
+      "S": {
+        "tps": 465.2181715870478,
+        "ttft_p50": 6885.526979109272,
+        "ttft_p95": 7469.978912244549,
+        "tpot_p50": 9.97989456990631,
+        "tpot_p95": 10.18303580230146,
+        "e2e_p95": 8719.506139354778
+      },
+      "A": {
+        "tps": 463.7799582118451,
+        "ttft_p50": 6921.962671680376,
+        "ttft_p95": 7491.910924785769,
+        "tpot_p50": 9.783348468256982,
+        "tpot_p95": 9.906822855503659,
+        "e2e_p95": 8737.118909554554
+      },
+      "G": {
+        "tps": 447.08460534117717,
+        "ttft_p50": 7096.3571751490235,
+        "ttft_p95": 7915.461638802661,
+        "tpot_p50": 10.871234027243506,
+        "tpot_p95": 11.03748647078109,
+        "e2e_p95": 9247.34423626214
+      }
+    }
+  },
+  "historical_h100": {
+    "state_handoffs": 16,
+    "small_pool_canary": {
+      "case": "match513",
+      "force": null,
+      "tokens": true,
+      "matched_logits": 9,
+      "ref_logits": 9,
+      "pd_logits": 9,
+      "all_logits": true,
+      "owners": 96,
+      "effective_mismatch": [],
+      "page_mismatch": [],
+      "sampled_canary_pages": 958,
+      "exhaustive": true,
+      "four_stream_owners": 48,
+      "mismatch": [],
+      "canary_regions": 8,
+      "canaries": true,
+      "moved_blocks": 66,
+      "first_d": [
+        "prelude",
+        "",
+        [
+          [
+            0,
+            513,
+            1,
+            true
+          ]
+        ]
+      ]
+    },
+    "owner_digests": 1536,
+    "padded_visits": 178,
+    "graph_canaries": "Sampled across all registered regions in the 16384-block pool. Separate 1024-block canary case.",
+    "control_logits": {
+      "A-local A-pd": {
+        "equal_history_calls": 64,
+        "same_hash": 8,
+        "same_top1": 64
+      },
+      "S-local S-pd": {
+        "equal_history_calls": 64,
+        "same_hash": 8,
+        "same_top1": 64
+      },
+      "G-local G-pd": {
+        "equal_history_calls": 64,
+        "same_hash": 64,
+        "same_top1": 64
+      },
+      "F-local F-pd": {
+        "equal_history_calls": 64,
+        "same_hash": 40,
+        "same_top1": 64
+      },
+      "S-pd F-pd": {
+        "equal_history_calls": 64,
+        "same_hash": 64,
+        "same_top1": 64
+      },
+      "A-pd G-pd": {
+        "equal_history_calls": 64,
+        "same_hash": 40,
+        "same_top1": 64
+      }
+    },
+    "profiles": {
+      "expected_files": 72,
+      "requests": 40,
+      "files": 72,
+      "aligned_and_valid": 72,
+      "mode_ok": 72,
+      "kernels": 3181660,
+      "events": 57742183,
+      "total_gzip_bytes": 1056753053,
+      "invalid": [],
+      "missing": []
+    },
+    "lifecycle": {
+      "canary": "PASS",
+      "one": "PASS",
+      "abort": "BLOCKED",
+      "http": "BLOCKED",
+      "expire": "PASS",
+      "setup": "PASS",
+      "live": "PASS",
+      "reuse": "PASS"
+    },
+    "allocator_replay": {
+      "scope": "CPU block allocator replay of 11 archived warmup requests, not a GPU trace",
+      "d_requests": 11,
+      "matched_physical_snapshots": 33,
+      "matched_read_targets": 11,
+      "warnings": 12,
+      "sliding_releases_before_reuse": 12,
+      "concurrent_owners_in_cpu_replay": 0,
+      "same_with_reuse_check_disabled": true,
+      "inflight_aliases_observed": 0,
+      "minimum_receipt_margin_ms": 59.830311,
+      "events": 2376
+    }
+  },
+  "w5": {
+    "window": "W5-c8-n64-0",
+    "index_0": 8,
+    "original_status": "FAIL",
+    "scored_pair": "INCOMPLETE",
+    "phase": "No P response, no D submit, aggregate P application counts one short",
+    "loopback_64_under_controlled_timing": [
+      64,
+      63,
+      64
+    ],
+    "bench_idle_policy": "PASS",
+    "original_exception_type": null,
+    "interpretation": "A pooled connection race reproduces this signature. The original exception type was lost."
+  },
+  "cancel_dram": {
+    "transport": "NIXL 1.5.2, UCX TCP loopback, two processes, host DRAM",
+    "direct": "PASS",
+    "observer": {
+      "http": {
+        "status": "PASS",
+        "mode": "http",
+        "read": "http-target",
+        "rid": "http-target",
+        "first_proc_ns": 87981777339277,
+        "accept_ns": 87982668377367,
+        "late_proc_ns": 87983677334954,
+        "done_ns": 87985092147520,
+        "dest_free_ns": 87987439424101,
+        "source_free_ns": 87987439835296,
+        "sibling": "http-sibling",
+        "successor": "http-successor",
+        "reused": [
+          9,
+          10
+        ]
+      },
+      "scheduler": {
+        "status": "PASS",
+        "mode": "scheduler",
+        "read": "scheduler-target",
+        "rid": "scheduler-target",
+        "first_proc_ns": 87972758763967,
+        "accept_ns": 87973467026015,
+        "late_proc_ns": 87973800957061,
+        "done_ns": 87975600168389,
+        "dest_free_ns": 87978738935668,
+        "source_free_ns": 87978739283848,
+        "sibling": "scheduler-sibling",
+        "successor": "scheduler-successor",
+        "reused": [
+          5,
+          6
+        ]
+      }
+    },
+    "native_gpu_overlap": "BLOCKED",
+    "model": "Synthetic worker receipts. No accelerator kernels.",
+    "no_pending_reads": true
+  },
+  "outputs": {
+    "stable_contrasts": {
+      "G/A": {
+        "contrasts": 66,
+        "H_eligible": 63,
+        "H_native": 56,
+        "H_plugin": 19,
+        "H_both": 12,
+        "H_full_native": 22,
+        "H_full_plugin": 13
+      },
+      "F/S": {
+        "contrasts": 17,
+        "H_eligible": 17,
+        "H_native": 12,
+        "H_plugin": 8,
+        "H_both": 3,
+        "H_full_native": 5,
+        "H_full_plugin": 6
+      }
+    },
+    "examples": {
+      "G-W3-c16-n32-r8": {
+        "first_output_index": 2,
+        "token": {
+          "A": 315,
+          "G": 266
+        }
+      },
+      "F-W2-c32-n64-r31": {
+        "first_output_index": 9,
+        "token": {
+          "S": 25,
+          "F": 149884
+        }
+      },
+      "F-W3-c16-n32-r20": {
+        "first_output_index": 1,
+        "token": {
+          "S": 89,
+          "F": 282
+        }
+      }
+    },
+    "fixed_prefix_logits": "BLOCKED on the 3 disputed samples",
+    "reason": "No historical full logits or physical batch trace for these W requests. No H100 rerun on this head."
+  },
+  "verification": "The evidence audit checks consistency. It does not turn incomplete windows or unobserved GPU overlaps into passes."
+}

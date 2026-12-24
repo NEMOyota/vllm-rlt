@@ -1,5 +1,7 @@
 # Inkling-2 Mini VarLoop prefill/decode disaggregation
 
+> **Review #261 against main** · [Current NIXL implementation, H100 results and reproduction](nixl-main/README.md) · [Review threads and code links](nixl-main/261-REVIEW.md). Everything below records the earlier file-based implementation.
+
 This evidence accompanies [RFC #238 §3.6](https://github.com/InferMatrixLab/vllm-rlt/issues/238) and the [feature head](https://github.com/NEMOyota/vllm-rlt/tree/047723a5d499191e5bb2c9ca22dc0b9a1dc6e58e). Prefill finishes three passes and samples the first token. Decode restores the prompt frontier from per-pass attention KV and Short Conv state and consumes that sampled token. The tmpfs backend transfers rank-local Safetensors. The NIXL backend uses vLLM's GPU pull connector with producer receipts and managed page lifetimes. [Design](PD-DESIGN.md) · [Single-request example](../../examples/inkling_pd/README.md)
 
 | Campaign | Coverage | Result to read first |

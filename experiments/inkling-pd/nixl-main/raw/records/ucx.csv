@@ -1,0 +1,39 @@
+session,arm,role,native_cuda_read_log_lines,line_nos,engine_dtype,quantization
+initial,auditG,P,0,,torch.bfloat16,inkling2
+initial,auditG,D,3,1201 1226 1234,torch.bfloat16,inkling2
+diag,auditA,P,0,,torch.bfloat16,inkling2
+diag,auditA,D,5,1229 1253 1261 1360 1368,torch.bfloat16,inkling2
+diag,auditG,P,0,,torch.bfloat16,inkling2
+diag,auditG,D,5,1200 1225 1233 1320 1328,torch.bfloat16,inkling2
+diag2,auditF,P,0,,torch.bfloat16,inkling2
+diag2,auditF,D,5,1200 1225 1233 1342 1350,torch.bfloat16,inkling2
+diag2,auditH,P,0,,torch.bfloat16,inkling2
+diag2,auditH,D,0,,torch.bfloat16,inkling2
+diag2,auditS,P,0,,torch.bfloat16,inkling2
+diag2,auditS,D,5,1208 1232 1240 1340 1348,torch.bfloat16,inkling2
+final,A,P,0,,torch.bfloat16,inkling2
+final,A,D,3,1224 1725 1733,torch.bfloat16,inkling2
+final,F,P,0,,torch.bfloat16,inkling2
+final,F,D,3,1197 1707 1715,torch.bfloat16,inkling2
+final,G,P,0,,torch.bfloat16,inkling2
+final,G,D,3,1197 1236 1244,torch.bfloat16,inkling2
+final,H,P,0,,torch.bfloat16,inkling2
+final,H,D,0,,torch.bfloat16,inkling2
+final,S,P,0,,torch.bfloat16,inkling2
+final,S,D,3,1205 1708 1716,torch.bfloat16,inkling2
+life,lifecycle,P,0,,torch.bfloat16,inkling2
+life,lifecycle,D,1,1197,torch.bfloat16,inkling2
+life2,lifecycle,P,0,,torch.bfloat16,inkling2
+life2,lifecycle,D,3,1197 1219 1227,torch.bfloat16,inkling2
+main,G,P,0,,torch.bfloat16,inkling2
+main,G,D,3,1197 1218 1226,torch.bfloat16,inkling2
+one,A,P,0,,torch.bfloat16,inkling2
+one,A,D,3,1215 1235 1243,torch.bfloat16,inkling2
+one,F,P,0,,torch.bfloat16,inkling2
+one,F,D,3,1197 1221 1229,torch.bfloat16,inkling2
+one,H,P,0,,torch.bfloat16,inkling2
+one,H,D,0,,torch.bfloat16,inkling2
+one,S,P,0,,torch.bfloat16,inkling2
+one,S,D,3,1205 1225 1233,torch.bfloat16,inkling2
+w2,G,P,0,,torch.bfloat16,inkling2
+w2,G,D,3,1197 1218 1226,torch.bfloat16,inkling2

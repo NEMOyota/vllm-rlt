@@ -1,0 +1,11 @@
+A P http://127.0.0.1:23950 hooks.Qualification kv_producer
+A D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+G P http://127.0.0.1:23950 hooks.Qualification kv_producer
+G D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+S P http://127.0.0.1:23950 hooks.Qualification kv_producer
+S D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+F P http://127.0.0.1:23950 hooks.Qualification kv_producer
+F D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+lifecycle P http://127.0.0.1:23950 hooks.Qualification kv_producer
+lifecycle D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+PASS offline only. 10 launches, three fixed histories and 64 W5 prompts

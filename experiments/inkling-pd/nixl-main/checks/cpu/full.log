@@ -1,0 +1,56 @@
+.............ssssssssssssssssssssssssss........................ssss..... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+..........................s............................................. [ 23%]
+........................................s............................... [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+...........................................ss...s.s.s..s................ [ 71%]
+.............................sssssssssssssssssssssssssssssssssssssssssss [ 77%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 83%]
+ssssssssssssssssssssssssssssssssssssssssssssssss........................ [ 89%]
+..........sss.s................................s....sssssss............. [ 95%]
+..................s..............sssssssssssssssss........               [100%]
+=========================== short test summary info ============================
+SKIPPED [18] tests/plugin/test_arloop.py:414: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [8] tests/plugin/test_arloop.py:435: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/plugin/test_block_sampling.py:35: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [3] tests/plugin/test_block_sampling.py:92: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/plugin/test_looped_qwen35.py:639: set VLLM_LOOPED_TEST_CKPT to run the real v3.1 checkpoint smoke test
+SKIPPED [1] tests/plugin/test_packed_core.py:229: requires CUDA Triton
+SKIPPED [1] tests/plugin/test_serving_smoke.py:44: set RLT_SMOKE_PLUGIN_URL to a running Inkling RLT service
+SKIPPED [1] tests/plugin/test_serving_smoke.py:55: set RLT_SMOKE_PLUGIN_URL to a running Inkling RLT service
+SKIPPED [1] tests/plugin/test_state_routing.py:63: requires CUDA Triton
+SKIPPED [2] tests/plugin/test_state_routing.py:131: requires CUDA state movement
+SKIPPED [1] tests/plugin/test_state_routing.py:196: requires CUDA state movement
+SKIPPED [99] tests/test_activation.py:143: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [3] tests/test_activation.py:163: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [27] tests/test_activation.py:191: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [2] tests/test_activation.py:215: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [6] tests/test_activation.py:270: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_activation.py:309: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_activation.py:316: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [12] tests/test_activation.py:328: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_activation.py:353: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [3] tests/test_activation.py:372: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [8] tests/test_activation.py:381: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_chat_template.py:113: set OURO_BASE_TOKENIZER to prepared local tokenizer assets; no automatic downloads
+SKIPPED [1] tests/test_chat_template.py:113: set OURO_14B_THINKING_TOKENIZER to prepared local tokenizer assets; no automatic downloads
+SKIPPED [1] tests/test_chat_template.py:113: set OURO_26B_THINKING_TOKENIZER to prepared local tokenizer assets; no automatic downloads
+SKIPPED [1] tests/test_gsm8k_accuracy.py:107: set OURO_14B_THINKING_TOKENIZER to prepared local assets; no downloads
+SKIPPED [1] tests/test_gsm8k_accuracy.py:216: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_accuracy.py:243: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_accuracy.py:259: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [5] tests/test_gsm8k_accuracy.py:283: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_accuracy.py:539: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_backends.py:24: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [5] tests/test_gsm8k_backends.py:68: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_backends.py:108: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [4] tests/test_gsm8k_backends.py:132: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_backends.py:165: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [5] tests/test_gsm8k_backends.py:207: could not import 'lm_eval': No module named 'lm_eval'
+979 passed, 231 skipped in 37.03s

@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "mode": "scheduler",
+  "read": "scheduler-target",
+  "rid": "scheduler-target",
+  "first_proc_ns": 87972758763967,
+  "accept_ns": 87973467026015,
+  "late_proc_ns": 87973800957061,
+  "done_ns": 87975600168389,
+  "dest_free_ns": 87978738935668,
+  "source_free_ns": 87978739283848,
+  "sibling": "scheduler-sibling",
+  "successor": "scheduler-successor",
+  "reused": [
+    5,
+    6
+  ]
+}

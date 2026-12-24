@@ -1,0 +1,3 @@
+# Keep byte-exact input plans, CSVs, checks and archived scripts on every checkout.
+* -text
+*.csv whitespace=cr-at-eol

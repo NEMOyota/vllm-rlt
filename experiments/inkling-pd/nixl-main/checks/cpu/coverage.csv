@@ -1,0 +1,39 @@
+module,line,test,cases,scope
+tests/plugin/test_pd_nixl.py,90,test_chunk_and_page_boundaries,10,Prompt boundaries and handoff identity
+tests/plugin/test_pd_nixl.py,136,test_bad_params_rejected_before_heartbeat_or_allocation,17,Prompt boundaries and handoff identity
+tests/plugin/test_pd_nixl.py,147,test_native_prefill_proxy_accepts_null_routing_fields,1,Prompt boundaries and handoff identity
+tests/plugin/test_pd_nixl.py,162,test_swapping_valid_source_page_ids_rejected,1,Prompt boundaries and handoff identity
+tests/plugin/test_pd_nixl.py,174,test_duplicate_or_wrong_history,1,Prompt boundaries and handoff identity
+tests/plugin/test_pd_nixl.py,189,test_preallocation_abort_uses_native_cleanup,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,203,test_control_steps_export_zero_work_to_the_profiler,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,222,test_abort_before_sample_does_not_export,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,237,test_depth_and_tp_derived_from_configuration,3,"Cache plan, TP mapping and feature gates"
+tests/plugin/test_pd_nixl.py,268,test_native_pull_lifecycle,5,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,303,test_missing_completion_never_recycles_pages,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,313,test_validates_every_live_page,1,"Cache plan, TP mapping and feature gates"
+tests/plugin/test_pd_nixl.py,323,test_rank_failure_waits_for_sibling_and_releases_once,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,353,test_native_rank_mapping,3,"Cache plan, TP mapping and feature gates"
+tests/plugin/test_pd_nixl.py,365,test_native_transfer_metrics_reported_by_scheduler,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,381,test_empty_control_step_runs_connector_once_without_forward,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,400,test_registered_pages_follow_the_native_plan,8,"Cache plan, TP mapping and feature gates"
+tests/plugin/test_pd_nixl.py,462,test_unsupported_configuration_fails_closed,7,"Cache plan, TP mapping and feature gates"
+tests/plugin/test_pd_nixl.py,479,test_waiting_for_kv_heartbeat_and_no_partial_read,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,494,test_repeated_cancellation_and_page_reuse,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,525,test_proxy_forwards_native_transfer_params,2,Trusted proxy and example client
+tests/plugin/test_pd_nixl.py,584,test_producer_advances_under_continuous_arrivals,1,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,597,test_ready_decode_gets_a_turn_before_the_next_pull,4,"Control steps, page leases, cancellation and progress"
+tests/plugin/test_pd_nixl.py,634,test_benchmark_expires_idle_connections_before_vllm,1,Trusted proxy and example client
+tests/plugin/test_pd_decode_graphs.py,52,test_decode_replay_starts_after_admission,1,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,72,test_replay_progress_while_another_request_waits_for_read,1,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,111,test_unqualified_graph_modes_fail_closed,2,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,119,test_exact_width_or_eager_and_no_local_fallback,1,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,143,test_transfer_tp_intersection_keeps_complete_shared_buckets,1,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,187,test_native_mrv2_admits_extension_on_existing_kv,3,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,245,test_imported_token_replay_requires_first_exact_suffix,6,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,263,test_padding_requires_explicit_boolean,5,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,270,test_eager_does_not_silently_accept_padding,1,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,280,test_decode_padding_uses_only_captured_width_and_live_slots,12,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,310,test_padding_skips_transfer_and_worker_install_then_covers_committed_suffix,1,Decode replay and shared graph gates
+tests/plugin/test_pd_decode_graphs.py,344,test_producer_replays_only_owned_chunks_and_publishes_after_last_coda,10,Prefill replay and logical spans
+tests/plugin/test_pd_decode_graphs.py,396,test_padded_prefill_uses_total_tokens_and_preserves_logical_spans,15,Prefill replay and logical spans
+tests/plugin/test_pd_decode_graphs.py,432,test_prefill_rejects_inconsistent_plan_and_local_rows,1,Prefill replay and logical spans

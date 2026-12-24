@@ -1,0 +1,4 @@
+type,groups,owners,page_tokens,reach,group_bytes,active_bytes_per_token_per_owner
+Short Conv,6,48,16,3,2097152,13312
+Sliding Attention,5,40,64,1023,2097152,4096
+Full Attention,1,8,64,0,2097152,4096

@@ -1,0 +1,208 @@
+{
+  "complete": true,
+  "scope": "archived-run",
+  "missing": [],
+  "arms": [
+    "A",
+    "F",
+    "G",
+    "H",
+    "S"
+  ],
+  "windows": 280,
+  "w_windows": 210,
+  "raw_windows_including_extra": 306,
+  "extra_g": 26,
+  "extra_g_offered": 178,
+  "extra_g_failed": 0,
+  "offered": 16190,
+  "completed": 16189,
+  "failed": 1,
+  "tokens": 6303848,
+  "credits": {
+    "G": {
+      "windows": 56,
+      "w": 42,
+      "expected": 3238,
+      "observed": 3238.0,
+      "ctrl_discrepancies": 0,
+      "byte_and_count_matches": 56,
+      "predicted": 393996140544,
+      "measured": 393996140544.0,
+      "preemptions": 0,
+      "successful": 3238,
+      "failed": 0,
+      "merged": 139,
+      "itl_streams": 3099,
+      "output_tokens": 1260865
+    },
+    "A": {
+      "windows": 56,
+      "w": 42,
+      "expected": 3238,
+      "observed": 3238.0,
+      "ctrl_discrepancies": 0,
+      "byte_and_count_matches": 56,
+      "predicted": 393996140544,
+      "measured": 393996140544.0,
+      "preemptions": 0,
+      "successful": 3238,
+      "failed": 0,
+      "merged": 65,
+      "itl_streams": 3173,
+      "output_tokens": 1261286
+    },
+    "F": {
+      "windows": 56,
+      "w": 42,
+      "expected": 3237,
+      "observed": 3237.0,
+      "ctrl_discrepancies": 0,
+      "byte_and_count_matches": 56,
+      "predicted": 393782231040,
+      "measured": 393782231040.0,
+      "preemptions": 0,
+      "successful": 3237,
+      "failed": 1,
+      "merged": 64,
+      "itl_streams": 3173,
+      "output_tokens": 1260565
+    },
+    "S": {
+      "windows": 56,
+      "w": 42,
+      "expected": 3238,
+      "observed": 3238.0,
+      "ctrl_discrepancies": 0,
+      "byte_and_count_matches": 56,
+      "predicted": 393996140544,
+      "measured": 393996140544.0,
+      "preemptions": 0,
+      "successful": 3238,
+      "failed": 0,
+      "merged": 71,
+      "itl_streams": 3167,
+      "output_tokens": 1261022
+    },
+    "H": {
+      "windows": 56,
+      "w": 42,
+      "expected": 0,
+      "observed": 0,
+      "ctrl_discrepancies": 0,
+      "byte_and_count_matches": 56,
+      "predicted": 0,
+      "measured": 0,
+      "preemptions": 0,
+      "successful": 3238,
+      "failed": 0,
+      "merged": 28,
+      "itl_streams": 3210,
+      "output_tokens": 1260110
+    }
+  },
+  "vs": {
+    "G/A": {
+      "complete": 14,
+      "incomplete": [],
+      "missed": 12,
+      "scored_metrics": 70,
+      "rows": 2,
+      "gate": 39,
+      "each": {
+        "tps": 12,
+        "ttft_p50": 4,
+        "ttft_p95": 2,
+        "tpot_p50": 11,
+        "tpot_p95": 10
+      },
+      "round_measurements_over_95": 116
+    },
+    "F/S": {
+      "complete": 13,
+      "incomplete": [
+        "W5-c8-n64"
+      ],
+      "missed": 11,
+      "scored_metrics": 65,
+      "rows": 2,
+      "gate": 41,
+      "each": {
+        "tps": 13,
+        "ttft_p50": 4,
+        "ttft_p95": 4,
+        "tpot_p50": 9,
+        "tpot_p95": 11
+      },
+      "round_measurements_over_95": 120
+    },
+    "G/H": {
+      "complete": 14,
+      "incomplete": [],
+      "missed": 14,
+      "scored_metrics": 70,
+      "rows": 0,
+      "gate": 20,
+      "each": {
+        "tps": 2,
+        "ttft_p50": 5,
+        "ttft_p95": 3,
+        "tpot_p50": 5,
+        "tpot_p95": 5
+      },
+      "round_measurements_over_95": 58
+    },
+    "F/H": {
+      "complete": 13,
+      "incomplete": [
+        "W5-c8-n64"
+      ],
+      "missed": 12,
+      "scored_metrics": 65,
+      "rows": 1,
+      "gate": 21,
+      "each": {
+        "tps": 3,
+        "ttft_p50": 5,
+        "ttft_p95": 3,
+        "tpot_p50": 5,
+        "tpot_p95": 5
+      },
+      "round_measurements_over_95": 62
+    },
+    "F/G": {
+      "complete": 13,
+      "incomplete": [
+        "W5-c8-n64"
+      ],
+      "missed": 1,
+      "scored_metrics": 65,
+      "rows": 12,
+      "gate": 64,
+      "each": {
+        "tps": 13,
+        "ttft_p50": 13,
+        "ttft_p95": 12,
+        "tpot_p50": 13,
+        "tpot_p95": 13
+      },
+      "round_measurements_over_95": 199
+    },
+    "S/A": {
+      "complete": 14,
+      "incomplete": [],
+      "missed": 2,
+      "scored_metrics": 70,
+      "rows": 12,
+      "gate": 68,
+      "each": {
+        "tps": 14,
+        "ttft_p50": 12,
+        "ttft_p95": 14,
+        "tpot_p50": 14,
+        "tpot_p95": 14
+      },
+      "round_measurements_over_95": 205
+    }
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "A-local A-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 8,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 0,
+    "first_on_D_step_1": 8
+  },
+  "G-local G-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 64,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 8,
+    "first_on_D_step_1": 0
+  },
+  "F-local F-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 40,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 5,
+    "first_on_D_step_1": 0
+  },
+  "S-local S-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 8,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 0,
+    "first_on_D_step_1": 8
+  },
+  "A-pd G-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 40,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 5,
+    "first_on_D_step_1": 0
+  },
+  "S-pd F-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 64,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 8,
+    "first_on_D_step_1": 0
+  },
+  "G-pd F-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 40,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 5,
+    "first_on_D_step_1": 0
+  },
+  "A-pd S-pd": {
+    "output_calls": 64,
+    "equal_history_calls": 64,
+    "same_hash": 64,
+    "same_top1": 64,
+    "pairs": 8,
+    "same_tokens": 8,
+    "same_logits_all": 8,
+    "first_on_D_step_1": 0
+  }
+}

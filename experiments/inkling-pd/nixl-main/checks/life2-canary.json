@@ -1,0 +1,1 @@
+{"case":"match513","force":null,"tokens":true,"matched_logits":9,"ref_logits":9,"pd_logits":9,"all_logits":true,"owners":96,"effective_mismatch":[],"page_mismatch":[],"sampled_canary_pages":958,"exhaustive":true,"four_stream_owners":48,"mismatch":[],"canary_regions":8,"canaries":true,"moved_blocks":66,"first_d":["prelude","",[[0,513,1,true]]]}

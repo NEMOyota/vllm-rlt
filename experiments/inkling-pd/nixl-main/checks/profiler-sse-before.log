@@ -1,0 +1,80 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_control_steps_export_zero_work_to_the_profiler ______________
+tests/plugin/test_pd_nixl.py:213: in test_control_steps_export_zero_work_to_the_profiler
+    assert control.iteration_details == IterationDetails()
+E   AssertionError: assert None == IterationDetails(num_prefill_requests=0, num_prefill_tokens=0, num_decode_requests=0, num_decode_tokens=0, num_encoder_inputs=0, num_encoder_output_tokens=0, scheduled_workload=None)
+E    +  where None = LoopSchedulerOutput(scheduled_new_reqs=[], scheduled_cached_reqs=CachedRequestData(req_ids=[],new_token_ids_lens=[],ne...=False, encoder_cache_events=None, encoder_cache_epoch=0, op=None, spans=(), transfer_replay=None, discarded_states={}).iteration_details
+E    +  and   IterationDetails(num_prefill_requests=0, num_prefill_tokens=0, num_decode_requests=0, num_decode_tokens=0, num_encoder_inputs=0, num_encoder_output_tokens=0, scheduled_workload=None) = <class 'vllm.v1.core.sched.output.IterationDetails'>()
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+------------------------------ Captured log call -------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.nixl.base_scheduler:base_scheduler.py:466 Prefiller stopped at 13 of 14 prompt tokens, but this decoder expected 14; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+________________ test_proxy_forwards_native_transfer_params[1] _________________
+tests/plugin/test_pd_nixl.py:580: in test_proxy_forwards_native_transfer_params
+    assert asyncio.run(run()) == ([[42]] if count == 1 else [[42], [42] * 3])
+           ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/plugin/test_pd_nixl.py:576: in run
+    return [
+examples/inkling_pd/proxy.py:58: in generate
+    payload = json.loads(line[6:])
+              ^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:354: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 23 (char 22)
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+________________ test_proxy_forwards_native_transfer_params[4] _________________
+tests/plugin/test_pd_nixl.py:580: in test_proxy_forwards_native_transfer_params
+    assert asyncio.run(run()) == ([[42]] if count == 1 else [[42], [42] * 3])
+           ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/plugin/test_pd_nixl.py:576: in run
+    return [
+examples/inkling_pd/proxy.py:58: in generate
+    payload = json.loads(line[6:])
+              ^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:338: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/json/decoder.py:354: in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+E   json.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 23 (char 22)
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+=========================== short test summary info ============================
+FAILED tests/plugin/test_pd_nixl.py::test_control_steps_export_zero_work_to_the_profiler
+FAILED tests/plugin/test_pd_nixl.py::test_proxy_forwards_native_transfer_params[1]
+FAILED tests/plugin/test_pd_nixl.py::test_proxy_forwards_native_transfer_params[4]
+3 failed, 70 deselected in 9.44s

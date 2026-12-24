@@ -1,0 +1,8 @@
+{
+  "offered": 16190,
+  "failed": 1,
+  "reconciled_windows": 280,
+  "total_windows": 280,
+  "other_same_window_p_response_4950_5050ms": 746,
+  "failed_among_those": 1
+}

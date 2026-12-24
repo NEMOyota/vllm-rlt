@@ -1,0 +1,64 @@
+{
+  "thresholds": {
+    "G/A": {
+      "metrics": 70,
+      "pass_count": 39,
+      "below_all_three": 25,
+      "passed_but_any_round_below": 12,
+      "failed_but_any_round_reached": 6,
+      "failed_individual": 94
+    },
+    "F/S": {
+      "metrics": 65,
+      "pass_count": 41,
+      "below_all_three": 21,
+      "passed_but_any_round_below": 12,
+      "failed_but_any_round_reached": 3,
+      "failed_individual": 81
+    },
+    "G/H": {
+      "metrics": 70,
+      "pass_count": 20,
+      "below_all_three": 43,
+      "passed_but_any_round_below": 9,
+      "failed_but_any_round_reached": 7,
+      "failed_individual": 152
+    },
+    "F/H": {
+      "metrics": 65,
+      "pass_count": 21,
+      "below_all_three": 37,
+      "passed_but_any_round_below": 9,
+      "failed_but_any_round_reached": 7,
+      "failed_individual": 135
+    },
+    "F/G": {
+      "metrics": 65,
+      "pass_count": 64,
+      "below_all_three": 0,
+      "passed_but_any_round_below": 4,
+      "failed_but_any_round_reached": 1,
+      "failed_individual": 5
+    },
+    "S/A": {
+      "metrics": 70,
+      "pass_count": 68,
+      "below_all_three": 0,
+      "passed_but_any_round_below": 1,
+      "failed_but_any_round_reached": 2,
+      "failed_individual": 5
+    }
+  },
+  "equal_budget": {
+    "F": {
+      "higher_throughput": 1,
+      "lower_e2e_p95": 1,
+      "both": 1
+    },
+    "G": {
+      "higher_throughput": 1,
+      "lower_e2e_p95": 1,
+      "both": 1
+    }
+  }
+}

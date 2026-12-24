@@ -1,0 +1,28 @@
+{
+  "completed": false,
+  "checks": 0,
+  "tests": {
+    "canary": "PASS",
+    "one": "PASS",
+    "abort": "PASS",
+    "http": "NOT RUN",
+    "expire": "NOT RUN",
+    "setup": "NOT RUN",
+    "live": "NOT RUN",
+    "reuse": "NOT RUN"
+  },
+  "events": 220,
+  "requests": {
+    "P": 16,
+    "D": 14
+  },
+  "flags": {
+    "start": {
+      "reuse_before_free": 12
+    }
+  },
+  "outstanding": 0,
+  "reuse": {},
+  "clients": 1,
+  "successors": 0
+}

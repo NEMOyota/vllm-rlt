@@ -1,0 +1,1064 @@
+[
+  {
+    "time_ns": 87971805248179,
+    "case": "warm",
+    "action": "startup",
+    "op": "ready",
+    "nixl": "1.5.2",
+    "memory": "DRAM",
+    "transport": "UCX/tcp/lo",
+    "warm": "PROC",
+    "processes": 2
+  },
+  {
+    "time_ns": 87972416972859,
+    "case": "scheduler",
+    "action": "submitted",
+    "target": "scheduler-target",
+    "sibling": "scheduler-sibling",
+    "pages": {
+      "scheduler-target": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "scheduler-sibling": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    "source": {
+      "scheduler-target": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "scheduler-sibling": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "source_dest_pairs": {
+      "scheduler-target": [
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          7,
+          5
+        ],
+        [
+          8,
+          6
+        ]
+      ],
+      "scheduler-sibling": [
+        [
+          9,
+          7
+        ],
+        [
+          10,
+          8
+        ],
+        [
+          11,
+          9
+        ],
+        [
+          12,
+          10
+        ],
+        [
+          15,
+          11
+        ],
+        [
+          16,
+          12
+        ]
+      ]
+    },
+    "op": "submit",
+    "posted": {
+      "scheduler-target": "PROC",
+      "scheduler-sibling": "PROC"
+    },
+    "bytes": 3145728,
+    "gate": true
+  },
+  {
+    "time_ns": 87972758718707,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-target",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87973099110025,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-sibling",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87973466291670,
+    "case": "scheduler",
+    "action": "before_abort",
+    "op": "poll",
+    "state": {
+      "scheduler-target": "PROC",
+      "scheduler-sibling": "PROC"
+    },
+    "gate": true,
+    "untouched": true
+  },
+  {
+    "time_ns": 87973467086439,
+    "case": "scheduler",
+    "action": "accepted",
+    "rid": "scheduler-target"
+  },
+  {
+    "time_ns": 87973800904408,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-target",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87974138567539,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-sibling",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87974528162646,
+    "case": "scheduler",
+    "action": "after_abort",
+    "op": "poll",
+    "state": {
+      "scheduler-target": "PROC",
+      "scheduler-sibling": "PROC"
+    },
+    "gate": true,
+    "untouched": true
+  },
+  {
+    "time_ns": 87975600124529,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-target",
+    "value": "DONE"
+  },
+  {
+    "time_ns": 87975936341911,
+    "case": "scheduler",
+    "action": "telemetry",
+    "rid": "scheduler-target",
+    "totalBytes": 1572864,
+    "descCount": 6,
+    "postDuration": 144,
+    "xferDuration": 3180466
+  },
+  {
+    "time_ns": 87976268537723,
+    "case": "scheduler",
+    "action": "released_handle",
+    "rid": "scheduler-target",
+    "outstanding": 1
+  },
+  {
+    "time_ns": 87976602067701,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-sibling",
+    "value": "DONE"
+  },
+  {
+    "time_ns": 87976936295287,
+    "case": "scheduler",
+    "action": "telemetry",
+    "rid": "scheduler-sibling",
+    "totalBytes": 1572864,
+    "descCount": 6,
+    "postDuration": 46,
+    "xferDuration": 4185161
+  },
+  {
+    "time_ns": 87977271563924,
+    "case": "scheduler",
+    "action": "released_handle",
+    "rid": "scheduler-sibling",
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87977984106975,
+    "case": "scheduler",
+    "action": "producer_notifications",
+    "messages": [
+      "p-scheduler-target:1",
+      "p-scheduler-sibling:1"
+    ]
+  },
+  {
+    "time_ns": 87978738125111,
+    "case": "scheduler",
+    "action": "native_drain",
+    "received": [
+      "scheduler-sibling",
+      "scheduler-target"
+    ],
+    "sent": [
+      "p-scheduler-sibling",
+      "p-scheduler-target"
+    ],
+    "op": "verify",
+    "verified": 12,
+    "canary": 84,
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87978738207048,
+    "case": "scheduler",
+    "action": "deliver_completion",
+    "dest": [
+      "scheduler-target",
+      "scheduler-sibling"
+    ]
+  },
+  {
+    "time_ns": 87978738868444,
+    "case": "scheduler",
+    "action": "free",
+    "role": "D",
+    "rid": "scheduler-target",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  {
+    "time_ns": 87978739255829,
+    "case": "scheduler",
+    "action": "free",
+    "role": "P",
+    "rid": "p-scheduler-target",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ]
+  },
+  {
+    "time_ns": 87978739491024,
+    "case": "scheduler",
+    "action": "free",
+    "role": "P",
+    "rid": "p-scheduler-sibling",
+    "pages": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "time_ns": 87978740917829,
+    "case": "scheduler",
+    "action": "free",
+    "role": "D",
+    "rid": "scheduler-sibling",
+    "pages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "time_ns": 87978741256210,
+    "case": "scheduler",
+    "action": "sibling_or_successor_completed",
+    "rid": "scheduler-sibling",
+    "ops": [
+      "prelude",
+      "core",
+      "core",
+      "core",
+      "coda"
+    ],
+    "synthetic_token": 71
+  },
+  {
+    "time_ns": 87979079525887,
+    "case": "scheduler",
+    "action": "successor_post",
+    "reused": [
+      5,
+      6
+    ],
+    "source_dest_pairs": [
+      [
+        16,
+        12
+      ],
+      [
+        15,
+        11
+      ],
+      [
+        14,
+        10
+      ],
+      [
+        13,
+        9
+      ],
+      [
+        10,
+        8
+      ],
+      [
+        11,
+        7
+      ],
+      [
+        12,
+        6
+      ],
+      [
+        8,
+        5
+      ]
+    ],
+    "pages": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "op": "submit",
+    "posted": {
+      "scheduler-successor": "PROC"
+    },
+    "bytes": 2097152,
+    "gate": false
+  },
+  {
+    "time_ns": 87979747957480,
+    "case": "scheduler",
+    "action": "native_poll",
+    "rid": "scheduler-successor",
+    "value": "DONE"
+  },
+  {
+    "time_ns": 87980081160930,
+    "case": "scheduler",
+    "action": "telemetry",
+    "rid": "scheduler-successor",
+    "totalBytes": 2097152,
+    "descCount": 8,
+    "postDuration": 434,
+    "xferDuration": 669143
+  },
+  {
+    "time_ns": 87980416432289,
+    "case": "scheduler",
+    "action": "released_handle",
+    "rid": "scheduler-successor",
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87980750721729,
+    "case": "scheduler",
+    "action": "producer_notifications",
+    "messages": [
+      "p-scheduler-successor:1"
+    ]
+  },
+  {
+    "time_ns": 87981088475496,
+    "case": "scheduler",
+    "action": "native_drain",
+    "received": [
+      "scheduler-successor"
+    ],
+    "sent": [
+      "p-scheduler-successor"
+    ],
+    "op": "verify",
+    "verified": 8,
+    "canary": 88,
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87981088490776,
+    "case": "scheduler",
+    "action": "deliver_completion",
+    "dest": [
+      "scheduler-successor"
+    ]
+  },
+  {
+    "time_ns": 87981089038623,
+    "case": "scheduler",
+    "action": "free",
+    "role": "P",
+    "rid": "p-scheduler-successor",
+    "pages": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ]
+  },
+  {
+    "time_ns": 87981089898139,
+    "case": "scheduler",
+    "action": "free",
+    "role": "D",
+    "rid": "scheduler-successor",
+    "pages": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "time_ns": 87981090096181,
+    "case": "scheduler",
+    "action": "sibling_or_successor_completed",
+    "rid": "scheduler-successor",
+    "ops": [
+      "prelude",
+      "core",
+      "core",
+      "core",
+      "coda"
+    ],
+    "synthetic_token": 71
+  },
+  {
+    "time_ns": 87981090114054,
+    "case": "scheduler",
+    "action": "closed",
+    "free": [
+      35,
+      35
+    ],
+    "initial": [
+      35,
+      35
+    ],
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87981437098568,
+    "case": "http",
+    "action": "submitted",
+    "target": "http-target",
+    "sibling": "http-sibling",
+    "pages": {
+      "http-target": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "http-sibling": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12
+      ]
+    },
+    "source": {
+      "http-target": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "http-sibling": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        16
+      ]
+    },
+    "source_dest_pairs": {
+      "http-target": [
+        [
+          8,
+          5
+        ],
+        [
+          12,
+          6
+        ],
+        [
+          9,
+          7
+        ],
+        [
+          11,
+          8
+        ],
+        [
+          14,
+          9
+        ],
+        [
+          15,
+          10
+        ]
+      ],
+      "http-sibling": [
+        [
+          16,
+          11
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    },
+    "op": "submit",
+    "posted": {
+      "http-target": "PROC",
+      "http-sibling": "PROC"
+    },
+    "bytes": 3145728,
+    "gate": true
+  },
+  {
+    "time_ns": 87981777292164,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-target",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87982114417230,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-sibling",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87982526909350,
+    "case": "http",
+    "action": "before_abort",
+    "op": "poll",
+    "state": {
+      "http-target": "PROC",
+      "http-sibling": "PROC"
+    },
+    "gate": true,
+    "untouched": true
+  },
+  {
+    "time_ns": 87982667803370,
+    "case": "http",
+    "action": "client_closing_stream",
+    "rid": "http-target"
+  },
+  {
+    "time_ns": 87982668317282,
+    "case": "http",
+    "action": "vllm.abort",
+    "ids": [
+      "http-target"
+    ]
+  },
+  {
+    "time_ns": 87982668477125,
+    "case": "http",
+    "action": "accepted",
+    "rid": "http-target"
+  },
+  {
+    "time_ns": 87983677287165,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-target",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87984017598476,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-sibling",
+    "value": "PROC"
+  },
+  {
+    "time_ns": 87984417737314,
+    "case": "http",
+    "action": "after_abort",
+    "op": "poll",
+    "state": {
+      "http-target": "PROC",
+      "http-sibling": "PROC"
+    },
+    "gate": true,
+    "untouched": true
+  },
+  {
+    "time_ns": 87985092087246,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-target",
+    "value": "DONE"
+  },
+  {
+    "time_ns": 87985428265379,
+    "case": "http",
+    "action": "telemetry",
+    "rid": "http-target",
+    "totalBytes": 1572864,
+    "descCount": 6,
+    "postDuration": 195,
+    "xferDuration": 3653712
+  },
+  {
+    "time_ns": 87985762382856,
+    "case": "http",
+    "action": "released_handle",
+    "rid": "http-target",
+    "outstanding": 1
+  },
+  {
+    "time_ns": 87986094854725,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-sibling",
+    "value": "DONE"
+  },
+  {
+    "time_ns": 87986427832014,
+    "case": "http",
+    "action": "telemetry",
+    "rid": "http-sibling",
+    "totalBytes": 1572864,
+    "descCount": 6,
+    "postDuration": 101,
+    "xferDuration": 4658866
+  },
+  {
+    "time_ns": 87986761311645,
+    "case": "http",
+    "action": "released_handle",
+    "rid": "http-sibling",
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87987097935191,
+    "case": "http",
+    "action": "producer_notifications",
+    "messages": [
+      "p-http-target:1",
+      "p-http-sibling:1"
+    ]
+  },
+  {
+    "time_ns": 87987438302557,
+    "case": "http",
+    "action": "native_drain",
+    "received": [
+      "http-sibling",
+      "http-target"
+    ],
+    "sent": [
+      "p-http-sibling",
+      "p-http-target"
+    ],
+    "op": "verify",
+    "verified": 12,
+    "canary": 84,
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87987438447253,
+    "case": "http",
+    "action": "deliver_completion",
+    "dest": [
+      "http-target",
+      "http-sibling"
+    ]
+  },
+  {
+    "time_ns": 87987439313590,
+    "case": "http",
+    "action": "free",
+    "role": "D",
+    "rid": "http-target",
+    "pages": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
+  },
+  {
+    "time_ns": 87987439714241,
+    "case": "http",
+    "action": "free",
+    "role": "P",
+    "rid": "p-http-sibling",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      16
+    ]
+  },
+  {
+    "time_ns": 87987439820723,
+    "case": "http",
+    "action": "free",
+    "role": "P",
+    "rid": "p-http-target",
+    "pages": [
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "time_ns": 87987440814389,
+    "case": "http",
+    "action": "free",
+    "role": "D",
+    "rid": "http-sibling",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      11,
+      12
+    ]
+  },
+  {
+    "time_ns": 87987441017504,
+    "case": "http",
+    "action": "sibling_or_successor_completed",
+    "rid": "http-sibling",
+    "ops": [
+      "prelude",
+      "core",
+      "core",
+      "core",
+      "coda"
+    ],
+    "synthetic_token": 71
+  },
+  {
+    "time_ns": 87987781519008,
+    "case": "http",
+    "action": "successor_post",
+    "reused": [
+      9,
+      10
+    ],
+    "source_dest_pairs": [
+      [
+        15,
+        1
+      ],
+      [
+        14,
+        2
+      ],
+      [
+        13,
+        3
+      ],
+      [
+        10,
+        4
+      ],
+      [
+        12,
+        12
+      ],
+      [
+        9,
+        11
+      ],
+      [
+        11,
+        10
+      ],
+      [
+        1,
+        9
+      ]
+    ],
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12
+    ],
+    "op": "submit",
+    "posted": {
+      "http-successor": "PROC"
+    },
+    "bytes": 2097152,
+    "gate": false
+  },
+  {
+    "time_ns": 87988464756464,
+    "case": "http",
+    "action": "native_poll",
+    "rid": "http-successor",
+    "value": "DONE"
+  },
+  {
+    "time_ns": 87988807445444,
+    "case": "http",
+    "action": "telemetry",
+    "rid": "http-successor",
+    "totalBytes": 2097152,
+    "descCount": 8,
+    "postDuration": 327,
+    "xferDuration": 684053
+  },
+  {
+    "time_ns": 87989145310306,
+    "case": "http",
+    "action": "released_handle",
+    "rid": "http-successor",
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87989495261872,
+    "case": "http",
+    "action": "producer_notifications",
+    "messages": [
+      "p-http-successor:1"
+    ]
+  },
+  {
+    "time_ns": 87989843384522,
+    "case": "http",
+    "action": "native_drain",
+    "received": [
+      "http-successor"
+    ],
+    "sent": [
+      "p-http-successor"
+    ],
+    "op": "verify",
+    "verified": 8,
+    "canary": 88,
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87989843398992,
+    "case": "http",
+    "action": "deliver_completion",
+    "dest": [
+      "http-successor"
+    ]
+  },
+  {
+    "time_ns": 87989843890274,
+    "case": "http",
+    "action": "free",
+    "role": "P",
+    "rid": "p-http-successor",
+    "pages": [
+      1,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  {
+    "time_ns": 87989844560874,
+    "case": "http",
+    "action": "free",
+    "role": "D",
+    "rid": "http-successor",
+    "pages": [
+      1,
+      2,
+      3,
+      4,
+      9,
+      10,
+      11,
+      12
+    ]
+  },
+  {
+    "time_ns": 87989844772684,
+    "case": "http",
+    "action": "sibling_or_successor_completed",
+    "rid": "http-successor",
+    "ops": [
+      "prelude",
+      "core",
+      "core",
+      "core",
+      "coda"
+    ],
+    "synthetic_token": 71
+  },
+  {
+    "time_ns": 87989844797512,
+    "case": "http",
+    "action": "closed",
+    "free": [
+      35,
+      35
+    ],
+    "initial": [
+      35,
+      35
+    ],
+    "outstanding": 0
+  },
+  {
+    "time_ns": 87990760124789,
+    "case": "http",
+    "action": "summary",
+    "freed_once": {
+      "scheduler-target": 1,
+      "p-scheduler-target": 1,
+      "p-scheduler-sibling": 1,
+      "scheduler-sibling": 1,
+      "p-scheduler-successor": 1,
+      "scheduler-successor": 1,
+      "http-target": 1,
+      "p-http-sibling": 1,
+      "p-http-target": 1,
+      "http-sibling": 1,
+      "p-http-successor": 1,
+      "http-successor": 1
+    },
+    "cancelled_pages_reused": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      9,
+      10
+    ]
+  }
+]

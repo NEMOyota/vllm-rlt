@@ -1,0 +1,72 @@
+{
+  "A": {
+    "checks": 8,
+    "tokens": 8,
+    "all_logits": 0,
+    "valid_legs": 0,
+    "owners": 0,
+    "logical": 0,
+    "guard_failures": 0,
+    "padded_visits": 0,
+    "slot_checked": 0,
+    "raw_desc": 0,
+    "obs_desc": 0,
+    "desc_matches": 0
+  },
+  "F": {
+    "checks": 8,
+    "tokens": 8,
+    "all_logits": 5,
+    "valid_legs": 8,
+    "owners": 768,
+    "logical": 688947200,
+    "guard_failures": 0,
+    "padded_visits": 178,
+    "slot_checked": 178,
+    "raw_desc": 3264,
+    "obs_desc": 3216,
+    "desc_matches": 8
+  },
+  "G": {
+    "checks": 8,
+    "tokens": 8,
+    "all_logits": 8,
+    "valid_legs": 8,
+    "owners": 768,
+    "logical": 688947200,
+    "guard_failures": 0,
+    "padded_visits": 0,
+    "slot_checked": 0,
+    "raw_desc": 3264,
+    "obs_desc": 3160,
+    "desc_matches": 8
+  },
+  "H": {
+    "checks": 0,
+    "tokens": 0,
+    "all_logits": 0,
+    "valid_legs": 0,
+    "owners": 0,
+    "logical": 0,
+    "guard_failures": 0,
+    "padded_visits": 0,
+    "slot_checked": 0,
+    "raw_desc": 0,
+    "obs_desc": 0,
+    "desc_matches": 0
+  },
+  "S": {
+    "checks": 8,
+    "tokens": 8,
+    "all_logits": 0,
+    "valid_legs": 0,
+    "owners": 0,
+    "logical": 0,
+    "guard_failures": 0,
+    "padded_visits": 0,
+    "slot_checked": 0,
+    "raw_desc": 0,
+    "obs_desc": 0,
+    "desc_matches": 0
+  }
+}

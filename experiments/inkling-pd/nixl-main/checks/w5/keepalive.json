@@ -1,0 +1,448 @@
+{
+  "model": false,
+  "server_keepalive_s": 5,
+  "packages": {
+    "httpx": "0.29.0",
+    "httpcore": "1.0.9",
+    "uvicorn": "0.56.0",
+    "httptools": "0.9.0"
+  },
+  "runs": [
+    {
+      "id": 0,
+      "expiry": 5.0,
+      "wait_ms": 4880.594,
+      "pause_after_checkout_ms": 0.0,
+      "elapsed_ms": 1.897,
+      "error": null,
+      "connect_new": false,
+      "steps": [
+        [
+          "http11.send_request_headers.started",
+          4881.418
+        ],
+        [
+          "http11.send_request_headers.complete",
+          4881.648
+        ],
+        [
+          "http11.send_request_body.started",
+          4881.654
+        ],
+        [
+          "http11.send_request_body.complete",
+          4881.852
+        ],
+        [
+          "http11.receive_response_headers.started",
+          4881.856
+        ],
+        [
+          "http11.receive_response_headers.complete",
+          4882.144
+        ],
+        [
+          "http11.receive_response_body.started",
+          4882.309
+        ],
+        [
+          "http11.receive_response_body.complete",
+          4882.379
+        ],
+        [
+          "http11.response_closed.started",
+          4882.414
+        ],
+        [
+          "http11.response_closed.complete",
+          4882.441
+        ]
+      ],
+      "app_requests": 2
+    },
+    {
+      "id": 1,
+      "expiry": 5.0,
+      "wait_ms": 4941.116,
+      "pause_after_checkout_ms": 120.0,
+      "elapsed_ms": 124.017,
+      "error": {
+        "kind": "ReadError",
+        "text": "",
+        "cause": "ReadError(BrokenResourceError())"
+      },
+      "connect_new": false,
+      "steps": [
+        [
+          "http11.send_request_headers.started",
+          4942.63
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5064.07
+        ],
+        [
+          "http11.send_request_body.started",
+          5064.079
+        ],
+        [
+          "http11.send_request_body.complete",
+          5064.33
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5064.334
+        ],
+        [
+          "http11.receive_response_headers.failed",
+          5064.472
+        ],
+        [
+          "http11.response_closed.started",
+          5064.485
+        ],
+        [
+          "http11.response_closed.complete",
+          5065.056
+        ]
+      ],
+      "app_requests": 1
+    },
+    {
+      "id": 2,
+      "expiry": 5.0,
+      "wait_ms": 4941.585,
+      "pause_after_checkout_ms": 120.0,
+      "elapsed_ms": 123.576,
+      "error": {
+        "kind": "ReadError",
+        "text": "",
+        "cause": "ReadError(BrokenResourceError())"
+      },
+      "connect_new": false,
+      "steps": [
+        [
+          "http11.send_request_headers.started",
+          4942.616
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5064.115
+        ],
+        [
+          "http11.send_request_body.started",
+          5064.119
+        ],
+        [
+          "http11.send_request_body.complete",
+          5064.354
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5064.357
+        ],
+        [
+          "http11.receive_response_headers.failed",
+          5064.474
+        ],
+        [
+          "http11.response_closed.started",
+          5064.482
+        ],
+        [
+          "http11.response_closed.complete",
+          5065.134
+        ]
+      ],
+      "app_requests": 1
+    },
+    {
+      "id": 3,
+      "expiry": 5.0,
+      "wait_ms": 4941.744,
+      "pause_after_checkout_ms": 120.0,
+      "elapsed_ms": 123.427,
+      "error": {
+        "kind": "ReadError",
+        "text": "",
+        "cause": "ReadError(BrokenResourceError())"
+      },
+      "connect_new": false,
+      "steps": [
+        [
+          "http11.send_request_headers.started",
+          4942.598
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5064.168
+        ],
+        [
+          "http11.send_request_body.started",
+          5064.171
+        ],
+        [
+          "http11.send_request_body.complete",
+          5064.363
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5064.365
+        ],
+        [
+          "http11.receive_response_headers.failed",
+          5064.47
+        ],
+        [
+          "http11.response_closed.started",
+          5064.475
+        ],
+        [
+          "http11.response_closed.complete",
+          5065.15
+        ]
+      ],
+      "app_requests": 1
+    },
+    {
+      "id": 4,
+      "expiry": 2.0,
+      "wait_ms": 4941.886,
+      "pause_after_checkout_ms": 120.0,
+      "elapsed_ms": 125.065,
+      "error": null,
+      "connect_new": true,
+      "steps": [
+        [
+          "connection.connect_tcp.started",
+          4942.585
+        ],
+        [
+          "connection.connect_tcp.complete",
+          4943.938
+        ],
+        [
+          "http11.send_request_headers.started",
+          4944.086
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5064.724
+        ],
+        [
+          "http11.send_request_body.started",
+          5064.727
+        ],
+        [
+          "http11.send_request_body.complete",
+          5065.177
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5065.18
+        ],
+        [
+          "http11.receive_response_headers.complete",
+          5066.336
+        ],
+        [
+          "http11.receive_response_body.started",
+          5066.483
+        ],
+        [
+          "http11.receive_response_body.complete",
+          5066.515
+        ],
+        [
+          "http11.response_closed.started",
+          5066.546
+        ],
+        [
+          "http11.response_closed.complete",
+          5066.905
+        ]
+      ],
+      "app_requests": 2
+    },
+    {
+      "id": 5,
+      "expiry": 2.0,
+      "wait_ms": 4942.048,
+      "pause_after_checkout_ms": 120.0,
+      "elapsed_ms": 124.937,
+      "error": null,
+      "connect_new": true,
+      "steps": [
+        [
+          "connection.connect_tcp.started",
+          4942.737
+        ],
+        [
+          "connection.connect_tcp.complete",
+          4943.994
+        ],
+        [
+          "http11.send_request_headers.started",
+          4944.074
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5064.741
+        ],
+        [
+          "http11.send_request_body.started",
+          5064.743
+        ],
+        [
+          "http11.send_request_body.complete",
+          5065.791
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5065.798
+        ],
+        [
+          "http11.receive_response_headers.complete",
+          5066.587
+        ],
+        [
+          "http11.receive_response_body.started",
+          5066.659
+        ],
+        [
+          "http11.receive_response_body.complete",
+          5066.68
+        ],
+        [
+          "http11.response_closed.started",
+          5066.697
+        ],
+        [
+          "http11.response_closed.complete",
+          5066.961
+        ]
+      ],
+      "app_requests": 2
+    },
+    {
+      "id": 6,
+      "expiry": 2.0,
+      "wait_ms": 4942.215,
+      "pause_after_checkout_ms": 120.0,
+      "elapsed_ms": 124.792,
+      "error": null,
+      "connect_new": true,
+      "steps": [
+        [
+          "connection.connect_tcp.started",
+          4942.771
+        ],
+        [
+          "connection.connect_tcp.complete",
+          4944.008
+        ],
+        [
+          "http11.send_request_headers.started",
+          4944.059
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5064.776
+        ],
+        [
+          "http11.send_request_body.started",
+          5064.779
+        ],
+        [
+          "http11.send_request_body.complete",
+          5065.829
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5065.832
+        ],
+        [
+          "http11.receive_response_headers.complete",
+          5066.731
+        ],
+        [
+          "http11.receive_response_body.started",
+          5066.8
+        ],
+        [
+          "http11.receive_response_body.complete",
+          5066.822
+        ],
+        [
+          "http11.response_closed.started",
+          5066.838
+        ],
+        [
+          "http11.response_closed.complete",
+          5066.985
+        ]
+      ],
+      "app_requests": 2
+    },
+    {
+      "id": 7,
+      "expiry": 5.0,
+      "wait_ms": 5120.462,
+      "pause_after_checkout_ms": 0.0,
+      "elapsed_ms": 1.778,
+      "error": null,
+      "connect_new": true,
+      "steps": [
+        [
+          "connection.connect_tcp.started",
+          5120.894
+        ],
+        [
+          "connection.connect_tcp.complete",
+          5121.48
+        ],
+        [
+          "http11.send_request_headers.started",
+          5121.539
+        ],
+        [
+          "http11.send_request_headers.complete",
+          5121.645
+        ],
+        [
+          "http11.send_request_body.started",
+          5121.648
+        ],
+        [
+          "http11.send_request_body.complete",
+          5121.745
+        ],
+        [
+          "http11.receive_response_headers.started",
+          5121.748
+        ],
+        [
+          "http11.receive_response_headers.complete",
+          5121.954
+        ],
+        [
+          "http11.receive_response_body.started",
+          5122.076
+        ],
+        [
+          "http11.receive_response_body.complete",
+          5122.105
+        ],
+        [
+          "http11.response_closed.started",
+          5122.177
+        ],
+        [
+          "http11.response_closed.complete",
+          5122.2
+        ]
+      ],
+      "app_requests": 2
+    }
+  ]
+}

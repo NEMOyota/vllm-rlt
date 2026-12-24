@@ -1,0 +1,878 @@
+{
+  "model": false,
+  "transport": "real HTTP/1.1 loopback, synthetic P/D responses",
+  "conditions": "Only wave-one P spacing and nominal D0 finish follow archive timing. D replies are synthetic. No transfer.",
+  "archive": "d101de992cdc4a2133e861e91930247f36867441133dee9b537ef7522d0afc38",
+  "cases": [
+    {
+      "expiry_s": 5.0,
+      "injected_post_checkout_pause_ms": 0.0,
+      "observed_offers": 64,
+      "completed": 64,
+      "failed_cases": [],
+      "server_received": {
+        "P": 64,
+        "D": 64
+      },
+      "missing_from_application": {
+        "P": [],
+        "D": []
+      },
+      "calls_by_role": {
+        "P": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "58": 1,
+          "57": 1,
+          "59": 1,
+          "60": 1,
+          "61": 1,
+          "62": 1,
+          "63": 1
+        },
+        "D": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "58": 1,
+          "57": 1,
+          "59": 1,
+          "60": 1,
+          "61": 1,
+          "62": 1,
+          "63": 1
+        }
+      },
+      "target": {
+        "id": 8,
+        "ops": [
+          [
+            "P",
+            "http11.send_request_headers.started",
+            87623.192561081
+          ],
+          [
+            "P",
+            "http11.send_request_headers.complete",
+            87623.19274265
+          ],
+          [
+            "P",
+            "http11.send_request_body.started",
+            87623.19274586
+          ],
+          [
+            "P",
+            "http11.send_request_body.complete",
+            87623.192911382
+          ],
+          [
+            "P",
+            "http11.receive_response_headers.started",
+            87623.192914042
+          ],
+          [
+            "P",
+            "http11.receive_response_headers.complete",
+            87623.1932749
+          ],
+          [
+            "P",
+            "http11.receive_response_body.started",
+            87623.193394626
+          ],
+          [
+            "P",
+            "http11.receive_response_body.complete",
+            87623.193424174
+          ],
+          [
+            "P",
+            "http11.response_closed.started",
+            87623.193448181
+          ],
+          [
+            "P",
+            "http11.response_closed.complete",
+            87623.193479749
+          ],
+          [
+            "D",
+            "connection.connect_tcp.started",
+            87623.193832567
+          ],
+          [
+            "D",
+            "connection.connect_tcp.complete",
+            87623.194550959
+          ],
+          [
+            "D",
+            "http11.send_request_headers.started",
+            87623.194645176
+          ],
+          [
+            "D",
+            "http11.send_request_headers.complete",
+            87623.194750955
+          ],
+          [
+            "D",
+            "http11.send_request_body.started",
+            87623.194753976
+          ],
+          [
+            "D",
+            "http11.send_request_body.complete",
+            87623.194847125
+          ],
+          [
+            "D",
+            "http11.receive_response_headers.started",
+            87623.194849505
+          ],
+          [
+            "D",
+            "http11.receive_response_headers.complete",
+            87623.195169528
+          ],
+          [
+            "D",
+            "http11.receive_response_body.started",
+            87623.195282019
+          ],
+          [
+            "D",
+            "http11.response_closed.started",
+            87623.195360153
+          ],
+          [
+            "D",
+            "http11.response_closed.complete",
+            87623.195423674
+          ],
+          [
+            "D",
+            "http11.receive_response_body.failed",
+            87623.197145928
+          ]
+        ],
+        "ids": 512,
+        "ages_at_checkout_ms": {
+          "0": 5490.335284004686,
+          "1": 5385.091182994074,
+          "2": 5319.924544004607,
+          "3": 5193.88653000351,
+          "4": 5112.04799200641,
+          "5": 5034.033839008771,
+          "6": 4998.893078009132,
+          "7": 4976.8930450081825
+        }
+      }
+    },
+    {
+      "expiry_s": 5.0,
+      "injected_post_checkout_pause_ms": 12.0,
+      "observed_offers": 64,
+      "completed": 63,
+      "failed_cases": [
+        {
+          "id": 8,
+          "ops": [
+            [
+              "P",
+              "http11.send_request_headers.started",
+              87629.043510873
+            ],
+            [
+              "P",
+              "http11.send_request_headers.complete",
+              87629.057201007
+            ],
+            [
+              "P",
+              "http11.send_request_body.started",
+              87629.05720771
+            ],
+            [
+              "P",
+              "http11.send_request_body.complete",
+              87629.057315537
+            ],
+            [
+              "P",
+              "http11.receive_response_headers.started",
+              87629.057318278
+            ],
+            [
+              "P",
+              "http11.receive_response_headers.failed",
+              87629.057378458
+            ],
+            [
+              "P",
+              "http11.response_closed.started",
+              87629.057391992
+            ],
+            [
+              "P",
+              "http11.response_closed.complete",
+              87629.057415511
+            ]
+          ],
+          "ids": 0,
+          "ages_at_checkout_ms": {
+            "0": 5490.040670993039,
+            "1": 5384.875082003418,
+            "2": 5317.8327810019255,
+            "3": 5192.377366998699,
+            "4": 5110.263345006388,
+            "5": 5033.142650994705,
+            "6": 4998.067710999749,
+            "7": 4976.035988001968
+          },
+          "error": "",
+          "exceptions": [
+            {
+              "type": "httpx.ReadError",
+              "repr": "ReadError('')",
+              "args": "('',)"
+            },
+            {
+              "type": "httpcore.ReadError",
+              "repr": "ReadError(BrokenResourceError())",
+              "args": "(BrokenResourceError(),)"
+            },
+            {
+              "type": "anyio.BrokenResourceError",
+              "repr": "BrokenResourceError()",
+              "args": "()"
+            },
+            {
+              "type": "builtins.BrokenPipeError",
+              "repr": "BrokenPipeError(32, 'Broken pipe')",
+              "args": "(32, 'Broken pipe')"
+            }
+          ]
+        }
+      ],
+      "server_received": {
+        "P": 63,
+        "D": 63
+      },
+      "missing_from_application": {
+        "P": [
+          8
+        ],
+        "D": [
+          8
+        ]
+      },
+      "calls_by_role": {
+        "P": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "57": 1,
+          "58": 1,
+          "59": 1,
+          "60": 1,
+          "61": 1,
+          "62": 1,
+          "63": 1
+        },
+        "D": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "57": 1,
+          "58": 1,
+          "59": 1,
+          "60": 1,
+          "61": 1,
+          "62": 1,
+          "63": 1
+        }
+      },
+      "target": {
+        "id": 8,
+        "ops": [
+          [
+            "P",
+            "http11.send_request_headers.started",
+            87629.043510873
+          ],
+          [
+            "P",
+            "http11.send_request_headers.complete",
+            87629.057201007
+          ],
+          [
+            "P",
+            "http11.send_request_body.started",
+            87629.05720771
+          ],
+          [
+            "P",
+            "http11.send_request_body.complete",
+            87629.057315537
+          ],
+          [
+            "P",
+            "http11.receive_response_headers.started",
+            87629.057318278
+          ],
+          [
+            "P",
+            "http11.receive_response_headers.failed",
+            87629.057378458
+          ],
+          [
+            "P",
+            "http11.response_closed.started",
+            87629.057391992
+          ],
+          [
+            "P",
+            "http11.response_closed.complete",
+            87629.057415511
+          ]
+        ],
+        "ids": 0,
+        "ages_at_checkout_ms": {
+          "0": 5490.040670993039,
+          "1": 5384.875082003418,
+          "2": 5317.8327810019255,
+          "3": 5192.377366998699,
+          "4": 5110.263345006388,
+          "5": 5033.142650994705,
+          "6": 4998.067710999749,
+          "7": 4976.035988001968
+        },
+        "error": "",
+        "exceptions": [
+          {
+            "type": "httpx.ReadError",
+            "repr": "ReadError('')",
+            "args": "('',)"
+          },
+          {
+            "type": "httpcore.ReadError",
+            "repr": "ReadError(BrokenResourceError())",
+            "args": "(BrokenResourceError(),)"
+          },
+          {
+            "type": "anyio.BrokenResourceError",
+            "repr": "BrokenResourceError()",
+            "args": "()"
+          },
+          {
+            "type": "builtins.BrokenPipeError",
+            "repr": "BrokenPipeError(32, 'Broken pipe')",
+            "args": "(32, 'Broken pipe')"
+          }
+        ]
+      }
+    },
+    {
+      "expiry_s": 2.0,
+      "injected_post_checkout_pause_ms": 12.0,
+      "observed_offers": 64,
+      "completed": 64,
+      "failed_cases": [],
+      "server_received": {
+        "P": 64,
+        "D": 64
+      },
+      "missing_from_application": {
+        "P": [],
+        "D": []
+      },
+      "calls_by_role": {
+        "P": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "57": 1,
+          "58": 1,
+          "59": 1,
+          "60": 1,
+          "61": 1,
+          "62": 1,
+          "63": 1
+        },
+        "D": {
+          "0": 1,
+          "1": 1,
+          "2": 1,
+          "3": 1,
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "7": 1,
+          "8": 1,
+          "9": 1,
+          "10": 1,
+          "11": 1,
+          "12": 1,
+          "13": 1,
+          "14": 1,
+          "15": 1,
+          "16": 1,
+          "17": 1,
+          "18": 1,
+          "19": 1,
+          "20": 1,
+          "21": 1,
+          "22": 1,
+          "23": 1,
+          "24": 1,
+          "25": 1,
+          "26": 1,
+          "27": 1,
+          "28": 1,
+          "29": 1,
+          "30": 1,
+          "31": 1,
+          "32": 1,
+          "33": 1,
+          "34": 1,
+          "35": 1,
+          "36": 1,
+          "37": 1,
+          "38": 1,
+          "39": 1,
+          "40": 1,
+          "41": 1,
+          "42": 1,
+          "43": 1,
+          "44": 1,
+          "45": 1,
+          "46": 1,
+          "47": 1,
+          "48": 1,
+          "49": 1,
+          "50": 1,
+          "51": 1,
+          "52": 1,
+          "53": 1,
+          "54": 1,
+          "55": 1,
+          "56": 1,
+          "57": 1,
+          "58": 1,
+          "59": 1,
+          "60": 1,
+          "61": 1,
+          "62": 1,
+          "63": 1
+        }
+      },
+      "target": {
+        "id": 8,
+        "ops": [
+          [
+            "P",
+            "connection.connect_tcp.started",
+            87634.888849612
+          ],
+          [
+            "P",
+            "connection.connect_tcp.complete",
+            87634.889539128
+          ],
+          [
+            "P",
+            "http11.send_request_headers.started",
+            87634.889635154
+          ],
+          [
+            "P",
+            "http11.send_request_headers.complete",
+            87634.901996966
+          ],
+          [
+            "P",
+            "http11.send_request_body.started",
+            87634.902001544
+          ],
+          [
+            "P",
+            "http11.send_request_body.complete",
+            87634.902176915
+          ],
+          [
+            "P",
+            "http11.receive_response_headers.started",
+            87634.90218011
+          ],
+          [
+            "P",
+            "http11.receive_response_headers.complete",
+            87634.902475282
+          ],
+          [
+            "P",
+            "http11.receive_response_body.started",
+            87634.9026483
+          ],
+          [
+            "P",
+            "http11.receive_response_body.complete",
+            87634.902680331
+          ],
+          [
+            "P",
+            "http11.response_closed.started",
+            87634.90271142
+          ],
+          [
+            "P",
+            "http11.response_closed.complete",
+            87634.902735543
+          ],
+          [
+            "D",
+            "connection.connect_tcp.started",
+            87634.903066185
+          ],
+          [
+            "D",
+            "connection.connect_tcp.complete",
+            87634.90359816
+          ],
+          [
+            "D",
+            "http11.send_request_headers.started",
+            87634.903682763
+          ],
+          [
+            "D",
+            "http11.send_request_headers.complete",
+            87634.904142944
+          ],
+          [
+            "D",
+            "http11.send_request_body.started",
+            87634.904146933
+          ],
+          [
+            "D",
+            "http11.send_request_body.complete",
+            87634.904252686
+          ],
+          [
+            "D",
+            "http11.receive_response_headers.started",
+            87634.904255146
+          ],
+          [
+            "D",
+            "http11.receive_response_headers.complete",
+            87634.904530459
+          ],
+          [
+            "D",
+            "http11.receive_response_body.started",
+            87634.904694854
+          ],
+          [
+            "D",
+            "http11.response_closed.started",
+            87634.904805432
+          ],
+          [
+            "D",
+            "http11.response_closed.complete",
+            87634.904910516
+          ],
+          [
+            "D",
+            "http11.receive_response_body.failed",
+            87634.9077767
+          ]
+        ],
+        "ids": 512,
+        "ages_at_checkout_ms": {
+          "0": 5490.743588001351,
+          "1": 5385.700753991841,
+          "2": 5319.465911001316,
+          "3": 5195.113442998263,
+          "4": 5112.102243001573,
+          "5": 5034.376366995275,
+          "6": 4998.275167992688,
+          "7": 4976.459509998676
+        }
+      }
+    }
+  ]
+}

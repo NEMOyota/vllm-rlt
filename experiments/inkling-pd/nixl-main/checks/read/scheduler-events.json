@@ -1,0 +1,559 @@
+{
+  "events": [
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "add",
+      "t": 87971806471844,
+      "rid": "p-scheduler-target"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "first",
+      "t": 87971807454846,
+      "rid": "p-scheduler-target",
+      "position": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "publish",
+      "t": 87971808231787,
+      "rid": "p-scheduler-target",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "received",
+      "t": 87971808723067,
+      "rid": "scheduler-target",
+      "source": "p-scheduler-target",
+      "mode": "scheduler"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "add",
+      "t": 87971809116239,
+      "rid": "p-scheduler-sibling"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "first",
+      "t": 87971809517109,
+      "rid": "p-scheduler-sibling",
+      "position": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "publish",
+      "t": 87971810022443,
+      "rid": "p-scheduler-sibling",
+      "pages": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "received",
+      "t": 87971810394815,
+      "rid": "scheduler-sibling",
+      "source": "p-scheduler-sibling",
+      "mode": "sibling"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "destination",
+      "t": 87971811328043,
+      "rid": "scheduler-target",
+      "t0": 87971810451476,
+      "batch": 1,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "destination",
+      "t": 87971811431233,
+      "rid": "scheduler-sibling",
+      "t0": 87971810451476,
+      "batch": 1,
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "post",
+      "t": 87972417082774,
+      "rid": "scheduler-target",
+      "handle": "scheduler-target",
+      "start": 87971811515657,
+      "returned": 87972416933172
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87972758763967,
+      "rid": "scheduler-target",
+      "handle": "scheduler-target",
+      "start": 87972417546023,
+      "state": "PROC"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "post",
+      "t": 87972759300798,
+      "rid": "scheduler-sibling",
+      "handle": "scheduler-sibling",
+      "start": 87971811515657,
+      "returned": 87972416940841
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87973099161543,
+      "rid": "scheduler-sibling",
+      "handle": "scheduler-sibling",
+      "start": 87972759369298,
+      "state": "PROC"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "inject",
+      "t": 87973466799037,
+      "rid": "scheduler-target"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "accepted",
+      "t": 87973467026015,
+      "rid": "scheduler-target",
+      "reason": "FINISHED_ABORTED",
+      "reserved": true,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87973800957061,
+      "rid": "scheduler-target",
+      "handle": "scheduler-target",
+      "start": 87973467118068,
+      "state": "PROC"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87974138632817,
+      "rid": "scheduler-sibling",
+      "handle": "scheduler-sibling",
+      "start": 87973801167680,
+      "state": "PROC"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87975600168389,
+      "rid": "scheduler-target",
+      "handle": "scheduler-target",
+      "start": 87975261834551,
+      "state": "DONE"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "handle_free",
+      "t": 87976268616166,
+      "rid": "scheduler-target",
+      "handle": "scheduler-target"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87976602109351,
+      "rid": "scheduler-sibling",
+      "handle": "scheduler-sibling",
+      "start": 87976268776785,
+      "state": "DONE"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "handle_free",
+      "t": 87977271671393,
+      "rid": "scheduler-sibling",
+      "handle": "scheduler-sibling"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87978738412162,
+      "rid": "scheduler-target",
+      "failed": false
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87978738633669,
+      "rid": "scheduler-sibling",
+      "failed": false
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "free",
+      "t": 87978738935668,
+      "rid": "scheduler-target",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "free": 29
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87978739080652,
+      "rid": "p-scheduler-target",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87978739185443,
+      "rid": "p-scheduler-sibling",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "free",
+      "t": 87978739283848,
+      "rid": "p-scheduler-target",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "free": 27
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "free",
+      "t": 87978739515408,
+      "rid": "p-scheduler-sibling",
+      "pages": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "free": 35
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87978739636507,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "first",
+      "t": 87978740236055,
+      "rid": "scheduler-sibling",
+      "position": 15
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "free",
+      "t": 87978740959825,
+      "rid": "scheduler-sibling",
+      "pages": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "free": 35
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87978741154464,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "add",
+      "t": 87978741998293,
+      "rid": "p-scheduler-successor"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "first",
+      "t": 87978742268850,
+      "rid": "p-scheduler-successor",
+      "position": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "publish",
+      "t": 87978743116464,
+      "rid": "p-scheduler-successor",
+      "pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "received",
+      "t": 87978743622664,
+      "rid": "scheduler-successor",
+      "source": "p-scheduler-successor",
+      "mode": "ordinary"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "destination",
+      "t": 87978744192597,
+      "rid": "scheduler-successor",
+      "t0": 87978743709421,
+      "batch": 10,
+      "pages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "post",
+      "t": 87979413530767,
+      "rid": "scheduler-successor",
+      "handle": "scheduler-successor",
+      "start": 87978744309588,
+      "returned": 87979079514826
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87979748040920,
+      "rid": "scheduler-successor",
+      "handle": "scheduler-successor",
+      "start": 87979413702866,
+      "state": "DONE"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "handle_free",
+      "t": 87980416515965,
+      "rid": "scheduler-successor",
+      "handle": "scheduler-successor"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87981088650246,
+      "rid": "scheduler-successor",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87981088913212,
+      "rid": "p-scheduler-successor",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "free",
+      "t": 87981089080937,
+      "rid": "p-scheduler-successor",
+      "pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16
+      ],
+      "free": 35
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87981089163787,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "first",
+      "t": 87981089448057,
+      "rid": "scheduler-successor",
+      "position": 23
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "free",
+      "t": 87981089929443,
+      "rid": "scheduler-successor",
+      "pages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "free": 35
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87981090018837,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    }
+  ],
+  "request": {
+    "target": {
+      "source": "p-scheduler-target",
+      "success": false
+    },
+    "sibling": {
+      "source": "p-scheduler-sibling",
+      "success": true
+    },
+    "successor": {
+      "source": "p-scheduler-successor",
+      "success": true
+    }
+  },
+  "mode": "scheduler",
+  "outstanding": {
+    "handles": 0,
+    "recving": 0,
+    "metadata": 0,
+    "notifications": 0
+  }
+}

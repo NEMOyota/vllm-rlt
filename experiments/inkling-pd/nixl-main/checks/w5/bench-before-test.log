@@ -1,0 +1,28 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____________ test_benchmark_expires_idle_connections_before_vllm ______________
+tests/plugin/test_pd_nixl.py:660: in test_benchmark_expires_idle_connections_before_vllm
+    asyncio.run(bench.main())
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+examples/inkling_pd/bench.py:38: in main
+    async with httpx.AsyncClient(timeout=300, trust_env=False) as client:
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/plugin/test_pd_nixl.py:649: in client
+    assert 0 < kwargs.get("limits", httpx.Limits()).keepalive_expiry < 5
+E   AssertionError: assert 5.0 < 5
+E    +  where 5.0 = Limits(max_connections=None, max_keepalive_connections=None, keepalive_expiry=5.0).keepalive_expiry
+E    +    where Limits(max_connections=None, max_keepalive_connections=None, keepalive_expiry=5.0) = <built-in method get of dict object at 0x7f0e6e0ef5c0>('limits', Limits(max_connections=None, max_keepalive_connections=None, keepalive_expiry=5.0))
+E    +      where <built-in method get of dict object at 0x7f0e6e0ef5c0> = {'timeout': 300, 'trust_env': False}.get
+E    +      and   Limits(max_connections=None, max_keepalive_connections=None, keepalive_expiry=5.0) = <class 'httpx.Limits'>()
+E    +        where <class 'httpx.Limits'> = <module 'httpx' from '/tmp/ref257/ci/lib/python3.12/site-packages/httpx/__init__.py'>.Limits
+=========================== short test summary info ============================
+FAILED tests/plugin/test_pd_nixl.py::test_benchmark_expires_idle_connections_before_vllm
+1 failed in 5.65s

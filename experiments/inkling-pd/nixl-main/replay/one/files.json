@@ -1,0 +1,370 @@
+{
+  "LICENSE": {
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "source": "shared/LICENSE"
+  },
+  "NOTICE": {
+    "sha256": "55390e8ed5a1ff51a08646177619aceb226d0bd7bea5ccd9ccb409fad3bf8e64",
+    "source": "shared/NOTICE"
+  },
+  "PROTOCOL.md": {
+    "sha256": "fb5169d4378a64d765ada898afebdb900f87271dae23360ce052212e62222652",
+    "source": "shared/PROTOCOL.md"
+  },
+  "REVISION": {
+    "sha256": "dcc1a85c97a723a1dc73faf0f89fa5af7f34c3a2865c2108cc26aa1cacd62e78",
+    "source": "shared/REVISION"
+  },
+  "TREE": {
+    "sha256": "33c000860e64eb4c97b2c41461010be0368eb82f9eac3f6b7ae37411d828d64c",
+    "source": "shared/TREE"
+  },
+  "inputs/ShareGPT-W67-Inkling/provenance.json": {
+    "sha256": "d2efb5c9ac0e21d58df0066e631cc171ac06e4566476eecaf22472809efa167f",
+    "source": "shared/inputs/ShareGPT-W67-Inkling/provenance.json"
+  },
+  "inputs/ShareGPT-W67-Inkling/replay.json": {
+    "sha256": "856991000f2cc966072ed537054657ff1a6488929c28892de9ddac74d62835dd",
+    "source": "shared/inputs/ShareGPT-W67-Inkling/replay.json.gz"
+  },
+  "logging.json": {
+    "sha256": "3267b5b297e8ec519bc0eb8357b332426bd057685718d5c07360683887c82c95",
+    "source": "shared/logging.json"
+  },
+  "matrix.json": {
+    "sha256": "beb997f46d8b95a96931efe234fa2cc9d821af5c18987aabb4fb3b2153756386",
+    "source": "shared/matrix.json"
+  },
+  "meta/rlt-0.0.0.dist-info/METADATA": {
+    "sha256": "2543ba884a011c9cb6fb5fa1681a39d61117b1a81f2f54d93e1474f96920121c",
+    "source": "shared/meta/rlt-0.0.0.dist-info/METADATA"
+  },
+  "meta/rlt-0.0.0.dist-info/entry_points.txt": {
+    "sha256": "59c3dd71ec6778ae4998b65091cc26bcf8cea465f924468c110acd22acc2a493",
+    "source": "shared/meta/rlt-0.0.0.dist-info/entry_points.txt"
+  },
+  "model.sha256": {
+    "sha256": "c78d1492a9569ab5161df9bcfb0d72a71ada9f8bf4aad010ca3447e1ef2db828",
+    "source": "shared/model.sha256"
+  },
+  "pack.sh": {
+    "sha256": "e6f45c16d489592cb3a033b03ee9ecea8e9328f89c69f1147cdbab09962fe29d",
+    "source": "shared/pack.sh"
+  },
+  "plans/community-ids.json": {
+    "sha256": "f7740192aac67a7eb6d1ff42fc9f846f0cee602bccd10bca4f67f8192d915ca6",
+    "source": "shared/plans/community-ids.json.gz"
+  },
+  "plans/community-inputs.json": {
+    "sha256": "f50340420c86aecbbbdfa9d77cd05fed60951489680c5a4abc71eaf174fee7c3",
+    "source": "shared/plans/community-inputs.json"
+  },
+  "plans/control.json": {
+    "sha256": "019194b19aaf951e3c56cd70e478c967f29932c7740d0c368d0ba9a810b159ac",
+    "source": "shared/plans/control.json.gz"
+  },
+  "run.sh": {
+    "sha256": "dfcc81a4a1910c260f2493051cb15360e0e7cd29cd74e3c695868071844b43c5",
+    "source": "shared/run.sh"
+  },
+  "scripts/check_config.py": {
+    "sha256": "c2eff4b13b62e556f622de92f71f04bfe8cef103a76dec0ca706965b67790f7a",
+    "source": "shared/scripts/check_config.py"
+  },
+  "scripts/community.py": {
+    "sha256": "b8e277fc76b83ecba42805a4e269b224162278b29228bf382445310e30d9cb72",
+    "source": "shared/scripts/community.py"
+  },
+  "scripts/launch.py": {
+    "sha256": "adb1fbc7e987e466c7ca9ffc504ded856121436c0c6bcca5e4c34172cd0c8a9c",
+    "source": "shared/scripts/launch.py"
+  },
+  "scripts/lifetime.py": {
+    "sha256": "c03928ed4862bb95babf13aa882ea3ef93ddf7335ec98a77a78dda1cbb567223",
+    "source": "shared/scripts/lifetime.py"
+  },
+  "scripts/measure.py": {
+    "sha256": "ccfd3a197373a67eafd00419807bef8026c31f958b25f682b22fc2eeba6ea76a",
+    "source": "shared/scripts/measure.py"
+  },
+  "scripts/nixl_match.py": {
+    "sha256": "b3564553d64b844426b61c1e1b5c9f7b2f9e91589252c2a4bbd742c55ef69e18",
+    "source": "shared/scripts/nixl_match.py"
+  },
+  "scripts/offline.py": {
+    "sha256": "52851f6d78b06e541ac757f2e6940b5c4f741586497ca7aad1b51128cb19998b",
+    "source": "shared/scripts/offline.py"
+  },
+  "scripts/pd_audit.py": {
+    "sha256": "3c0a46a1acfd22ea49740555389f96b82cc2ea2f5ae960dccf1100d89f035313",
+    "source": "shared/scripts/pd_audit.py"
+  },
+  "scripts/pd_life.py": {
+    "sha256": "8e078abd5b97a84572c5bcc66756224fb4c741b068c6626828c6c486c2386bb2",
+    "source": "shared/scripts/pd_life.py"
+  },
+  "scripts/plan.py": {
+    "sha256": "4ac767fd82020eb145facf46c32c24ff8137042fe63f2ee1b226a4200d96899c",
+    "source": "shared/scripts/plan.py"
+  },
+  "scripts/profiling.py": {
+    "sha256": "98ad80093401910b8e77f46d9a514dcd894e17276041eb41c298f88b800cdc60",
+    "source": "shared/scripts/profiling.py"
+  },
+  "scripts/proxy.py": {
+    "sha256": "7b5448e4917bd034ffd8c7c4283a591e98c0b3b4829870796d9af3ab3a90f6e0",
+    "source": "shared/scripts/proxy.py"
+  },
+  "vllm-source.sha256": {
+    "sha256": "97d488749b0c5eacd9ef7d3901e81721bc435c384f65f17d1e7daa801af29583",
+    "source": "shared/vllm-source.sha256"
+  },
+  "vllm_rlt/__init__.py": {
+    "sha256": "8b2b124ec69e6882a378775aca2b474a999f739ed6b4699565897c7db3c21796",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/compat/__init__.py": {
+    "sha256": "2d6208a7b25651274ae3564b469dcfdb4db72d54e235151c89db4dde94729d01",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/compat/ascend_patch.py": {
+    "sha256": "7cf05fefa09e9a665a3e0de5c7be160368fa0b90557c7152ef23fb1cd2db6715",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/compat/request_patch.py": {
+    "sha256": "b726b4f70b4982ccbf933981792527c6b034c47dc463c8effa0b836e17207b2b",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/config.py": {
+    "sha256": "7e71d6f5b46925f31a21433e81a31a57b55e5e2f91af0e16c516fe54209f9307",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/__init__.py": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/async_scheduler.py": {
+    "sha256": "ecef159fb2042878764b19bcd3ec4388df20c6a83dbe09f5d7f09cb6262b00e2",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/batch_builder.py": {
+    "sha256": "797dc3486c797a16d852485d7a042d47c51d4a19aa56dd3423def91f51912c4c",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/kv_reservation.py": {
+    "sha256": "d7d4c34ff46fe500f1810d9511678f70f729fbf6a51b75d8d3aa6692d8e581ed",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/loop_types.py": {
+    "sha256": "68852c9b22facb84e6c0c4e4be3ad81fda61604d97eff48e72ebab707263346b",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/output.py": {
+    "sha256": "5301df6aba96362897c8654b135a48e53d5ead0ec6b894c1cf287eb837f6b4a8",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/pd_nixl.py": {
+    "sha256": "b345d2a1668c9eaa1d86d1577449acd05f4770837b7114dc61527910b201990b",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/ready_queue.py": {
+    "sha256": "13d301808b87ca5b0a2968e5aaee030f3aeb624449ade426bc9c2b30441da8f0",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/request.py": {
+    "sha256": "bd47ae1cfeeda248b8c6c71b09c5ffa342d1a30244b2702899f4202c8c7ba329",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/scheduler.py": {
+    "sha256": "4a19cfdd06e535e70fa4792e951aca03baf970cd968b238942480482fc3770e6",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/scheduling_policy.py": {
+    "sha256": "07307c94bc22458eb5554386b24b3044a4fe7afe12d10e55ca84ec98b2398288",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/core/state.py": {
+    "sha256": "1a65a1adb1c92a133f4c4ba9a615b245b31a7121881abefd2e691b9cdc3b0cc5",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/entrypoints/__init__.py": {
+    "sha256": "46d95d30879809fe8ab660be65138102203ee4820ed201bd52e38be90c874b14",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/entrypoints/cli.py": {
+    "sha256": "b9b5e279f206a87aff3cdfb95a2b7aa13590ab4ed2a5a10af7a585ddf8762815",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/entrypoints/runtime_args.py": {
+    "sha256": "018c142e7a3914fdf01d43129d9b1d6d40aa36877e64f4d3f9aa188756b76d6b",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/__init__.py": {
+    "sha256": "0414ac235f1e55a33b5a292e879b821f5c3e39f3146b1b73a8cd535a461f0b0f",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/arloop/__init__.py": {
+    "sha256": "8a1d7cee888ae64f3f0fb6de6f09a18e7200e0e8804907bd5e1d770fb329dea1",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/arloop/attnres.py": {
+    "sha256": "19ee54b9bf7b033194727d57e3393121c559cd52ee32cfaf8c554de8aa999937",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/arloop/config.py": {
+    "sha256": "31f62b0618509617abca6cd122bfdbbd825090fddfd9c644cd78f18b83c25ebb",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/arloop/model.py": {
+    "sha256": "4ff49f63a25cbe736c23d50fbe65d8c6df5c8676f88e7395e29b15eed6fac382",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/arloop/model_state.py": {
+    "sha256": "0298b207ff81bf34fcdf20d71554cff4f867de28eff6d8b028324058b28137b7",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/dory.py": {
+    "sha256": "2169cff405c67b5109db721cac048171e4bd669143bd54754ea544acbbd3cd17",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/__init__.py": {
+    "sha256": "84bb4887114ebe675966693c4360733e79d7ecd7bf7cd6ccc1c8c1ba0a7ad2bb",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/compact_core.py": {
+    "sha256": "e88d34381ded0f22685481e7f519ac2c4b44d389bf8d274143e20fea36822a75",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/kv_cache_view.py": {
+    "sha256": "0157281e1bebb7679544539b2772be0e9436b44be9a8790f7c530fdce6c36f1f",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/metadata.py": {
+    "sha256": "01f178ecf712e950141a39f73b1e1b42c406df5e307a9d5e9260338e99773d94",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/model.py": {
+    "sha256": "84c46280f16f675393cb8f8fb06c80dfee9eb7129d8e18f4fb23c054d35a5860",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/model_state.py": {
+    "sha256": "3c94f18247e59a6edf2dc11494c2f3f12f3fb8f110f429c5912d9068f0801951",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/packed_core_graph.py": {
+    "sha256": "11b67e3e82bdb479e4b31ea926ae6fcec2db678bd1b7d8be2f96844eda0cccba",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/pd.py": {
+    "sha256": "2aeade1042c9ebccad5bad7672d46e47b1afaf589ec2d94cfc60c8e1729206f8",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/inkling2/state.py": {
+    "sha256": "af4fe9bb9ed105ab41ae806dac8d8f6243d8f8001196c65e65cc6d88f99136ae",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/looped_qwen35/__init__.py": {
+    "sha256": "a953716a72a21f8dace7fa15d910ad2f2ad45be77249bb7faa1aef1efb2e68f4",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/looped_qwen35/config.py": {
+    "sha256": "ef39dcb66811f99fd690c031adecc4332dc024ff000668f598762e5ecdd03d2c",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/looped_qwen35/layers.py": {
+    "sha256": "e8b59e75a7750abd5e83044118d8356cf3c080a12ca19b1cd1136da26ce6563a",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/looped_qwen35/model.py": {
+    "sha256": "44a8edc0570a81ff07c51145afd78d0339390880277dcecc8b7780725b0fbc7d",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/looped_qwen35/model_state.py": {
+    "sha256": "e5fb9a00272d7dac07887485366362302235d588e9e1f5fcc0120a7bfcc37ce4",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/ouro.py": {
+    "sha256": "2a11848b430943c45e973bb1249b58b4e155059fda6729dbc473fc1c551da3dc",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/ouro_config.py": {
+    "sha256": "02d945dc4c313ce9908744c0850493384612811427526f79486a29c2fead8501",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/models/ouro_packed.py": {
+    "sha256": "a52611a5004074b68413e0646e3d1232eef52216b89fca580a1630e38f73fb65",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/ops/__init__.py": {
+    "sha256": "1929ed763f5196b1f6968fec99d2df57503954e9e257e99229d430e80e658198",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/ops/_extension.py": {
+    "sha256": "e62a9ca3efe85adf8cafd5b4ff83366c2710e785db1eaa076a8830712131d6f2",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/ops/silu_and_mul.py": {
+    "sha256": "0f9c6df4e9b885ca210f3abc84935a4ea263c7de23b2b7c573c73b08b14d85dc",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/parallel.py": {
+    "sha256": "eb6cfb8b81e0f430f87def2f135e07abfe5d86843d6a4301c32943879cc2089f",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/plugin.py": {
+    "sha256": "8da90cd3190bfb5353d2293f6db3ee16d72c058add07c207a7576106edefa286",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/__init__.py": {
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/cuda_graph.py": {
+    "sha256": "50aee8d320322d4c2ed8718a3585fb73b2e43f599d15342206000f68875cb0db",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/gpu_worker.py": {
+    "sha256": "6dc6b7517b5a451a251113d09e8f2a7bcd0fb6406e1a7915d23fa3e42ca3da01",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/graph_utils.py": {
+    "sha256": "fc0f25c2877fa88cc128e182fde33159e09a8576c58cd9cd788a3062353d022b",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/input_batch.py": {
+    "sha256": "eae913de61b2406df749bc61de5e915b1cc321a2528162bbf2e4af74faf83b11",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/kv_cache_view.py": {
+    "sha256": "52e7326c6a91230220cc43e2eafaf5f4dbc0278f83f72e321e69cf247ea7cce1",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/loop_execution.py": {
+    "sha256": "ecd2b5ca819e643c4d2c930bc6781003dea8ba091a47ea7c06cabb3fab0f5ceb",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/model_runner.py": {
+    "sha256": "17471005bf96d3b73017454902246ec58249ec9a59e2f895a83fedb9ce156a0d",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/npu_graph.py": {
+    "sha256": "0d60261f4d7aa50f3537d2c61f0a7ec40f70c21e9e72eb555388bc69f55a0a88",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/npu_model_runner.py": {
+    "sha256": "7d6304d5d9b21466947c85891a3d6424b900d1b504a35f28a59319c5a07b8e31",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/npu_worker.py": {
+    "sha256": "991eed142172b2ab0006b41b0fdc9a8f71950caa73a9bed13128bbbc7d305ab6",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/parallel_graph.py": {
+    "sha256": "2f56619298ed3fdc433c8eaeb637e31750cc9d6c1043593b39d094942ad2282c",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  },
+  "vllm_rlt/worker/speculative.py": {
+    "sha256": "511efabddb9cfb280e5bbd5f69c137df136b6de5851d219f357f313b6e031e06",
+    "source": "git:c246299d2e09be9f3ce418d357c09f320373b073"
+  }
+}

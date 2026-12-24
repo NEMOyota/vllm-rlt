@@ -1,0 +1,91 @@
+{
+  "G/A": {
+    "paired_requests": 3144,
+    "different": 1398,
+    "first_token_changes": 12,
+    "different_lengths": 43,
+    "stable_both_positions": 550,
+    "stable_divergences": 66,
+    "plan_positions": 1048
+  },
+  "F/S": {
+    "paired_requests": 3143,
+    "different": 1097,
+    "first_token_changes": 12,
+    "different_lengths": 25,
+    "stable_both_positions": 592,
+    "stable_divergences": 17,
+    "plan_positions": 1048
+  },
+  "G/H": {
+    "paired_requests": 3144,
+    "different": 1642,
+    "first_token_changes": 18,
+    "different_lengths": 50,
+    "stable_both_positions": 455,
+    "stable_divergences": 33,
+    "plan_positions": 1048
+  },
+  "F/H": {
+    "paired_requests": 3143,
+    "different": 1631,
+    "first_token_changes": 18,
+    "different_lengths": 42,
+    "stable_both_positions": 456,
+    "stable_divergences": 28,
+    "plan_positions": 1048
+  },
+  "F/G": {
+    "paired_requests": 3143,
+    "different": 1392,
+    "first_token_changes": 10,
+    "different_lengths": 43,
+    "stable_both_positions": 517,
+    "stable_divergences": 51,
+    "plan_positions": 1048
+  },
+  "S/A": {
+    "paired_requests": 3144,
+    "different": 937,
+    "first_token_changes": 10,
+    "different_lengths": 17,
+    "stable_both_positions": 678,
+    "stable_divergences": 10,
+    "plan_positions": 1048
+  },
+  "within-G": {
+    "repeated_positions": 1048,
+    "variable_positions": 466,
+    "round_pairs": 3144,
+    "different": 1191,
+    "first_token_changes": 8
+  },
+  "within-A": {
+    "repeated_positions": 1048,
+    "variable_positions": 353,
+    "round_pairs": 3144,
+    "different": 923,
+    "first_token_changes": 8
+  },
+  "within-F": {
+    "repeated_positions": 1047,
+    "variable_positions": 433,
+    "round_pairs": 3141,
+    "different": 1099,
+    "first_token_changes": 10
+  },
+  "within-S": {
+    "repeated_positions": 1048,
+    "variable_positions": 195,
+    "round_pairs": 3144,
+    "different": 446,
+    "first_token_changes": 4
+  },
+  "within-H": {
+    "repeated_positions": 1048,
+    "variable_positions": 500,
+    "round_pairs": 3144,
+    "different": 1299,
+    "first_token_changes": 8
+  }
+}

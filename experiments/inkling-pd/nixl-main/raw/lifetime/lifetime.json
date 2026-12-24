@@ -1,0 +1,31 @@
+{
+  "completed": true,
+  "checks": 10,
+  "tests": {
+    "canary": "PASS",
+    "one": "PASS",
+    "abort": "BLOCKED",
+    "http": "BLOCKED",
+    "expire": "PASS",
+    "setup": "PASS",
+    "live": "PASS",
+    "reuse": "PASS"
+  },
+  "events": 622,
+  "requests": {
+    "P": 40,
+    "D": 38
+  },
+  "flags": {
+    "start": {
+      "reuse_before_free": 12
+    }
+  },
+  "outstanding": 0,
+  "reuse": {
+    "verified_reuse_P": 4584,
+    "verified_reuse_D": 1800
+  },
+  "clients": 7,
+  "successors": 7
+}

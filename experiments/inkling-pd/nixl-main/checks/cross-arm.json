@@ -1,0 +1,20 @@
+{
+  "G/A": {
+    "contrasts": 66,
+    "H_eligible": 63,
+    "H_native": 56,
+    "H_plugin": 19,
+    "H_both": 12,
+    "H_full_native": 22,
+    "H_full_plugin": 13
+  },
+  "F/S": {
+    "contrasts": 17,
+    "H_eligible": 17,
+    "H_native": 12,
+    "H_plugin": 8,
+    "H_both": 3,
+    "H_full_native": 5,
+    "H_full_plugin": 6
+  }
+}

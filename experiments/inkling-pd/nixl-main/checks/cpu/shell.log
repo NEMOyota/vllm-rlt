@@ -1,0 +1,4 @@
+examples/request.sh OK
+examples/serve.sh OK
+benchmarks/run-serving.sh OK
+examples/inkling_pd/serve.sh OK

@@ -1,0 +1,18 @@
+ docs/README.md                          |   1 +
+ docs/inkling-pd.md                      | 128 +++++++
+ examples/inkling_pd/README.md           |  67 ++++
+ examples/inkling_pd/bench.py            |  61 +++
+ examples/inkling_pd/proxy.py            |  77 ++++
+ examples/inkling_pd/serve.sh            |  49 +++
+ tests/plugin/test_pd_decode_graphs.py   | 459 ++++++++++++++++++++++
+ tests/plugin/test_pd_nixl.py            | 661 ++++++++++++++++++++++++++++++++
+ vllm_rlt/core/output.py                 |   4 +-
+ vllm_rlt/core/pd_nixl.py                | 529 +++++++++++++++++++++++++
+ vllm_rlt/core/scheduler.py              |   3 +-
+ vllm_rlt/models/inkling2/model_state.py |  16 +
+ vllm_rlt/models/inkling2/pd.py          |  89 +++++
+ vllm_rlt/worker/cuda_graph.py           |  27 ++
+ vllm_rlt/worker/input_batch.py          |  30 +-
+ vllm_rlt/worker/model_runner.py         |  30 +-
+ vllm_rlt/worker/parallel_graph.py       |  15 +-
+ 17 files changed, 2235 insertions(+), 11 deletions(-)

@@ -1,0 +1,19 @@
+PASS removed file transport, native role, runner dispatch and four was_admitted call sites
+PASS launcher arguments prefill tp 1 eager
+PASS launcher arguments prefill tp 1 exact
+PASS launcher arguments prefill tp 1 padding
+PASS launcher arguments prefill tp 2 eager
+PASS launcher arguments prefill tp 2 exact
+PASS launcher arguments prefill tp 2 padding
+PASS launcher arguments prefill tp 4 eager
+PASS launcher arguments prefill tp 4 exact
+PASS launcher arguments prefill tp 4 padding
+PASS launcher arguments decode tp 1 eager
+PASS launcher arguments decode tp 1 exact
+PASS launcher arguments decode tp 1 padding
+PASS launcher arguments decode tp 2 eager
+PASS launcher arguments decode tp 2 exact
+PASS launcher arguments decode tp 2 padding
+PASS launcher arguments decode tp 4 eager
+PASS launcher arguments decode tp 4 exact
+PASS launcher arguments decode tp 4 padding

@@ -1,0 +1,2 @@
+[vllm.general_plugins]
+rlt = vllm_rlt.plugin:register

@@ -1,0 +1,8 @@
+2026-12-08T17:46:15.3382131Z vllm_rlt/core/pd_receipt.py:36: error: "BaseServer" has no attribute "authority"  [attr-defined]
+2026-12-08T17:46:15.3383101Z vllm_rlt/core/pd_receipt.py:51: error: "UnixStreamServer" has no attribute "authority"  [attr-defined]
+2026-12-08T17:46:53.5338101Z vllm_rlt/core/pd_nixl.py:168: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+2026-12-08T17:46:53.5338663Z vllm_rlt/core/pd_nixl.py:169: error: Value of type "dict[str, Any] | None" is not indexable  [index]
+2026-12-08T17:46:53.5339577Z vllm_rlt/core/pd_nixl.py:205: error: Item "None" of "ReceiptAuthority | None" has no attribute "publish"  [union-attr]
+2026-12-08T17:46:53.5340159Z vllm_rlt/core/pd_nixl.py:210: error: Item "None" of "ReceiptAuthority | None" has no attribute "retire"  [union-attr]
+2026-12-08T17:46:53.5340726Z vllm_rlt/core/pd_nixl.py:355: error: Item "None" of "ReceiptAuthority | None" has no attribute "retire"  [union-attr]
+2026-12-08T17:46:54.3114292Z Found 7 errors in 2 files (checked 21 source files)

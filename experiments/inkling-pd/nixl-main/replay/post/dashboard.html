@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Inkling 1P1D · H100 结果对照</title>
+<style>
+:root{--ink:#113044;--dim:#526b7f;--accent:#006e66;--muted:#eaf1f3;--bad:#b43d1e;--line:#dce6e9}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#f4f7f8;font:15px/1.55 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1530px;margin:0 auto;padding:32px clamp(12px,4vw,60px)}header{display:flex;align-items:center;justify-content:space-between;color:var(--accent);font-size:14px;font-weight:650;letter-spacing:.04em;border-bottom:1px solid #cbdbdf;padding-bottom:16px;gap:9px;flex-wrap:wrap}header span{font-weight:500;letter-spacing:0;color:var(--dim)}
+h1{margin:23px 0 9px;font-size:clamp(24px,2.7vw,42px);letter-spacing:-.025em;line-height:1.17}p{margin:7px 0;color:var(--dim)}h2{font-size:22px;margin:0 0 6px}code{font-size:.95em}
+.rack{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);margin:22px 0;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.rack div{background:white;padding:16px 19px}.rack small{display:block;color:var(--dim);font-size:13px}.rack b{display:block;font-size:clamp(24px,2.3vw,35px);letter-spacing:-.02em;font-weight:660;color:var(--accent);line-height:1.48}
+.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:clamp(12px,2vw,24px);margin-bottom:18px}
+.nav,.switches,.flex{display:flex;gap:9px;flex-wrap:wrap;align-items:center;justify-content:space-between}.nav,.seg{display:flex;justify-content:flex-start;align-items:center;gap:4px;flex-wrap:wrap}.nav{margin:22px 0 12px}
+button,select{font:inherit;cursor:pointer;color:var(--dim);border-radius:7px;border:1px solid transparent;background:transparent;padding:8px 13px}
+button:hover,select:hover{background:#eaf2f2;color:var(--ink)}
+button[aria-pressed=true]{background:var(--ink);color:white}.seg button[aria-pressed=true]{background:var(--accent)}
+select{border-color:#c8d7dc;background:white;color:var(--ink);padding-right:10px}select:focus-visible,button:focus-visible{outline:3px solid #be8611}
+label{color:var(--dim);font-size:14px}
+.switches{margin-top:17px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.scroll{overflow-x:auto}.scroll table{white-space:nowrap;width:100%;border-collapse:separate;border-spacing:4px;margin:11px 0 6px}
+th,td{text-align:right;padding:6px 11px;height:37px;line-height:1.32}th{color:var(--dim);font-weight:550;font-size:13px}
+tbody th{text-align:left;font-weight:600;color:var(--ink);font-size:14px}td{border-radius:5px}thead th:first-child{text-align:left}th:first-child{position:sticky;left:0;z-index:1;background:white}tbody tr:nth-child(2n) td.plain{background:#f4f8f9}tr.sel th:first-child{border-left:4px solid var(--accent)}
+td.hit{cursor:pointer;font-weight:600;outline:1px solid transparent}td.hit:hover,td.hit:focus{outline:2px solid var(--ink)}
+.up{color:#00685e;background:#e1f0ee}.well{color:#00574e;background:#b6dfd9}.near{color:#805606;background:#f8f1df}.below{color:#ad3518;background:#fae8e3}.down{color:#9b2f16;background:#f4d2c8}.none{color:#627887;background:#f5f9fa}.fn{font-size:13px}.hidden{display:none!important}.cap{color:var(--accent);font-size:13px;font-weight:650}
+.guide{font-size:14px;margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}.key{display:inline-flex;align-items:center;color:var(--dim)}.key i{width:11px;height:11px;border-radius:3px;margin-right:6px;display:inline-block;background:currentColor}
+#detail{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.detail-name{font-weight:650;font-size:16px}
+footer{margin:20px 0 16px;font-size:13px;color:var(--dim)}
+#caption{font-size:14px;max-width:1100px}.bad{color:var(--bad)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid .panel{margin:0}summary{cursor:pointer;color:var(--accent);font-weight:600}.grid p{font-size:14px}
+@media(max-width:820px){.rack{grid-template-columns:1fr 1fr}.grid{display:block}.grid .panel{margin-bottom:14px}.seg button,.nav button{padding:7px 9px}th,td{padding:6px 8px;font-size:13px}body{font-size:14px}main{padding-top:15px}}
+@media print{body{background:white}main{max-width:100%;padding:0}.panel{break-inside:avoid}.scroll{overflow:visible}.nav,.switches,button{display:none}*{print-color-adjust:exact}th,td{padding:4px;font-size:11px}}
+</style>
+<main>
+<header>#261　/　INKLING 1P1D　 ·　W1–W7<span>双 H100 SXM 80 GB　/　BF16　/　TP1 + TP1　/　NIXL</span></header>
+<h1>同样两张卡，分离推理表现如何</h1>
+<p id="subhead"></p>
+<div class="rack" id="facts"></div>
+<div class="nav" id="nav"></div>
+<section class="panel">
+ <div class="flex"><h2 id="title"></h2><span class="cap" id="status"></span></div>
+ <p id="caption"></p>
+ <div class="switches">
+ <label id="pairs">方案　<select id="pair"><option value="AG">G 对 A　精确回放 / 原生密集</option><option value="SF">F 对 S　双端补齐 / 原生稀疏</option><option value="HG">G 对 H　精确回放 / 双实例</option><option value="HF">F 对 H　双端补齐 / 双实例</option><option value="GF">F 对 G　双端补齐 / 精确回放</option><option value="AS">S 对 A　原生稀疏 / 原生密集</option></select></label>
+ <label id="arm-select">部署　<select id="arm"><option value="G">G　RLT 精确</option><option value="A">A　原生密集</option><option value="F">F　RLT 补齐</option><option value="S">S　原生稀疏</option><option value="H">H　双实例</option></select></label>
+ <label id="metric-wrap">指标　<select id="metric"></select></label>
+ <div class="seg" id="scale"></div>
+ <label id="missWrap"><input type="checkbox" id="miss"> 仅显示未达线或有失败的工况</label>
+ </div>
+ <div class="scroll" id="sheet"></div>
+ <div class="guide" id="legend"><span class="key"><i style="color:#00685e"></i>达到或超过对照</span><span class="key"><i style="color:#aa7b1f"></i>95% 至 100%</span><span class="key"><i style="color:#b43d1e"></i>低于 95%</span><span class="key">—　无有效样本或不适用</span></div>
+ <p class="fn" id="tip"></p>
+ <div id="detail"></div>
+</section>
+<div class="grid">
+<section class="panel">
+<h2>这五组怎样比较</h2>
+<p><strong>A 与 G</strong> 使用相同的密集 Decode 桶，从 1 到 32 行。A 跑原生 vLLM，G 跑 RLT 精确回放。<strong>S 与 F</strong> 的 Decode 桶为 1、2、4、8、12、16、24、32。S 跑原生，F 在 RLT 的两端开启 Padding。四组 Prefill 都配置 128、256、384、512 token。</p>
+<p><strong>H</strong> 在两张卡上各跑一个完整的 RLT 实例，轮流分配请求，总并发不变。比较 G 与 F 时，P、D 两端的策略同时变化，无法分摊某一处修改的单独收益。</p>
+</section>
+<section class="panel">
+<h2>从哪里开始读</h2>
+<p>先看联合指标，再点任意色块核对原始值和三个窗口。原生对照按 RFC #236 的五个指标逐项判定，其他组间比值只作参考。请求从提交到 P 返回首 token 计入 TTFT，转发、READ 和 D 首次计算计入下一段输出间隔。</p>
+<p id="scopeinfo"></p>
+</section>
+</div>
+<footer>离线报告　 ·　RLT 59f7df4　/　vLLM 6b013f5　/　512 token 分块　/　每卡 16,384 个物理块　/　未开启 Controller BI BMM</footer>
+</main>
+<script id="payload" type="application/json">%%PAYLOAD%%</script>
+<script>
+"use strict";
+const el=s=>document.getElementById(s);
+const data=JSON.parse(el("payload").textContent);
+const {cells,windows,order,verify,gen,transfer,metrics,controls,roles,profiles,life}=data;
+let tab=0,scale=0,choice=null;
+const tags=['联合指标','五组实测','交接与尾延迟','单轮对照','生成差异','服务与资源','单请求追踪'];
+const panels=[
+ ['五项性能比值','吞吐用测试组除以参照组，时延用参照组除以测试组。单元格按未舍入的原始值判断，每项各取三轮结果的中位数。'],
+ ['相同请求在五组上的原始值','切换指标即可横向比较。W6 与 W7 使用本轮冻结的公开 ShareGPT 输入，允许 EOS。W1 至 W5 忽略 EOS。'],
+ ['首个输出间隔和后续生成','READ 是每窗口内 NIXL 原生计数器增量的均值，再对三轮取中位数。首间隔包含代理、排队和第一步计算，不能用它减去 READ 均值推算某一段的耗时。'],
+ ['补充工况 · 各一轮','我单列不同并发、混合输入及两档有限到达速率。每项只有一个观测，不计入 W 系列结论。'],
+ ['自由生成序列对照','按相同的工况、轮次和请求序号配对。后三列对比两组各自三次都生成相同序列的位置。差异反映可重复性，判断交接错误还要核对状态和固定历史。'],
+ ['每次启动的实际配置','每组使用独立进程。各组两次启动使用相同版本和参数。P 与 D 各用一张 H100，H 的两端都是独立实例。'],
+ ['单请求 CPU / CUDA 追踪','只列隔离诊断服务。两种追踪模式各跑相同请求。开启堆栈、算子形状和内存记录会改变耗时，正式性能取自关闭 Profiler 的服务。']];
+const Q=['tps','ttft_p50','ttft_p95','tpot_p50','tpot_p95'];
+const nf=(value,k=2)=>value==null?'—':Number(value).toLocaleString('en-US',{maximumFractionDigits:k,minimumFractionDigits:k});
+const perc=q=>q==null?'—':q<95&&q>=94.95?'<95%':q<100&&q>=99.95?'<100%':nf(q,1)+'%';
+const heat=q=>q==null?'none':q>=125?'well':q>=100?'up':q>=95?'near':q>=75?'below':'down';
+const rat=(before,after,k)=>before>0&&after>0?(['requests_s','tps'].includes(k)?after/before:before/after)*100:null;
+const cn=k=>k.startsWith('W')?k.replace('-c',' · C').replace('-n',' · N'):controls[k]||k;
+const btn=(s,k,v)=>'<button data-i="'+k+'" aria-pressed="'+(k==v)+'">'+s+'</button>';
+const show=(id,b)=>el(id).classList.toggle('hidden',!b);
+const v=(g,k,m)=>cells[g]?.[k]?.[m]??null;
+const row=(a,k,m,j)=>windows[a]?.[k]?.[j]?.[m]??null;
+const column=(s,css="plain")=>'<td class="'+css+'">'+s+'</td>';
+const tbl=(headers,body)=>'<table><thead><tr>'+headers.map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table>';
+const label=(k,sel=false)=>'<tr class="'+(sel?'sel':'')+'"><th scope="row">'+k+'</th>';
+const hit=(s,k,m,arm,c)=>'<td class="hit '+c+'" tabindex="0" role="button" data-case="'+k+'" data-metric="'+m+'" data-arm="'+arm+'" aria-label="'+cn(k)+' '+arm+' '+metrics[m]+' '+s+'">'+s+'</td>';
+const pretty=(n,k)=>n==null?'—':k=='itl_coverage_pct'?perc(n):k=='bytes_per_req'?nf(n/1048576):nf(n);
+const score=k=>verify.vs[k]?verify.vs[k].gate+' / 70':'—';
+const hasFailure=(g,k)=>v(g,k,"failed")>0;
+const observed=(g,k,m)=>pretty(v(g,k,m),m)+(hasFailure(g,k)?' *':'');
+function facts(){
+ el("subhead").textContent='RLT 密集精确回放与原生密集捕获相比，'+verify.vs["G/A"].rows+' / 14 个工况的五项指标同时达线。稀疏桶双端补齐与原生稀疏捕获相比为 '+verify.vs["F/S"].rows+' / 14。';
+ if(verify.failed){
+    const where=[];
+    for(const g of "AGSFH")for(const [k,vals] of Object.entries(windows[g])){
+      for(const [j,w] of Object.entries(vals))if(w.failed)where.push(g+' '+cn(k)+' 第 '+j+' 轮（'+w.failed+' 个）');
+    }
+    el("subhead").textContent+=' 有失败请求的工况保留实测值并标记 *，相关对照不计达线。'+where.join('、')+'。';
+ }
+ el('facts').innerHTML=[[score('G/A'),'密集桶达线项 · G / A'],[score('F/S'),'稀疏桶达线项 · F / S'],[nf(verify.completed,0)+' / '+nf(verify.offered,0),'成功请求 / 全部请求'],[nf(verify.tokens/1e6,3)+' M','实际生成 token']].map(q=>'<div><small>'+q[1]+'</small><b>'+q[0]+'</b></div>').join('');
+ el('scopeinfo').textContent='主测 '+verify.w_windows+' 个窗口，其他对照 '+(verify.windows-verify.w_windows)+' 个。额外保存 G 组 '+verify.extra_g+' 个多跑的控制窗口，未混入对照。ITL 只取可逐 token 区分的请求。';
+}
+function update(){
+ const [r,a]=el('pair').value;const key=el('metric').value;const arm=el("arm").value;
+ el("nav").innerHTML=tags.map((s,i)=>btn(s,i,tab)).join('');
+ show('pairs',[0,4].includes(tab));show("arm-select",tab===2||tab===6);
+ show("metric-wrap",[1,3].includes(tab));
+ show("scale",tab===0);show("missWrap",tab===0);
+ show("legend",tab===0&&scale===0);
+ el("scale").innerHTML=['性能比值','测试组实测','参照组实测'].map((x,i)=>btn(x,i,scale)).join('');
+ el("title").textContent=panels[tab][0];el("caption").textContent=panels[tab][1];
+ el("status").textContent='';
+ const rows=[];let headings=[];let listed=[];
+ if(tab===0){
+    headings=['工况',...Q.map(k=>metrics[k]),'达线项'];
+    for(const k of order){
+        const scores=Q.map(m=>rat(v(r,k,m),v(a,k,m),m));
+        const count=scores.filter(x=>x>=95).length;
+        const ok=v(r,k,"failed")===0&&v(a,k,"failed")===0&&scores.every(z=>z!=null);
+        if(el("miss").checked&&ok&&count===5)continue;
+        listed.push(k);
+        const fields=Q.map((m,i)=>hit(scale?observed(scale===1?a:r,k,m):ok?perc(scores[i]):'—',k,m,a,scale?'plain':heat(ok?scores[i]:null)));
+        rows.push(label(cn(k),choice?.key===k)+fields.join("")+column(ok?count+' / 5':(hasFailure(r,k)||hasFailure(a,k)?'请求失败':'缺数据'),!ok?'down':count===5?'up':'plain')+"</tr>");
+    }
+    el("status").textContent=[r,a].join("")==="AG"||[r,a].join("")==="SF"?"原生对照 · 95% 逐项判断":"补充对照 · 95% 仅作参考";
+ }else if(tab===1||tab===3){
+    headings=["工况","A　原生密集","G　精确回放","S　原生稀疏","F　双端补齐","H　双实例"];
+    for(const k of tab===1?order:Object.keys(controls)){
+       rows.push(label(cn(k),choice?.key===k)+[..."AGSFH"].map(g=>hit(observed(g,k,key),k,key,g,hasFailure(g,k)?'down':'plain')).join('')+'</tr>');listed.push(k);
+    }
+ }else if(tab===2){
+    const cols=['bytes_per_req','read_ms','gap1_p50','gap1_p95','rest_tpot_p50','itl_p95','itl_p99','itl_coverage_pct'];
+    headings=['工况',...cols.map(m=>metrics[m])];listed=order;
+    for(const k of order)rows.push(label(cn(k),choice?.key===k)+cols.map(m=>hit(observed(arm,k,m),k,m,arm,hasFailure(arm,k)?'down':'plain')).join('')+'</tr>');
+ }else if(tab===4){
+    headings=['工况','配对数','输出不同','差异占比','首 token 不同','长度不同','两组各自稳定','稳定但不同','所有位置'];
+    for(const x of gen.filter(x=>x.baseline===r&&x.arm===a&&x.case.startsWith("W")).sort((a,b)=>order.indexOf(a.case)-order.indexOf(b.case)))
+     rows.push(label(cn(x.case))+[x.paired_requests,x.different,perc(100*x.different/x.paired_requests),x.first_token_changes,x.different_lengths,x.stable_both_positions,x.stable_divergences,x.plan_positions].map(x=>column(String(x))).join('')+'</tr>');
+ }else if(tab===5){
+    headings=['启动 · 组别 · 端','就绪 s','显存分配 GiB','KV 块','KV token','图条目','P 桶','D 桶','启用补齐','GPU READ 证据'];
+    for(const v of roles)rows.push(label(v.session+" · "+v.arm+" · "+v.role)+[nf(v.startup_s,1),nf(v.allocated_gib),nf(v.cache_blocks,0),nf(v.kv_tokens,0),v.graph_entries,v.pw_buckets,v.d_buckets,v.scheduler==="Scheduler"?'原生':v.padding==='True'?'是':'否',v.read_cuda_ipc>0?'cuda_ipc':'—'].map(x=>column(x)).join("")+"</tr>");
+ }else{
+    headings=['模式 · 请求 · 端','Kernel 数','Kernel 并集 ms','GPU 内部空档 ms','同步 API ms','图启动','READ ms','实际轨迹'];
+    for(const v of profiles.filter(p=>p.arm===arm))rows.push(label(v.mode+' · '+v.workload+' · '+v.role)+[v.kernel_calls,nf(v.kernel_us/1000),nf(v.internal_gap_us/1000),nf(v.host_sync_us/1000),v.graph_launch_n,v.read_bytes?nf(v.read_us/1000):"—",v.aligned==="True"?"已对齐":"待核对"].map(x=>column(x)).join("")+"</tr>");
+ }
+ el('sheet').innerHTML=rows.length?tbl(headings,rows):'<p>当前筛选下没有工况。</p>';
+ el("tip").textContent=tab<=3?'点单元格查看逐轮原始值。时间单位为 ms，吞吐单位为输出 tok/s。':tab===5?'图条目是各自管理器提供的计数，原生可分段图另有 P 桶清单。显存分配包括模型和缓存。':tab===4?'同一请求在跨轮的变化与跨部署变化分别统计。稳定差异位点保留在 stable-differences.csv。':'所有数值仅用于解释运行轨迹。完整请求图及首间隔放大图在随附 profiles 目录。';
+ show("detail",listed.length>0);
+ if(listed.length){
+   if(!choice||!listed.includes(choice.key))choice={key:listed[0],metric:tab===2?"gap1_p95":"tps",arm:a};
+   if(tab===1||tab===3)choice.metric=key;
+   if(tab===0&&!Q.includes(choice.metric))choice.metric="tps";
+   if(tab===2)choice.arm=arm;
+   const kk=choice.key,M=choice.metric;
+   const arms=tab===0?[r,a]:[..."AGSFH"];
+   const times=tab===3?[1]:[1,2,3];
+   const details=arms.map(g=>label(g,choice.arm===g)+times.map(i=>column(pretty(row(g,kk,M,i),M)+(row(g,kk,"failed",i)?" *":""),row(g,kk,"failed",i)?"down":"plain")).join("")+column(observed(g,kk,M),hasFailure(g,kk)?"down":"up")+column(nf(v(g,kk,'completed'),0)+" / "+nf(v(g,kk,'offered'),0))+"</tr>");
+   el("detail").innerHTML='<div class="detail-name">'+cn(kk)+'　/　'+metrics[M]+'</div><div class="scroll">'+tbl(["组别",...times.map(i=>"第 "+i+" 轮"),tab===3?'本轮':'中位数','成功 / 请求'],details)+'</div>';
+ }
+}
+function selectCell(e){
+ let t=e.target.closest("td.hit");if(!t)return;
+ choice={key:t.dataset.case,arm:t.dataset.arm,metric:t.dataset.metric};update();
+}
+el('sheet').addEventListener('click',selectCell);
+el('sheet').addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectCell(e)}});
+el('nav').onclick=e=>{if(e.target.dataset.i==null)return;tab=Number(e.target.dataset.i);choice=null;update()};
+el('scale').onclick=e=>{if(e.target.dataset.i!=null){scale=Number(e.target.dataset.i);update()}};
+el('metric').innerHTML=Object.keys(metrics).map(k=>'<option value="'+k+'">'+metrics[k]+'</option>').join("");
+for(const k of ["pair","arm","metric","miss"])el(k).onchange=()=>{choice=null;update()};
+facts();update();
+</script>
+</html>

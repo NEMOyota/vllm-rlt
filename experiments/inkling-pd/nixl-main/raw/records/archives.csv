@@ -1,0 +1,38 @@
+session,component,archive_bytes,sha256,members,path,archive_location,volume
+initial,auditG,538383,fecea0fd1cb2bf874fa94c448e7beac43d87e0d46cf6f9f2bfd7bd31e3251919,44,028sri0m6w8x66/parts/auditG.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66/parts/auditG.tgz
+initial,base,2984458,9c4660b0dd6b847336e51e9156b8822291f17712715ee22153b086b8ab533f74,2,028sri0m6w8x66/parts/base.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66/parts/base.tgz
+initial,close,9527,7ee4ca48b18279d9943fe9c2f216179fbc7df1ebf2187eeb34dcedac5f754a18,10,028sri0m6w8x66/parts/close.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66/parts/close.tgz
+diag,auditA,173108687,7494496321cc80d1759090f4fd4cdeb3a01c2cc2682be41ce850b2a4538ccadb,92,028sri0m6w8x66-diag/parts/auditA.tgz,nemo-server,
+diag,auditG,236331273,a1a8c51a76ab02d1d76a67cb0740c086a65c956ca4119f9e866ee20d252f58d4,97,028sri0m6w8x66-diag/parts/auditG.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-diag/parts/auditG.tgz
+diag,base,2984855,278bd2de0eede79d8c21dbac3fd893badabdcd83fa0973913150b430b7be6a12,2,028sri0m6w8x66-diag/parts/base.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-diag/parts/base.tgz
+diag,close,4910,641ddb35349b1d9b405cf8dda74158a204813257866af3929c6514ae64602b54,10,028sri0m6w8x66-diag/parts/close.tgz,nemo-server,
+diag2,auditF,249962519,e609586b9b2dd73a5065dec1d111f1466e411aafa83d398a51352e5e4cbd90cc,94,028sri0m6w8x66-diag2/parts/auditF.tgz,nemo-server,
+diag2,auditH,93412043,e8511fc70f84f1e5f02f501d71c54b6c4cf9a90a97bb0ededd4a929853a78709,67,028sri0m6w8x66-diag2/parts/auditH.tgz,nemo-server,
+diag2,auditS,171468480,6d4bd214fbd362973dfef4df74c68dc11104e47962af652a221350df8725e68f,92,028sri0m6w8x66-diag2/parts/auditS.tgz,nemo-server,
+diag2,base,2984855,9a70d43fccd7b735028ddc8f208ada4783f3e73be114968e15db30968c0b5c8d,2,028sri0m6w8x66-diag2/parts/base.tgz,nemo-server,
+diag2,close,5307,3c87cf195e939233821ad22932ba2b3f4541fc1106df43f6536dd10e9f6d5619,10,028sri0m6w8x66-diag2/parts/close.tgz,nemo-server,
+final,A,7597657,402b4b316fc74635cf517f2a060b4517abb40d5720ac405a3c3a08cec9cc59b6,30,028sri0m6w8x66-final/parts/A.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/A.tgz
+final,F,7615199,1de35d4429a6782f7be2ac77c10541b0a1e740aadf11f7daee3a15ce4889520e,30,028sri0m6w8x66-final/parts/F.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/F.tgz
+final,G,3876652,6526aa6cb47c489c346b1e8be3c9295f1302a8e8b593b06b180e4b910befe7e2,30,028sri0m6w8x66-final/parts/G.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/G.tgz
+final,H,7458916,85a1ce3336390e4f6f8cbc74a47ed1c95a31c54fb78738146d0983e0b4247d03,29,028sri0m6w8x66-final/parts/H.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/H.tgz
+final,S,7592272,39984413d68dbc0b1cc16f9d23683a65d1d531b546b5c349dc749bd5bb905161,30,028sri0m6w8x66-final/parts/S.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/S.tgz
+final,base,2984635,6dc9b15fd6084925a20d0da175e211781ad695f5f5dfa022bee72b95d0cc82e7,2,028sri0m6w8x66-final/parts/base.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/base.tgz
+final,close,6296,c1d28a1d069ba3c63c857ecdc9cddca618d48b4adc6f6749847c525cda52294a,10,028sri0m6w8x66-final/parts/close.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-final/parts/close.tgz
+life,base,2985542,3abf7b41392d56babd1aa2d07b98450e6462f27c230c5bce31996d60d3364b6d,2,028sri0m6w8x66-life/parts/base.tgz,nemo-server,
+life,close,3610,d5f50450dfb0438f317f27d0594a611a1652886f01b6a411361f1d7b6f56f536,10,028sri0m6w8x66-life/parts/close.tgz,nemo-server,
+life,lifecycle,140275,7982fe3ed3e552cca7068bff255a4651fbf6b0766d958511141830727dc871c0,30,028sri0m6w8x66-life/parts/lifecycle.tgz,nemo-server,
+life2,base,2984529,df7d91d56a64dc41e050edd5cf91325fc5b2a72709f39e1a4737262ef93695dd,2,028sri0m6w8x66-life2/parts/base.tgz,nemo-server,
+life2,close,3371,42842cc788e7c6985b434df1d692c41fc763cc59ecd57dd32fac5c6b04197f9a,10,028sri0m6w8x66-life2/parts/close.tgz,nemo-server,
+life2,lifecycle,182311,b30852b6478babeb4468c50811b722ebc197609c00430ada81cd09a34cec3a27,48,028sri0m6w8x66-life2/parts/lifecycle.tgz,nemo-server,
+main,G,823909,9d86200441da19698d40fe8161fafe129dce37c939e9011585e7a2d1eecf9d52,22,028sri0m6w8x66-main/parts/G.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-main/parts/G.tgz
+main,base,2984455,e3757811136e8f62aafee29e06fe37de8919bd24b507b8a648f7fae6b8b309ed,2,028sri0m6w8x66-main/parts/base.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-main/parts/base.tgz
+main,close,2899,db70d0e765be886014dea5a55a71ae70c0825faf24f7b839e8413b1f686a116b,10,028sri0m6w8x66-main/parts/close.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-main/parts/close.tgz
+one,A,4007871,942eed03c72da520fa7e309067468c5f134db64a8b6de7a201793da5c2fd08bc,30,028sri0m6w8x66-one/parts/A.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-one/parts/A.tgz
+one,F,4025501,d101de992cdc4a2133e861e91930247f36867441133dee9b537ef7522d0afc38,30,028sri0m6w8x66-one/parts/F.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-one/parts/F.tgz
+one,H,3921284,9b79be08e476887399b4b81905e08103e97e18bd16aa523ce13a456933ee533a,29,028sri0m6w8x66-one/parts/H.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-one/parts/H.tgz
+one,S,4005577,d771ea70d48eac232fc4f106b8a3fcda2396f74306a7f52a980db28729fba933,30,028sri0m6w8x66-one/parts/S.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-one/parts/S.tgz
+one,base,2985620,db63f9c948d1cd85adeb206dfe0ae762fbee331bd0e691b07b03a8c0290de7ae,2,028sri0m6w8x66-one/parts/base.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-one/parts/base.tgz
+one,close,5135,e20da3078b0d6b8390af5862d8a6b4474e313486d8fcb15f880ef9ee1e90c925,10,028sri0m6w8x66-one/parts/close.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-one/parts/close.tgz
+w2,G,7979855,55477e8905a2801743df60a4cc49d2a0d631bf39cfb754ef09c7c64bc49685e6,22,028sri0m6w8x66-w2/parts/G.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-w2/parts/G.tgz
+w2,base,2985537,2ca89d3b9efdd8feb6d4f57bb3664c8fdc29eb887149577acbebf3c2bb623b1e,2,028sri0m6w8x66-w2/parts/base.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-w2/parts/base.tgz
+w2,close,3566,bf191aaf341668f640d38b6d186597c27a89f8712a15813b0b785d42ea9a95c5,10,028sri0m6w8x66-w2/parts/close.tgz,nemo-server + Network Volume,/workspace/results/pd261-w-028sri0m6w8x66-w2/parts/close.tgz

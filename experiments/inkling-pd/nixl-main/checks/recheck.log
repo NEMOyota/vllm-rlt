@@ -1,0 +1,184 @@
+All checks passed!
+120 files already formatted
+Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/workspace/pd261-main-1224/native/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+NIXL is not available
+NIXL agent config is not available
+/tmp/ref257/ci/bin/python 3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]
+vllm 0.35.0rc0+empty
+torch 2.14.0+cpu
+torchvision 0.29.2+cpu
+pytest 9.2.0
+mypy 1.20.2
+triton 3.9.0
+transformers 5.24.1
+vllm-rlt 0.2.0
+vllm /workspace/pd261-main-1224/native/vllm/__init__.py
+vllm_rlt /workspace/pd261-main-1224/repo/vllm_rlt/__init__.py
+vllm_rlt.core.pd_nixl /workspace/pd261-main-1224/repo/vllm_rlt/core/pd_nixl.py
+Import OK, CPU only
+Success: no issues found in 34 source files
+........................................................................ [ 53%]
+..............................................................           [100%]
+134 passed in 8.17s
+.............ssssssssssssssssssssssssss........................ssss..... [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+..........................s............................................. [ 23%]
+........................................s............................... [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+...........................................ss...s.s.s..s................ [ 71%]
+.............................sssssssssssssssssssssssssssssssssssssssssss [ 77%]
+ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss [ 83%]
+ssssssssssssssssssssssssssssssssssssssssssssssss........................ [ 89%]
+..........sss.s................................s....sssssss............. [ 95%]
+..................s..............sssssssssssssssss........               [100%]
+=========================== short test summary info ============================
+SKIPPED [18] tests/plugin/test_arloop.py:414: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [8] tests/plugin/test_arloop.py:435: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/plugin/test_block_sampling.py:35: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [3] tests/plugin/test_block_sampling.py:92: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/plugin/test_looped_qwen35.py:639: set VLLM_LOOPED_TEST_CKPT to run the real v3.1 checkpoint smoke test
+SKIPPED [1] tests/plugin/test_packed_core.py:229: requires CUDA Triton
+SKIPPED [1] tests/plugin/test_serving_smoke.py:44: set RLT_SMOKE_PLUGIN_URL to a running Inkling RLT service
+SKIPPED [1] tests/plugin/test_serving_smoke.py:55: set RLT_SMOKE_PLUGIN_URL to a running Inkling RLT service
+SKIPPED [1] tests/plugin/test_state_routing.py:63: requires CUDA Triton
+SKIPPED [2] tests/plugin/test_state_routing.py:131: requires CUDA state movement
+SKIPPED [1] tests/plugin/test_state_routing.py:196: requires CUDA state movement
+SKIPPED [99] tests/test_activation.py:143: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [3] tests/test_activation.py:163: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [27] tests/test_activation.py:191: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [2] tests/test_activation.py:215: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [6] tests/test_activation.py:270: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_activation.py:309: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_activation.py:316: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [12] tests/test_activation.py:328: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_activation.py:353: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [3] tests/test_activation.py:372: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [8] tests/test_activation.py:381: set CUDA_VISIBLE_DEVICES and use --run-gpu
+SKIPPED [1] tests/test_chat_template.py:113: set OURO_BASE_TOKENIZER to prepared local tokenizer assets; no automatic downloads
+SKIPPED [1] tests/test_chat_template.py:113: set OURO_14B_THINKING_TOKENIZER to prepared local tokenizer assets; no automatic downloads
+SKIPPED [1] tests/test_chat_template.py:113: set OURO_26B_THINKING_TOKENIZER to prepared local tokenizer assets; no automatic downloads
+SKIPPED [1] tests/test_gsm8k_accuracy.py:107: set OURO_14B_THINKING_TOKENIZER to prepared local assets; no downloads
+SKIPPED [1] tests/test_gsm8k_accuracy.py:216: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_accuracy.py:243: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_accuracy.py:259: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [5] tests/test_gsm8k_accuracy.py:283: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_accuracy.py:539: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_backends.py:24: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [5] tests/test_gsm8k_backends.py:68: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_backends.py:108: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [4] tests/test_gsm8k_backends.py:132: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [1] tests/test_gsm8k_backends.py:165: could not import 'lm_eval': No module named 'lm_eval'
+SKIPPED [5] tests/test_gsm8k_backends.py:207: could not import 'lm_eval': No module named 'lm_eval'
+979 passed, 231 skipped in 33.86s
+30 Prompt boundaries and handoff identity
+19 Control steps, page leases, cancellation and progress
+22 Cache plan, TP mapping and feature gates
+3 Trusted proxy and example client
+34 Decode replay and shared graph gates
+26 Prefill replay and logical spans
+A P http://127.0.0.1:23950 hooks.Qualification kv_producer
+A D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+G P http://127.0.0.1:23950 hooks.Qualification kv_producer
+G D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+S P http://127.0.0.1:23950 hooks.Qualification kv_producer
+S D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+F P http://127.0.0.1:23950 hooks.Qualification kv_producer
+F D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+lifecycle P http://127.0.0.1:23950 hooks.Qualification kv_producer
+lifecycle D http://127.0.0.1:23951 hooks.Qualification kv_consumer
+PASS offline only. 10 launches, three fixed histories and 64 W5 prompts
+Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/workspace/pd261-main-1224/native/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+PASS parsed S P http://127.0.0.1:23950
+PASS parsed S D http://127.0.0.1:23951
+PASS parsed A P http://127.0.0.1:23950
+PASS parsed A D http://127.0.0.1:23951
+Module torchcodec.decoders was found but failed to import
+Traceback (most recent call last):
+  File "/workspace/pd261-main-1224/native/vllm/utils/import_utils.py", line 413, in _has_module
+    if importlib.util.find_spec(module_name) is None:
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen importlib.util>", line 91, in find_spec
+ModuleNotFoundError: No module named 'torchcodec'
+Failed to import from vllm._C: ModuleNotFoundError("No module named 'vllm._C'")
+NIXL is not available
+NIXL agent config is not available
+PASS parsed F P http://127.0.0.1:23950
+PASS parsed F D http://127.0.0.1:23951
+PASS parsed G P http://127.0.0.1:23950
+PASS parsed G D http://127.0.0.1:23951
+PASS parsed lifecycle P http://127.0.0.1:23950
+PASS parsed lifecycle D http://127.0.0.1:23951
+PASS removed file transport, native role, runner dispatch and four was_admitted call sites
+PASS launcher arguments prefill tp 1 eager
+PASS launcher arguments prefill tp 1 exact
+PASS launcher arguments prefill tp 1 padding
+PASS launcher arguments prefill tp 2 eager
+PASS launcher arguments prefill tp 2 exact
+PASS launcher arguments prefill tp 2 padding
+PASS launcher arguments prefill tp 4 eager
+PASS launcher arguments prefill tp 4 exact
+PASS launcher arguments prefill tp 4 padding
+PASS launcher arguments decode tp 1 eager
+PASS launcher arguments decode tp 1 exact
+PASS launcher arguments decode tp 1 padding
+PASS launcher arguments decode tp 2 eager
+PASS launcher arguments decode tp 2 exact
+PASS launcher arguments decode tp 2 padding
+PASS launcher arguments decode tp 4 eager
+PASS launcher arguments decode tp 4 exact
+PASS launcher arguments decode tp 4 padding
+RED under httpx.aiter_lines for all 6 inputs, PASS corrected split cases: 388
+...........................................                              [100%]
+43 passed in 6.82s
+PASS: CPU results, 280 windows, 16190 request records, 1536 owners, 72 traces, W5 controls, DRAM cancellation and 83 stable contrasts
+w2 92 inputs verified
+one 92 inputs verified
+final 92 inputs verified
+diag 92 inputs verified
+life 92 inputs verified
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK
+w2.tgz: OK
+one.tgz: OK
+final.tgz: OK
+diag.tgz: OK
+life.tgz: OK
+w2 G 42
+one A 28
+one F 28
+one S 28
+one H 28
+final H 28
+final S 28
+final F 28
+final A 28
+final G 14
+PASS sealed kits, 210 W windows, 70 controls, 16190 timed requests, 1680 W warmups
+DRY RUN 2ea89371ff57a06565126213c0e877e387e0a5b45633dc4f5749a94607859cea formal 42
+DRY RUN beb997f46d8b95a96931efe234fa2cc9d821af5c18987aabb4fb3b2153756386 formal 185
+DRY RUN cc1dff400278bff44ecc9a330a4747a213c45323f66e690bd27b99afd9ad5bee formal 126
+DRY RUN a894fd082108766e46e93f6fa60b5be25be161bf2c50e91f437b4870c566fec9 formal 555
+DRY RUN a914ddee6b023cdf9f2ffb1abee582ec2f5f5855c643a62fa9ba6962bf56270e formal 555

@@ -1,0 +1,3 @@
+index,new_token_count,old_error,format_chars,first_ids,http_chunks
+26,128,Unterminated string starting at: line 1 column 126 (char 125),['U+2029'],"[68475, 82]",127
+35,128,Unterminated string starting at: line 1 column 126 (char 125),['U+2029'],"[68475, 59]",128

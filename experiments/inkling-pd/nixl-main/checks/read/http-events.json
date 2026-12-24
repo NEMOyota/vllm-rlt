@@ -1,0 +1,559 @@
+{
+  "events": [
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "add",
+      "t": 87981093118023,
+      "rid": "p-http-target"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "first",
+      "t": 87981093550319,
+      "rid": "p-http-target",
+      "position": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "publish",
+      "t": 87981094323082,
+      "rid": "p-http-target",
+      "pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "received",
+      "t": 87981094849292,
+      "rid": "http-target",
+      "source": "p-http-target",
+      "mode": "http"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "add",
+      "t": 87981094997978,
+      "rid": "p-http-sibling"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "first",
+      "t": 87981095392694,
+      "rid": "p-http-sibling",
+      "position": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "publish",
+      "t": 87981095866819,
+      "rid": "p-http-sibling",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        16
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "received",
+      "t": 87981096253810,
+      "rid": "http-sibling",
+      "source": "p-http-sibling",
+      "mode": "sibling"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "destination",
+      "t": 87981096682239,
+      "rid": "http-target",
+      "t0": 87981096310287,
+      "batch": 16,
+      "pages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "destination",
+      "t": 87981096778302,
+      "rid": "http-sibling",
+      "t0": 87981096310287,
+      "batch": 16,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12
+      ]
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "post",
+      "t": 87981437161835,
+      "rid": "http-target",
+      "handle": "http-target",
+      "start": 87981096854496,
+      "returned": 87981437063667
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87981777339277,
+      "rid": "http-target",
+      "handle": "http-target",
+      "start": 87981437309322,
+      "state": "PROC"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "post",
+      "t": 87981777680048,
+      "rid": "http-sibling",
+      "handle": "http-sibling",
+      "start": 87981096854496,
+      "returned": 87981437066286
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87982114470478,
+      "rid": "http-sibling",
+      "handle": "http-sibling",
+      "start": 87981777745073,
+      "state": "PROC"
+    },
+    {
+      "role": "client",
+      "pid": 119619,
+      "action": "close",
+      "t": 87982667592244,
+      "rid": "http-target"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "accepted",
+      "t": 87982668377367,
+      "rid": "http-target",
+      "reason": "FINISHED_ABORTED",
+      "reserved": true,
+      "pages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87983677334954,
+      "rid": "http-target",
+      "handle": "http-target",
+      "start": 87982793469375,
+      "state": "PROC"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87984017663778,
+      "rid": "http-sibling",
+      "handle": "http-sibling",
+      "start": 87983677506281,
+      "state": "PROC"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87985092147520,
+      "rid": "http-target",
+      "handle": "http-target",
+      "start": 87984751813876,
+      "state": "DONE"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "handle_free",
+      "t": 87985762433428,
+      "rid": "http-target",
+      "handle": "http-target"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87986094894651,
+      "rid": "http-sibling",
+      "handle": "http-sibling",
+      "start": 87985762630364,
+      "state": "DONE"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "handle_free",
+      "t": 87986761362781,
+      "rid": "http-sibling",
+      "handle": "http-sibling"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87987438753654,
+      "rid": "http-sibling",
+      "failed": false
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87987438991536,
+      "rid": "http-target",
+      "failed": false
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "free",
+      "t": 87987439424101,
+      "rid": "http-target",
+      "pages": [
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ],
+      "free": 29
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87987439602709,
+      "rid": "p-http-sibling",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87987439648780,
+      "rid": "p-http-target",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "free",
+      "t": 87987439742805,
+      "rid": "p-http-sibling",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        16
+      ],
+      "free": 27
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "free",
+      "t": 87987439835296,
+      "rid": "p-http-target",
+      "pages": [
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "free": 35
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87987439894685,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "first",
+      "t": 87987440482809,
+      "rid": "http-sibling",
+      "position": 15
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "free",
+      "t": 87987440836450,
+      "rid": "http-sibling",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        11,
+        12
+      ],
+      "free": 35
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87987440978802,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "add",
+      "t": 87987441379467,
+      "rid": "p-http-successor"
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "first",
+      "t": 87987442152250,
+      "rid": "p-http-successor",
+      "position": 0
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "publish",
+      "t": 87987442890261,
+      "rid": "p-http-successor",
+      "pages": [
+        1,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "received",
+      "t": 87987443302843,
+      "rid": "http-successor",
+      "source": "p-http-successor",
+      "mode": "ordinary"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "destination",
+      "t": 87987443531144,
+      "rid": "http-successor",
+      "t0": 87987443352029,
+      "batch": 25,
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "post",
+      "t": 87988121743580,
+      "rid": "http-successor",
+      "handle": "http-successor",
+      "start": 87987443629791,
+      "returned": 87987781506959
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "poll",
+      "t": 87988464800747,
+      "rid": "http-successor",
+      "handle": "http-successor",
+      "start": 87988121967001,
+      "state": "DONE"
+    },
+    {
+      "role": "worker",
+      "pid": 119619,
+      "action": "handle_free",
+      "t": 87989147055413,
+      "rid": "http-successor",
+      "handle": "http-successor"
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87989843514026,
+      "rid": "http-successor",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "receipt",
+      "t": 87989843788453,
+      "rid": "p-http-successor",
+      "failed": false
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "free",
+      "t": 87989843924799,
+      "rid": "p-http-successor",
+      "pages": [
+        1,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "free": 35
+    },
+    {
+      "role": "P",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87989844035793,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "first",
+      "t": 87989844267027,
+      "rid": "http-successor",
+      "position": 23
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "free",
+      "t": 87989844610592,
+      "rid": "http-successor",
+      "pages": [
+        1,
+        2,
+        3,
+        4,
+        9,
+        10,
+        11,
+        12
+      ],
+      "free": 35
+    },
+    {
+      "role": "D",
+      "pid": 119619,
+      "action": "settled",
+      "t": 87989844731061,
+      "initial": 35,
+      "free": 35,
+      "pending": 0,
+      "requests": 0
+    }
+  ],
+  "request": {
+    "target": {
+      "source": "p-http-target",
+      "success": false
+    },
+    "sibling": {
+      "source": "p-http-sibling",
+      "success": true
+    },
+    "successor": {
+      "source": "p-http-successor",
+      "success": true
+    }
+  },
+  "mode": "http",
+  "outstanding": {
+    "handles": 0,
+    "recving": 0,
+    "metadata": 0,
+    "notifications": 0
+  }
+}

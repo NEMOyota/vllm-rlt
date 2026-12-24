@@ -1,0 +1,31 @@
+w2 92 inputs verified
+one 92 inputs verified
+final 92 inputs verified
+diag 92 inputs verified
+life 92 inputs verified
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 0.003s
+
+OK
+w2.tgz: OK
+one.tgz: OK
+final.tgz: OK
+diag.tgz: OK
+life.tgz: OK
+w2 G 42
+one A 28
+one F 28
+one S 28
+one H 28
+final H 28
+final S 28
+final F 28
+final A 28
+final G 14
+PASS sealed kits, 210 W windows, 70 controls, 16190 timed requests, 1680 W warmups
+DRY RUN 2ea89371ff57a06565126213c0e877e387e0a5b45633dc4f5749a94607859cea formal 42
+DRY RUN beb997f46d8b95a96931efe234fa2cc9d821af5c18987aabb4fb3b2153756386 formal 185
+DRY RUN cc1dff400278bff44ecc9a330a4747a213c45323f66e690bd27b99afd9ad5bee formal 126
+DRY RUN a894fd082108766e46e93f6fa60b5be25be161bf2c50e91f437b4870c566fec9 formal 555
+DRY RUN a914ddee6b023cdf9f2ffb1abee582ec2f5f5855c643a62fa9ba6962bf56270e formal 555
