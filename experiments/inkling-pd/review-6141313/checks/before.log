@@ -1,0 +1,51 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_pause_drains_import_through_first_install_only ______________
+tests/plugin/test_pd_nixl.py:307: in test_pause_drains_import_through_first_install_only
+    assert d.get_num_unfinished_requests() == 1
+E   assert 2 == 1
+E    +  where 2 = get_num_unfinished_requests()
+E    +    where get_num_unfinished_requests = <vllm_rlt.core.pd_nixl.InklingNixlScheduler object at 0x7f79ccfdee70>.get_num_unfinished_requests
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+------------------------------ Captured log call -------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.nixl.base_scheduler:base_scheduler.py:466 Prefiller stopped at 13 of 14 prompt tokens, but this decoder expected 14; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+__________ test_export_reclaims_sliding_window_before_send_completion __________
+tests/plugin/test_pd_nixl.py:341: in test_export_reclaims_sliding_window_before_send_completion
+    assert free() == last["free"] + 3
+E   assert 55 == (55 + 3)
+E    +  where 55 = get_num_free_blocks()
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+_____________________ test_native_load_limits[pair0-True] ______________________
+tests/plugin/test_pd_nixl.py:361: in test_native_load_limits
+    assert set(d.schedule().kv_connector_metadata.reqs_to_recv) == {"a"}
+E   AssertionError: assert {'a', 'b', 'c'} == {'a'}
+E
+E     Extra items in the left set:
+E     'c'
+E     'b'
+E     Use -v to get more diff
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+_____________________ test_native_load_limits[pair1-False] _____________________
+tests/plugin/test_pd_nixl.py:361: in test_native_load_limits
+    assert set(d.schedule().kv_connector_metadata.reqs_to_recv) == {"a"}
+E   AssertionError: assert {'a', 'b', 'c'} == {'a'}
+E
+E     Extra items in the left set:
+E     'c'
+E     'b'
+E     Use -v to get more diff
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+=========================== short test summary info ============================
+FAILED tests/plugin/test_pd_nixl.py::test_pause_drains_import_through_first_install_only
+FAILED tests/plugin/test_pd_nixl.py::test_export_reclaims_sliding_window_before_send_completion
+FAILED tests/plugin/test_pd_nixl.py::test_native_load_limits[pair0-True] - As...
+FAILED tests/plugin/test_pd_nixl.py::test_native_load_limits[pair1-False] - A...
+4 failed, 159 deselected in 12.05s

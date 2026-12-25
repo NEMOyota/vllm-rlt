@@ -1,0 +1,36 @@
+{
+  "selection": {
+    "state": "SELECTED_AFTER_NEMO",
+    "head": "a2cc090fdb9395a458e687aa5b60e44f21c5fa66",
+    "tree": "jit",
+    "prefill_sizes": [
+      128,
+      256,
+      384,
+      512
+    ],
+    "first_prelude": true,
+    "rows": false,
+    "warmup": true,
+    "shared_input_warmup": true,
+    "base": "61413135f02fe2582531d206de0d5a6dc33f8d24",
+    "runtime_293": "086e0b052d86f7dfc36b808e7922975ebf48b574"
+  },
+  "completed": 42,
+  "issues": [],
+  "coverage": {
+    "exact_decode": true,
+    "padded_decode": true,
+    "first_prelude": true,
+    "mixed_install": true,
+    "prefill_padded": true
+  },
+  "missing_coverage": [],
+  "status": "OBSERVED",
+  "excludes": [
+    "cancellation overlap",
+    "matched logits",
+    "multi-node RDMA",
+    "TP2 + TP2"
+  ]
+}

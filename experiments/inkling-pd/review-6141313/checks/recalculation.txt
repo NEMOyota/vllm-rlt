@@ -1,0 +1,7 @@
+Source inventory checked for 209 published files.
+RTX 3080 host fixture: 833 identical sequences and 300 identical sampled logits hashes.
+H100 integration: 63/63 windows, 3024/3024 requests, transfer counts and output comparisons verified.
+F/S throughput range: 97.9% to 100.6%
+W4 F vs H changes: {'tps': '-36.1%', 'tpot_p95': '-71.8%'}
+W4 producer JIT in round 1. Median rounds: {'tps': '3', 'ttft_p50': '2', 'ttft_p95': '2', 'tpot_p50': '3', 'tpot_p95': '3', 'itl_p95': '3', 'e2e_p95': '3'}
+F 5-to-8 replay counts: {'core': 45, 'coda': 15, 'prelude': 14}

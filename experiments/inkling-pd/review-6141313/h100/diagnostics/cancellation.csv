@@ -1,0 +1,7 @@
+stage,transport,mode,target,verdict,before_abort,after_abort,close_to_accept,accept_to_next_proc,accept_to_done,done_to_handle_free,done_to_dest_free,target_pages,target_decode_entries,sibling_ok,successor_ok,reused,pending,p_pool,d_pool
+original,cancelIPC,scheduler,cmpl-84ca755c1c9b349a-0-8ce8244b,OBSERVER_ERROR,2,12,,0.316451,7.292279,0.189976,1.207504,134,0,True,True,3,0,1023,1023
+retry,ipc,http,cmpl-89e142be91bd3211-0-a2464f5c,BLOCKED,8,0,3.791288,,-0.776001,0.063346,8.069561,134,0,True,True,3,0,1023,1023
+retry,ipc,scheduler,cmpl-b3990ce82d16fdb8-0-b4f617d5,PASS,2,12,,0.381266,8.163496,0.216213,1.5282,134,0,True,True,3,0,1023,1023
+retry,tcp,http,cmpl-bf507dc91bc92ed6-0-9c2cdcba,PASS,4,4193,2.017308,0.92764,1753.902837,0.063238,2.939185,134,0,True,True,3,0,1023,1023
+retry,tcp,scheduler,cmpl-b0888de1382c93bf-0-b4453fe4,PASS,3,5639,,0.36422,2429.409716,0.151716,4.096304,134,0,True,True,3,0,1023,1023
+ipc-http-4096,ipc,http,cmpl-958cafc269021975-0-a55fd786,PASS,3,6,1.954839,0.187557,8.978355,0.257205,1.897326,150,0,True,True,3,0,1023,1023

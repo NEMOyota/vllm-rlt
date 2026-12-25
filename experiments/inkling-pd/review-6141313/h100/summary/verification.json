@@ -1,0 +1,47 @@
+{
+  "type": "H100_TP1_PLUS_TP1",
+  "selection": {
+    "state": "SELECTED_AFTER_NEMO",
+    "head": "a2cc090fdb9395a458e687aa5b60e44f21c5fa66",
+    "tree": "jit",
+    "prefill_sizes": [
+      128,
+      256,
+      384,
+      512
+    ],
+    "first_prelude": true,
+    "rows": false,
+    "warmup": true,
+    "shared_input_warmup": true,
+    "base": "61413135f02fe2582531d206de0d5a6dc33f8d24",
+    "runtime_293": "086e0b052d86f7dfc36b808e7922975ebf48b574"
+  },
+  "expected_windows": 63,
+  "observed": 63,
+  "offered": 3024,
+  "failed": 0,
+  "fully_observed_cases": 7,
+  "pass_95": 2,
+  "pass_metrics_95": 26,
+  "target_metrics": 35,
+  "uncovered_reads": [],
+  "jit_formal": {
+    "S/P/_seq_metadata_kernel": 2,
+    "S/P/_rel_attention_kernel": 2,
+    "S/P/_rel_decode_combine_kernel": 3,
+    "S/D/_seq_metadata_kernel": 1,
+    "F/P/_gate_sink_kernel": 1,
+    "H/P/_move_decode_state": 3,
+    "H/P/_prepare_rows": 3,
+    "H/P/_route_pages": 5,
+    "H/P/_pack_core_inputs": 2,
+    "H/P/_attn_res_kernel": 1,
+    "H/D/_move_decode_state": 1,
+    "H/D/_prepare_rows": 3,
+    "H/D/_route_pages": 5,
+    "H/D/_pack_core_inputs": 1,
+    "H/D/_attn_res_kernel": 1
+  },
+  "issues": []
+}

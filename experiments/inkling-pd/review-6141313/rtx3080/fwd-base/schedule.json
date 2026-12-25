@@ -1,0 +1,668 @@
+[
+  {
+    "id": 0,
+    "kind": "cold",
+    "rep": -1,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 1,
+    "kind": "cold",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 2,
+    "kind": "cold",
+    "rep": -1,
+    "n": 8,
+    "phase": 1,
+    "direction": 0,
+    "case": "core7+1"
+  },
+  {
+    "id": 3,
+    "kind": "cold",
+    "rep": -1,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 4,
+    "kind": "cold",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-64"
+  },
+  {
+    "id": 5,
+    "kind": "cold",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-128"
+  },
+  {
+    "id": 6,
+    "kind": "cold",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 7,
+    "kind": "cold",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  },
+  {
+    "id": 8,
+    "kind": "cold",
+    "rep": -1,
+    "n": 9,
+    "phase": -1,
+    "direction": 0,
+    "case": "var-8"
+  },
+  {
+    "id": 9,
+    "kind": "cold",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "var-32"
+  },
+  {
+    "id": 10,
+    "kind": "cold",
+    "rep": -1,
+    "n": 3,
+    "phase": -1,
+    "direction": 0,
+    "case": "pair-tail"
+  },
+  {
+    "id": 11,
+    "kind": "cold",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "edge-65"
+  },
+  {
+    "id": 12,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 13,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 14,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 8,
+    "phase": 1,
+    "direction": 0,
+    "case": "core7+1"
+  },
+  {
+    "id": 15,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 16,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-64"
+  },
+  {
+    "id": 17,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-128"
+  },
+  {
+    "id": 18,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 19,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  },
+  {
+    "id": 20,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 9,
+    "phase": -1,
+    "direction": 0,
+    "case": "var-8"
+  },
+  {
+    "id": 21,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "var-32"
+  },
+  {
+    "id": 22,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 3,
+    "phase": -1,
+    "direction": 0,
+    "case": "pair-tail"
+  },
+  {
+    "id": 23,
+    "kind": "warmup",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "edge-65"
+  },
+  {
+    "id": 24,
+    "kind": "timed",
+    "rep": 0,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 25,
+    "kind": "timed",
+    "rep": 0,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 26,
+    "kind": "timed",
+    "rep": 0,
+    "n": 8,
+    "phase": 1,
+    "direction": 0,
+    "case": "core7+1"
+  },
+  {
+    "id": 27,
+    "kind": "timed",
+    "rep": 0,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 28,
+    "kind": "timed",
+    "rep": 0,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-64"
+  },
+  {
+    "id": 29,
+    "kind": "timed",
+    "rep": 0,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-128"
+  },
+  {
+    "id": 30,
+    "kind": "timed",
+    "rep": 0,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 31,
+    "kind": "timed",
+    "rep": 0,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  },
+  {
+    "id": 32,
+    "kind": "timed",
+    "rep": 0,
+    "n": 9,
+    "phase": -1,
+    "direction": 0,
+    "case": "var-8"
+  },
+  {
+    "id": 33,
+    "kind": "timed",
+    "rep": 0,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "var-32"
+  },
+  {
+    "id": 34,
+    "kind": "timed",
+    "rep": 0,
+    "n": 3,
+    "phase": -1,
+    "direction": 0,
+    "case": "pair-tail"
+  },
+  {
+    "id": 35,
+    "kind": "timed",
+    "rep": 0,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "edge-65"
+  },
+  {
+    "id": 36,
+    "kind": "timed",
+    "rep": 1,
+    "n": 8,
+    "phase": 1,
+    "direction": 0,
+    "case": "core7+1"
+  },
+  {
+    "id": 37,
+    "kind": "timed",
+    "rep": 1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 38,
+    "kind": "timed",
+    "rep": 1,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 39,
+    "kind": "timed",
+    "rep": 1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "edge-65"
+  },
+  {
+    "id": 40,
+    "kind": "timed",
+    "rep": 1,
+    "n": 3,
+    "phase": -1,
+    "direction": 0,
+    "case": "pair-tail"
+  },
+  {
+    "id": 41,
+    "kind": "timed",
+    "rep": 1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "var-32"
+  },
+  {
+    "id": 42,
+    "kind": "timed",
+    "rep": 1,
+    "n": 9,
+    "phase": -1,
+    "direction": 0,
+    "case": "var-8"
+  },
+  {
+    "id": 43,
+    "kind": "timed",
+    "rep": 1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  },
+  {
+    "id": 44,
+    "kind": "timed",
+    "rep": 1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 45,
+    "kind": "timed",
+    "rep": 1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-128"
+  },
+  {
+    "id": 46,
+    "kind": "timed",
+    "rep": 1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-64"
+  },
+  {
+    "id": 47,
+    "kind": "timed",
+    "rep": 1,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 48,
+    "kind": "timed",
+    "rep": 2,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 49,
+    "kind": "timed",
+    "rep": 2,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  },
+  {
+    "id": 50,
+    "kind": "timed",
+    "rep": 2,
+    "n": 9,
+    "phase": -1,
+    "direction": 0,
+    "case": "var-8"
+  },
+  {
+    "id": 51,
+    "kind": "timed",
+    "rep": 2,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "var-32"
+  },
+  {
+    "id": 52,
+    "kind": "timed",
+    "rep": 2,
+    "n": 3,
+    "phase": -1,
+    "direction": 0,
+    "case": "pair-tail"
+  },
+  {
+    "id": 53,
+    "kind": "timed",
+    "rep": 2,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "edge-65"
+  },
+  {
+    "id": 54,
+    "kind": "timed",
+    "rep": 2,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 55,
+    "kind": "timed",
+    "rep": 2,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 56,
+    "kind": "timed",
+    "rep": 2,
+    "n": 8,
+    "phase": 1,
+    "direction": 0,
+    "case": "core7+1"
+  },
+  {
+    "id": 57,
+    "kind": "timed",
+    "rep": 2,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 58,
+    "kind": "timed",
+    "rep": 2,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-64"
+  },
+  {
+    "id": 59,
+    "kind": "timed",
+    "rep": 2,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-128"
+  },
+  {
+    "id": 60,
+    "kind": "route",
+    "rep": -1,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 61,
+    "kind": "route",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 62,
+    "kind": "route",
+    "rep": -1,
+    "n": 8,
+    "phase": 1,
+    "direction": 0,
+    "case": "core7+1"
+  },
+  {
+    "id": 63,
+    "kind": "route",
+    "rep": -1,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 64,
+    "kind": "route",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 65,
+    "kind": "route",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  },
+  {
+    "id": 66,
+    "kind": "route",
+    "rep": -1,
+    "n": 9,
+    "phase": -1,
+    "direction": 0,
+    "case": "var-8"
+  },
+  {
+    "id": 67,
+    "kind": "route",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "var-32"
+  },
+  {
+    "id": 68,
+    "kind": "route",
+    "rep": -1,
+    "n": 3,
+    "phase": -1,
+    "direction": 0,
+    "case": "pair-tail"
+  },
+  {
+    "id": 69,
+    "kind": "audit",
+    "rep": -1,
+    "n": 8,
+    "phase": 0,
+    "direction": 0,
+    "case": "7+1"
+  },
+  {
+    "id": 70,
+    "kind": "audit",
+    "rep": -1,
+    "n": 32,
+    "phase": 0,
+    "direction": 0,
+    "case": "31+1"
+  },
+  {
+    "id": 71,
+    "kind": "audit",
+    "rep": -1,
+    "n": 32,
+    "phase": 1,
+    "direction": 0,
+    "case": "core31+1"
+  },
+  {
+    "id": 72,
+    "kind": "audit",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-512"
+  },
+  {
+    "id": 73,
+    "kind": "audit",
+    "rep": -1,
+    "n": 2,
+    "phase": -1,
+    "direction": 0,
+    "case": "solo-513"
+  }
+]

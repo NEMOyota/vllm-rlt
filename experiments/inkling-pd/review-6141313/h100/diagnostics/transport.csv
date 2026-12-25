@@ -1,0 +1,4 @@
+test,route,cuda_ipc,cuda_copy,tcp/,gpu_buffer,example,reported
+retry,ipc,11,16,195,True,| 0..inf | zero-copy   | cuda_ipc/cuda                                  |,True
+retry,tcp,0,16,122,True,| 0..inf | zero-copy   | tcp/lo                            |,True
+bound,ipc,9,16,195,True,| 0..inf | zero-copy   | cuda_ipc/cuda                                  |,True

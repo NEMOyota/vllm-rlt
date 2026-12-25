@@ -1,0 +1,87 @@
+{
+  "arms": [
+    {
+      "arm": "S",
+      "requests": 1008,
+      "output": 348399,
+      "reads": 1008,
+      "read_bytes": 147069075456.0,
+      "merged": 35
+    },
+    {
+      "arm": "F",
+      "requests": 1008,
+      "output": 348333,
+      "reads": 1008,
+      "read_bytes": 147069075456.0,
+      "merged": 66
+    },
+    {
+      "arm": "H",
+      "requests": 1008,
+      "output": 348392,
+      "reads": 0,
+      "read_bytes": 0.0,
+      "merged": 3
+    }
+  ],
+  "windows": 63,
+  "metrics_crosschecked": 315,
+  "outputs": [
+    {
+      "ref": "S",
+      "arm": "F",
+      "pairs": 1008,
+      "different": 229,
+      "first_token": 6,
+      "later": 223,
+      "all_positions": 336,
+      "stable_both": 232,
+      "stable_differences": 11
+    },
+    {
+      "ref": "H",
+      "arm": "F",
+      "pairs": 1008,
+      "different": 417,
+      "first_token": 11,
+      "later": 406,
+      "all_positions": 336,
+      "stable_both": 190,
+      "stable_differences": 22
+    },
+    {
+      "ref": "S",
+      "arm": "S",
+      "pairs": 1008,
+      "different": 130,
+      "first_token": 2,
+      "later": 128,
+      "all_positions": 336,
+      "stable_both": 281,
+      "stable_differences": 0
+    },
+    {
+      "ref": "F",
+      "arm": "F",
+      "pairs": 1008,
+      "different": 213,
+      "first_token": 2,
+      "later": 211,
+      "all_positions": 336,
+      "stable_both": 243,
+      "stable_differences": 0
+    },
+    {
+      "ref": "H",
+      "arm": "H",
+      "pairs": 1008,
+      "different": 305,
+      "first_token": 0,
+      "later": 305,
+      "all_positions": 336,
+      "stable_both": 215,
+      "stable_differences": 0
+    }
+  ]
+}

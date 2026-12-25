@@ -1,0 +1,561 @@
+{
+ "files": {
+  "text_files": 705,
+  "scanned_bytes": 2548771796,
+  "duplicate_packages_or_numeric_arrays_excluded": 96,
+  "service_or_driver_logs": 51,
+  "trace_files": 20
+ },
+ "matches": {
+  "device_shm_path": 0,
+  "possible_python_name": 0,
+  "semaphore_name": 0,
+  "named_shm": 0,
+  "unlink_error": 0
+ },
+ "examples": [],
+ "servers": [
+  {
+   "run": "main",
+   "arm": "F",
+   "role": "D",
+   "file_sha256": "e88257ad42db211da5f09fc2a3122d2d2ab34ff6f29584bd01b8e723080d7f0e",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "F",
+   "role": "P",
+   "file_sha256": "4a9b8dcae3609ce272c2a75071fea68eb30ad5df8197f98f117a2d69ab7a8da0",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "H",
+   "role": "D",
+   "file_sha256": "e2ac6bfce3fdb71b95f1a84b857e0bb403978004d60ad245834606d3fa53d6ff",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "H",
+   "role": "P",
+   "file_sha256": "e7b5d1b44d23b681bdb0197abe30dca72034456307ec570ca0a6203bdc4e00bc",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "S",
+   "role": "D",
+   "file_sha256": "30e6d115ef87bbb848858330560613b5af566d78a63a4e86b1a413f85299a843",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "S",
+   "role": "P",
+   "file_sha256": "70decfbd4d94a999a65bc9c39323445161a8e9c57b8b1826c53abf47a556f9fb",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "auditF",
+   "role": "D",
+   "file_sha256": "a16fef263a0dfeab495b33215d9dd982297f09e147bdac95ea220797cb501ba4",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "auditF",
+   "role": "P",
+   "file_sha256": "ac7796681c9ae2dbe9da368de2f0e5e801829e96f2377a9bdd99cb4bf7101e9c",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "auditH",
+   "role": "D",
+   "file_sha256": "9d8e463df903874d6515d4ad1197a81d26081401c5d3b2ec138008d8d11701b6",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "auditH",
+   "role": "P",
+   "file_sha256": "e8a35de00c3b3dc0bffc245164ecdd47f8705e582b1514a253431b2ed00a1194",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "auditS",
+   "role": "D",
+   "file_sha256": "390386c0e2430dccb29f32b6cbc7cd432dee87d69f20da032a85fd945d4adba2",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "auditS",
+   "role": "P",
+   "file_sha256": "83231fc37dac6edf76eb3762e41968c503f0dfe98e35149f47374157b935f2f9",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "cancelIPC",
+   "role": "D",
+   "file_sha256": "ab57c877baf689deb6c64030bdf041b35bd609fb09b7eb8d4ab0d303608d4a95",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "cancelIPC",
+   "role": "P",
+   "file_sha256": "40f7640e869cd50316d2073bacd511d2c891ec74978a007880470d691a93f803",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "A",
+   "role": "D",
+   "file_sha256": "81a19748865fb3e7f031f1ca236adc017bfa3cf91c98568e05d072023e7b0f5f",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "A",
+   "role": "P",
+   "file_sha256": "6aeaa864d808bd854c4399f37e88bdf8666a76daabe4ce76fd916c851a78560e",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "F",
+   "role": "D",
+   "file_sha256": "264c14f47c2dc6473d756dea9f0ee3827b0db2d74ec37c9689aa2eef5d0d1c10",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "F",
+   "role": "P",
+   "file_sha256": "703ec2b55953262678f58c5c614aec1fc503c50f021ddc2dd18d056dd82ae5e2",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "G",
+   "role": "D",
+   "file_sha256": "4215a84374f8ddc126fcbf88df1ba795e32c017721eba493f89c10cf5843d350",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "G",
+   "role": "P",
+   "file_sha256": "668d6d06c7f4e250c7bd6ae552d1a194c5dc38da6745105930c7291d47d8f952",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "S",
+   "role": "D",
+   "file_sha256": "72750d68ced4414554f6e5b77e2926f10743445ebcd4703252f6dcaedbbaf50f",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "main",
+   "arm": "S",
+   "role": "P",
+   "file_sha256": "ca863b23c1a6ec5ad3aaf884001d15319a55488464b8b1579e813f78c2de1378",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "bound",
+   "arm": "ipc",
+   "role": "D",
+   "file_sha256": "c8c0c3dc600e8e205c9fabc9f01804ac467c70f07c9a1c63bff8b212472fa406",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "bound",
+   "arm": "ipc",
+   "role": "P",
+   "file_sha256": "fc96193f9489326b53348563ebe9dc368d8961a516ea5684b298f0634959cf0a",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "A",
+   "role": "D",
+   "file_sha256": "b9762a6a5f2fd659f4c4befa4f7649702d287262fe71d5c754aa69564115f7b7",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "A",
+   "role": "P",
+   "file_sha256": "0a232796d9ca3fbac47bcbcc6c5757573e3536106bc5e1f7a9029f3b9c9d9290",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "F",
+   "role": "D",
+   "file_sha256": "5fb720797ad53b39c9aff6c832186ff08f2314060c62d019b46477fb23a246f0",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "F",
+   "role": "P",
+   "file_sha256": "e6469ddff01c783fd9ef7fce923389316913578ea8bbfc5aef97b5d0480a885d",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "G",
+   "role": "D",
+   "file_sha256": "cfe1d9a19c3a976083554a5a39fb18401d8b1c37cd30a644e6e815b25e9d1ef7",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "G",
+   "role": "P",
+   "file_sha256": "cd75c46d5efc738b95243bd120b1f1e157783391a677d660074afa1a00ad3ee5",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "S",
+   "role": "D",
+   "file_sha256": "b276c68167b8653219bb41b07bfe84a3b166f14d54c764f551bfa34bc6ac4a35",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "cohort",
+   "arm": "S",
+   "role": "P",
+   "file_sha256": "517db1b7c1c0332dde48a91dd25e1d5aab90b32ab58ecc5d553aeadde5a00231",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "debug",
+   "arm": "F",
+   "role": "D",
+   "file_sha256": "61c8ae62faff98dd463d381603a7ed22034bfb78fe73b5a51d15cd8a2f51d8a3",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "debug",
+   "arm": "F",
+   "role": "P",
+   "file_sha256": "b3c3eae5a4ab02743504bb451a26d7a8515e749695ccd7396117ef1c41c2da70",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "retry",
+   "arm": "ipc",
+   "role": "D",
+   "file_sha256": "19f3db45e00683ac6c3fabf8e896c9eb3950aea6da680b259677002088a31764",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "retry",
+   "arm": "ipc",
+   "role": "P",
+   "file_sha256": "adb294c9e56ed2745997d8a13fe45abdcfc71455b7df9f0f9db2eea427e9d6a2",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "retry",
+   "arm": "tcp",
+   "role": "D",
+   "file_sha256": "8180e3e87532277ead858c359598e3cacd6ffa27435b4851567b64cd0280f7f0",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "retry",
+   "arm": "tcp",
+   "role": "P",
+   "file_sha256": "e6e8a3b28f3f94afc246d8267c089d45464444d12970d065db1a56720f93e759",
+   "tracker_shm_at_exit": [
+    1
+   ],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "tail",
+   "arm": "F",
+   "role": "D",
+   "file_sha256": "141f4e0b1b310f464acbcff2cfcea15f6c72558f68fadd899baa740eab011c52",
+   "tracker_shm_at_exit": [
+    2
+   ],
+   "tracker_semaphores_at_exit": [
+    1
+   ],
+   "force_kill_log_lines": 3,
+   "unlinks_failed": 0
+  },
+  {
+   "run": "tail",
+   "arm": "F",
+   "role": "P",
+   "file_sha256": "b76366a6421f79b259eea045cb1f8a2032d6a8455937c1ca7dee53620a804e39",
+   "tracker_shm_at_exit": [],
+   "tracker_semaphores_at_exit": [],
+   "force_kill_log_lines": 2,
+   "unlinks_failed": 0
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+ref,arm,pairs,different,first_token,later,all_positions,stable_both,stable_differences
+S,F,1008,229,6,223,336,232,11
+H,F,1008,417,11,406,336,190,22
+S,S,1008,130,2,128,336,281,0
+F,F,1008,213,2,211,336,243,0
+H,H,1008,305,0,305,336,215,0

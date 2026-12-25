@@ -1,0 +1,3 @@
+rpds-py 2026.12.2
+rpds/__init__.pyi:53: error: Type parameter lists are only supported in Python 3.12 and greater  [syntax]
+Found 1 error in 1 file (errors prevented further checking)

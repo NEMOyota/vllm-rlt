@@ -1,0 +1,16 @@
+{
+  "after": 0,
+  "before": 1,
+  "cpu": 0,
+  "docs": 0,
+  "graph": 0,
+  "lint": 0,
+  "mypy": 0,
+  "pause-old": 1,
+  "pause-repo": 0,
+  "pd": 0,
+  "rpds-main-compatible": 0,
+  "rpds-main-new": 2,
+  "rpds-repo-new": 2,
+  "sweep": 0
+}

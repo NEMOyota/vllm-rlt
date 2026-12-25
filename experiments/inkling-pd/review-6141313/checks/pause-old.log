@@ -1,0 +1,24 @@
+step=0 status=WAITING has_requests=True computed=13 scheduled=0
+step=1 status=WAITING has_requests=True computed=13 scheduled=0
+step=2 status=WAITING has_requests=True computed=13 scheduled=0
+step=3 status=WAITING has_requests=True computed=13 scheduled=0
+step=4 status=WAITING has_requests=True computed=13 scheduled=0
+step=5 status=WAITING has_requests=True computed=13 scheduled=0
+step=6 status=WAITING has_requests=True computed=13 scheduled=0
+step=7 status=WAITING has_requests=True computed=13 scheduled=0
+step=8 status=WAITING has_requests=True computed=13 scheduled=0
+step=9 status=WAITING has_requests=True computed=13 scheduled=0
+F
+=================================== FAILURES ===================================
+____________________ test_pause_finish_before_first_install ____________________
+../tools/test_pause_import.py:34: in test_pause_finish_before_first_install
+    raise AssertionError("completed import did not reach first installation during PAUSED_NEW")
+E   AssertionError: completed import did not reach first installation during PAUSED_NEW
+------------------------------ Captured log setup ------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.base:base.py:272 Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+------------------------------ Captured log call -------------------------------
+WARNING  vllm.distributed.kv_transfer.kv_connector.v1.nixl.base_scheduler:base_scheduler.py:466 Prefiller stopped at 13 of 14 prompt tokens, but this decoder expected 14; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+=========================== short test summary info ============================
+FAILED ::test_pause_finish_before_first_install - AssertionError: completed i...
+1 failed in 7.52s

@@ -1,0 +1,587 @@
+[
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 828,
+    "epoch_ns": 1798206806232584960,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 829,
+    "epoch_ns": 1798206807041677824,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_rel_attention_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 830,
+    "epoch_ns": 1798206807947958016,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_rel_attention_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 905,
+    "epoch_ns": 1798206809596178944,
+    "phase": "warmup",
+    "key": "route",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 908,
+    "epoch_ns": 1798206826930365184,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 918,
+    "epoch_ns": 1798206924037858048,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 919,
+    "epoch_ns": 1798206924884363776,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_attention_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 920,
+    "epoch_ns": 1798206925043891968,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 922,
+    "epoch_ns": 1798206925874703872,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_attention_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 923,
+    "epoch_ns": 1798206926045375232,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 924,
+    "epoch_ns": 1798206926123780096,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 925,
+    "epoch_ns": 1798206926231430912,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 926,
+    "epoch_ns": 1798206926396784896,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 928,
+    "epoch_ns": 1798206944660270848,
+    "phase": "formal",
+    "key": "W6-c8-n64-0",
+    "kernel": "_rel_attention_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 930,
+    "epoch_ns": 1798206945652579072,
+    "phase": "formal",
+    "key": "W6-c8-n64-0",
+    "kernel": "_rel_attention_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 931,
+    "epoch_ns": 1798206952044856064,
+    "phase": "formal",
+    "key": "W6-c8-n64-0",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 933,
+    "epoch_ns": 1798206960846874112,
+    "phase": "formal",
+    "key": "W6-c8-n64-0",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 934,
+    "epoch_ns": 1798206961024354816,
+    "phase": "formal",
+    "key": "W6-c8-n64-0",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "P",
+    "line": 947,
+    "epoch_ns": 1798207079147555072,
+    "phase": "formal",
+    "key": "W6-c8-n64-1",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "S",
+    "role": "D",
+    "line": 1229,
+    "epoch_ns": 1798206827318144000,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_seq_metadata_kernel"
+  },
+  {
+    "arm": "F",
+    "role": "P",
+    "line": 904,
+    "epoch_ns": 1798207556523046144,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_gate_sink_kernel"
+  },
+  {
+    "arm": "F",
+    "role": "P",
+    "line": 911,
+    "epoch_ns": 1798207624525174016,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "F",
+    "role": "P",
+    "line": 912,
+    "epoch_ns": 1798207624643763968,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "F",
+    "role": "P",
+    "line": 914,
+    "epoch_ns": 1798207624788407040,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "F",
+    "role": "P",
+    "line": 920,
+    "epoch_ns": 1798207678446734848,
+    "phase": "w-warmup",
+    "key": "warm-W7-c32-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "F",
+    "role": "P",
+    "line": 950,
+    "epoch_ns": 1798207967988564992,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_rel_decode_combine_kernel"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 216,
+    "epoch_ns": 1798208201766715904,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 217,
+    "epoch_ns": 1798208201923042048,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 218,
+    "epoch_ns": 1798208202952774912,
+    "phase": "warmup",
+    "key": "wc",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 219,
+    "epoch_ns": 1798208203277074944,
+    "phase": "warmup",
+    "key": "route",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 220,
+    "epoch_ns": 1798208203355460864,
+    "phase": "warmup",
+    "key": "route",
+    "kernel": "copy_graph_inputs"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 222,
+    "epoch_ns": 1798208218879972096,
+    "phase": "w-warmup",
+    "key": "warm-W2-c32-n64",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 224,
+    "epoch_ns": 1798208220091236096,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_move_decode_state"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 225,
+    "epoch_ns": 1798208220388624896,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 226,
+    "epoch_ns": 1798208221916958976,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 227,
+    "epoch_ns": 1798208222129640192,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_move_decode_state"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 228,
+    "epoch_ns": 1798208222199781888,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_move_decode_state"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 232,
+    "epoch_ns": 1798208253312901120,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 233,
+    "epoch_ns": 1798208253387610880,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 234,
+    "epoch_ns": 1798208253451203072,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 235,
+    "epoch_ns": 1798208253515695104,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 236,
+    "epoch_ns": 1798208253582680832,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 237,
+    "epoch_ns": 1798208253647582976,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_pack_core_inputs"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 238,
+    "epoch_ns": 1798208253865760000,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_attn_res_kernel"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 244,
+    "epoch_ns": 1798208301786125056,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 250,
+    "epoch_ns": 1798208355451458048,
+    "phase": "formal",
+    "key": "W7-c32-n64-0",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "P",
+    "line": 252,
+    "epoch_ns": 1798208369083906048,
+    "phase": "formal",
+    "key": "W7-c32-n64-1",
+    "kernel": "_pack_core_inputs"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 216,
+    "epoch_ns": 1798208201766115840,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 217,
+    "epoch_ns": 1798208201922990080,
+    "phase": "warmup",
+    "key": "smoke",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 218,
+    "epoch_ns": 1798208202951688960,
+    "phase": "warmup",
+    "key": "wc",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 219,
+    "epoch_ns": 1798208203277659904,
+    "phase": "warmup",
+    "key": "route",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 220,
+    "epoch_ns": 1798208203355563008,
+    "phase": "warmup",
+    "key": "route",
+    "kernel": "copy_graph_inputs"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 222,
+    "epoch_ns": 1798208218878245120,
+    "phase": "w-warmup",
+    "key": "warm-W2-c32-n64",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 223,
+    "epoch_ns": 1798208220232347904,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_move_decode_state"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 224,
+    "epoch_ns": 1798208220391908864,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 226,
+    "epoch_ns": 1798208222318968064,
+    "phase": "formal",
+    "key": "W2-c32-n64-0",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 230,
+    "epoch_ns": 1798208252769489152,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 231,
+    "epoch_ns": 1798208252837056000,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 232,
+    "epoch_ns": 1798208252907012096,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 233,
+    "epoch_ns": 1798208252976043008,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 234,
+    "epoch_ns": 1798208253051186176,
+    "phase": "formal",
+    "key": "W4-c32-n64-0",
+    "kernel": "_route_pages"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 240,
+    "epoch_ns": 1798208301802220032,
+    "phase": "w-warmup",
+    "key": "warm-W6-c8-n64",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 245,
+    "epoch_ns": 1798208348981585920,
+    "phase": "formal",
+    "key": "W7-c32-n64-0",
+    "kernel": "_pack_core_inputs"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 249,
+    "epoch_ns": 1798208377078341888,
+    "phase": "formal",
+    "key": "W7-c32-n64-1",
+    "kernel": "_prepare_rows"
+  },
+  {
+    "arm": "H",
+    "role": "D",
+    "line": 275,
+    "epoch_ns": 1798208629635734016,
+    "phase": "formal",
+    "key": "W7-c32-n64-2",
+    "kernel": "_attn_res_kernel"
+  }
+]

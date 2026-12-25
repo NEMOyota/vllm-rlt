@@ -1,0 +1,1535 @@
+arm,workload,mode,role,track,function,signature,calls,gross_us,mean_us
+S,match128,ops,P,cpu,aten::slice,22d79fe1f5d8,845,1110.467000000026,1.3141621301775457
+S,match128,ops,P,cpu,aten::new_empty,e6c3dfc31491,202,751.4990000000071,3.720292079207956
+S,match128,ops,P,cpu,aten::empty,4a5c387ccfb0,209,639.2310000000089,3.0585215311005207
+S,match128,ops,P,cpu,aten::split,af4ea5c82405,96,495.2490000000016,5.158843750000017
+S,match128,ops,P,cpu,aten::as_strided,4eb5c74198a3,1109,493.7600000000457,0.44522993688011336
+S,match128,ops,P,cpu,aten::narrow,3c0d69c437a1,204,379.9279999999908,1.8623921568627
+S,match128,ops,P,cpu,aten::zero_,d1817521a3e3,97,263.90499999999884,2.7206701030927714
+S,match128,ops,P,cpu,aten::transpose,60bf31d98272,145,252.48699999999008,1.7412896551723454
+S,match128,ops,P,cpu,aten::fill_,d51017c62f88,101,183.79099999999744,1.8197128712871034
+S,match128,ops,P,cpu,aten::squeeze,a7fe5a108349,80,148.63299999999253,1.8579124999999066
+S,match128,ops,P,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,6,146.02900000000045,24.33816666666674
+S,match128,ops,P,cpu,aten::to,2c6b49667132,18,113.371000000001,6.298388888888945
+S,match128,ops,P,cpu,aten::mm,c4adf7575b37,1,112.49199999999837,112.49199999999837
+S,match128,ops,P,cpu,aten::t,b391ff064cca,49,107.60299999999734,2.1959795918366805
+S,match128,ops,P,cpu,aten::_to_copy,98688a74965f,3,103.17200000000048,34.390666666666824
+S,match128,ops,P,cpu,aten::index,be43833522b6,3,92.39500000000044,30.798333333333478
+S,match128,ops,P,cpu,aten::copy_,59e0ec007491,6,84.83800000000156,14.139666666666926
+S,match128,ops,P,cpu,aten::arange,6b19107bed7c,2,77.72799999999916,38.86399999999958
+S,match128,ops,P,cpu,aten::diff,c97058feec7b,6,62.93499999999949,10.489166666666582
+S,match128,ops,P,cpu,aten::select,9e0aa7b5980a,36,60.22400000000198,1.672888888888944
+S,match128,ops,P,cpu,aten::view,89f2a86f85a4,102,53.390999999995984,0.5234411764705489
+S,match128,ops,P,cpu,aten::unbind,0bea8365281d,1,39.332000000000335,39.332000000000335
+S,match128,ops,P,cpu,aten::empty_strided,d15c433d867d,4,31.63799999999719,7.909499999999298
+S,match128,ops,P,cpu,aten::div_,cdb09c69c72f,1,29.01299999999901,29.01299999999901
+S,match128,ops,P,cpu,aten::sub,ef72311e796f,12,23.536000000001877,1.9613333333334897
+S,match128,ops,P,cpu,aten::zeros,55b9c82d9514,1,23.368000000000393,23.368000000000393
+S,match128,ops,P,cpu,aten::is_pinned,98dee9a058ba,2,19.70600000000013,9.853000000000065
+S,match128,ops,P,cpu,aten::new_ones,a3b78fea5ed1,1,16.56499999999869,16.56499999999869
+S,match128,ops,P,cpu,aten::mul_,5a8adac6e3cd,1,15.21099999999933,15.21099999999933
+S,match128,ops,P,cpu,aten::max,aa4a18d6f463,1,15.064000000000306,15.064000000000306
+S,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",36e91573bf5c,44,5530.441999999999,125.69186363636362
+S,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",a2efe47cec03,44,2945.6899999999932,66.94749999999985
+S,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4fb5ae682f73,4,595.8700000000026,148.96750000000065
+S,match128,ops,P,kernel,_rel_attention_kernel,ed5f228427b2,48,549.3100000000013,11.443958333333361
+S,match128,ops,P,kernel,nvjet_sm90_tst_104x64_64x10_1x2_h_bz_TNN,22a18401fea8,28,450.72200000000703,16.097214285714536
+S,match128,ops,P,kernel,nvjet_sm90_tst_64x64_64x13_4x2_h_bz_TNT,c9948bd23f35,48,450.10599999999613,9.377208333333252
+S,match128,ops,P,kernel,_attn_prologue_kernel,433ece2f1c3d,48,407.29499999998916,8.485312499999774
+S,match128,ops,P,kernel,_k_group_kernel,1aa09daf816b,48,399.1969999999983,8.31660416666663
+S,match128,ops,P,kernel,nvjet_sm90_tst_24x64_64x16_4x2_h_bz_TNN,e17c7bf1c7e6,56,385.3410000000131,6.881089285714519
+S,match128,ops,P,kernel,nvjet_sm90_tst_72x128_64x8_4x1_v_bz_TNN,bf613851160c,20,367.1649999999954,18.35824999999977
+S,match128,ops,P,kernel,_swiglu_kernel,f8767b68c3a9,48,333.8580000000111,6.955375000000231
+S,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4a6c91f274a6,4,310.5269999999982,77.63174999999956
+S,match128,ops,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,1,308.255000000001,308.255000000001
+S,match128,ops,P,kernel,_blend_rms_norm_kernel,82c5541cb220,48,243.89999999999054,5.081249999999803
+S,match128,ops,P,kernel,_attn_res_kernel,3323f71e736a,24,233.40600000000268,9.725250000000111
+S,match128,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_1x4_h_bz_TNT,974032be2a45,24,207.26600000000326,8.636083333333469
+S,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,33,201.40700000000288,6.103242424242511
+S,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,33,188.82899999999427,5.722090909090736
+S,match128,ops,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,48,164.22199999999793,3.4212916666666238
+S,match128,ops,P,kernel,_select_kernel,8a2b7e060d46,48,147.32900000001246,3.069354166666926
+S,match128,ops,P,kernel,_combine_kernel,7837b0a2db32,48,141.18499999999585,2.94135416666658
+S,match128,ops,P,kernel,_pair_rms_norm_kernel,40350936d87e,48,136.35299999999552,2.8406874999999068
+S,match128,ops,P,kernel,nvjet_sm90_tss_112x128_64x7_2x1_v_bz_TNN,d1c13b4c2e0c,24,120.47800000000643,5.019916666666934
+S,match128,ops,P,kernel,nvjet_sm90_tst_64x32_64x16_1x4_h_bz_splitK_TNT,9fdd44860a21,24,117.15299999999115,4.881374999999632
+S,match128,ops,P,kernel,_gate_sink_kernel,b16bef107d04,48,97.08600000000479,2.0226250000000996
+S,match128,ops,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,16,89.79299999999967,5.612062499999979
+S,match128,ops,P,kernel,nvjet_sm90_tss_72x64_64x12_1x2_h_bz_TNN,433f3ddddcd0,24,85.98600000000806,3.582750000000336
+S,match128,ops,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,48,78.6890000000003,1.639354166666673
+S,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,11,66.43199999999706,6.0392727272724605
+S,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,11,59.39300000000185,5.3993636363638045
+S,match128,ops,P,runtime,cudaGraphLaunch,1486fcb0dc2a,49,1794.2960000000003,36.61828571428572
+S,match128,ops,P,runtime,cuLaunchKernelEx,e95f853ca260,164,738.8879999999808,4.5054146341462245
+S,match128,ops,P,runtime,cudaLaunchKernel,56496fcd169f,16,116.24600000000828,7.2653750000005175
+S,match128,ops,P,runtime,cudaMemcpyAsync,142a6cd500d0,4,39.10900000000038,9.777250000000095
+S,match128,ops,P,runtime,cudaEventQuery,370218507ae3,4,19.29500000000189,4.823750000000473
+S,match128,ops,P,runtime,cudaMemsetAsync,a33ecb93a650,1,15.795999999998457,15.795999999998457
+S,match128,ops,P,runtime,cudaPointerGetAttributes,7909b978c8d2,2,9.838999999999942,4.919499999999971
+S,match128,ops,P,runtime,cudaEventRecordWithFlags,005b2241662d,4,6.264999999999418,1.5662499999998545
+S,match128,ops,P,runtime,cudaStreamIsCapturing,63ad46cb5338,8,4.449999999998909,0.5562499999998636
+S,match128,ops,P,runtime,cudaEventSynchronize,c605c91706e1,1,4.183000000000902,4.183000000000902
+S,match128,ops,P,runtime,cudaEventRecord,6c984643ee77,2,3.41899999999805,1.709499999999025
+S,match128,ops,P,runtime,cudaStreamWaitEvent,a566e6884fbe,1,2.864000000001397,2.864000000001397
+S,match128,ops,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,2,5.312000000001717,2.6560000000008586
+S,match128,ops,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,2,1.727999999999156,0.863999999999578
+S,match128,ops,P,copy,Memset (Device),f23f9d6830c5,1,0.7040000000015425,0.7040000000015425
+S,match128,ops,D,cpu,aten::slice,22d79fe1f5d8,571,938.1269999999204,1.6429544658492476
+S,match128,ops,D,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,42,916.6589999999997,21.825214285714278
+S,match128,ops,D,cpu,aten::copy_,59e0ec007491,84,807.2970000000059,9.610678571428641
+S,match128,ops,D,cpu,aten::fill_,d51017c62f88,77,677.5609999999288,8.799493506492581
+S,match128,ops,D,cpu,aten::index,be43833522b6,21,570.6270000000222,27.172714285715344
+S,match128,ops,D,cpu,aten::to,2c6b49667132,126,532.3160000000207,4.224730158730323
+S,match128,ops,D,cpu,aten::_to_copy,98688a74965f,21,486.76100000001315,23.179095238095865
+S,match128,ops,D,cpu,aten::mm,c4adf7575b37,7,463.27200000001176,66.18171428571597
+S,match128,ops,D,cpu,aten::empty,4a5c387ccfb0,119,438.5209999999788,3.6850504201678893
+S,match128,ops,D,cpu,aten::as_strided,4eb5c74198a3,809,339.6850000001432,0.41988257107557875
+S,match128,ops,D,cpu,aten::arange,6b19107bed7c,14,310.93799999999464,22.20985714285676
+S,match128,ops,D,cpu,aten::diff,c97058feec7b,42,296.3420000000042,7.055761904762004
+S,match128,ops,D,cpu,aten::new_empty,e6c3dfc31491,70,292.84300000003714,4.183471428571959
+S,match128,ops,D,cpu,aten::select,9e0aa7b5980a,210,284.22499999993306,1.3534523809520622
+S,match128,ops,D,cpu,aten::unbind,0bea8365281d,7,167.7860000000219,23.9694285714317
+S,match128,ops,D,cpu,aten::empty_strided,d15c433d867d,28,148.96300000001793,5.3201071428577835
+S,match128,ops,D,cpu,aten::narrow,3c0d69c437a1,84,123.60299999995914,1.4714642857137992
+S,match128,ops,D,cpu,aten::div_,cdb09c69c72f,7,117.39400000000023,16.77057142857146
+S,match128,ops,D,cpu,aten::zeros,55b9c82d9514,7,115.33300000001327,16.476142857144755
+S,match128,ops,D,cpu,aten::new_ones,a3b78fea5ed1,7,109.42500000000291,15.632142857143274
+S,match128,ops,D,cpu,aten::item,4e2190af8458,91,89.75999999998021,0.9863736263734089
+S,match128,ops,D,cpu,aten::is_pinned,98dee9a058ba,14,85.08700000000681,6.077642857143344
+S,match128,ops,D,cpu,aten::mul_,5a8adac6e3cd,7,73.59100000000035,10.51300000000005
+S,match128,ops,D,cpu,aten::zero_,d1817521a3e3,7,72.77499999999418,10.39642857142774
+S,match128,ops,D,cpu,aten::sub,ef72311e796f,42,72.0680000000284,1.7159047619054382
+S,match128,ops,D,cpu,aten::tanh_,d6b21c3665e2,7,71.85000000000582,10.264285714286546
+S,match128,ops,D,cpu,aten::max,aa4a18d6f463,7,52.52400000000489,7.50342857142927
+S,match128,ops,D,cpu,aten::reshape,ef0cd01fd06c,35,44.5230000000156,1.27208571428616
+S,match128,ops,D,cpu,aten::t,b391ff064cca,7,41.427999999999884,5.918285714285697
+S,match128,ops,D,cpu,aten::empty_like,1764d06cfdfc,7,37.1359999999986,5.305142857142657
+S,match128,ops,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,144,642.9689999999318,4.465062499999527
+S,match128,ops,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,42,44.544000000096275,1.0605714285737209
+S,match128,ops,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,33.88699999998789,2.420499999999135
+S,match128,ops,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,12.671999999991385,0.9051428571422419
+S,match128,ops,D,copy,Memset (Device),f23f9d6830c5,7,5.7260000000096625,0.8180000000013804
+S,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5625.501000000062,18.264613636363837
+S,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4878.589000000007,8.296920068027223
+S,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3470.6880000001256,11.268467532467941
+S,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2496.6220000000467,7.430422619047758
+S,match128,ops,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2204.7789999999513,15.748421428571081
+S,match128,ops,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2146.4489999999932,306.6355714285705
+S,match128,ops,D,kernel,_rel_attention_kernel,ed5f228427b2,336,1633.1189999998605,4.8604732142852995
+S,match128,ops,D,kernel,_k_group_kernel,1aa09daf816b,336,1599.252999999997,4.759681547619039
+S,match128,ops,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1533.5310000000754,4.564080357143082
+S,match128,ops,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1441.365999999849,8.579559523808625
+S,match128,ops,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1296.1540000000386,3.8576011904763057
+S,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1215.4449999999488,5.261666666666445
+S,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1199.6059999999852,5.1930995670995035
+S,match128,ops,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1015.772999999972,5.804417142856982
+S,match128,ops,D,kernel,_select_kernel,8a2b7e060d46,336,999.1910000000207,2.9737827380953
+S,match128,ops,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,984.4659999999276,2.9299583333331176
+S,match128,ops,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,940.690999999686,1.8664503968247739
+S,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,740.4460000001272,4.407416666667424
+S,match128,ops,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,601.8209999998071,1.7911339285708545
+S,match128,ops,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,599.5769999995537,1.7844553571415287
+S,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,588.9180000000924,5.258196428572254
+S,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,552.9560000000201,19.74842857142929
+S,match128,ops,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,537.7240000000747,3.20073809523854
+S,match128,ops,D,kernel,_swiglu_kernel,f8767b68c3a9,336,526.9069999998173,1.5681755952375516
+S,match128,ops,D,kernel,_combine_kernel,7837b0a2db32,336,514.3619999997318,1.5308392857134874
+S,match128,ops,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,455.8010000002105,1.3565505952387216
+S,match128,ops,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,439.7120000000432,2.6173333333335904
+S,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,411.3529999999155,5.3422467532456555
+S,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,390.0430000000051,5.065493506493573
+S,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,346.4900000000198,12.374642857143565
+S,match128,ops,D,runtime,cudaEventSynchronize,c605c91706e1,7,33406.029999999984,4772.289999999998
+S,match128,ops,D,runtime,cudaGraphLaunch,1486fcb0dc2a,7,9227.691000000006,1318.2415714285723
+S,match128,ops,D,runtime,cudaLaunchKernel,56496fcd169f,154,891.0219999999899,5.785857142857077
+S,match128,ops,D,runtime,cuLaunchKernelEx,e95f853ca260,110,582.2160000000222,5.292872727272929
+S,match128,ops,D,runtime,cudaMemcpyAsync,142a6cd500d0,70,510.96099999998114,7.299442857142588
+S,match128,ops,D,runtime,cudaEventQuery,370218507ae3,28,93.02599999999074,3.3223571428568124
+S,match128,ops,D,runtime,cudaMemsetAsync,a33ecb93a650,7,70.2439999999915,10.034857142855929
+S,match128,ops,D,runtime,cudaPointerGetAttributes,7909b978c8d2,14,44.47499999999127,3.176785714285091
+S,match128,ops,D,runtime,cudaEventRecordWithFlags,005b2241662d,28,29.629000000015367,1.0581785714291203
+S,match128,ops,D,runtime,cudaStreamIsCapturing,63ad46cb5338,56,21.75500000001921,0.3884821428574859
+S,match128,ops,D,runtime,cudaEventRecord,6c984643ee77,14,20.863999999986845,1.4902857142847747
+S,match128,ops,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,13.192000000010012,1.8845714285728588
+S,match128,full,P,cpu,aten::slice,22d79fe1f5d8,840,1857.3839999999518,2.211171428571371
+S,match128,full,P,cpu,aten::new_empty,e6c3dfc31491,202,1025.985000000026,5.079133663366465
+S,match128,full,P,cpu,aten::split,af4ea5c82405,96,786.6780000000144,8.194562500000151
+S,match128,full,P,cpu,aten::empty,4a5c387ccfb0,209,683.421999999995,3.2699617224880146
+S,match128,full,P,cpu,aten::narrow,3c0d69c437a1,204,589.1899999999878,2.888186274509744
+S,match128,full,P,cpu,aten::as_strided,4eb5c74198a3,1104,487.8220000000929,0.4418677536232725
+S,match128,full,P,cpu,aten::transpose,60bf31d98272,145,394.9919999999747,2.7240827586205154
+S,match128,full,P,cpu,aten::zero_,d1817521a3e3,97,353.3889999999992,3.6431855670103013
+S,match128,full,P,cpu,aten::fill_,d51017c62f88,101,222.1880000000001,2.199881188118813
+S,match128,full,P,cpu,aten::squeeze,a7fe5a108349,80,219.08400000001166,2.7385500000001457
+S,match128,full,P,cpu,aten::t,b391ff064cca,49,191.51299999999537,3.9084285714284768
+S,match128,full,P,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,6,132.83800000000156,22.139666666666926
+S,match128,full,P,cpu,aten::to,2c6b49667132,18,102.51500000000124,5.6952777777778465
+S,match128,full,P,cpu,aten::index,be43833522b6,3,94.22699999999895,31.40899999999965
+S,match128,full,P,cpu,aten::_to_copy,98688a74965f,3,88.90700000000106,29.63566666666702
+S,match128,full,P,cpu,aten::mm,c4adf7575b37,1,87.37200000000303,87.37200000000303
+S,match128,full,P,cpu,aten::diff,c97058feec7b,6,69.5739999999987,11.595666666666451
+S,match128,full,P,cpu,aten::copy_,59e0ec007491,6,68.07100000000537,11.345166666667561
+S,match128,full,P,cpu,aten::select,9e0aa7b5980a,36,62.99699999999757,1.749916666666599
+S,match128,full,P,cpu,aten::view,89f2a86f85a4,102,61.269000000016604,0.6006764705883981
+S,match128,full,P,cpu,aten::arange,6b19107bed7c,2,53.04600000000028,26.52300000000014
+S,match128,full,P,cpu,aten::unbind,0bea8365281d,1,32.3809999999994,32.3809999999994
+S,match128,full,P,cpu,aten::empty_strided,d15c433d867d,4,31.761999999996988,7.940499999999247
+S,match128,full,P,cpu,aten::sub,ef72311e796f,12,25.897000000002663,2.1580833333335554
+S,match128,full,P,cpu,aten::new_ones,a3b78fea5ed1,1,24.77900000000227,24.77900000000227
+S,match128,full,P,cpu,aten::div_,cdb09c69c72f,1,23.04200000000128,23.04200000000128
+S,match128,full,P,cpu,aten::zeros,55b9c82d9514,1,20.155000000000655,20.155000000000655
+S,match128,full,P,cpu,aten::item,4e2190af8458,13,19.644999999998618,1.5111538461537397
+S,match128,full,P,cpu,aten::is_pinned,98dee9a058ba,2,17.43000000000029,8.715000000000146
+S,match128,full,P,cpu,aten::max,aa4a18d6f463,1,15.512000000000626,15.512000000000626
+S,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",36e91573bf5c,44,5583.7280000000155,126.90290909090945
+S,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",a2efe47cec03,44,2948.982000000022,67.02231818181868
+S,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4fb5ae682f73,4,598.9089999999997,149.7272499999999
+S,match128,full,P,kernel,_rel_attention_kernel,ed5f228427b2,48,551.7419999999747,11.494624999999473
+S,match128,full,P,kernel,nvjet_sm90_tst_104x64_64x10_1x2_h_bz_TNN,22a18401fea8,28,451.03900000000795,16.108535714286
+S,match128,full,P,kernel,nvjet_sm90_tst_64x64_64x13_4x2_h_bz_TNT,c9948bd23f35,48,450.84299999998984,9.392562499999789
+S,match128,full,P,kernel,_attn_prologue_kernel,433ece2f1c3d,48,409.40899999999965,8.529354166666659
+S,match128,full,P,kernel,_k_group_kernel,1aa09daf816b,48,396.6979999999985,8.264541666666636
+S,match128,full,P,kernel,nvjet_sm90_tst_24x64_64x16_4x2_h_bz_TNN,e17c7bf1c7e6,56,384.863000000003,6.872553571428625
+S,match128,full,P,kernel,nvjet_sm90_tst_72x128_64x8_4x1_v_bz_TNN,bf613851160c,20,365.9490000000096,18.29745000000048
+S,match128,full,P,kernel,_swiglu_kernel,f8767b68c3a9,48,335.3580000000311,6.986625000000648
+S,match128,full,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,1,310.3349999999991,310.3349999999991
+S,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4a6c91f274a6,4,306.59100000000035,76.64775000000009
+S,match128,full,P,kernel,_blend_rms_norm_kernel,82c5541cb220,48,244.15800000000672,5.08662500000014
+S,match128,full,P,kernel,_attn_res_kernel,3323f71e736a,24,235.1350000000093,9.797291666667055
+S,match128,full,P,kernel,nvjet_sm90_tst_64x8_64x16_1x4_h_bz_TNT,974032be2a45,24,207.5489999999918,8.647874999999658
+S,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,33,201.53900000001158,6.107242424242775
+S,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,33,189.76200000000608,5.75036363636382
+S,match128,full,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,48,164.1939999999977,3.4207083333332853
+S,match128,full,P,kernel,_select_kernel,8a2b7e060d46,48,146.72100000001046,3.056687500000218
+S,match128,full,P,kernel,_combine_kernel,7837b0a2db32,48,143.13500000001295,2.9819791666669366
+S,match128,full,P,kernel,_pair_rms_norm_kernel,40350936d87e,48,136.22400000004563,2.838000000000951
+S,match128,full,P,kernel,nvjet_sm90_tss_112x128_64x7_2x1_v_bz_TNN,d1c13b4c2e0c,24,120.80199999998513,5.033416666666047
+S,match128,full,P,kernel,nvjet_sm90_tst_64x32_64x16_1x4_h_bz_splitK_TNT,9fdd44860a21,24,116.16100000000006,4.840041666666669
+S,match128,full,P,kernel,_gate_sink_kernel,b16bef107d04,48,98.10900000000765,2.0439375000001596
+S,match128,full,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,16,90.0480000000025,5.628000000000156
+S,match128,full,P,kernel,nvjet_sm90_tss_72x64_64x12_1x2_h_bz_TNN,433f3ddddcd0,24,85.88700000000972,3.578625000000405
+S,match128,full,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,48,78.7859999999946,1.6413749999998875
+S,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,11,67.39100000001054,6.126454545455503
+S,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,11,59.84100000000035,5.440090909090941
+S,match128,full,P,runtime,cudaGraphLaunch,1486fcb0dc2a,49,1747.4380000000037,35.66200000000008
+S,match128,full,P,runtime,cuLaunchKernelEx,e95f853ca260,164,809.8529999999919,4.938128048780438
+S,match128,full,P,runtime,cudaLaunchKernel,56496fcd169f,16,105.22200000000157,6.576375000000098
+S,match128,full,P,runtime,cudaMemcpyAsync,142a6cd500d0,4,33.74499999999898,8.436249999999745
+S,match128,full,P,runtime,cudaEventQuery,370218507ae3,4,15.368000000002212,3.842000000000553
+S,match128,full,P,runtime,cudaMemsetAsync,a33ecb93a650,1,11.883999999998196,11.883999999998196
+S,match128,full,P,runtime,cudaPointerGetAttributes,7909b978c8d2,2,9.971000000001368,4.985500000000684
+S,match128,full,P,runtime,cudaEventSynchronize,c605c91706e1,1,5.411000000000058,5.411000000000058
+S,match128,full,P,runtime,cudaEventRecordWithFlags,005b2241662d,4,5.301000000004933,1.3252500000012333
+S,match128,full,P,runtime,cudaStreamIsCapturing,63ad46cb5338,8,4.068999999995867,0.5086249999994834
+S,match128,full,P,runtime,cudaEventRecord,6c984643ee77,2,3.519000000000233,1.7595000000001164
+S,match128,full,P,runtime,cudaStreamWaitEvent,a566e6884fbe,1,2.4539999999979045,2.4539999999979045
+S,match128,full,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,2,4.7039999999979045,2.3519999999989523
+S,match128,full,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,2,1.7600000000002183,0.8800000000001091
+S,match128,full,P,copy,Memset (Device),f23f9d6830c5,1,0.7359999999971478,0.7359999999971478
+S,match128,full,D,cpu,aten::slice,22d79fe1f5d8,570,1585.690999999999,2.781914035087717
+S,match128,full,D,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,42,915.7770000000019,21.80421428571433
+S,match128,full,D,cpu,aten::copy_,59e0ec007491,84,887.1819999999716,10.561690476190138
+S,match128,full,D,cpu,aten::fill_,d51017c62f88,77,785.3309999999183,10.199103896102836
+S,match128,full,D,cpu,aten::to,2c6b49667132,126,611.3889999999665,4.852293650793385
+S,match128,full,D,cpu,aten::index,be43833522b6,21,582.5030000000261,27.738238095239335
+S,match128,full,D,cpu,aten::_to_copy,98688a74965f,21,539.7719999999827,25.703428571427747
+S,match128,full,D,cpu,aten::diff,c97058feec7b,42,531.8080000000627,12.662095238096732
+S,match128,full,D,cpu,aten::empty,4a5c387ccfb0,119,498.5210000000079,4.1892521008404024
+S,match128,full,D,cpu,aten::mm,c4adf7575b37,7,450.8039999999892,64.40057142856988
+S,match128,full,D,cpu,aten::select,9e0aa7b5980a,210,431.9850000000006,2.0570714285714313
+S,match128,full,D,cpu,aten::as_strided,4eb5c74198a3,808,361.9840000001277,0.44800000000015805
+S,match128,full,D,cpu,aten::new_empty,e6c3dfc31491,70,351.44600000009814,5.0206571428585445
+S,match128,full,D,cpu,aten::arange,6b19107bed7c,14,327.9730000000127,23.426642857143765
+S,match128,full,D,cpu,aten::narrow,3c0d69c437a1,84,300.04800000005343,3.572000000000636
+S,match128,full,D,cpu,aten::unbind,0bea8365281d,7,241.6090000000113,34.51557142857304
+S,match128,full,D,cpu,aten::item,4e2190af8458,91,169.91199999995297,1.8671648351643184
+S,match128,full,D,cpu,aten::empty_strided,d15c433d867d,28,161.0050000000192,5.750178571429258
+S,match128,full,D,cpu,aten::zeros,55b9c82d9514,7,125.67600000000675,17.95371428571525
+S,match128,full,D,cpu,aten::new_ones,a3b78fea5ed1,7,125.50700000001234,17.92957142857319
+S,match128,full,D,cpu,aten::div_,cdb09c69c72f,7,118.00699999998324,16.85814285714046
+S,match128,full,D,cpu,aten::sub,ef72311e796f,42,91.81100000001607,2.185976190476573
+S,match128,full,D,cpu,aten::is_pinned,98dee9a058ba,14,88.66700000005949,6.333357142861392
+S,match128,full,D,cpu,aten::zero_,d1817521a3e3,7,77.17200000000594,11.024571428572276
+S,match128,full,D,cpu,aten::tanh_,d6b21c3665e2,7,72.4770000000135,10.353857142859072
+S,match128,full,D,cpu,aten::mul_,5a8adac6e3cd,7,72.24899999999616,10.321285714285166
+S,match128,full,D,cpu,aten::reshape,ef0cd01fd06c,35,70.2839999999851,2.00811428571386
+S,match128,full,D,cpu,aten::max,aa4a18d6f463,7,65.81100000000151,9.401571428571645
+S,match128,full,D,cpu,aten::t,b391ff064cca,7,52.645999999993364,7.520857142856195
+S,match128,full,D,cpu,aten::detach,514f85b6bff0,105,49.452999999935855,0.4709809523803415
+S,match128,full,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,144,653.4350000001796,4.537743055556803
+S,match128,full,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,42,44.73600000007718,1.0651428571446948
+S,match128,full,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,32.22499999999127,2.301785714285091
+S,match128,full,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,11.90399999996589,0.8502857142832779
+S,match128,full,D,copy,Memset (Device),f23f9d6830c5,7,6.625,0.9464285714285714
+S,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5631.9730000001,18.28562662337695
+S,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4871.990000000078,8.285697278911698
+S,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3479.528999999864,11.297172077921637
+S,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2495.008999999787,7.425622023808891
+S,match128,full,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2201.009999999951,15.72149999999965
+S,match128,full,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2147.439999999988,306.7771428571411
+S,match128,full,D,kernel,_rel_attention_kernel,ed5f228427b2,336,1638.0880000001634,4.875261904762391
+S,match128,full,D,kernel,_k_group_kernel,1aa09daf816b,336,1603.3179999997665,4.7717797619040665
+S,match128,full,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1541.8490000001912,4.588836309524378
+S,match128,full,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1443.2909999999683,8.591017857142669
+S,match128,full,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1299.633999999889,3.867958333333003
+S,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1214.7459999999846,5.258640692640626
+S,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1198.5519999999378,5.188536796536527
+S,match128,full,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1014.2359999998152,5.79563428571323
+S,match128,full,D,kernel,_select_kernel,8a2b7e060d46,336,1002.3019999996759,2.9830416666657023
+S,match128,full,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,986.161999999822,2.935005952380423
+S,match128,full,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,939.8449999994627,1.8647718253957595
+S,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,741.3670000001293,4.412898809524579
+S,match128,full,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,603.0629999998491,1.794830357142408
+S,match128,full,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,602.8499999998749,1.794196428571056
+S,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,591.7730000000447,5.283687500000399
+S,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,551.0690000000177,19.681035714286345
+S,match128,full,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,536.7689999999857,3.195053571428486
+S,match128,full,D,kernel,_swiglu_kernel,f8767b68c3a9,336,525.3409999996657,1.563514880951386
+S,match128,full,D,kernel,_combine_kernel,7837b0a2db32,336,514.1410000001051,1.5301815476193605
+S,match128,full,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,456.16000000019267,1.357619047619621
+S,match128,full,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,439.76599999991595,2.6176547619042614
+S,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,410.8759999999602,5.336051948051431
+S,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,392.9529999999795,5.103285714285448
+S,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,348.6680000000342,12.452428571429794
+S,match128,full,D,runtime,cudaEventSynchronize,c605c91706e1,7,30808.842999999993,4401.263285714284
+S,match128,full,D,runtime,cudaGraphLaunch,1486fcb0dc2a,7,8873.911999999997,1267.7017142857137
+S,match128,full,D,runtime,cudaLaunchKernel,56496fcd169f,154,938.4370000000054,6.093746753246788
+S,match128,full,D,runtime,cuLaunchKernelEx,e95f853ca260,110,583.6490000000049,5.305900000000045
+S,match128,full,D,runtime,cudaMemcpyAsync,142a6cd500d0,70,549.6609999999491,7.852299999999273
+S,match128,full,D,runtime,cudaEventQuery,370218507ae3,28,101.75800000003073,3.6342142857153834
+S,match128,full,D,runtime,cudaMemsetAsync,a33ecb93a650,7,66.96199999999953,9.565999999999933
+S,match128,full,D,runtime,cudaPointerGetAttributes,7909b978c8d2,14,44.26400000001013,3.1617142857150093
+S,match128,full,D,runtime,cudaEventRecordWithFlags,005b2241662d,28,33.63000000000466,1.2010714285715949
+S,match128,full,D,runtime,cudaStreamIsCapturing,63ad46cb5338,56,22.534000000014203,0.40239285714311074
+S,match128,full,D,runtime,cudaEventRecord,6c984643ee77,14,20.66799999999057,1.4762857142850407
+S,match128,full,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,12.737999999983003,1.8197142857118576
+S,match4096,ops,P,cpu,aten::slice,22d79fe1f5d8,6400,7967.704000000473,1.2449537500000738
+S,match4096,ops,P,cpu,aten::new_empty,e6c3dfc31491,1616,5707.331000001286,3.531764232674063
+S,match4096,ops,P,cpu,aten::empty,4a5c387ccfb0,1672,4850.1129999990335,2.9007852870807618
+S,match4096,ops,P,cpu,aten::split,af4ea5c82405,768,3982.3039999994216,5.185291666665914
+S,match4096,ops,P,cpu,aten::as_strided,4eb5c74198a3,8512,3196.6360000028035,0.3755446428574722
+S,match4096,ops,P,cpu,aten::narrow,3c0d69c437a1,1632,2979.8990000003832,1.8259185049021955
+S,match4096,ops,P,cpu,aten::zero_,d1817521a3e3,776,2118.100000000084,2.7295103092784587
+S,match4096,ops,P,cpu,aten::transpose,60bf31d98272,1160,1914.8679999998421,1.650748275861933
+S,match4096,ops,P,cpu,aten::diff,c97058feec7b,48,1668.798999999999,34.766645833333314
+S,match4096,ops,P,cpu,aten::sub,ef72311e796f,96,1425.0569999998552,14.844343749998492
+S,match4096,ops,P,cpu,aten::fill_,d51017c62f88,808,1297.0280000001458,1.605232673267507
+S,match4096,ops,P,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,48,1038.3739999999525,21.63279166666568
+S,match4096,ops,P,cpu,aten::squeeze,a7fe5a108349,640,950.6860000001034,1.4854468750001615
+S,match4096,ops,P,cpu,aten::t,b391ff064cca,392,809.5350000003236,2.0651403061232747
+S,match4096,ops,P,cpu,aten::to,2c6b49667132,144,605.9950000000645,4.208298611111559
+S,match4096,ops,P,cpu,aten::index,be43833522b6,24,565.2029999998631,23.550124999994296
+S,match4096,ops,P,cpu,aten::_to_copy,98688a74965f,24,546.8449999999848,22.7852083333327
+S,match4096,ops,P,cpu,aten::mm,c4adf7575b37,8,525.1620000000112,65.6452500000014
+S,match4096,ops,P,cpu,aten::copy_,59e0ec007491,48,460.1339999999618,9.586124999999205
+S,match4096,ops,P,cpu,aten::select,9e0aa7b5980a,288,373.95899999987523,1.2984687499995669
+S,match4096,ops,P,cpu,aten::view,89f2a86f85a4,816,358.24800000019604,0.43902941176494614
+S,match4096,ops,P,cpu,aten::arange,6b19107bed7c,16,313.9070000000702,19.619187500004386
+S,match4096,ops,P,cpu,aten::unbind,0bea8365281d,8,186.12999999994463,23.26624999999308
+S,match4096,ops,P,cpu,aten::empty_strided,d15c433d867d,32,175.2750000000524,5.477343750001637
+S,match4096,ops,P,cpu,aten::div_,cdb09c69c72f,8,132.89600000000792,16.61200000000099
+S,match4096,ops,P,cpu,aten::zeros,55b9c82d9514,8,127.87700000006771,15.984625000008464
+S,match4096,ops,P,cpu,aten::new_ones,a3b78fea5ed1,8,126.07900000002701,15.759875000003376
+S,match4096,ops,P,cpu,aten::is_pinned,98dee9a058ba,16,105.63100000000304,6.60193750000019
+S,match4096,ops,P,cpu,aten::item,4e2190af8458,104,87.93200000018624,0.8455000000017907
+S,match4096,ops,P,cpu,aten::tanh_,d6b21c3665e2,8,84.68900000001304,10.58612500000163
+S,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",9aadf50f5919,352,75400.7269999999,214.20661079545425
+S,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",d711543b7dd0,352,41569.58499999996,118.09541193181808
+S,match4096,ops,P,kernel,_rel_attention_kernel,ed5f228427b2,384,28372.968999999517,73.88794010416541
+S,match4096,ops,P,kernel,_attn_prologue_kernel,433ece2f1c3d,384,10351.018999999505,26.955778645832044
+S,match4096,ops,P,kernel,_swiglu_kernel,f8767b68c3a9,384,9085.231999998563,23.659458333329592
+S,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",fe0409519d13,32,7532.104999999981,235.37828124999942
+S,match4096,ops,P,kernel,_blend_rms_norm_kernel,82c5541cb220,384,6056.31500000041,15.7716536458344
+S,match4096,ops,P,kernel,nvjet_sm90_tst_80x128_64x8_2x4_h_bz_TNN,58735d236340,384,5361.732999999891,13.962846354166382
+S,match4096,ops,P,kernel,nvjet_sm90_tst_200x128_64x5_1x2_h_bz_coopA_TNN,12eafb4edbab,224,5331.438000000315,23.801062500001404
+S,match4096,ops,P,kernel,_k_group_kernel,1aa09daf816b,384,5052.998000000429,13.15884895833445
+S,match4096,ops,P,kernel,nvjet_sm90_tst_136x256_64x4_2x1_v_bz_coopA_TNN,e98a59a2d2cd,160,4832.817999999854,30.205112499999085
+S,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",98423a549a06,32,4110.32699999999,128.4477187499997
+S,match4096,ops,P,kernel,_attn_res_kernel,3323f71e736a,200,3837.981000000029,19.189905000000145
+S,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,264,3572.5730000001495,13.532473484849051
+S,match4096,ops,P,kernel,nvjet_sm90_tst_64x64_64x13_2x1_v_bz_TNT,95a28937482c,448,3330.321999999869,7.433754464285422
+S,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,264,3221.664000000281,12.203272727273792
+S,match4096,ops,P,kernel,nvjet_sm90_tss_144x128_64x6_1x2_h_bz_TNN,826147e4371a,384,3215.5390000001644,8.373799479167095
+S,match4096,ops,P,kernel,_pair_rms_norm_kernel,40350936d87e,384,2777.3950000004843,7.2327994791679275
+S,match4096,ops,P,kernel,_combine_kernel,7837b0a2db32,384,2667.145999999193,6.945692708331232
+S,match4096,ops,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,8,2480.6660000000848,310.0832500000106
+S,match4096,ops,P,kernel,nvjet_sm90_tst_64x24_64x16_1x4_h_bz_TNT,1ba31c1c0512,192,1918.6560000001336,9.993000000000697
+S,match4096,ops,P,kernel,_gate_sink_kernel,b16bef107d04,384,1896.5970000000088,4.939054687500023
+S,match4096,ops,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,384,1592.9120000004768,4.148208333334575
+S,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,88,1365.4120000000112,15.516045454545582
+S,match4096,ops,P,kernel,_select_kernel,8a2b7e060d46,384,1364.4770000014687,3.553325520837158
+S,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,88,1031.7739999999176,11.724704545453609
+S,match4096,ops,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,384,1015.5129999998608,2.644565104166304
+S,match4096,ops,P,kernel,nvjet_sm90_tst_32x64_64x16_2x4_h_bz_splitK_TNN,af473ee8d5b4,192,934.8720000000321,4.869125000000167
+S,match4096,ops,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,128,728.6060000004945,5.6922343750038635
+S,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 3, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",36c1d2908b7c,24,659.4219999999041,27.47591666666267
+S,match4096,ops,P,runtime,cudaEventSynchronize,c605c91706e1,8,112247.30000000005,14030.912500000006
+S,match4096,ops,P,runtime,cudaGraphLaunch,1486fcb0dc2a,392,12123.887000000337,30.928283163266165
+S,match4096,ops,P,runtime,cuLaunchKernelEx,e95f853ca260,1291,5231.016000000691,4.0519101471732695
+S,match4096,ops,P,runtime,cudaLaunchKernel,56496fcd169f,128,692.1699999999528,5.407578124999631
+S,match4096,ops,P,runtime,cudaMemcpyAsync,142a6cd500d0,32,250.3119999999035,7.822249999996984
+S,match4096,ops,P,runtime,cudaEventQuery,370218507ae3,32,103.16500000008455,3.223906250002642
+S,match4096,ops,P,runtime,cudaMemsetAsync,a33ecb93a650,8,71.4550000000163,8.931875000002037
+S,match4096,ops,P,runtime,cudaPointerGetAttributes,7909b978c8d2,16,58.24699999996301,3.640437499997688
+S,match4096,ops,P,runtime,cudaEventRecordWithFlags,005b2241662d,32,33.68299999995361,1.0525937499985503
+S,match4096,ops,P,runtime,cudaEventRecord,6c984643ee77,16,23.960000000195578,1.4975000000122236
+S,match4096,ops,P,runtime,cudaStreamIsCapturing,63ad46cb5338,64,23.033999999886873,0.3599062499982324
+S,match4096,ops,P,runtime,cudaStreamWaitEvent,a566e6884fbe,8,14.472000000008848,1.809000000001106
+S,match4096,ops,P,copy,Memset (Device),f23f9d6830c5,200,166.81499999703374,0.8340749999851687
+S,match4096,ops,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,16,37.760999999940395,2.3600624999962747
+S,match4096,ops,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,16,14.047000000075059,0.8779375000046912
+S,match4096,ops,D,cpu,aten::slice,22d79fe1f5d8,563,823.6140000004089,1.4629023090593407
+S,match4096,ops,D,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,42,777.5870000001742,18.51397619048034
+S,match4096,ops,D,cpu,aten::copy_,59e0ec007491,84,756.9880000002449,9.011761904764821
+S,match4096,ops,D,cpu,aten::fill_,d51017c62f88,77,619.5300000000279,8.045844155844518
+S,match4096,ops,D,cpu,aten::index,be43833522b6,21,528.232999999891,25.153952380947192
+S,match4096,ops,D,cpu,aten::to,2c6b49667132,126,510.9779999994207,4.055380952376355
+S,match4096,ops,D,cpu,aten::_to_copy,98688a74965f,21,465.5920000001788,22.171047619056132
+S,match4096,ops,D,cpu,aten::mm,c4adf7575b37,7,455.93700000003446,65.13385714286207
+S,match4096,ops,D,cpu,aten::empty,4a5c387ccfb0,119,416.9849999998696,3.504075630251005
+S,match4096,ops,D,cpu,aten::diff,c97058feec7b,42,296.18299999972805,7.051976190469715
+S,match4096,ops,D,cpu,aten::arange,6b19107bed7c,14,285.653999999864,20.403857142847432
+S,match4096,ops,D,cpu,aten::new_empty,e6c3dfc31491,70,282.3249999997206,4.033214285710295
+S,match4096,ops,D,cpu,aten::as_strided,4eb5c74198a3,801,245.36900000052992,0.30632833957619215
+S,match4096,ops,D,cpu,aten::select,9e0aa7b5980a,210,224.24499999987893,1.0678333333327568
+S,match4096,ops,D,cpu,aten::empty_strided,d15c433d867d,28,147.2619999999879,5.25935714285671
+S,match4096,ops,D,cpu,aten::unbind,0bea8365281d,7,144.00900000007823,20.57271428572546
+S,match4096,ops,D,cpu,aten::narrow,3c0d69c437a1,84,130.79400000022724,1.5570714285741338
+S,match4096,ops,D,cpu,aten::div_,cdb09c69c72f,7,114.72600000002421,16.38942857143203
+S,match4096,ops,D,cpu,aten::zeros,55b9c82d9514,7,113.27000000013504,16.181428571447864
+S,match4096,ops,D,cpu,aten::new_ones,a3b78fea5ed1,7,108.36800000001676,15.481142857145253
+S,match4096,ops,D,cpu,aten::is_pinned,98dee9a058ba,14,88.21000000019558,6.300714285728255
+S,match4096,ops,D,cpu,aten::mul_,5a8adac6e3cd,7,71.85300000023562,10.264714285747946
+S,match4096,ops,D,cpu,aten::zero_,d1817521a3e3,7,70.5580000000773,10.079714285725329
+S,match4096,ops,D,cpu,aten::sub,ef72311e796f,42,68.1850000001723,1.6234523809564831
+S,match4096,ops,D,cpu,aten::tanh_,d6b21c3665e2,7,66.86000000010245,9.551428571443207
+S,match4096,ops,D,cpu,aten::item,4e2190af8458,91,66.67899999988731,0.7327362637350254
+S,match4096,ops,D,cpu,aten::max,aa4a18d6f463,7,50.13699999998789,7.162428571426842
+S,match4096,ops,D,cpu,aten::reshape,ef0cd01fd06c,35,44.38400000031106,1.268114285723173
+S,match4096,ops,D,cpu,aten::t,b391ff064cca,7,39.547000000136904,5.649571428590987
+S,match4096,ops,D,cpu,aten::empty_like,1764d06cfdfc,7,37.57700000004843,5.368142857149776
+S,match4096,ops,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,1192,3948.179000009084,3.3122307047056077
+S,match4096,ops,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,42,44.703999999328516,1.0643809523649648
+S,match4096,ops,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,32.161000000080094,2.2972142857200066
+S,match4096,ops,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,11.87100000004284,0.8479285714316315
+S,match4096,ops,D,copy,Memset (Device),f23f9d6830c5,7,7.0070000000996515,1.0010000000142358
+S,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5676.344000002486,18.42968831169638
+S,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4880.218000002089,8.299690476194028
+S,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3498.0559999969555,11.357324675314791
+S,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2506.1209999994608,7.4586934523793476
+S,match4096,ops,D,kernel,_rel_attention_kernel,ed5f228427b2,336,2390.9910000043456,7.116044642870076
+S,match4096,ops,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2205.7800000004936,15.755571428574955
+S,match4096,ops,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2147.7299999999814,306.81857142856876
+S,match4096,ops,D,kernel,_k_group_kernel,1aa09daf816b,336,1607.1849999983096,4.78328869047116
+S,match4096,ops,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1544.593999998644,4.597005952376916
+S,match4096,ops,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1450.2290000008652,8.632315476195625
+S,match4096,ops,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1306.4489999966463,3.88824107141859
+S,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1221.8199999999488,5.289264069263847
+S,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1202.9970000004396,5.2077792207811235
+S,match4096,ops,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1015.3520000001881,5.802011428572504
+S,match4096,ops,D,kernel,_select_kernel,8a2b7e060d46,336,1004.5090000047348,2.989610119061711
+S,match4096,ops,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,989.749000004027,2.945681547631033
+S,match4096,ops,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,942.0109999933047,1.8690694444311602
+S,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,747.1319999964908,4.447214285693398
+S,match4096,ops,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,604.6680000028573,1.7996071428656468
+S,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,592.9230000005336,5.293955357147622
+S,match4096,ops,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,585.0170000009239,1.7411220238122733
+S,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,555.9640000002692,19.855857142866757
+S,match4096,ops,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,538.1769999957178,3.2034345237840345
+S,match4096,ops,D,kernel,_swiglu_kernel,f8767b68c3a9,336,534.262000002549,1.5900654761980626
+S,match4096,ops,D,kernel,_combine_kernel,7837b0a2db32,336,517.2499999981374,1.5394345238039802
+S,match4096,ops,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,456.0340000031283,1.357244047628358
+S,match4096,ops,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,440.60699999763165,2.6226607142716167
+S,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,415.8690000001807,5.40089610389845
+S,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,399.01099999970756,5.181961038957241
+S,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,347.5490000002319,12.412464285722567
+S,match4096,ops,D,runtime,cudaEventSynchronize,c605c91706e1,7,34328.737999999896,4904.1054285714135
+S,match4096,ops,D,runtime,cudaGraphLaunch,1486fcb0dc2a,7,8918.760000000126,1274.1085714285894
+S,match4096,ops,D,runtime,cudaLaunchKernel,56496fcd169f,154,819.5659999997588,5.321857142855577
+S,match4096,ops,D,runtime,cuLaunchKernelEx,e95f853ca260,110,528.6380000000354,4.805800000000322
+S,match4096,ops,D,runtime,cudaMemcpyAsync,142a6cd500d0,70,457.5979999997653,6.537114285710933
+S,match4096,ops,D,runtime,cudaEventQuery,370218507ae3,28,84.27999999991152,3.00999999999684
+S,match4096,ops,D,runtime,cudaMemsetAsync,a33ecb93a650,7,75.1500000001397,10.735714285734243
+S,match4096,ops,D,runtime,cudaPointerGetAttributes,7909b978c8d2,14,46.34300000022631,3.3102142857304506
+S,match4096,ops,D,runtime,cudaEventRecordWithFlags,005b2241662d,28,28.086000000010245,1.0030714285717945
+S,match4096,ops,D,runtime,cudaEventRecord,6c984643ee77,14,20.733000000123866,1.480928571437419
+S,match4096,ops,D,runtime,cudaStreamIsCapturing,63ad46cb5338,56,20.212999999988824,0.360946428571229
+S,match4096,ops,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,12.994999999995343,1.8564285714279063
+S,match4096,full,P,cpu,aten::slice,22d79fe1f5d8,6388,10966.105999999942,1.7166728240450755
+S,match4096,full,P,cpu,aten::new_empty,e6c3dfc31491,1616,6861.205000000422,4.245795173267588
+S,match4096,full,P,cpu,aten::split,af4ea5c82405,768,5368.796999999831,6.99062109374978
+S,match4096,full,P,cpu,aten::empty,4a5c387ccfb0,1672,5256.8370000005525,3.144041267942914
+S,match4096,full,P,cpu,aten::narrow,3c0d69c437a1,1632,3992.2680000003547,2.446242647059041
+S,match4096,full,P,cpu,aten::as_strided,4eb5c74198a3,8500,2922.1370000011393,0.3437808235295458
+S,match4096,full,P,cpu,aten::zero_,d1817521a3e3,776,2770.5689999996175,3.570320876288167
+S,match4096,full,P,cpu,aten::transpose,60bf31d98272,1160,2552.5599999996266,2.200482758620368
+S,match4096,full,P,cpu,aten::fill_,d51017c62f88,808,1601.9829999997164,1.9826522277224212
+S,match4096,full,P,cpu,aten::squeeze,a7fe5a108349,640,1444.5280000001585,2.2570750000002477
+S,match4096,full,P,cpu,aten::t,b391ff064cca,392,1148.6690000000126,2.930278061224522
+S,match4096,full,P,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,48,940.9979999999086,19.604124999998096
+S,match4096,full,P,cpu,aten::to,2c6b49667132,144,660.3140000000458,4.585513888889206
+S,match4096,full,P,cpu,aten::index,be43833522b6,24,614.839999999931,25.618333333330458
+S,match4096,full,P,cpu,aten::_to_copy,98688a74965f,24,584.7509999999584,24.364624999998266
+S,match4096,full,P,cpu,aten::mm,c4adf7575b37,8,509.054000000011,63.631750000001375
+S,match4096,full,P,cpu,aten::diff,c97058feec7b,48,506.85100000004604,10.559395833334293
+S,match4096,full,P,cpu,aten::select,9e0aa7b5980a,288,500.9209999999184,1.7393090277774945
+S,match4096,full,P,cpu,aten::copy_,59e0ec007491,48,468.5600000000668,9.761666666668058
+S,match4096,full,P,cpu,aten::view,89f2a86f85a4,816,464.6449999999022,0.5694178921567429
+S,match4096,full,P,cpu,aten::arange,6b19107bed7c,16,352.9100000000162,22.056875000001014
+S,match4096,full,P,cpu,aten::unbind,0bea8365281d,8,250.18800000000374,31.273500000000467
+S,match4096,full,P,cpu,aten::empty_strided,d15c433d867d,32,180.06699999999,5.627093749999688
+S,match4096,full,P,cpu,aten::sub,ef72311e796f,96,172.16099999999096,1.7933437499999059
+S,match4096,full,P,cpu,aten::zeros,55b9c82d9514,8,138.42499999999563,17.303124999999454
+S,match4096,full,P,cpu,aten::new_ones,a3b78fea5ed1,8,138.09700000003068,17.262125000003834
+S,match4096,full,P,cpu,aten::div_,cdb09c69c72f,8,133.93799999997282,16.742249999996602
+S,match4096,full,P,cpu,aten::item,4e2190af8458,104,130.82200000004923,1.2579038461543195
+S,match4096,full,P,cpu,aten::is_pinned,98dee9a058ba,16,109.2669999999689,6.829187499998056
+S,match4096,full,P,cpu,aten::reshape,ef0cd01fd06c,40,90.69300000011572,2.267325000002893
+S,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",9aadf50f5919,352,75072.46800000014,213.2740568181822
+S,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",d711543b7dd0,352,41372.23900000011,117.53476988636395
+S,match4096,full,P,kernel,_rel_attention_kernel,ed5f228427b2,384,28265.645000000313,73.60845052083415
+S,match4096,full,P,kernel,_attn_prologue_kernel,433ece2f1c3d,384,10294.223000000231,26.807872395833936
+S,match4096,full,P,kernel,_swiglu_kernel,f8767b68c3a9,384,9082.349999999788,23.651953124999448
+S,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",fe0409519d13,32,7485.8660000000455,233.93331250000142
+S,match4096,full,P,kernel,_blend_rms_norm_kernel,82c5541cb220,384,6028.262000000381,15.698598958334324
+S,match4096,full,P,kernel,nvjet_sm90_tst_80x128_64x8_2x4_h_bz_TNN,58735d236340,384,5330.154000000064,13.880609375000168
+S,match4096,full,P,kernel,nvjet_sm90_tst_200x128_64x5_1x2_h_bz_coopA_TNN,12eafb4edbab,224,5317.935999999954,23.74078571428551
+S,match4096,full,P,kernel,_k_group_kernel,1aa09daf816b,384,5015.382999999969,13.060893229166586
+S,match4096,full,P,kernel,nvjet_sm90_tst_136x256_64x4_2x1_v_bz_coopA_TNN,e98a59a2d2cd,160,4808.025000000136,30.05015625000085
+S,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",98423a549a06,32,4093.079999999951,127.90874999999846
+S,match4096,full,P,kernel,_attn_res_kernel,3323f71e736a,200,3825.7870000001385,19.12893500000069
+S,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,264,3549.6199999999735,13.445530303030203
+S,match4096,full,P,kernel,nvjet_sm90_tst_64x64_64x13_2x1_v_bz_TNT,95a28937482c,448,3327.6069999997635,7.427694196428043
+S,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,264,3216.2809999997953,12.1828825757568
+S,match4096,full,P,kernel,nvjet_sm90_tss_144x128_64x6_1x2_h_bz_TNN,826147e4371a,384,3215.26200000013,8.373078125000339
+S,match4096,full,P,kernel,_pair_rms_norm_kernel,40350936d87e,384,2770.498000000207,7.214838541667206
+S,match4096,full,P,kernel,_combine_kernel,7837b0a2db32,384,2663.440000000075,6.9360416666668625
+S,match4096,full,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,8,2485.464,310.683
+S,match4096,full,P,kernel,nvjet_sm90_tst_64x24_64x16_1x4_h_bz_TNT,1ba31c1c0512,192,1914.17800000012,9.969677083333957
+S,match4096,full,P,kernel,_gate_sink_kernel,b16bef107d04,384,1891.4850000002152,4.9257421875005605
+S,match4096,full,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,384,1585.405999999999,4.1286614583333305
+S,match4096,full,P,kernel,_select_kernel,8a2b7e060d46,384,1357.9509999999755,3.5363307291666026
+S,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,88,1352.9579999999332,15.374522727271968
+S,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,88,1028.5420000000267,11.687977272727577
+S,match4096,full,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,384,1013.4469999999274,2.6391848958331443
+S,match4096,full,P,kernel,nvjet_sm90_tst_32x64_64x16_2x4_h_bz_splitK_TNN,af473ee8d5b4,192,932.2329999999856,4.8553802083332585
+S,match4096,full,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,128,723.5550000000367,5.6527734375002865
+S,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 3, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",36c1d2908b7c,24,653.7900000000227,27.241250000000946
+S,match4096,full,P,runtime,cudaGraphLaunch,1486fcb0dc2a,392,12676.29399999991,32.33748469387732
+S,match4096,full,P,runtime,cuLaunchKernelEx,e95f853ca260,1291,6128.935999999836,4.747432997676093
+S,match4096,full,P,runtime,cudaLaunchKernel,56496fcd169f,128,696.4829999999747,5.441273437499802
+S,match4096,full,P,runtime,cudaEventSynchronize,c605c91706e1,8,374.59399999999005,46.824249999998756
+S,match4096,full,P,runtime,cudaMemcpyAsync,142a6cd500d0,32,242.04300000003786,7.563843750001183
+S,match4096,full,P,runtime,cudaEventQuery,370218507ae3,32,99.43300000002455,3.107281250000767
+S,match4096,full,P,runtime,cudaMemsetAsync,a33ecb93a650,8,68.50400000000081,8.563000000000102
+S,match4096,full,P,runtime,cudaPointerGetAttributes,7909b978c8d2,16,56.94099999999162,3.558812499999476
+S,match4096,full,P,runtime,cudaEventRecordWithFlags,005b2241662d,32,36.90499999994245,1.1532812499982015
+S,match4096,full,P,runtime,cudaStreamIsCapturing,63ad46cb5338,64,25.279000000062297,0.3949843750009734
+S,match4096,full,P,runtime,cudaEventRecord,6c984643ee77,16,22.749999999992724,1.4218749999995453
+S,match4096,full,P,runtime,cudaStreamWaitEvent,a566e6884fbe,8,14.493000000009488,1.811625000001186
+S,match4096,full,P,copy,Memset (Device),f23f9d6830c5,200,152.51200000013705,0.7625600000006852
+S,match4096,full,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,16,38.112999999997555,2.382062499999847
+S,match4096,full,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,16,14.049000000040905,0.8780625000025566
+S,match4096,full,D,cpu,aten::slice,22d79fe1f5d8,563,1388.618000000075,2.4664618117230463
+S,match4096,full,D,cpu,_vllm_fa3_C::get_scheduler_metadata,1f2a64d51e4c,42,971.2809999998426,23.125738095234347
+S,match4096,full,D,cpu,aten::copy_,59e0ec007491,84,862.302999999898,10.265511904760691
+S,match4096,full,D,cpu,aten::fill_,d51017c62f88,77,715.8499999995693,9.296753246747652
+S,match4096,full,D,cpu,aten::index,be43833522b6,21,630.316000000108,30.015047619052762
+S,match4096,full,D,cpu,aten::to,2c6b49667132,126,621.5380000001169,4.932841269842197
+S,match4096,full,D,cpu,aten::_to_copy,98688a74965f,21,548.7770000001765,26.1322380952465
+S,match4096,full,D,cpu,aten::mm,c4adf7575b37,7,504.7799999999115,72.11142857141593
+S,match4096,full,D,cpu,aten::empty,4a5c387ccfb0,119,498.65200000006007,4.190352941176975
+S,match4096,full,D,cpu,aten::diff,c97058feec7b,42,459.76900000020396,10.946880952385808
+S,match4096,full,D,cpu,aten::select,9e0aa7b5980a,210,419.82299999915995,1.9991571428531425
+S,match4096,full,D,cpu,aten::new_empty,e6c3dfc31491,70,358.9639999999199,5.128057142855998
+S,match4096,full,D,cpu,aten::as_strided,4eb5c74198a3,801,355.90000000048894,0.4443196004999862
+S,match4096,full,D,cpu,aten::arange,6b19107bed7c,14,325.57099999982165,23.25507142855869
+S,match4096,full,D,cpu,aten::unbind,0bea8365281d,7,256.3489999999874,36.62128571428392
+S,match4096,full,D,cpu,aten::narrow,3c0d69c437a1,84,229.84200000029523,2.7362142857178005
+S,match4096,full,D,cpu,aten::empty_strided,d15c433d867d,28,175.05200000014156,6.251857142862199
+S,match4096,full,D,cpu,aten::zeros,55b9c82d9514,7,134.3090000001248,19.18700000001783
+S,match4096,full,D,cpu,aten::new_ones,a3b78fea5ed1,7,128.23600000003353,18.31942857143336
+S,match4096,full,D,cpu,aten::div_,cdb09c69c72f,7,121.91900000011083,17.417000000015832
+S,match4096,full,D,cpu,aten::item,4e2190af8458,91,117.36599999980535,1.2897362637341248
+S,match4096,full,D,cpu,aten::is_pinned,98dee9a058ba,14,104.80100000009406,7.485785714292433
+S,match4096,full,D,cpu,aten::sub,ef72311e796f,42,91.99600000015926,2.190380952384744
+S,match4096,full,D,cpu,aten::zero_,d1817521a3e3,7,84.38900000002468,12.055571428574954
+S,match4096,full,D,cpu,aten::reshape,ef0cd01fd06c,35,82.05099999997765,2.344314285713647
+S,match4096,full,D,cpu,aten::max,aa4a18d6f463,7,79.29300000006333,11.327571428580475
+S,match4096,full,D,cpu,aten::mul_,5a8adac6e3cd,7,74.67099999985658,10.667285714265224
+S,match4096,full,D,cpu,aten::tanh_,d6b21c3665e2,7,70.27000000001863,10.03857142857409
+S,match4096,full,D,cpu,aten::t,b391ff064cca,7,57.57200000004377,8.224571428577681
+S,match4096,full,D,cpu,aten::empty_like,1764d06cfdfc,7,55.09799999999814,7.871142857142591
+S,match4096,full,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,1200,4078.652999999118,3.3988774999992653
+S,match4096,full,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,42,44.83199999923818,1.0674285714104328
+S,match4096,full,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,32.09600000001956,2.2925714285728254
+S,match4096,full,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,11.807999999960884,0.8434285714257774
+S,match4096,full,D,copy,Memset (Device),f23f9d6830c5,7,6.176000000094064,0.8822857142991519
+S,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5635.052999999723,18.295626623375725
+S,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4874.9110000043875,8.290664965993857
+S,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3476.985999997589,11.288915584407755
+S,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2497.6869999972405,7.433592261896549
+S,match4096,full,D,kernel,_rel_attention_kernel,ed5f228427b2,336,2385.7110000039684,7.100330357154668
+S,match4096,full,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2202.5440000002272,15.732457142858767
+S,match4096,full,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2160.43200000003,308.6331428571471
+S,match4096,full,D,kernel,_k_group_kernel,1aa09daf816b,336,1608.568999998155,4.7874077380897475
+S,match4096,full,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1545.8449999977602,4.600729166660001
+S,match4096,full,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1442.9900000004563,8.589226190478907
+S,match4096,full,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1303.955999997328,3.8808214285634763
+S,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1216.1860000004526,5.2648744588764185
+S,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1206.1290000011213,5.221337662342516
+S,match4096,full,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1015.2850000008475,5.801628571433414
+S,match4096,full,D,kernel,_select_kernel,8a2b7e060d46,336,999.3240000043297,2.9741785714414575
+S,match4096,full,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,986.1670000033919,2.9350208333434282
+S,match4096,full,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,940.8869999928866,1.8668392857001717
+S,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,743.5809999956982,4.426077380926775
+S,match4096,full,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,604.1230000017677,1.79798511905288
+S,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,591.9960000009742,5.285678571437269
+S,match4096,full,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,586.7160000010626,1.746178571431734
+S,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,552.3490000000456,19.72675000000163
+S,match4096,full,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,537.310999997193,3.1982797618880534
+S,match4096,full,D,kernel,_swiglu_kernel,f8767b68c3a9,336,534.1760000021895,1.5898095238160403
+S,match4096,full,D,kernel,_combine_kernel,7837b0a2db32,336,516.6689999974333,1.5377053571352182
+S,match4096,full,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,455.3240000033984,1.3551309523910666
+S,match4096,full,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,439.0019999978831,2.6131071428445423
+S,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,413.56300000008196,5.370948051949116
+S,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,391.9309999999823,5.0900129870127575
+S,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,346.36699999996927,12.370249999998903
+S,match4096,full,D,runtime,cudaEventSynchronize,c605c91706e1,7,31253.079000000027,4464.725571428576
+S,match4096,full,D,runtime,cudaGraphLaunch,1486fcb0dc2a,7,8994.437000000034,1284.9195714285763
+S,match4096,full,D,runtime,cudaLaunchKernel,56496fcd169f,154,892.1909999998752,5.793448051947242
+S,match4096,full,D,runtime,cuLaunchKernelEx,e95f853ca260,110,628.2570000002161,5.711427272729237
+S,match4096,full,D,runtime,cudaMemcpyAsync,142a6cd500d0,70,514.8590000001132,7.355128571430188
+S,match4096,full,D,runtime,cudaEventQuery,370218507ae3,28,92.75999999977648,3.31285714284916
+S,match4096,full,D,runtime,cudaMemsetAsync,a33ecb93a650,7,73.03499999991618,10.433571428559455
+S,match4096,full,D,runtime,cudaPointerGetAttributes,7909b978c8d2,14,57.05399999994552,4.075285714281823
+S,match4096,full,D,runtime,cudaEventRecordWithFlags,005b2241662d,28,31.303000000247266,1.1179642857231167
+S,match4096,full,D,runtime,cudaEventRecord,6c984643ee77,14,22.826999999815598,1.6304999999868284
+S,match4096,full,D,runtime,cudaStreamIsCapturing,63ad46cb5338,56,22.044999999925494,0.3936607142843838
+S,match4096,full,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,13.811999999918044,1.9731428571311491
+F,match128,ops,P,cpu,aten::slice,22d79fe1f5d8,809,1163.1560000000154,1.437770086526595
+F,match128,ops,P,cpu,aten::new_empty,e6c3dfc31491,197,806.1810000000114,4.092289340101581
+F,match128,ops,P,cpu,aten::empty,4a5c387ccfb0,207,722.4029999999948,3.4898695652173664
+F,match128,ops,P,cpu,aten::split,af4ea5c82405,96,608.4779999999882,6.338312499999877
+F,match128,ops,P,cpu,aten::as_strided,4eb5c74198a3,1124,526.7950000000201,0.46867882562279367
+F,match128,ops,P,cpu,aten::narrow,3c0d69c437a1,194,458.1169999999802,2.3614278350514444
+F,match128,ops,P,cpu,aten::copy_,59e0ec007491,18,316.6439999999984,17.591333333333246
+F,match128,ops,P,cpu,aten::transpose,60bf31d98272,145,293.4640000000127,2.023889655172501
+F,match128,ops,P,cpu,aten::zero_,d1817521a3e3,97,292.83799999999974,3.0189484536082447
+F,match128,ops,P,cpu,aten::fill_,d51017c62f88,101,205.3659999999909,2.033326732673177
+F,match128,ops,P,cpu,aten::squeeze,a7fe5a108349,80,160.2449999999917,2.0030624999998965
+F,match128,ops,P,cpu,aten::to,2c6b49667132,9,147.89400000000933,16.432666666667703
+F,match128,ops,P,cpu,aten::_to_copy,98688a74965f,4,135.88700000000426,33.971750000001066
+F,match128,ops,P,cpu,aten::unbind,0bea8365281d,5,135.03399999999783,27.006799999999565
+F,match128,ops,P,cpu,aten::select,9e0aa7b5980a,84,132.15699999999197,1.5732976190475234
+F,match128,ops,P,cpu,aten::clone,935267b9cdf4,5,127.4469999999983,25.48939999999966
+F,match128,ops,P,cpu,aten::t,b391ff064cca,49,119.87299999998686,2.4463877551017728
+F,match128,ops,P,cpu,aten::mm,c4adf7575b37,1,107.01400000000285,107.01400000000285
+F,match128,ops,P,cpu,aten::index,be43833522b6,3,90.62000000000262,30.20666666666754
+F,match128,ops,P,cpu,aten::embedding,6d38bd5a96ef,1,70.8799999999992,70.8799999999992
+F,match128,ops,P,cpu,aten::arange,6b19107bed7c,2,67.0640000000003,33.53200000000015
+F,match128,ops,P,cpu,aten::view,89f2a86f85a4,103,66.26799999996729,0.6433786407763814
+F,match128,ops,P,cpu,aten::index_select,7e57d47e72a4,1,65.29500000000007,65.29500000000007
+F,match128,ops,P,cpu,aten::empty_strided,d15c433d867d,10,64.25600000000122,6.425600000000122
+F,match128,ops,P,cpu,aten::gather,669497203f07,1,32.034999999999854,32.034999999999854
+F,match128,ops,P,cpu,aten::diff,c97058feec7b,1,30.47899999999936,30.47899999999936
+F,match128,ops,P,cpu,aten::max,aa4a18d6f463,1,26.066999999999098,26.066999999999098
+F,match128,ops,P,cpu,aten::div_,cdb09c69c72f,1,24.01799999999639,24.01799999999639
+F,match128,ops,P,cpu,aten::zeros,55b9c82d9514,1,23.101000000000568,23.101000000000568
+F,match128,ops,P,cpu,aten::is_pinned,98dee9a058ba,2,20.190999999998894,10.095499999999447
+F,match128,ops,P,runtime,cudaGraphLaunch,1486fcb0dc2a,53,1909.4820000000054,36.02796226415104
+F,match128,ops,P,runtime,cuLaunchKernelEx,e95f853ca260,163,864.4870000000028,5.303601226993882
+F,match128,ops,P,runtime,cudaMemcpyAsync,142a6cd500d0,15,197.69300000000112,13.179533333333408
+F,match128,ops,P,runtime,cudaLaunchKernel,56496fcd169f,12,103.66500000000087,8.638750000000073
+F,match128,ops,P,runtime,cudaEventSynchronize,c605c91706e1,7,42.64600000000064,6.092285714285806
+F,match128,ops,P,runtime,cudaEventRecordWithFlags,005b2241662d,10,28.892000000003463,2.889200000000346
+F,match128,ops,P,runtime,cudaStreamIsCapturing,63ad46cb5338,14,22.922999999997046,1.6373571428569318
+F,match128,ops,P,runtime,cudaEventQuery,370218507ae3,4,16.46600000000217,4.116500000000542
+F,match128,ops,P,runtime,cudaMemsetAsync,a33ecb93a650,1,11.639000000002852,11.639000000002852
+F,match128,ops,P,runtime,cudaPointerGetAttributes,7909b978c8d2,2,10.539999999999054,5.269999999999527
+F,match128,ops,P,runtime,cudaEventRecord,6c984643ee77,2,3.2069999999948777,1.6034999999974389
+F,match128,ops,P,runtime,cudaStreamWaitEvent,a566e6884fbe,1,2.7300000000032014,2.7300000000032014
+F,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",36e91573bf5c,44,5541.648000000012,125.94654545454573
+F,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",a2efe47cec03,44,2965.203999999998,67.39099999999995
+F,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4fb5ae682f73,4,588.3170000000027,147.07925000000068
+F,match128,ops,P,kernel,_rel_attention_kernel,ed5f228427b2,48,548.1940000000141,11.420708333333627
+F,match128,ops,P,kernel,nvjet_sm90_tst_104x64_64x10_1x2_h_bz_TNN,22a18401fea8,28,451.38999999999214,16.12107142857115
+F,match128,ops,P,kernel,nvjet_sm90_tst_64x64_64x13_4x2_h_bz_TNT,c9948bd23f35,48,451.1710000000021,9.399395833333378
+F,match128,ops,P,kernel,_attn_prologue_kernel,433ece2f1c3d,48,410.26400000000285,8.547166666666726
+F,match128,ops,P,kernel,_k_group_kernel,1aa09daf816b,48,398.653999999995,8.305291666666562
+F,match128,ops,P,kernel,nvjet_sm90_tst_24x64_64x16_4x2_h_bz_TNN,e17c7bf1c7e6,56,384.89600000000246,6.873142857142901
+F,match128,ops,P,kernel,nvjet_sm90_tst_72x128_64x8_4x1_v_bz_TNN,bf613851160c,20,370.55999999999585,18.527999999999793
+F,match128,ops,P,kernel,_swiglu_kernel,f8767b68c3a9,48,336.5770000000175,7.012020833333698
+F,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4a6c91f274a6,4,309.5020000000004,77.3755000000001
+F,match128,ops,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,1,308.3839999999982,308.3839999999982
+F,match128,ops,P,kernel,_blend_rms_norm_kernel,82c5541cb220,48,242.58699999998862,5.0538958333330966
+F,match128,ops,P,kernel,_attn_res_kernel,3323f71e736a,24,234.65300000000207,9.77720833333342
+F,match128,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_1x4_h_bz_TNT,974032be2a45,24,207.29499999999462,8.637291666666442
+F,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,33,203.1340000000091,6.155575757576034
+F,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,33,190.33499999999913,5.767727272727246
+F,match128,ops,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,48,161.21300000000338,3.358604166666737
+F,match128,ops,P,kernel,_select_kernel,8a2b7e060d46,48,147.20200000003206,3.066708333334001
+F,match128,ops,P,kernel,_combine_kernel,7837b0a2db32,48,140.38700000000608,2.9247291666667934
+F,match128,ops,P,kernel,_pair_rms_norm_kernel,40350936d87e,48,134.52600000000893,2.802625000000186
+F,match128,ops,P,kernel,nvjet_sm90_tss_112x128_64x7_2x1_v_bz_TNN,d1c13b4c2e0c,24,119.52100000000064,4.980041666666693
+F,match128,ops,P,kernel,nvjet_sm90_tst_64x32_64x16_1x4_h_bz_splitK_TNT,9fdd44860a21,24,115.29600000000573,4.804000000000239
+F,match128,ops,P,kernel,_gate_sink_kernel,b16bef107d04,48,98.75300000000243,2.0573541666667174
+F,match128,ops,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,16,89.69700000000375,5.606062500000235
+F,match128,ops,P,kernel,nvjet_sm90_tss_72x64_64x12_1x2_h_bz_TNN,433f3ddddcd0,24,85.66400000000431,3.5693333333335127
+F,match128,ops,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,48,82.36699999997836,1.7159791666662159
+F,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,11,65.1840000000011,5.925818181818283
+F,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,11,60.51100000000042,5.5010000000000385
+F,match128,ops,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,11,16.415999999999258,1.4923636363635688
+F,match128,ops,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,2,5.408000000003085,2.7040000000015425
+F,match128,ops,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,2,1.7600000000002183,0.8800000000001091
+F,match128,ops,P,copy,Memset (Device),f23f9d6830c5,1,0.7359999999971478,0.7359999999971478
+F,match128,ops,D,cpu,aten::copy_,59e0ec007491,126,1793.331000000093,14.232785714286452
+F,match128,ops,D,cpu,aten::clone,935267b9cdf4,35,895.8019999999524,25.5943428571415
+F,match128,ops,D,cpu,aten::unbind,0bea8365281d,35,831.9989999999816,23.771399999999474
+F,match128,ops,D,cpu,aten::select,9e0aa7b5980a,581,788.3179999999265,1.3568296041306824
+F,match128,ops,D,cpu,aten::slice,22d79fe1f5d8,315,710.1149999999907,2.2543333333333035
+F,match128,ops,D,cpu,aten::to,2c6b49667132,63,708.1010000000388,11.239698412699028
+F,match128,ops,D,cpu,aten::_to_copy,98688a74965f,28,659.2610000000132,23.545035714286183
+F,match128,ops,D,cpu,aten::index,be43833522b6,21,544.948000000004,25.94990476190495
+F,match128,ops,D,cpu,aten::mm,c4adf7575b37,7,488.19700000001467,69.74242857143066
+F,match128,ops,D,cpu,aten::empty_strided,d15c433d867d,70,417.07499999998254,5.958214285714036
+F,match128,ops,D,cpu,aten::empty,4a5c387ccfb0,105,408.6130000000412,3.8915523809527732
+F,match128,ops,D,cpu,aten::as_strided,4eb5c74198a3,924,402.83300000020245,0.4359664502166693
+F,match128,ops,D,cpu,aten::arange,6b19107bed7c,14,317.62399999996705,22.687428571426217
+F,match128,ops,D,cpu,aten::fill_,d51017c62f88,35,302.9730000000418,8.656371428572623
+F,match128,ops,D,cpu,aten::embedding,6d38bd5a96ef,7,180.55299999998533,25.79328571428362
+F,match128,ops,D,cpu,aten::index_select,7e57d47e72a4,7,164.67800000001444,23.525428571430634
+F,match128,ops,D,cpu,aten::new_empty,e6c3dfc31491,35,145.85500000002503,4.16728571428643
+F,match128,ops,D,cpu,aten::div_,cdb09c69c72f,7,125.71800000000803,17.95971428571543
+F,match128,ops,D,cpu,aten::zeros,55b9c82d9514,7,112.71099999999569,16.101571428570814
+F,match128,ops,D,cpu,aten::new_ones,a3b78fea5ed1,7,110.15199999998731,15.735999999998187
+F,match128,ops,D,cpu,aten::diff,c97058feec7b,7,105.03399999999965,15.004857142857093
+F,match128,ops,D,cpu,aten::is_pinned,98dee9a058ba,14,91.70500000003085,6.550357142859347
+F,match128,ops,D,cpu,aten::mul_,5a8adac6e3cd,7,76.32599999998638,10.90371428571234
+F,match128,ops,D,cpu,aten::zero_,d1817521a3e3,7,71.26200000000244,10.180285714286063
+F,match128,ops,D,cpu,aten::tanh_,d6b21c3665e2,7,69.33299999999872,9.904714285714103
+F,match128,ops,D,cpu,aten::max,aa4a18d6f463,7,53.8070000000007,7.686714285714386
+F,match128,ops,D,cpu,aten::resize_,653c48a292ba,14,51.89800000000105,3.707000000000075
+F,match128,ops,D,cpu,aten::reshape,ef0cd01fd06c,35,42.36999999996624,1.210571428570464
+F,match128,ops,D,cpu,aten::empty_like,1764d06cfdfc,7,37.66799999999057,5.38114285714151
+F,match128,ops,D,cpu,aten::sub,ef72311e796f,7,37.00700000001234,5.286714285716049
+F,match128,ops,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,144,651.5509999999704,4.524659722222016
+F,match128,ops,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,77,88.03300000005402,1.143285714286416
+F,match128,ops,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,32.03300000001036,2.288071428572169
+F,match128,ops,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,12.287999999971362,0.8777142857122401
+F,match128,ops,D,copy,Memset (Device),f23f9d6830c5,7,6.304000000018277,0.9005714285740396
+F,match128,ops,D,runtime,cudaGraphLaunch,1486fcb0dc2a,35,9689.045999999988,276.82988571428535
+F,match128,ops,D,runtime,cudaEventSynchronize,c605c91706e1,43,4703.542000000001,109.38469767441863
+F,match128,ops,D,runtime,cudaMemcpyAsync,142a6cd500d0,105,1145.9910000000236,10.914200000000225
+F,match128,ops,D,runtime,cuLaunchKernelEx,e95f853ca260,103,707.1580000000395,6.86561165048582
+F,match128,ops,D,runtime,cudaLaunchKernel,56496fcd169f,84,597.9670000000042,7.1186547619048115
+F,match128,ops,D,runtime,cudaEventRecordWithFlags,005b2241662d,64,175.9360000000015,2.7490000000000236
+F,match128,ops,D,runtime,cudaEventQuery,370218507ae3,28,82.50400000002992,2.946571428572497
+F,match128,ops,D,runtime,cudaMemsetAsync,a33ecb93a650,7,63.213999999978114,9.030571428568303
+F,match128,ops,D,runtime,cudaStreamIsCapturing,63ad46cb5338,92,54.661999999996624,0.5941521739130068
+F,match128,ops,D,runtime,cudaPointerGetAttributes,7909b978c8d2,14,50.230999999985215,3.5879285714275153
+F,match128,ops,D,runtime,cudaEventRecord,6c984643ee77,14,20.449999999967986,1.460714285711999
+F,match128,ops,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,12.438000000009197,1.7768571428584568
+F,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5680.717000000164,18.443886363636896
+F,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4868.412999999782,8.27961394557786
+F,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3492.6490000001504,11.33976948051997
+F,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2491.2120000001305,7.414321428571817
+F,match128,ops,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2204.64800000003,15.74748571428593
+F,match128,ops,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2152.172999999995,307.453285714285
+F,match128,ops,D,kernel,_rel_attention_kernel,ed5f228427b2,336,1634.5159999998432,4.864630952380486
+F,match128,ops,D,kernel,_k_group_kernel,1aa09daf816b,336,1620.8459999999031,4.823946428571141
+F,match128,ops,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1542.4600000000937,4.590654761905041
+F,match128,ops,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1452.2739999999758,8.644488095237952
+F,match128,ops,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1304.1239999997779,3.8813214285707676
+F,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1225.9149999999936,5.306991341991314
+F,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1212.8880000000063,5.25059740259743
+F,match128,ops,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1029.5319999998173,5.883039999998957
+F,match128,ops,D,kernel,_select_kernel,8a2b7e060d46,336,1002.678999999931,2.984163690475985
+F,match128,ops,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,988.1219999997411,2.940839285713515
+F,match128,ops,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,940.8219999994762,1.8667103174592783
+F,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,747.0389999999315,4.446660714285307
+F,match128,ops,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,607.1319999999978,1.8069404761904697
+F,match128,ops,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,601.267999999749,1.7894880952373482
+F,match128,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,591.582000000024,5.281982142857357
+F,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,556.5449999999983,19.87660714285708
+F,match128,ops,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,541.2780000001512,3.2218928571437573
+F,match128,ops,D,kernel,_combine_kernel,7837b0a2db32,336,514.8109999999288,1.5321755952378833
+F,match128,ops,D,kernel,_swiglu_kernel,f8767b68c3a9,336,509.59499999949185,1.5166517857127733
+F,match128,ops,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,450.2660000003816,1.3400773809535167
+F,match128,ops,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,442.3630000000121,2.6331130952381674
+F,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,416.8909999999014,5.414168831167551
+F,match128,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,389.57099999996717,5.05936363636321
+F,match128,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,349.9770000000135,12.499178571429054
+F,match128,full,P,cpu,aten::slice,22d79fe1f5d8,809,2177.876999999995,2.6920605686032077
+F,match128,full,P,cpu,aten::new_empty,e6c3dfc31491,197,929.3709999999992,4.717619289340098
+F,match128,full,P,cpu,aten::empty,4a5c387ccfb0,207,759.3640000000141,3.668425120773015
+F,match128,full,P,cpu,aten::split,af4ea5c82405,96,730.0000000000255,7.604166666666932
+F,match128,full,P,cpu,aten::narrow,3c0d69c437a1,194,545.0119999999933,2.809340206185533
+F,match128,full,P,cpu,aten::as_strided,4eb5c74198a3,1124,412.36799999997857,0.3668754448398386
+F,match128,full,P,cpu,aten::zero_,d1817521a3e3,97,354.1819999999916,3.6513608247421816
+F,match128,full,P,cpu,aten::transpose,60bf31d98272,145,324.52899999999863,2.238131034482749
+F,match128,full,P,cpu,aten::copy_,59e0ec007491,18,301.24399999999514,16.735777777777507
+F,match128,full,P,cpu,aten::fill_,d51017c62f88,101,216.77100000001337,2.146247524752608
+F,match128,full,P,cpu,aten::squeeze,a7fe5a108349,80,209.37299999999414,2.617162499999927
+F,match128,full,P,cpu,aten::unbind,0bea8365281d,5,168.32900000000336,33.66580000000067
+F,match128,full,P,cpu,aten::select,9e0aa7b5980a,84,165.93700000000354,1.9754404761905182
+F,match128,full,P,cpu,aten::t,b391ff064cca,49,142.13000000000466,2.900612244898054
+F,match128,full,P,cpu,aten::to,2c6b49667132,9,141.49799999999595,15.72199999999955
+F,match128,full,P,cpu,aten::clone,935267b9cdf4,5,133.39500000000044,26.679000000000087
+F,match128,full,P,cpu,aten::_to_copy,98688a74965f,4,130.04600000000391,32.51150000000098
+F,match128,full,P,cpu,aten::mm,c4adf7575b37,1,93.0219999999972,93.0219999999972
+F,match128,full,P,cpu,aten::index,be43833522b6,3,89.8070000000007,29.9356666666669
+F,match128,full,P,cpu,aten::view,89f2a86f85a4,103,70.18899999996938,0.6814466019414503
+F,match128,full,P,cpu,aten::empty_strided,d15c433d867d,10,65.2589999999982,6.52589999999982
+F,match128,full,P,cpu,aten::embedding,6d38bd5a96ef,1,63.875,63.875
+F,match128,full,P,cpu,aten::index_select,7e57d47e72a4,1,59.850000000000364,59.850000000000364
+F,match128,full,P,cpu,aten::arange,6b19107bed7c,2,52.250999999998385,26.125499999999192
+F,match128,full,P,cpu,aten::gather,669497203f07,1,29.773999999999432,29.773999999999432
+F,match128,full,P,cpu,aten::diff,c97058feec7b,1,22.763999999999214,22.763999999999214
+F,match128,full,P,cpu,aten::div_,cdb09c69c72f,1,21.36699999999837,21.36699999999837
+F,match128,full,P,cpu,aten::zeros,55b9c82d9514,1,19.558000000000902,19.558000000000902
+F,match128,full,P,cpu,aten::max,aa4a18d6f463,1,19.343000000000757,19.343000000000757
+F,match128,full,P,cpu,aten::is_pinned,98dee9a058ba,2,18.44499999999971,9.222499999999854
+F,match128,full,P,runtime,cudaGraphLaunch,1486fcb0dc2a,53,1840.2259999999806,34.721245283018504
+F,match128,full,P,runtime,cuLaunchKernelEx,e95f853ca260,163,893.5040000000135,5.481619631901924
+F,match128,full,P,runtime,cudaMemcpyAsync,142a6cd500d0,15,178.94000000000233,11.929333333333489
+F,match128,full,P,runtime,cudaLaunchKernel,56496fcd169f,12,98.11499999999978,8.176249999999982
+F,match128,full,P,runtime,cudaEventSynchronize,c605c91706e1,7,39.27300000000105,5.610428571428721
+F,match128,full,P,runtime,cudaEventRecordWithFlags,005b2241662d,10,24.703999999999724,2.470399999999972
+F,match128,full,P,runtime,cudaStreamIsCapturing,63ad46cb5338,14,14.295000000009168,1.0210714285720834
+F,match128,full,P,runtime,cudaEventQuery,370218507ae3,4,13.530000000002474,3.3825000000006185
+F,match128,full,P,runtime,cudaMemsetAsync,a33ecb93a650,1,10.889000000002852,10.889000000002852
+F,match128,full,P,runtime,cudaPointerGetAttributes,7909b978c8d2,2,10.173000000000684,5.086500000000342
+F,match128,full,P,runtime,cudaEventRecord,6c984643ee77,2,3.0819999999948777,1.5409999999974389
+F,match128,full,P,runtime,cudaStreamWaitEvent,a566e6884fbe,1,2.3039999999964493,2.3039999999964493
+F,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",36e91573bf5c,44,5559.314000000013,126.34804545454575
+F,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",a2efe47cec03,44,2945.240999999991,66.93729545454525
+F,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4fb5ae682f73,4,600.7020000000048,150.1755000000012
+F,match128,full,P,kernel,_rel_attention_kernel,ed5f228427b2,48,551.20099999999,11.483354166666459
+F,match128,full,P,kernel,nvjet_sm90_tst_64x64_64x13_4x2_h_bz_TNT,c9948bd23f35,48,453.12100000000646,9.440020833333469
+F,match128,full,P,kernel,nvjet_sm90_tst_104x64_64x10_1x2_h_bz_TNN,22a18401fea8,28,452.83200000001307,16.172571428571896
+F,match128,full,P,kernel,_attn_prologue_kernel,433ece2f1c3d,48,410.9470000000001,8.561395833333336
+F,match128,full,P,kernel,_k_group_kernel,1aa09daf816b,48,393.12500000000364,8.190104166666742
+F,match128,full,P,kernel,nvjet_sm90_tst_24x64_64x16_4x2_h_bz_TNN,e17c7bf1c7e6,56,388.12600000000384,6.930821428571497
+F,match128,full,P,kernel,nvjet_sm90_tst_72x128_64x8_4x1_v_bz_TNN,bf613851160c,20,366.30199999999604,18.315099999999802
+F,match128,full,P,kernel,_swiglu_kernel,f8767b68c3a9,48,338.75000000002547,7.057291666667197
+F,match128,full,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,1,308.79899999999907,308.79899999999907
+F,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4a6c91f274a6,4,306.56000000000495,76.64000000000124
+F,match128,full,P,kernel,_blend_rms_norm_kernel,82c5541cb220,48,243.16700000003038,5.0659791666673
+F,match128,full,P,kernel,_attn_res_kernel,3323f71e736a,24,236.03499999999622,9.83479166666651
+F,match128,full,P,kernel,nvjet_sm90_tst_64x8_64x16_1x4_h_bz_TNT,974032be2a45,24,207.35799999998562,8.639916666666068
+F,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,33,203.13499999999476,6.155606060605902
+F,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,33,191.74200000000565,5.810363636363808
+F,match128,full,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,48,161.43900000001304,3.3633125000002715
+F,match128,full,P,kernel,_select_kernel,8a2b7e060d46,48,148.15900000002512,3.0866458333338564
+F,match128,full,P,kernel,_combine_kernel,7837b0a2db32,48,141.9829999999929,2.9579791666665187
+F,match128,full,P,kernel,_pair_rms_norm_kernel,40350936d87e,48,134.9450000000361,2.8113541666674187
+F,match128,full,P,kernel,nvjet_sm90_tss_112x128_64x7_2x1_v_bz_TNN,d1c13b4c2e0c,24,119.61399999997957,4.983916666665816
+F,match128,full,P,kernel,nvjet_sm90_tst_64x32_64x16_1x4_h_bz_splitK_TNT,9fdd44860a21,24,115.26099999998405,4.802541666666002
+F,match128,full,P,kernel,_gate_sink_kernel,b16bef107d04,48,98.36699999998746,2.0493124999997385
+F,match128,full,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,16,89.34299999999348,5.5839374999995925
+F,match128,full,P,kernel,nvjet_sm90_tss_72x64_64x12_1x2_h_bz_TNN,433f3ddddcd0,24,85.47000000000116,3.5612500000000487
+F,match128,full,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,48,82.65400000003501,1.7219583333340627
+F,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,11,65.791999999994,5.981090909090364
+F,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,11,60.02899999999863,5.457181818181694
+F,match128,full,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,11,16.479999999997744,1.4981818181816131
+F,match128,full,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,2,4.7039999999979045,2.3519999999989523
+F,match128,full,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,2,1.7600000000002183,0.8800000000001091
+F,match128,full,P,copy,Memset (Device),f23f9d6830c5,1,0.7359999999971478,0.7359999999971478
+F,match128,full,D,cpu,aten::copy_,59e0ec007491,126,1985.3379999999888,15.756650793650705
+F,match128,full,D,cpu,aten::unbind,0bea8365281d,35,1342.8570000000327,38.36734285714379
+F,match128,full,D,cpu,aten::select,9e0aa7b5980a,581,1279.5920000000042,2.202395869191057
+F,match128,full,D,cpu,aten::slice,22d79fe1f5d8,315,1175.3519999999116,3.73127619047591
+F,match128,full,D,cpu,aten::clone,935267b9cdf4,35,1011.3730000000069,28.896371428571626
+F,match128,full,D,cpu,aten::to,2c6b49667132,63,818.3610000000335,12.989857142857675
+F,match128,full,D,cpu,aten::_to_copy,98688a74965f,28,749.226999999999,26.758107142857106
+F,match128,full,D,cpu,aten::index,be43833522b6,21,622.1450000000041,29.625952380952576
+F,match128,full,D,cpu,aten::as_strided,4eb5c74198a3,924,468.65100000008533,0.5071980519481443
+F,match128,full,D,cpu,aten::empty,4a5c387ccfb0,105,460.6769999999524,4.3873999999995466
+F,match128,full,D,cpu,aten::empty_strided,d15c433d867d,70,458.6710000000312,6.552442857143303
+F,match128,full,D,cpu,aten::mm,c4adf7575b37,7,447.63099999999395,63.94728571428485
+F,match128,full,D,cpu,aten::fill_,d51017c62f88,35,335.28899999998976,9.579685714285421
+F,match128,full,D,cpu,aten::arange,6b19107bed7c,14,312.50800000003073,22.322000000002195
+F,match128,full,D,cpu,aten::diff,c97058feec7b,7,204.22400000000198,29.174857142857427
+F,match128,full,D,cpu,aten::new_empty,e6c3dfc31491,35,193.71299999997427,5.534657142856408
+F,match128,full,D,cpu,aten::embedding,6d38bd5a96ef,7,184.786000000051,26.398000000007283
+F,match128,full,D,cpu,aten::index_select,7e57d47e72a4,7,168.5519999999815,24.0788571428545
+F,match128,full,D,cpu,aten::new_ones,a3b78fea5ed1,7,130.4369999999908,18.633857142855828
+F,match128,full,D,cpu,aten::div_,cdb09c69c72f,7,120.74200000002747,17.248857142861066
+F,match128,full,D,cpu,aten::zeros,55b9c82d9514,7,120.66800000000512,17.238285714286445
+F,match128,full,D,cpu,aten::is_pinned,98dee9a058ba,14,92.77700000000186,6.626928571428705
+F,match128,full,D,cpu,aten::mul_,5a8adac6e3cd,7,78.37699999997858,11.196714285711225
+F,match128,full,D,cpu,aten::reshape,ef0cd01fd06c,35,76.9489999999787,2.1985428571422485
+F,match128,full,D,cpu,aten::zero_,d1817521a3e3,7,74.50999999998021,10.644285714282887
+F,match128,full,D,cpu,aten::tanh_,d6b21c3665e2,7,68.53300000001036,9.790428571430052
+F,match128,full,D,cpu,aten::max,aa4a18d6f463,7,67.3229999999894,9.617571428569915
+F,match128,full,D,cpu,aten::empty_like,1764d06cfdfc,7,58.20499999997264,8.314999999996092
+F,match128,full,D,cpu,aten::t,b391ff064cca,7,53.48399999998219,7.640571428568884
+F,match128,full,D,cpu,aten::narrow,3c0d69c437a1,14,53.23800000001211,3.8027142857151506
+F,match128,full,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,144,626.9370000001654,4.353729166667815
+F,match128,full,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,77,87.48699999999371,1.1361948051947235
+F,match128,full,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,32.479999999923166,2.319999999994512
+F,match128,full,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,12.320000000036089,0.8800000000025777
+F,match128,full,D,copy,Memset (Device),f23f9d6830c5,7,5.408000000024913,0.7725714285749875
+F,match128,full,D,runtime,cudaGraphLaunch,1486fcb0dc2a,35,9388.269999999931,268.2362857142837
+F,match128,full,D,runtime,cudaMemcpyAsync,142a6cd500d0,105,1246.104999999894,11.867666666665658
+F,match128,full,D,runtime,cuLaunchKernelEx,e95f853ca260,103,750.5770000000339,7.287155339806154
+F,match128,full,D,runtime,cudaLaunchKernel,56496fcd169f,84,630.2020000000048,7.502404761904819
+F,match128,full,D,runtime,cudaEventSynchronize,c605c91706e1,43,227.67399999999907,5.29474418604649
+F,match128,full,D,runtime,cudaEventRecordWithFlags,005b2241662d,64,185.7429999999149,2.9022343749986703
+F,match128,full,D,runtime,cudaEventQuery,370218507ae3,28,89.91100000000733,3.2111071428574047
+F,match128,full,D,runtime,cudaMemsetAsync,a33ecb93a650,7,61.81400000001304,8.830571428573291
+F,match128,full,D,runtime,cudaStreamIsCapturing,63ad46cb5338,92,58.22299999996903,0.6328586956518373
+F,match128,full,D,runtime,cudaPointerGetAttributes,7909b978c8d2,14,48.81299999998009,3.4866428571414354
+F,match128,full,D,runtime,cudaEventRecord,6c984643ee77,14,21.258000000059837,1.5184285714328456
+F,match128,full,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,11.173999999999069,1.5962857142855813
+F,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5672.947999999873,18.418662337661925
+F,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4867.744999999748,8.278477891156035
+F,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3490.0179999998218,11.331227272726695
+F,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2498.5359999997017,7.43611904761816
+F,match128,full,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2204.81799999997,15.748699999999786
+F,match128,full,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2155.760999999955,307.9658571428507
+F,match128,full,D,kernel,_rel_attention_kernel,ed5f228427b2,336,1632.7220000001107,4.859291666666996
+F,match128,full,D,kernel,_k_group_kernel,1aa09daf816b,336,1621.8759999997565,4.82701190476118
+F,match128,full,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1547.1280000002444,4.604547619048346
+F,match128,full,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1450.8069999999861,8.63575595238087
+F,match128,full,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1304.881000000023,3.8835744047619736
+F,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1223.0370000001712,5.294532467533209
+F,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1211.7889999999898,5.245839826839783
+F,match128,full,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1030.0719999999565,5.886125714285465
+F,match128,full,D,kernel,_select_kernel,8a2b7e060d46,336,1003.1579999998794,2.985589285713927
+F,match128,full,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,988.408999999534,2.9416934523795653
+F,match128,full,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,943.0329999994137,1.871097222221059
+F,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,745.3710000001302,4.436732142857918
+F,match128,full,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,605.3070000000444,1.8015089285715606
+F,match128,full,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,599.3569999998872,1.7838005952377596
+F,match128,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,591.4849999998405,5.281116071427148
+F,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,554.1140000000305,19.789785714286804
+F,match128,full,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,539.7090000000026,3.212553571428587
+F,match128,full,D,kernel,_combine_kernel,7837b0a2db32,336,514.0760000001465,1.5299880952385312
+F,match128,full,D,kernel,_swiglu_kernel,f8767b68c3a9,336,510.5929999998916,1.5196220238092013
+F,match128,full,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,450.8770000007935,1.341895833335695
+F,match128,full,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,442.43000000000757,2.6335119047619497
+F,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,417.02099999999336,5.415857142857057
+F,match128,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,392.22500000012224,5.093831168832756
+F,match128,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,348.0890000000509,12.431750000001816
+F,match4096,ops,P,cpu,aten::slice,22d79fe1f5d8,6254,6702.62799999914,1.0717345698751424
+F,match4096,ops,P,cpu,aten::new_empty,e6c3dfc31491,1576,6150.475999999728,3.902586294416071
+F,match4096,ops,P,cpu,aten::empty,4a5c387ccfb0,1657,5371.8569999998235,3.241917320458554
+F,match4096,ops,P,cpu,aten::split,af4ea5c82405,768,3920.668000000156,5.105036458333537
+F,match4096,ops,P,cpu,aten::narrow,3c0d69c437a1,1552,2696.0810000001093,1.7371655927835756
+F,match4096,ops,P,cpu,aten::as_strided,4eb5c74198a3,8774,2491.9939999993094,0.2840202872121392
+F,match4096,ops,P,cpu,aten::zero_,d1817521a3e3,777,2217.742999999962,2.8542380952380464
+F,match4096,ops,P,cpu,aten::copy_,59e0ec007491,144,2026.475000000055,14.072743055555938
+F,match4096,ops,P,cpu,aten::transpose,60bf31d98272,1160,1634.2329999999074,1.408821551724058
+F,match4096,ops,P,cpu,aten::fill_,d51017c62f88,808,1341.302000000067,1.6600272277228552
+F,match4096,ops,P,cpu,aten::clone,935267b9cdf4,40,986.9390000000185,24.67347500000046
+F,match4096,ops,P,cpu,aten::squeeze,a7fe5a108349,640,979.1850000000395,1.5299765625000616
+F,match4096,ops,P,cpu,aten::unbind,0bea8365281d,40,960.8329999999387,24.020824999998467
+F,match4096,ops,P,cpu,aten::select,9e0aa7b5980a,672,882.0699999998924,1.3126041666665065
+F,match4096,ops,P,cpu,aten::to,2c6b49667132,73,786.4460000000108,10.773232876712477
+F,match4096,ops,P,cpu,aten::_to_copy,98688a74965f,32,735.5830000000442,22.98696875000138
+F,match4096,ops,P,cpu,aten::t,b391ff064cca,392,615.796999999864,1.5709107142853675
+F,match4096,ops,P,cpu,aten::index,be43833522b6,24,529.3409999999858,22.055874999999407
+F,match4096,ops,P,cpu,aten::mm,c4adf7575b37,8,442.6469999999608,55.3308749999951
+F,match4096,ops,P,cpu,aten::view,89f2a86f85a4,824,404.5120000000843,0.4909126213593256
+F,match4096,ops,P,cpu,aten::empty_strided,d15c433d867d,80,389.47799999999006,4.868474999999876
+F,match4096,ops,P,cpu,aten::embedding,6d38bd5a96ef,8,309.0500000000029,38.631250000000364
+F,match4096,ops,P,cpu,aten::arange,6b19107bed7c,16,294.40699999997196,18.400437499998247
+F,match4096,ops,P,cpu,aten::index_select,7e57d47e72a4,8,293.6899999999914,36.71124999999893
+F,match4096,ops,P,cpu,aten::zeros,55b9c82d9514,9,172.35599999997794,19.150666666664215
+F,match4096,ops,P,cpu,aten::gather,669497203f07,8,135.31499999997322,16.914374999996653
+F,match4096,ops,P,cpu,aten::new_ones,a3b78fea5ed1,8,123.10300000002462,15.387875000003078
+F,match4096,ops,P,cpu,aten::div_,cdb09c69c72f,8,122.91400000001158,15.364250000001448
+F,match4096,ops,P,cpu,aten::diff,c97058feec7b,8,108.70399999999609,13.58799999999951
+F,match4096,ops,P,cpu,aten::is_pinned,98dee9a058ba,17,100.05300000000534,5.885470588235608
+F,match4096,ops,P,runtime,cudaEventSynchronize,c605c91706e1,49,73978.302,1509.7612653061224
+F,match4096,ops,P,runtime,cudaGraphLaunch,1486fcb0dc2a,424,12118.188000000187,28.580632075472142
+F,match4096,ops,P,runtime,cuLaunchKernelEx,e95f853ca260,1283,5664.894000000322,4.41534996102909
+F,match4096,ops,P,runtime,cudaMemcpyAsync,142a6cd500d0,120,1258.634999999893,10.488624999999107
+F,match4096,ops,P,runtime,cudaLaunchKernel,56496fcd169f,96,565.4820000000036,5.890437500000037
+F,match4096,ops,P,runtime,cudaEventRecordWithFlags,005b2241662d,73,212.47199999991244,2.910575342464554
+F,match4096,ops,P,runtime,cudaEventQuery,370218507ae3,32,89.53800000002047,2.79806250000064
+F,match4096,ops,P,runtime,cudaMemsetAsync,a33ecb93a650,8,63.85399999999936,7.98174999999992
+F,match4096,ops,P,runtime,cudaStreamIsCapturing,63ad46cb5338,105,62.62500000000182,0.5964285714285887
+F,match4096,ops,P,runtime,cudaPointerGetAttributes,7909b978c8d2,18,51.99699999998302,2.8887222222212787
+F,match4096,ops,P,runtime,cudaEventRecord,6c984643ee77,16,22.324000000029628,1.3952500000018517
+F,match4096,ops,P,runtime,cudaHostAlloc,940aa8f672d6,1,20.752000000000407,20.752000000000407
+F,match4096,ops,P,runtime,cudaStreamWaitEvent,a566e6884fbe,8,12.40899999999965,1.5511249999999563
+F,match4096,ops,P,runtime,cudaHostGetDevicePointer,b90dd6121954,1,1.0419999999994616,1.0419999999994616
+F,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",9aadf50f5919,352,76076.90100000019,216.12755965909145
+F,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",d711543b7dd0,352,41882.883000000125,118.98546306818217
+F,match4096,ops,P,kernel,_rel_attention_kernel,ed5f228427b2,384,28663.087000000192,74.64345572916717
+F,match4096,ops,P,kernel,_attn_prologue_kernel,433ece2f1c3d,384,10402.529000000233,27.089919270833942
+F,match4096,ops,P,kernel,_swiglu_kernel,f8767b68c3a9,384,9085.989999999267,23.661432291664756
+F,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",fe0409519d13,32,7586.383999999984,237.0744999999995
+F,match4096,ops,P,kernel,_blend_rms_norm_kernel,82c5541cb220,384,6021.463999999971,15.680895833333258
+F,match4096,ops,P,kernel,nvjet_sm90_tst_80x128_64x8_2x4_h_bz_TNN,58735d236340,384,5375.441999999981,13.99854687499995
+F,match4096,ops,P,kernel,nvjet_sm90_tst_200x128_64x5_1x2_h_bz_coopA_TNN,12eafb4edbab,224,5344.761999999846,23.860544642856457
+F,match4096,ops,P,kernel,_k_group_kernel,1aa09daf816b,384,5084.010999999782,13.2396119791661
+F,match4096,ops,P,kernel,nvjet_sm90_tst_136x256_64x4_2x1_v_bz_coopA_TNN,e98a59a2d2cd,160,4853.266000000112,30.332912500000702
+F,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",98423a549a06,32,4137.972999999998,129.31165624999994
+F,match4096,ops,P,kernel,_attn_res_kernel,3323f71e736a,200,3882.6170000001293,19.413085000000645
+F,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,264,3589.239999999889,13.59560606060564
+F,match4096,ops,P,kernel,nvjet_sm90_tst_64x64_64x13_2x1_v_bz_TNT,95a28937482c,448,3290.1579999999303,7.344102678571273
+F,match4096,ops,P,kernel,nvjet_sm90_tss_144x128_64x6_1x2_h_bz_TNN,826147e4371a,384,3277.8620000000847,8.536098958333554
+F,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,264,3237.0799999998853,12.261666666666232
+F,match4096,ops,P,kernel,_pair_rms_norm_kernel,40350936d87e,384,2779.3410000000295,7.237867187500076
+F,match4096,ops,P,kernel,_combine_kernel,7837b0a2db32,384,2670.415999999812,6.9542083333328435
+F,match4096,ops,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,8,2494.838999999971,311.85487499999635
+F,match4096,ops,P,kernel,nvjet_sm90_tst_64x24_64x16_1x4_h_bz_TNT,1ba31c1c0512,192,1928.9659999999858,10.046697916666593
+F,match4096,ops,P,kernel,_gate_sink_kernel,b16bef107d04,384,1910.3540000003795,4.974880208334322
+F,match4096,ops,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,384,1606.1819999997224,4.182765624999277
+F,match4096,ops,P,kernel,_select_kernel,8a2b7e060d46,384,1375.0319999998937,3.5808124999997233
+F,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,88,1368.9600000000355,15.55636363636404
+F,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,88,1057.7899999999954,12.020340909090857
+F,match4096,ops,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,384,1030.3950000002478,2.6833203125006455
+F,match4096,ops,P,kernel,nvjet_sm90_tst_32x64_64x16_2x4_h_bz_splitK_TNN,af473ee8d5b4,192,935.583999999868,4.872833333332646
+F,match4096,ops,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,128,731.8740000001853,5.717765625001448
+F,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 3, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",36c1d2908b7c,24,664.2869999999275,27.67862499999698
+F,match4096,ops,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,88,190.7809999999572,2.1679659090904226
+F,match4096,ops,P,copy,Memset (Device),f23f9d6830c5,200,166.30399999997826,0.8315199999998913
+F,match4096,ops,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,16,37.951999999982945,2.371999999998934
+F,match4096,ops,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,16,14.113000000001193,0.8820625000000746
+F,match4096,ops,D,cpu,aten::copy_,59e0ec007491,126,1758.652999999933,13.95756349206296
+F,match4096,ops,D,cpu,aten::clone,935267b9cdf4,35,883.7740000000922,25.25068571428835
+F,match4096,ops,D,cpu,aten::to,2c6b49667132,65,695.664000000339,10.702523076928292
+F,match4096,ops,D,cpu,aten::slice,22d79fe1f5d8,315,684.622000000265,2.1734031746040157
+F,match4096,ops,D,cpu,aten::unbind,0bea8365281d,35,665.3390000000363,19.009685714286753
+F,match4096,ops,D,cpu,aten::_to_copy,98688a74965f,28,647.9520000001066,23.141142857146665
+F,match4096,ops,D,cpu,aten::select,9e0aa7b5980a,581,621.357999999309,1.0694629948352994
+F,match4096,ops,D,cpu,aten::index,be43833522b6,21,504.21100000001024,24.010047619048105
+F,match4096,ops,D,cpu,aten::empty,4a5c387ccfb0,107,425.3950000000186,3.975654205607651
+F,match4096,ops,D,cpu,aten::mm,c4adf7575b37,7,416.29099999996834,59.470142857138335
+F,match4096,ops,D,cpu,aten::empty_strided,d15c433d867d,70,411.8369999999413,5.883385714284876
+F,match4096,ops,D,cpu,aten::as_strided,4eb5c74198a3,924,322.1840000002412,0.3486839826842437
+F,match4096,ops,D,cpu,aten::arange,6b19107bed7c,14,300.8980000000447,21.49271428571748
+F,match4096,ops,D,cpu,aten::fill_,d51017c62f88,35,291.58400000003166,8.330971428572333
+F,match4096,ops,D,cpu,aten::zeros,55b9c82d9514,9,166.0120000000461,18.4457777777829
+F,match4096,ops,D,cpu,aten::embedding,6d38bd5a96ef,7,158.65400000009686,22.66485714287098
+F,match4096,ops,D,cpu,aten::index_select,7e57d47e72a4,7,145.0779999999795,20.725428571425645
+F,match4096,ops,D,cpu,aten::new_empty,e6c3dfc31491,35,144.60200000012992,4.131485714289426
+F,match4096,ops,D,cpu,aten::div_,cdb09c69c72f,7,111.75099999998929,15.96442857142704
+F,match4096,ops,D,cpu,aten::new_ones,a3b78fea5ed1,7,109.58600000001024,15.655142857144321
+F,match4096,ops,D,cpu,aten::mul_,5a8adac6e3cd,7,102.18599999998696,14.597999999998137
+F,match4096,ops,D,cpu,aten::diff,c97058feec7b,7,94.47900000005029,13.497000000007185
+F,match4096,ops,D,cpu,aten::is_pinned,98dee9a058ba,16,92.56400000001304,5.785250000000815
+F,match4096,ops,D,cpu,aten::zero_,d1817521a3e3,9,84.521999999939,9.391333333326555
+F,match4096,ops,D,cpu,aten::tanh_,d6b21c3665e2,7,65.88000000000466,9.411428571429237
+F,match4096,ops,D,cpu,aten::reshape,ef0cd01fd06c,35,58.15300000010757,1.661514285717359
+F,match4096,ops,D,cpu,aten::max,aa4a18d6f463,7,48.2620000000461,6.894571428578014
+F,match4096,ops,D,cpu,aten::resize_,653c48a292ba,14,42.952000000106636,3.068000000007617
+F,match4096,ops,D,cpu,aten::empty_like,1764d06cfdfc,7,37.74599999998463,5.392285714283519
+F,match4096,ops,D,cpu,aten::t,b391ff064cca,7,36.09299999999348,5.156142857141925
+F,match4096,ops,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,1200,3942.935999999463,3.2857799999995527
+F,match4096,ops,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,77,87.64500000001863,1.138246753246995
+F,match4096,ops,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,31.934999999939464,2.2810714285671048
+F,match4096,ops,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,12.320000000065193,0.8800000000046566
+F,match4096,ops,D,copy,Memset (Device),f23f9d6830c5,7,5.119999999878928,0.7314285714112755
+F,match4096,ops,D,runtime,cudaGraphLaunch,1486fcb0dc2a,35,9149.95199999999,261.42719999999974
+F,match4096,ops,D,runtime,cudaEventSynchronize,c605c91706e1,43,1141.0170000001672,26.53527906977133
+F,match4096,ops,D,runtime,cudaMemcpyAsync,142a6cd500d0,105,1110.408999999927,10.575323809523113
+F,match4096,ops,D,runtime,cuLaunchKernelEx,e95f853ca260,103,653.0080000000307,6.339883495145929
+F,match4096,ops,D,runtime,cudaLaunchKernel,56496fcd169f,84,552.831000000122,6.581321428572881
+F,match4096,ops,D,runtime,cudaEventRecordWithFlags,005b2241662d,64,163.0460000000894,2.547593750001397
+F,match4096,ops,D,runtime,cudaEventQuery,370218507ae3,28,82.40700000000652,2.9431071428573756
+F,match4096,ops,D,runtime,cudaMemsetAsync,a33ecb93a650,7,57.20100000005914,8.171571428579878
+F,match4096,ops,D,runtime,cudaStreamIsCapturing,63ad46cb5338,92,52.67099999997299,0.5725108695649238
+F,match4096,ops,D,runtime,cudaPointerGetAttributes,7909b978c8d2,18,49.119000000006054,2.72883333333367
+F,match4096,ops,D,runtime,cudaEventRecord,6c984643ee77,14,20.900999999896158,1.4929285714211542
+F,match4096,ops,D,runtime,cudaHostAlloc,940aa8f672d6,1,18.09200000000419,18.09200000000419
+F,match4096,ops,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,11.547000000020489,1.6495714285743557
+F,match4096,ops,D,runtime,cudaHostGetDevicePointer,b90dd6121954,2,1.6919999999809079,0.8459999999904539
+F,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5663.805999998993,18.38898051947725
+F,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4864.247000002128,8.272528911568244
+F,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3482.9399999997695,11.308246753246005
+F,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2496.9969999987516,7.4315386904724745
+F,match4096,ops,D,kernel,_rel_attention_kernel,ed5f228427b2,336,2387.4730000006384,7.1055744047638045
+F,match4096,ops,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2205.494999999879,15.75353571428485
+F,match4096,ops,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2145.9990000000107,306.5712857142872
+F,match4096,ops,D,kernel,_k_group_kernel,1aa09daf816b,336,1617.1149999992922,4.812842261902655
+F,match4096,ops,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1541.6530000002822,4.588252976191316
+F,match4096,ops,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1447.1160000001546,8.613785714286635
+F,match4096,ops,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1301.84499999939,3.874538690474375
+F,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1220.7910000006086,5.284809523812158
+F,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1210.3580000003567,5.239645021646566
+F,match4096,ops,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1027.576000000001,5.871862857142863
+F,match4096,ops,D,kernel,_select_kernel,8a2b7e060d46,336,999.9690000015544,2.9760982142903405
+F,match4096,ops,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,986.1650000045775,2.9350148809660044
+F,match4096,ops,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,943.0580000017071,1.8711468254002126
+F,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,743.7080000002752,4.426833333334971
+F,match4096,ops,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,606.5279999992345,1.8051428571405788
+F,match4096,ops,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,588.9550000000163,5.258526785714431
+F,match4096,ops,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,587.6429999996326,1.7489374999989065
+F,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,553.2759999999544,19.759857142855513
+F,match4096,ops,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,539.2660000009346,3.2099166666722296
+F,match4096,ops,D,kernel,_combine_kernel,7837b0a2db32,336,514.651999998081,1.5317023809466697
+F,match4096,ops,D,kernel,_swiglu_kernel,f8767b68c3a9,336,511.1000000020722,1.5211309523871197
+F,match4096,ops,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,449.7219999975059,1.3384583333259106
+F,match4096,ops,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,442.33800000086194,2.6329642857194164
+F,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,417.88100000005215,5.427025974026652
+F,match4096,ops,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,389.69000000006054,5.0609090909098775
+F,match4096,ops,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,347.7119999999413,12.418285714283618
+F,match4096,full,P,cpu,aten::slice,22d79fe1f5d8,6254,11131.6830000003,1.7799301247202268
+F,match4096,full,P,cpu,aten::new_empty,e6c3dfc31491,1576,7654.916999999972,4.857180837563434
+F,match4096,full,P,cpu,aten::empty,4a5c387ccfb0,1657,6087.22400000032,3.673641520820954
+F,match4096,full,P,cpu,aten::split,af4ea5c82405,768,5770.303000000677,7.5134153645842146
+F,match4096,full,P,cpu,aten::narrow,3c0d69c437a1,1552,4127.771000000379,2.659646262886842
+F,match4096,full,P,cpu,aten::as_strided,4eb5c74198a3,8774,3277.5280000000785,0.37355003419193966
+F,match4096,full,P,cpu,aten::zero_,d1817521a3e3,777,2964.3820000002524,3.8151634491637743
+F,match4096,full,P,cpu,aten::transpose,60bf31d98272,1160,2724.4330000000155,2.348649137931048
+F,match4096,full,P,cpu,aten::copy_,59e0ec007491,144,2287.385000000075,15.884618055556075
+F,match4096,full,P,cpu,aten::fill_,d51017c62f88,808,1727.95000000017,2.1385519801982302
+F,match4096,full,P,cpu,aten::squeeze,a7fe5a108349,640,1530.181999999426,2.390909374999103
+F,match4096,full,P,cpu,aten::unbind,0bea8365281d,40,1456.500999999862,36.41252499999655
+F,match4096,full,P,cpu,aten::select,9e0aa7b5980a,672,1369.0300000000134,2.037247023809544
+F,match4096,full,P,cpu,aten::t,b391ff064cca,392,1201.8649999999288,3.0659821428569614
+F,match4096,full,P,cpu,aten::clone,935267b9cdf4,40,1089.0169999999052,27.22542499999763
+F,match4096,full,P,cpu,aten::to,2c6b49667132,73,986.0570000000589,13.507630136987109
+F,match4096,full,P,cpu,aten::_to_copy,98688a74965f,32,907.0029999999915,28.343843749999735
+F,match4096,full,P,cpu,aten::index,be43833522b6,24,650.5879999999888,27.107833333332866
+F,match4096,full,P,cpu,aten::view,89f2a86f85a4,824,564.3000000004031,0.6848300970878678
+F,match4096,full,P,cpu,aten::mm,c4adf7575b37,8,538.0000000000437,67.25000000000546
+F,match4096,full,P,cpu,aten::empty_strided,d15c433d867d,80,466.025000000056,5.825312500000701
+F,match4096,full,P,cpu,aten::embedding,6d38bd5a96ef,8,419.23799999997937,52.40474999999742
+F,match4096,full,P,cpu,aten::index_select,7e57d47e72a4,8,396.89500000004045,49.61187500000506
+F,match4096,full,P,cpu,aten::arange,6b19107bed7c,16,373.99699999999575,23.374812499999734
+F,match4096,full,P,cpu,aten::zeros,55b9c82d9514,9,227.1319999999996,25.236888888888846
+F,match4096,full,P,cpu,aten::gather,669497203f07,8,175.84199999994235,21.980249999992793
+F,match4096,full,P,cpu,aten::new_ones,a3b78fea5ed1,8,156.54099999999744,19.56762499999968
+F,match4096,full,P,cpu,aten::diff,c97058feec7b,8,144.56000000000495,18.07000000000062
+F,match4096,full,P,cpu,aten::div_,cdb09c69c72f,8,142.2159999999567,17.776999999994587
+F,match4096,full,P,cpu,aten::is_pinned,98dee9a058ba,17,122.17599999996128,7.186823529409487
+F,match4096,full,P,runtime,cudaGraphLaunch,1486fcb0dc2a,424,13638.137999999828,32.16541981132035
+F,match4096,full,P,runtime,cuLaunchKernelEx,e95f853ca260,1283,7098.231999999873,5.5325268901012254
+F,match4096,full,P,runtime,cudaMemcpyAsync,142a6cd500d0,120,1383.2830000001577,11.527358333334648
+F,match4096,full,P,runtime,cudaLaunchKernel,56496fcd169f,96,670.5069999998814,6.984447916665431
+F,match4096,full,P,runtime,cudaEventSynchronize,c605c91706e1,49,254.8099999999322,5.200204081631269
+F,match4096,full,P,runtime,cudaEventRecordWithFlags,005b2241662d,73,150.51399999997193,2.0618356164379716
+F,match4096,full,P,runtime,cudaEventQuery,370218507ae3,32,94.00900000005095,2.937781250001592
+F,match4096,full,P,runtime,cudaStreamIsCapturing,63ad46cb5338,105,77.50099999989652,0.7381047619037764
+F,match4096,full,P,runtime,cudaMemsetAsync,a33ecb93a650,8,69.32699999999022,8.665874999998778
+F,match4096,full,P,runtime,cudaPointerGetAttributes,7909b978c8d2,18,63.62599999997292,3.5347777777762732
+F,match4096,full,P,runtime,cudaHostAlloc,940aa8f672d6,1,41.72999999999956,41.72999999999956
+F,match4096,full,P,runtime,cudaEventRecord,6c984643ee77,16,25.04800000000978,1.5655000000006112
+F,match4096,full,P,runtime,cudaStreamWaitEvent,a566e6884fbe,8,13.892999999938183,1.736624999992273
+F,match4096,full,P,runtime,cudaHostGetDevicePointer,b90dd6121954,1,1.3289999999997235,1.3289999999997235
+F,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",9aadf50f5919,352,75560.99199999982,214.66190909090858
+F,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",d711543b7dd0,352,41577.955999999984,118.11919318181813
+F,match4096,full,P,kernel,_rel_attention_kernel,ed5f228427b2,384,28458.48700000028,74.1106432291674
+F,match4096,full,P,kernel,_attn_prologue_kernel,433ece2f1c3d,384,10312.777999999616,26.856192708332333
+F,match4096,full,P,kernel,_swiglu_kernel,f8767b68c3a9,384,9067.975999998627,23.61452083332976
+F,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",fe0409519d13,32,7548.81399999994,235.90043749999813
+F,match4096,full,P,kernel,_blend_rms_norm_kernel,82c5541cb220,384,5969.5130000001445,15.54560677083371
+F,match4096,full,P,kernel,nvjet_sm90_tst_80x128_64x8_2x4_h_bz_TNN,58735d236340,384,5360.975000000057,13.960872395833482
+F,match4096,full,P,kernel,nvjet_sm90_tst_200x128_64x5_1x2_h_bz_coopA_TNN,12eafb4edbab,224,5326.169999999947,23.777544642856906
+F,match4096,full,P,kernel,_k_group_kernel,1aa09daf816b,384,5044.151000000777,13.135809895835356
+F,match4096,full,P,kernel,nvjet_sm90_tst_136x256_64x4_2x1_v_bz_coopA_TNN,e98a59a2d2cd,160,4830.088000000149,30.18805000000093
+F,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",98423a549a06,32,4104.120000000039,128.25375000000122
+F,match4096,full,P,kernel,_attn_res_kernel,3323f71e736a,200,3854.8619999996445,19.274309999998223
+F,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,264,3576.4470000000365,13.547147727272865
+F,match4096,full,P,kernel,nvjet_sm90_tst_64x64_64x13_2x1_v_bz_TNT,95a28937482c,448,3294.3489999997037,7.353457589285052
+F,match4096,full,P,kernel,nvjet_sm90_tss_144x128_64x6_1x2_h_bz_TNN,826147e4371a,384,3259.2199999996155,8.487552083332332
+F,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,264,3221.3670000002458,12.202147727273658
+F,match4096,full,P,kernel,_pair_rms_norm_kernel,40350936d87e,384,2765.0610000004963,7.200679687501292
+F,match4096,full,P,kernel,_combine_kernel,7837b0a2db32,384,2663.2789999997476,6.935622395832676
+F,match4096,full,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,8,2493.433999999994,311.67924999999923
+F,match4096,full,P,kernel,nvjet_sm90_tst_64x24_64x16_1x4_h_bz_TNT,1ba31c1c0512,192,1912.145999999877,9.95909374999936
+F,match4096,full,P,kernel,_gate_sink_kernel,b16bef107d04,384,1901.2800000005955,4.951250000001551
+F,match4096,full,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,384,1592.2789999992237,4.146559895831312
+F,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,88,1364.760999999853,15.508647727271057
+F,match4096,full,P,kernel,_select_kernel,8a2b7e060d46,384,1364.3419999999023,3.552973958333079
+F,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,88,1040.4829999999783,11.823670454545208
+F,match4096,full,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,384,1026.8130000002493,2.6739921875006494
+F,match4096,full,P,kernel,nvjet_sm90_tst_32x64_64x16_2x4_h_bz_splitK_TNN,af473ee8d5b4,192,927.9299999996219,4.832968749998031
+F,match4096,full,P,kernel,nvjet_sm90_tst_8x64_64x16_4x2_h_bz_TNN,2477acec45bd,128,727.3929999999309,5.68275781249946
+F,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 3, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",36c1d2908b7c,24,659.7740000000631,27.490583333335962
+F,match4096,full,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,88,189.6050000000978,2.154602272728384
+F,match4096,full,P,copy,Memset (Device),f23f9d6830c5,200,147.99799999892275,0.7399899999946138
+F,match4096,full,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,16,37.66400000003341,2.354000000002088
+F,match4096,full,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,16,14.016000000023269,0.8760000000014543
+F,match4096,full,D,cpu,aten::copy_,59e0ec007491,126,1986.2929999998887,15.764230158729275
+F,match4096,full,D,cpu,aten::unbind,0bea8365281d,35,1157.8730000000796,33.08208571428799
+F,match4096,full,D,cpu,aten::select,9e0aa7b5980a,581,1129.9970000001485,1.944917383821254
+F,match4096,full,D,cpu,aten::clone,935267b9cdf4,35,1017.0590000000084,29.058828571428812
+F,match4096,full,D,cpu,aten::slice,22d79fe1f5d8,315,996.2049999998999,3.1625555555552376
+F,match4096,full,D,cpu,aten::to,2c6b49667132,65,842.1459999999497,12.956092307691534
+F,match4096,full,D,cpu,aten::_to_copy,98688a74965f,28,772.5560000000987,27.59128571428924
+F,match4096,full,D,cpu,aten::index,be43833522b6,21,585.9820000000764,27.9039047619084
+F,match4096,full,D,cpu,aten::empty,4a5c387ccfb0,107,499.8959999999497,4.67192523364439
+F,match4096,full,D,cpu,aten::mm,c4adf7575b37,7,484.43900000001304,69.2055714285733
+F,match4096,full,D,cpu,aten::empty_strided,d15c433d867d,70,456.3649999999325,6.519499999999035
+F,match4096,full,D,cpu,aten::as_strided,4eb5c74198a3,924,406.6800000008079,0.4401298701307445
+F,match4096,full,D,cpu,aten::fill_,d51017c62f88,35,342.6360000000568,9.789600000001624
+F,match4096,full,D,cpu,aten::arange,6b19107bed7c,14,322.19899999996414,23.014214285711724
+F,match4096,full,D,cpu,aten::zeros,55b9c82d9514,9,211.1240000000107,23.458222222223412
+F,match4096,full,D,cpu,aten::embedding,6d38bd5a96ef,7,189.35399999993388,27.050571428561984
+F,match4096,full,D,cpu,aten::new_empty,e6c3dfc31491,35,180.14500000001863,5.147000000000532
+F,match4096,full,D,cpu,aten::index_select,7e57d47e72a4,7,171.70400000008522,24.52914285715503
+F,match4096,full,D,cpu,aten::div_,cdb09c69c72f,7,147.96199999999953,21.137428571428504
+F,match4096,full,D,cpu,aten::new_ones,a3b78fea5ed1,7,125.70300000003772,17.957571428576816
+F,match4096,full,D,cpu,aten::diff,c97058feec7b,7,123.98200000001816,17.71171428571688
+F,match4096,full,D,cpu,aten::is_pinned,98dee9a058ba,16,106.95899999991525,6.684937499994703
+F,match4096,full,D,cpu,aten::zero_,d1817521a3e3,9,90.56000000011409,10.0622222222349
+F,match4096,full,D,cpu,aten::reshape,ef0cd01fd06c,35,87.99300000001676,2.5140857142861934
+F,match4096,full,D,cpu,aten::mul_,5a8adac6e3cd,7,76.4440000000177,10.920571428573956
+F,match4096,full,D,cpu,aten::tanh_,d6b21c3665e2,7,72.85000000003492,10.407142857147846
+F,match4096,full,D,cpu,aten::max,aa4a18d6f463,7,72.22500000009313,10.317857142870448
+F,match4096,full,D,cpu,aten::t,b391ff064cca,7,50.84599999996135,7.263714285708764
+F,match4096,full,D,cpu,aten::resize_,653c48a292ba,14,48.39899999991758,3.4570714285655413
+F,match4096,full,D,cpu,aten::empty_like,1764d06cfdfc,7,44.963999999978114,6.423428571425445
+F,match4096,full,D,copy,Memcpy PtoP (Device -> Device),b00ee3398ad5,1192,3965.8349999995553,3.3270427852345263
+F,match4096,full,D,copy,Memcpy DtoD (Device -> Device),6201669521e0,77,87.51800000027288,1.1365974026009464
+F,match4096,full,D,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,14,32.510999999940395,2.3222142857100283
+F,match4096,full,D,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,14,12.288000000058673,0.8777142857184767
+F,match4096,full,D,copy,Memset (Device),f23f9d6830c5,7,5.0879999999306165,0.7268571428472309
+F,match4096,full,D,runtime,cudaGraphLaunch,1486fcb0dc2a,35,9572.825999999885,273.509314285711
+F,match4096,full,D,runtime,cudaMemcpyAsync,142a6cd500d0,105,1235.6240000000107,11.767847619047721
+F,match4096,full,D,runtime,cuLaunchKernelEx,e95f853ca260,103,776.0569999998552,7.534533980581118
+F,match4096,full,D,runtime,cudaLaunchKernel,56496fcd169f,84,645.5029999999679,7.684559523809141
+F,match4096,full,D,runtime,cudaEventSynchronize,c605c91706e1,43,221.86700000008568,5.159697674420597
+F,match4096,full,D,runtime,cudaEventRecordWithFlags,005b2241662d,64,178.24399999983143,2.785062499997366
+F,match4096,full,D,runtime,cudaEventQuery,370218507ae3,28,85.48399999993853,3.052999999997805
+F,match4096,full,D,runtime,cudaMemsetAsync,a33ecb93a650,7,64.1589999999851,9.165571428569299
+F,match4096,full,D,runtime,cudaStreamIsCapturing,63ad46cb5338,92,57.43599999998696,0.6243043478259452
+F,match4096,full,D,runtime,cudaPointerGetAttributes,7909b978c8d2,18,56.08900000015274,3.116055555564041
+F,match4096,full,D,runtime,cudaHostAlloc,940aa8f672d6,1,35.10999999998603,35.10999999998603
+F,match4096,full,D,runtime,cudaEventRecord,6c984643ee77,14,21.052999999956228,1.5037857142825877
+F,match4096,full,D,runtime,cudaStreamWaitEvent,a566e6884fbe,7,12.178999999945518,1.7398571428493597
+F,match4096,full,D,runtime,cudaHostGetDevicePointer,b90dd6121954,2,3.4799999999813735,1.7399999999906868
+F,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5641.528999999515,18.31665259740102
+F,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4854.553000001179,8.256042517008806
+F,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3471.238000000536,11.270253246754987
+F,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2490.084999999206,7.410967261902399
+F,match4096,full,D,kernel,_rel_attention_kernel,ed5f228427b2,336,2375.7700000013574,7.070744047623087
+F,match4096,full,D,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2198.0259999999544,15.700185714285388
+F,match4096,full,D,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,7,2153.3619999999646,307.6231428571378
+F,match4096,full,D,kernel,_k_group_kernel,1aa09daf816b,336,1616.7929999987246,4.8118839285676325
+F,match4096,full,D,kernel,_attn_prologue_kernel,433ece2f1c3d,336,1547.7350000002189,4.606354166667318
+F,match4096,full,D,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1441.3639999996522,8.579547619045549
+F,match4096,full,D,kernel,_blend_rms_norm_kernel,82c5541cb220,336,1296.7169999995967,3.8592767857130856
+F,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,231,1221.2070000007516,5.286610389613643
+F,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,231,1212.5750000007683,5.24924242424575
+F,match4096,full,D,kernel,_attn_res_row_kernel,aad5252901bc,175,1028.4069999997155,5.876611428569802
+F,match4096,full,D,kernel,_select_kernel,8a2b7e060d46,336,1001.1050000016112,2.979479166671462
+F,match4096,full,D,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,336,981.7630000043428,2.921913690489115
+F,match4096,full,D,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,504,937.7620000021416,1.860638888893138
+F,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,742.2320000007167,4.418047619051885
+F,match4096,full,D,kernel,_pair_rms_norm_kernel,40350936d87e,336,602.2049999995506,1.7922767857129482
+F,match4096,full,D,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,588.6660000002594,5.255946428573744
+F,match4096,full,D,kernel,_rel_decode_combine_kernel,72375db17aff,336,586.5549999998766,1.7456994047615375
+F,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,554.4319999999134,19.801142857139762
+F,match4096,full,D,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,537.5000000008731,3.199404761909959
+F,match4096,full,D,kernel,_swiglu_kernel,f8767b68c3a9,336,513.5910000018193,1.5285446428625575
+F,match4096,full,D,kernel,_combine_kernel,7837b0a2db32,336,512.160999998101,1.5242886904705388
+F,match4096,full,D,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,336,449.24199999769917,1.3370297618979141
+F,match4096,full,D,kernel,nvjet_sm90_tss_64x8_64x16_4x1_v_bz_TNT,6e79601bee20,168,440.5410000010161,2.622267857148905
+F,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,77,420.320000000298,5.4587012987051695
+F,match4096,full,D,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<1, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",93b661694554,77,388.89299999992363,5.05055844155745
+F,match4096,full,D,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",f2fc5c2f4176,28,348.15600000001723,12.434142857143472
+H,match128,ops,P,cpu,aten::copy_,59e0ec007491,116,1800.2539999999808,15.519431034482594
+H,match128,ops,P,cpu,aten::slice,22d79fe1f5d8,1110,1661.7539999999426,1.497075675675624
+H,match128,ops,P,cpu,aten::clone,935267b9cdf4,40,974.772000000019,24.369300000000475
+H,match128,ops,P,cpu,aten::empty,4a5c387ccfb0,274,946.1340000000164,3.4530437956204976
+H,match128,ops,P,cpu,aten::new_empty,e6c3dfc31491,232,926.471999999967,3.993413793103306
+H,match128,ops,P,cpu,aten::as_strided,4eb5c74198a3,2050,856.9849999998405,0.41804146341455634
+H,match128,ops,P,cpu,aten::select,9e0aa7b5980a,681,844.4120000000185,1.2399588839941533
+H,match128,ops,P,cpu,aten::unbind,0bea8365281d,40,839.0030000000188,20.97507500000047
+H,match128,ops,P,cpu,aten::to,2c6b49667132,66,704.4619999999486,10.673666666665888
+H,match128,ops,P,cpu,aten::_to_copy,98688a74965f,26,648.2900000000172,24.934230769231434
+H,match128,ops,P,cpu,aten::index,be43833522b6,24,581.6639999999825,24.23599999999927
+H,match128,ops,P,cpu,aten::split,af4ea5c82405,96,572.1609999999764,5.960010416666421
+H,match128,ops,P,cpu,aten::mm,c4adf7575b37,8,509.36599999999453,63.670749999999316
+H,match128,ops,P,cpu,aten::narrow,3c0d69c437a1,208,456.68800000001283,2.1956153846154463
+H,match128,ops,P,cpu,aten::empty_strided,d15c433d867d,74,447.7319999999909,6.050432432432309
+H,match128,ops,P,cpu,aten::transpose,60bf31d98272,152,302.40300000001116,1.989493421052705
+H,match128,ops,P,cpu,aten::zero_,d1817521a3e3,96,269.59099999999125,2.808239583333242
+H,match128,ops,P,cpu,aten::embedding,6d38bd5a96ef,8,253.31500000000233,31.66437500000029
+H,match128,ops,P,cpu,aten::index_select,7e57d47e72a4,8,234.23499999999513,29.27937499999939
+H,match128,ops,P,cpu,aten::fill_,d51017c62f88,112,219.82699999999386,1.9627410714285165
+H,match128,ops,P,cpu,aten::t,b391ff064cca,56,154.72499999999673,2.7629464285713703
+H,match128,ops,P,cpu,aten::squeeze,a7fe5a108349,80,151.90699999999742,1.8988374999999678
+H,match128,ops,P,cpu,aten::diff,c97058feec7b,8,135.45500000001812,16.931875000002265
+H,match128,ops,P,cpu,aten::div_,cdb09c69c72f,8,125.50200000001496,15.68775000000187
+H,match128,ops,P,cpu,aten::new_ones,a3b78fea5ed1,8,122.56700000000274,15.320875000000342
+H,match128,ops,P,cpu,aten::max,aa4a18d6f463,8,80.78900000000067,10.098625000000084
+H,match128,ops,P,cpu,aten::view,89f2a86f85a4,145,80.18199999997523,0.5529793103446567
+H,match128,ops,P,cpu,aten::mul_,5a8adac6e3cd,8,79.10099999999511,9.887624999999389
+H,match128,ops,P,cpu,aten::tanh_,d6b21c3665e2,8,74.72400000000926,9.340500000001157
+H,match128,ops,P,cpu,aten::sub,ef72311e796f,9,57.81300000000192,6.42366666666688
+H,match128,ops,P,runtime,cudaGraphLaunch,1486fcb0dc2a,88,11267.293000000009,128.03742045454555
+H,match128,ops,P,runtime,cudaEventSynchronize,c605c91706e1,49,9159.020999999999,186.91879591836732
+H,match128,ops,P,runtime,cuLaunchKernelEx,e95f853ca260,246,1379.3149999999423,5.606971544715212
+H,match128,ops,P,runtime,cudaMemcpyAsync,142a6cd500d0,106,1156.0330000000213,10.905971698113408
+H,match128,ops,P,runtime,cudaLaunchKernel,56496fcd169f,72,441.238000000003,6.128305555555597
+H,match128,ops,P,runtime,cudaEventRecordWithFlags,005b2241662d,59,154.81199999998535,2.623932203389582
+H,match128,ops,P,runtime,cudaMemsetAsync,a33ecb93a650,8,69.31300000000192,8.66412500000024
+H,match128,ops,P,runtime,cudaStreamIsCapturing,63ad46cb5338,77,62.107999999998356,0.8065974025973812
+H,match128,ops,P,runtime,cudaEventQuery,370218507ae3,18,59.118000000033135,3.2843333333351743
+H,match128,ops,P,runtime,cudaEventRecord,6c984643ee77,16,23.24199999998382,1.4526249999989886
+H,match128,ops,P,runtime,cudaPointerGetAttributes,7909b978c8d2,2,14.468999999997322,7.234499999998661
+H,match128,ops,P,runtime,cudaStreamWaitEvent,a566e6884fbe,8,14.395999999993364,1.7994999999991705
+H,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5661.358000000022,18.38103246753254
+H,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",36e91573bf5c,44,5589.55600000001,127.03536363636385
+H,match128,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4818.969000000019,8.195525510204114
+H,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3483.538000000073,11.310188311688549
+H,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",a2efe47cec03,44,2997.0809999999983,68.11547727272723
+H,match128,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2495.506000000052,7.427101190476345
+H,match128,ops,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,8,2459.7690000000002,307.47112500000003
+H,match128,ops,P,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2195.954999999951,15.685392857142507
+H,match128,ops,P,kernel,_rel_attention_kernel,ed5f228427b2,384,2185.6959999999926,5.691916666666647
+H,match128,ops,P,kernel,_attn_prologue_kernel,433ece2f1c3d,384,1957.369000000048,5.097315104166792
+H,match128,ops,P,kernel,_k_group_kernel,1aa09daf816b,384,1924.4079999999813,5.011479166666618
+H,match128,ops,P,kernel,_blend_rms_norm_kernel,82c5541cb220,384,1552.6689999998562,4.043408854166292
+H,match128,ops,P,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1449.3409999998767,8.627029761904028
+H,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,264,1413.055000000004,5.352481060606076
+H,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,264,1381.2150000000001,5.2318750000000005
+H,match128,ops,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,384,1150.3000000001211,2.995572916666982
+H,match128,ops,P,kernel,_select_kernel,8a2b7e060d46,384,1148.0580000000373,2.989734375000097
+H,match128,ops,P,kernel,_attn_res_row_kernel,aad5252901bc,176,1031.7449999999517,5.862187499999726
+H,match128,ops,P,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,528,1009.6949999998542,1.9123011363633602
+H,match128,ops,P,kernel,_swiglu_kernel,f8767b68c3a9,384,841.9789999998229,2.192653645832872
+H,match128,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,748.5080000000453,4.455404761905031
+H,match128,ops,P,kernel,_pair_rms_norm_kernel,40350936d87e,384,738.1980000000112,1.9223906250000293
+H,match128,ops,P,kernel,_combine_kernel,7837b0a2db32,384,646.1109999998425,1.6825807291662567
+H,match128,ops,P,kernel,_rel_decode_combine_kernel,72375db17aff,336,603.676000000014,1.7966547619048037
+H,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4fb5ae682f73,4,599.3920000000071,149.84800000000178
+H,match128,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,592.061999999969,5.2862678571425805
+H,match128,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,555.2320000000036,19.829714285714413
+H,match128,ops,P,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,538.8449999999866,3.2074107142856345
+H,match128,ops,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,384,532.7969999998259,1.3874921874995465
+H,match128,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,88,481.5919999999751,5.472636363636081
+H,match128,ops,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,88,103.93600000003971,1.1810909090913604
+H,match128,ops,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,16,37.53800000000774,2.346125000000484
+H,match128,ops,P,copy,Memset (Device),f23f9d6830c5,8,6.847999999983585,0.8559999999979482
+H,match128,ops,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,2,2.175999999999476,1.087999999999738
+H,match128,full,P,cpu,aten::slice,22d79fe1f5d8,1110,2532.5029999999206,2.2815342342341625
+H,match128,full,P,cpu,aten::copy_,59e0ec007491,116,1977.8710000000392,17.050612068965854
+H,match128,full,P,cpu,aten::select,9e0aa7b5980a,681,1390.6549999999916,2.0420778267253916
+H,match128,full,P,cpu,aten::unbind,0bea8365281d,40,1361.0530000000035,34.026325000000085
+H,match128,full,P,cpu,aten::new_empty,e6c3dfc31491,232,1105.5719999999874,4.765396551724083
+H,match128,full,P,cpu,aten::clone,935267b9cdf4,40,1101.640999999996,27.541024999999898
+H,match128,full,P,cpu,aten::empty,4a5c387ccfb0,274,1004.947999999984,3.667693430656876
+H,match128,full,P,cpu,aten::as_strided,4eb5c74198a3,2050,861.3680000002914,0.4201795121952641
+H,match128,full,P,cpu,aten::to,2c6b49667132,66,784.5629999999819,11.887318181817907
+H,match128,full,P,cpu,aten::split,af4ea5c82405,96,758.3510000000297,7.899489583333643
+H,match128,full,P,cpu,aten::_to_copy,98688a74965f,26,715.5970000000143,27.522961538462088
+H,match128,full,P,cpu,aten::index,be43833522b6,24,640.0559999999969,26.66899999999987
+H,match128,full,P,cpu,aten::narrow,3c0d69c437a1,208,599.3219999999565,2.88135576923056
+H,match128,full,P,cpu,aten::mm,c4adf7575b37,8,507.96699999998964,63.495874999998705
+H,match128,full,P,cpu,aten::empty_strided,d15c433d867d,74,466.7960000000148,6.308054054054255
+H,match128,full,P,cpu,aten::transpose,60bf31d98272,152,363.88399999997273,2.393973684210347
+H,match128,full,P,cpu,aten::zero_,d1817521a3e3,96,350.911999999993,3.6553333333332603
+H,match128,full,P,cpu,aten::embedding,6d38bd5a96ef,8,250.74099999999453,31.342624999999316
+H,match128,full,P,cpu,aten::fill_,d51017c62f88,112,250.64100000000872,2.237866071428649
+H,match128,full,P,cpu,aten::index_select,7e57d47e72a4,8,231.37399999999434,28.921749999999292
+H,match128,full,P,cpu,aten::t,b391ff064cca,56,195.7789999999968,3.4960535714285146
+H,match128,full,P,cpu,aten::squeeze,a7fe5a108349,80,194.18500000000859,2.4273125000001072
+H,match128,full,P,cpu,aten::diff,c97058feec7b,8,153.87500000001455,19.23437500000182
+H,match128,full,P,cpu,aten::new_ones,a3b78fea5ed1,8,138.80500000001484,17.350625000001855
+H,match128,full,P,cpu,aten::div_,cdb09c69c72f,8,130.0199999999968,16.2524999999996
+H,match128,full,P,cpu,aten::view,89f2a86f85a4,145,95.42000000004009,0.6580689655175178
+H,match128,full,P,cpu,aten::max,aa4a18d6f463,8,91.46299999999246,11.432874999999058
+H,match128,full,P,cpu,aten::tanh_,d6b21c3665e2,8,80.04599999999482,10.005749999999352
+H,match128,full,P,cpu,aten::mul_,5a8adac6e3cd,8,76.83399999999529,9.60424999999941
+H,match128,full,P,cpu,aten::reshape,ef0cd01fd06c,40,74.89700000004814,1.8724250000012035
+H,match128,full,P,runtime,cudaGraphLaunch,1486fcb0dc2a,88,11163.825000000015,126.8616477272729
+H,match128,full,P,runtime,cuLaunchKernelEx,e95f853ca260,246,1523.3160000000335,6.19234146341477
+H,match128,full,P,runtime,cudaMemcpyAsync,142a6cd500d0,106,1259.998999999987,11.886783018867803
+H,match128,full,P,runtime,cudaLaunchKernel,56496fcd169f,72,453.35099999998783,6.2965416666664975
+H,match128,full,P,runtime,cudaEventSynchronize,c605c91706e1,49,263.9710000000032,5.387163265306188
+H,match128,full,P,runtime,cudaEventRecordWithFlags,005b2241662d,59,141.35500000003412,2.395847457627697
+H,match128,full,P,runtime,cudaMemsetAsync,a33ecb93a650,8,68.63199999997596,8.578999999996995
+H,match128,full,P,runtime,cudaStreamIsCapturing,63ad46cb5338,77,62.28000000001157,0.8088311688313191
+H,match128,full,P,runtime,cudaEventQuery,370218507ae3,18,55.986000000004424,3.110333333333579
+H,match128,full,P,runtime,cudaEventRecord,6c984643ee77,16,23.22899999999936,1.45181249999996
+H,match128,full,P,runtime,cudaPointerGetAttributes,7909b978c8d2,2,14.320000000003347,7.1600000000016735
+H,match128,full,P,runtime,cudaStreamWaitEvent,a566e6884fbe,8,13.650999999998021,1.7063749999997526
+H,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5623.761000000064,18.258964285714494
+H,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",36e91573bf5c,44,5603.184000000001,127.34509090909093
+H,match128,full,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4812.559999999816,8.184625850339822
+H,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3459.804000000011,11.233129870129906
+H,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<16u, 256u, 128u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u",a2efe47cec03,44,2979.128999999997,67.7074772727272
+H,match128,full,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2488.328000000067,7.405738095238294
+H,match128,full,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,8,2455.8329999999914,306.97912499999893
+H,match128,full,P,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2192.475000000006,15.660535714285755
+H,match128,full,P,kernel,_rel_attention_kernel,ed5f228427b2,384,2180.606999999807,5.6786640624994975
+H,match128,full,P,kernel,_attn_prologue_kernel,433ece2f1c3d,384,1956.7289999999211,5.095648437499794
+H,match128,full,P,kernel,_k_group_kernel,1aa09daf816b,384,1903.9959999998682,4.958322916666323
+H,match128,full,P,kernel,_blend_rms_norm_kernel,82c5541cb220,384,1547.6129999999212,4.030242187499795
+H,match128,full,P,kernel,nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN,5a57362be0f0,168,1444.4419999999154,8.597869047618545
+H,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,264,1403.1799999999093,5.315075757575414
+H,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,264,1374.170999999984,5.205193181818121
+H,match128,full,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,384,1146.229999999785,2.9849739583327732
+H,match128,full,P,kernel,_select_kernel,8a2b7e060d46,384,1145.1480000001302,2.982156250000339
+H,match128,full,P,kernel,_attn_res_row_kernel,aad5252901bc,176,1035.771999999979,5.885068181818062
+H,match128,full,P,kernel,"cublasLt::splitKreduce_kernel<32, 16, int, float, __nv_bfloat16, float, __nv_bfloat16, false, float, __nv_bfloat16, __nv_bfloat16, true, false, false, false>(cublasLt::cu",e227f88371b1,528,1006.8459999998304,1.9069053030299818
+H,match128,full,P,kernel,_swiglu_kernel,f8767b68c3a9,384,841.5389999995332,2.1915078124987843
+H,match128,full,P,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_splitK_TNT,8236e3580aae,168,745.7909999999538,4.439232142856868
+H,match128,full,P,kernel,_pair_rms_norm_kernel,40350936d87e,384,734.1760000001486,1.9119166666670537
+H,match128,full,P,kernel,_combine_kernel,7837b0a2db32,384,645.8600000000679,1.68192708333351
+H,match128,full,P,kernel,_rel_decode_combine_kernel,72375db17aff,336,601.6939999997048,1.7907559523800738
+H,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<16u, 256u, 64u>, Shape<16u, 64u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",4fb5ae682f73,4,596.2549999999974,149.06374999999935
+H,match128,full,P,kernel,nvjet_sm90_tst_64x8_64x16_1x1_h_bz_TNT,35053fca91ab,112,588.4130000000514,5.253687500000459
+H,match128,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>,",aad2953cc58c,28,554.7539999999644,19.812642857141586
+H,match128,full,P,kernel,nvjet_sm90_tss_192x8_64x8_4x1_v_bz_TNT,8ae77431d5ee,168,538.0410000001357,3.2026250000008076
+H,match128,full,P,kernel,"vllm::moe::count_and_sort_expert_tokens_kernel<int>(int const*, int*, int*, int*, unsigned long, int, int, int, bool, int*)",2b95fb99331d,384,530.9110000000783,1.3825807291668706
+H,match128,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,88,480.1970000000438,5.456784090909588
+H,match128,full,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,88,102.97500000004766,1.170170454545996
+H,match128,full,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,16,37.599000000009255,2.3499375000005784
+H,match128,full,P,copy,Memset (Device),f23f9d6830c5,8,6.720000000015716,0.8400000000019645
+H,match128,full,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,2,1.6959999999999127,0.8479999999999563
+H,match4096,ops,P,cpu,aten::slice,22d79fe1f5d8,6793,7698.749000000867,1.1333356396291576
+H,match4096,ops,P,cpu,aten::new_empty,e6c3dfc31491,1611,6417.842999999581,3.9837635009308383
+H,match4096,ops,P,cpu,aten::empty,4a5c387ccfb0,1735,5586.486000000179,3.219876657060622
+H,match4096,ops,P,cpu,aten::copy_,59e0ec007491,370,4605.444000000083,12.44714594594617
+H,match4096,ops,P,cpu,aten::split,af4ea5c82405,768,4054.4980000001506,5.279294270833529
+H,match4096,ops,P,cpu,aten::clone,935267b9cdf4,171,3103.883,18.151362573099416
+H,match4096,ops,P,cpu,aten::as_strided,4eb5c74198a3,10024,2878.680000001208,0.2871787709498412
+H,match4096,ops,P,cpu,aten::narrow,3c0d69c437a1,1566,2859.2360000003773,1.8258212005110965
+H,match4096,ops,P,cpu,aten::zero_,d1817521a3e3,777,2420.7510000000366,3.1155096525096995
+H,match4096,ops,P,cpu,aten::transpose,60bf31d98272,1167,1667.676999999936,1.4290291345329358
+H,match4096,ops,P,cpu,aten::unbind,0bea8365281d,75,1641.3859999999204,21.885146666665605
+H,match4096,ops,P,cpu,aten::select,9e0aa7b5980a,1267,1550.3040000000656,1.2236022099448032
+H,match4096,ops,P,cpu,aten::to,2c6b49667132,137,1550.221999999916,11.315489051094278
+H,match4096,ops,P,cpu,aten::_to_copy,98688a74965f,61,1451.0629999999455,23.787918032785992
+H,match4096,ops,P,cpu,aten::fill_,d51017c62f88,822,1374.2419999997219,1.6718272506079341
+H,match4096,ops,P,cpu,aten::empty_strided,d15c433d867d,247,1121.4999999998854,4.54048582995905
+H,match4096,ops,P,cpu,aten::index_copy_,6b2015bcd687,40,1053.8249999999043,26.345624999997607
+H,match4096,ops,P,cpu,aten::index,be43833522b6,45,989.5090000000564,21.98908888889014
+H,match4096,ops,P,cpu,aten::squeeze,a7fe5a108349,648,965.8920000001126,1.490574074074248
+H,match4096,ops,P,cpu,aten::mm,c4adf7575b37,15,827.3409999999203,55.15606666666135
+H,match4096,ops,P,cpu,aten::t,b391ff064cca,399,676.9910000001073,1.696719298245883
+H,match4096,ops,P,cpu,aten::embedding,6d38bd5a96ef,15,459.3370000000232,30.622466666668213
+H,match4096,ops,P,cpu,aten::index_select,7e57d47e72a4,15,432.2099999999864,28.813999999999094
+H,match4096,ops,P,cpu,aten::view,89f2a86f85a4,866,394.9820000000145,0.45609930715937014
+H,match4096,ops,P,cpu,aten::arange,6b19107bed7c,16,293.30599999998776,18.331624999999235
+H,match4096,ops,P,cpu,aten::diff,c97058feec7b,15,281.6280000000261,18.77520000000174
+H,match4096,ops,P,cpu,aten::new_ones,a3b78fea5ed1,15,222.93800000006013,14.862533333337343
+H,match4096,ops,P,cpu,aten::div_,cdb09c69c72f,15,218.95200000000477,14.596800000000318
+H,match4096,ops,P,cpu,aten::is_pinned,98dee9a058ba,25,180.00899999997637,7.200359999999055
+H,match4096,ops,P,cpu,aten::zeros,55b9c82d9514,9,174.56700000002456,19.396333333336063
+H,match4096,ops,P,runtime,cudaEventSynchronize,c605c91706e1,91,83395.04399999985,916.4290549450533
+H,match4096,ops,P,runtime,cudaGraphLaunch,1486fcb0dc2a,459,22839.133000000118,49.75845969498936
+H,match4096,ops,P,runtime,cuLaunchKernelEx,e95f853ca260,1384,6091.4750000003205,4.401354768786359
+H,match4096,ops,P,runtime,cudaMemcpyAsync,142a6cd500d0,331,3119.8570000000364,9.425549848942708
+H,match4096,ops,P,runtime,cudaLaunchKernel,56496fcd169f,199,1358.0850000000319,6.824547738693627
+H,match4096,ops,P,runtime,cudaEventRecordWithFlags,005b2241662d,130,304.900000000167,2.3453846153858997
+H,match4096,ops,P,runtime,cudaEventQuery,370218507ae3,70,166.13900000016656,2.3734142857166654
+H,match4096,ops,P,runtime,cudaStreamIsCapturing,63ad46cb5338,184,147.6809999999532,0.8026141304345282
+H,match4096,ops,P,runtime,cudaMemsetAsync,a33ecb93a650,15,115.40600000000268,7.693733333333512
+H,match4096,ops,P,runtime,cudaPointerGetAttributes,7909b978c8d2,26,90.93999999995685,3.4976923076906483
+H,match4096,ops,P,runtime,cudaEventRecord,6c984643ee77,30,40.330999999903725,1.3443666666634575
+H,match4096,ops,P,runtime,cudaHostAlloc,940aa8f672d6,1,27.014999999999418,27.014999999999418
+H,match4096,ops,P,runtime,cudaStreamWaitEvent,a566e6884fbe,15,24.282999999930325,1.6188666666620217
+H,match4096,ops,P,runtime,cudaHostGetDevicePointer,b90dd6121954,1,1.511000000000422,1.511000000000422
+H,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",9aadf50f5919,352,75662.69000000006,214.95082386363654
+H,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",d711543b7dd0,352,41665.67500000002,118.36839488636369
+H,match4096,ops,P,kernel,_rel_attention_kernel,ed5f228427b2,720,30826.05700000164,42.81396805555784
+H,match4096,ops,P,kernel,_attn_prologue_kernel,433ece2f1c3d,720,11945.31700000028,16.590718055555943
+H,match4096,ops,P,kernel,_swiglu_kernel,f8767b68c3a9,720,9589.146000001745,13.318258333335757
+H,match4096,ops,P,kernel,_blend_rms_norm_kernel,82c5541cb220,720,7346.649999999412,10.203680555554739
+H,match4096,ops,P,kernel,_k_group_kernel,1aa09daf816b,720,6570.693999998777,9.12596388888719
+H,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",fe0409519d13,32,6141.552000000032,191.923500000001
+H,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5631.471999999252,18.283999999997572
+H,match4096,ops,P,kernel,nvjet_sm90_tst_80x128_64x8_2x4_h_bz_TNN,58735d236340,384,5378.136000000073,14.00556250000019
+H,match4096,ops,P,kernel,nvjet_sm90_tst_200x128_64x5_1x2_h_bz_coopA_TNN,12eafb4edbab,224,5322.386000000006,23.760651785714312
+H,match4096,ops,P,kernel,nvjet_sm90_tst_136x256_64x4_2x1_v_bz_coopA_TNN,e98a59a2d2cd,160,4863.766000000069,30.39853750000043
+H,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,495,4813.4169999996375,9.724074747474015
+H,match4096,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4811.150000001711,8.182227891159373
+H,match4096,ops,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,15,4635.028999999944,309.0019333333296
+H,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,495,4432.499000000291,8.954543434344021
+H,match4096,ops,P,kernel,_attn_res_kernel,3323f71e736a,200,3866.132999999918,19.33066499999959
+H,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3466.7050000003655,11.255535714286902
+H,match4096,ops,P,kernel,_pair_rms_norm_kernel,40350936d87e,720,3356.9819999993524,4.662474999999101
+H,match4096,ops,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",98423a549a06,32,3343.8620000000737,104.4956875000023
+H,match4096,ops,P,kernel,nvjet_sm90_tst_64x64_64x13_2x1_v_bz_TNT,95a28937482c,448,3272.249000000007,7.304127232142873
+H,match4096,ops,P,kernel,nvjet_sm90_tss_144x128_64x6_1x2_h_bz_TNN,826147e4371a,384,3228.5099999997437,8.407578124999333
+H,match4096,ops,P,kernel,_combine_kernel,7837b0a2db32,720,3147.1899999990146,4.371097222220854
+H,match4096,ops,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,720,2591.9490000048118,3.5999291666733497
+H,match4096,ops,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2493.7009999992442,7.421729166664417
+H,match4096,ops,P,kernel,_select_kernel,8a2b7e060d46,720,2365.0960000006144,3.2848555555564087
+H,match4096,ops,P,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2199.5780000000377,15.711271428571697
+H,match4096,ops,P,kernel,nvjet_sm90_tst_64x24_64x16_1x4_h_bz_TNT,1ba31c1c0512,192,1920.6620000002767,10.003447916668108
+H,match4096,ops,P,kernel,_gate_sink_kernel,b16bef107d04,384,1910.9690000000446,4.976481770833449
+H,match4096,ops,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,165,1783.771000000328,10.810733333335321
+H,match4096,ops,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,277,849.0229999998028,3.0650649819487463
+H,match4096,ops,P,copy,Memset (Device),f23f9d6830c5,207,177.9489999998841,0.859657004830358
+H,match4096,ops,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,30,69.85700000003271,2.328566666667757
+H,match4096,ops,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,24,22.65500000000793,0.9439583333336637
+H,match4096,full,P,cpu,aten::slice,22d79fe1f5d8,6793,13559.767000001479,1.996138230531647
+H,match4096,full,P,cpu,aten::new_empty,e6c3dfc31491,1611,7427.350999999804,4.6103978895095
+H,match4096,full,P,cpu,aten::split,af4ea5c82405,768,6343.5640000002895,8.259848958333711
+H,match4096,full,P,cpu,aten::empty,4a5c387ccfb0,1734,6051.652999999946,3.4899959630910873
+H,match4096,full,P,cpu,aten::copy_,59e0ec007491,370,4625.570999999491,12.501543243241866
+H,match4096,full,P,cpu,aten::narrow,3c0d69c437a1,1566,4537.559999999217,2.897547892719807
+H,match4096,full,P,cpu,aten::as_strided,4eb5c74198a3,10024,3900.4560000006295,0.38911173184363823
+H,match4096,full,P,cpu,aten::clone,935267b9cdf4,171,3227.710000000181,18.875497076024452
+H,match4096,full,P,cpu,aten::transpose,60bf31d98272,1167,2987.948000000026,2.5603667523564915
+H,match4096,full,P,cpu,aten::zero_,d1817521a3e3,776,2961.2389999995994,3.8160296391747415
+H,match4096,full,P,cpu,aten::unbind,0bea8365281d,75,2642.0300000001425,35.22706666666857
+H,match4096,full,P,cpu,aten::select,9e0aa7b5980a,1267,2484.8780000002134,1.9612296764011157
+H,match4096,full,P,cpu,aten::to,2c6b49667132,136,1829.3799999999956,13.451323529411733
+H,match4096,full,P,cpu,aten::fill_,d51017c62f88,822,1722.7600000002349,2.0958150851584367
+H,match4096,full,P,cpu,aten::_to_copy,98688a74965f,61,1680.3399999998874,27.546557377047336
+H,match4096,full,P,cpu,aten::squeeze,a7fe5a108349,648,1640.121999999934,2.5310524691357004
+H,match4096,full,P,cpu,aten::t,b391ff064cca,399,1465.3560000001162,3.67257142857172
+H,match4096,full,P,cpu,aten::empty_strided,d15c433d867d,247,1252.589999999671,5.071214574897453
+H,match4096,full,P,cpu,aten::index_copy_,6b2015bcd687,40,1246.4569999999603,31.161424999999007
+H,match4096,full,P,cpu,aten::index,be43833522b6,45,1131.2960000000894,25.139911111113097
+H,match4096,full,P,cpu,aten::mm,c4adf7575b37,15,935.2410000000527,62.34940000000351
+H,match4096,full,P,cpu,aten::embedding,6d38bd5a96ef,15,562.0050000000283,37.46700000000189
+H,match4096,full,P,cpu,aten::view,89f2a86f85a4,866,557.199000000006,0.6434168591224088
+H,match4096,full,P,cpu,aten::index_select,7e57d47e72a4,15,526.4849999999424,35.09899999999616
+H,match4096,full,P,cpu,aten::arange,6b19107bed7c,16,327.37099999998645,20.460687499999153
+H,match4096,full,P,cpu,aten::diff,c97058feec7b,15,297.52999999998974,19.83533333333265
+H,match4096,full,P,cpu,aten::new_ones,a3b78fea5ed1,15,253.34600000004139,16.889733333336093
+H,match4096,full,P,cpu,aten::div_,cdb09c69c72f,15,249.16399999999703,16.610933333333136
+H,match4096,full,P,cpu,aten::is_pinned,98dee9a058ba,24,199.6220000000394,8.317583333334975
+H,match4096,full,P,cpu,aten::gather,669497203f07,8,158.36100000000806,19.795125000001008
+H,match4096,full,P,runtime,cudaGraphLaunch,1486fcb0dc2a,459,24794.422999999882,54.01835076252698
+H,match4096,full,P,runtime,cuLaunchKernelEx,e95f853ca260,1384,7405.699000000253,5.350938583815212
+H,match4096,full,P,runtime,cudaMemcpyAsync,142a6cd500d0,331,2950.9909999997853,8.91538066465192
+H,match4096,full,P,runtime,cudaLaunchKernel,56496fcd169f,199,1560.0250000001251,7.83932160804083
+H,match4096,full,P,runtime,cudaEventSynchronize,c605c91706e1,91,571.4670000003516,6.279857142861006
+H,match4096,full,P,runtime,cudaEventRecordWithFlags,005b2241662d,130,272.1530000001658,2.0934846153858904
+H,match4096,full,P,runtime,cudaEventQuery,370218507ae3,54,165.8110000000197,3.070574074074439
+H,match4096,full,P,runtime,cudaStreamIsCapturing,63ad46cb5338,184,124.46600000002945,0.6764456521740732
+H,match4096,full,P,runtime,cudaMemsetAsync,a33ecb93a650,15,119.84399999994639,7.989599999996426
+H,match4096,full,P,runtime,cudaPointerGetAttributes,7909b978c8d2,24,101.61400000005051,4.2339166666687715
+H,match4096,full,P,runtime,cudaEventRecord,6c984643ee77,30,42.838999999941734,1.4279666666647244
+H,match4096,full,P,runtime,cudaStreamWaitEvent,a566e6884fbe,15,24.52900000007503,1.6352666666716686
+H,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",9aadf50f5919,352,75765.3810000002,215.24255965909148
+H,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>",d711543b7dd0,352,41666.97999999979,118.37210227272668
+H,match4096,full,P,kernel,_rel_attention_kernel,ed5f228427b2,720,30847.128000001023,42.84323333333475
+H,match4096,full,P,kernel,_attn_prologue_kernel,433ece2f1c3d,720,11904.984000000615,16.534700000000853
+H,match4096,full,P,kernel,_swiglu_kernel,f8767b68c3a9,720,9570.988000001129,13.293038888890457
+H,match4096,full,P,kernel,_blend_rms_norm_kernel,82c5541cb220,720,7345.171999998478,10.201627777775665
+H,match4096,full,P,kernel,_k_group_kernel,1aa09daf816b,720,6558.093999998571,9.108463888886904
+H,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",fe0409519d13,32,6138.316000000013,191.82237500000042
+H,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",6f3d2fcfee50,308,5645.96400000056,18.331051948053766
+H,match4096,full,P,kernel,nvjet_sm90_tst_80x128_64x8_2x4_h_bz_TNN,58735d236340,384,5381.050000000476,14.013151041667905
+H,match4096,full,P,kernel,nvjet_sm90_tst_200x128_64x5_1x2_h_bz_coopA_TNN,12eafb4edbab,224,5324.2789999998495,23.769102678570757
+H,match4096,full,P,kernel,nvjet_sm90_tst_136x256_64x4_2x1_v_bz_coopA_TNN,e98a59a2d2cd,160,4858.927999999873,30.368299999999202
+H,match4096,full,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT,b59a430b7411,588,4810.733000001113,8.181518707484887
+H,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<3, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",a4c3f89ecb30,495,4799.602000000581,9.69616565656683
+H,match4096,full,P,kernel,nvjet_sm90_tss_512x8_64x3_2x1_v_bz_TNT,5a78bd2e8001,15,4633.073000000048,308.8715333333365
+H,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<2, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",42f71b88bcc5,495,4428.846999999758,8.947165656565167
+H,match4096,full,P,kernel,_attn_res_kernel,3323f71e736a,200,3856.2669999997815,19.281334999998908
+H,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>,",d499ed9b36e6,308,3475.4849999995204,11.28404220779065
+H,match4096,full,P,kernel,_pair_rms_norm_kernel,40350936d87e,720,3343.8359999989625,4.644216666665225
+H,match4096,full,P,kernel,"humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<8u, 4u, 3u>",98423a549a06,32,3338.739000000045,104.33559375000141
+H,match4096,full,P,kernel,nvjet_sm90_tst_64x64_64x13_2x1_v_bz_TNT,95a28937482c,448,3271.120999999639,7.301609374999194
+H,match4096,full,P,kernel,nvjet_sm90_tss_144x128_64x6_1x2_h_bz_TNN,826147e4371a,384,3214.39700000015,8.370825520833725
+H,match4096,full,P,kernel,_combine_kernel,7837b0a2db32,720,3151.4509999981237,4.377015277775172
+H,match4096,full,P,kernel,"vllm::moe::moe_align_block_size_kernel<int>(int const*, int*, int*, int*, int*, int, int, int, int, unsigned long, int*, int, int, bool)",2031a57f77f5,720,2587.0830000044916,3.5931708333395718
+H,match4096,full,P,kernel,nvjet_sm90_tst_64x8_64x16_4x1_v_bz_splitK_TNT,81ea0b91868d,336,2496.860999999335,7.43113392856945
+H,match4096,full,P,kernel,_select_kernel,8a2b7e060d46,720,2360.670000001559,3.2787083333354987
+H,match4096,full,P,kernel,nvjet_sm90_tst_128x8_64x12_4x1_v_bz_TNT,7d034d61f7c3,140,2199.957000000053,15.713978571428951
+H,match4096,full,P,kernel,nvjet_sm90_tst_64x24_64x16_1x4_h_bz_TNT,1ba31c1c0512,192,1921.951000000081,10.010161458333755
+H,match4096,full,P,kernel,_gate_sink_kernel,b16bef107d04,384,1899.328000000438,4.946166666667807
+H,match4096,full,P,kernel,"vllm::inkling2::(anonymous namespace)::convMixKernel<4, 1, false, 288>(vllm::inkling2::(anonymous namespace)::ConvMixParams)",74621c33a65f,165,1774.365000000711,10.753727272731583
+H,match4096,full,P,copy,Memcpy DtoD (Device -> Device),6201669521e0,277,848.8009999999304,3.0642635379058856
+H,match4096,full,P,copy,Memset (Device),f23f9d6830c5,207,161.9189999989976,0.7822173912995053
+H,match4096,full,P,copy,Memcpy DtoH (Device -> Pinned),f604abcbcf5f,30,72.12600000001112,2.4042000000003707
+H,match4096,full,P,copy,Memcpy HtoD (Pinned -> Device),b0b8e1afb46d,24,20.194000000001324,0.8414166666667219

@@ -1,0 +1,28 @@
+a2cc090fdb9395a458e687aa5b60e44f21c5fa66 Warm Inkling transfer tails and shared graph inputs after KV validation
+15fa8440a75e1ef81644462cf75a53032edd1553 Merge the #293 JIT registry and graph runtime into the isolated PD integration
+61413135f02fe2582531d206de0d5a6dc33f8d24 Respect explicit in-flight load limits when all worker slots are busy
+a2201d21f64b6fd888c55a55d2f88bb775a3da98 Remove the PD example services and document native NIXL configuration
+9d332d1bf791ed71df2bc6367ef7dabde31817dc Use common RLT graph dispatch for NIXL prefill and decode
+9ed87a0a844bd290fa84af79fac426079489c4d8 Validate Inkling cache owners against vLLM's native allocation
+edc6bc04620d31091f530cc7e36f41fdafb84efc Use the native pull connector for page clipping and rank completion
+96da0cf2f11e2d2974fcdb8e9b6154072fc67ca4 Drain admitted NIXL loads on pause and bound new READs
+8e60388fad7dc8a0f2819f265bf4b082d7e27202 Recognize the native Inkling VarLoop checkpoint text config in PD
+086e0b052d86f7dfc36b808e7922975ebf48b574 Enforce the prefill replay bound and document the model integration contract
+7cc4533c40a2762052bfb1cf5740718f6debbda9 Keep warmup restrictions in Inkling and tile the attention tail across heads
+ec1056f450fc112f7fd82cd4dae975a8c24b6e16 Let capacity providers declare a shared prefill selection policy
+66e9654712ba70795211f0f43e8b5df71bb03ee9 Share the prefill query bound and native metadata builder across adapters
+da237d73f4cf9cc0c2e188e1fcc006bec35d9d00 Release failed and unshared prefill captures with their KV views
+6de82bd7cb803f46b712b5d492337189419259a4 Decouple capacity-based FULL prefill graphs from Inkling on main
+6c805fa0b3c9f1ff7ebe5f00ca814024eb40829a Poll NIXL instead of dispatching an empty model turn
+16d4ffcb582be4b2e8f8f409c52e87d688596b58 Preserve single-GPU forward errors and check PD rows through Coda
+d1fa6e0a7c1fe892aa50c4b0be1757815484bccf Use the configured Inkling service name on both legs of the example
+fc87969abc1215b9379b3207d78c1c88c4af7e09 Resolve PD graph width once before binding worker inputs
+85f0a53b5c89dd1bd6342a20e2b19f06ad1fe60d Validate the Inkling cache owners against the native allocator plan
+e8fa41eaf139ca18bd0740bcff1c94ab25bc90e0 Keep NIXL polling live and abort unpublished leases on a control step
+aa3cffdd512829d415504625be9de31e48582922 Allow opt-in first Prelude replay after a completed PD read
+df4ce8fd6b8f5a4d5a2df0b273333eb983ea64ba Retire idle Inkling benchmark connections before vLLM closes them
+f396bdca669ba28791f3684e8f11ede24fba17e3 Preserve Unicode line separators in the Inkling PD SSE proxy
+9807ddfc53a62ec55ef13f195b3a263f0562466c Report zero work for Inkling PD transfer-only profiling steps
+c246299d2e09be9f3ce418d357c09f320373b073 Use PIECEWISE graphs for committed Inkling PD prefill chunks
+ac4d8ae8e3b4b4a13f7efc241cb12ca3f876157f Allow opt-in PD-safe decode padding with shared TP graph buckets
+03eba53a821b929edce7b10282faa3256594f8cc Integrate Inkling NIXL handoff with exact decode graph replay

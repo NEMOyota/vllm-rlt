@@ -1,0 +1,18 @@
+{
+  "quantization": {
+    "quant_method": "modelopt",
+    "quant_algo": "NVFP4"
+  },
+  "stored_elements": {
+    "F32": 247848,
+    "BF16": 2245115536,
+    "F8_E4M3": 5350883328,
+    "U8": 10319560704
+  },
+  "examples": {
+    "F32": "model.llm.attn_res.attn_queries.0",
+    "BF16": "model.llm.embed.weight",
+    "F8_E4M3": "model.llm.layers.0.mlp.experts.w13_weight_scale",
+    "U8": "model.llm.layers.0.mlp.experts.w13_weight"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "http": [
+    {
+      "group": "pool-2",
+      "kind": "warm",
+      "attempts": 8,
+      "failed": [],
+      "P_asgi": 8,
+      "D_asgi": 8,
+      "P_sent": 8,
+      "D_sent": 8,
+      "coverage": true
+    },
+    {
+      "group": "pool-2",
+      "kind": "diagnostic",
+      "attempts": 64,
+      "failed": [],
+      "P_asgi": 64,
+      "D_asgi": 64,
+      "P_sent": 64,
+      "D_sent": 64,
+      "coverage": true
+    }
+  ],
+  "actual_requests": 64,
+  "full_outputs": 64,
+  "total_tokens": 32768,
+  "failed": []
+}

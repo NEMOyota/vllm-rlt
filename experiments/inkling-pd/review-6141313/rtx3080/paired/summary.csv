@@ -1,0 +1,3 @@
+label,tree,buckets,first,head,windows,timed,requests,diff_requests,diff_logit_steps,start_s,peak_MiB,peak_reserved_MiB,verified_owners,guards,graph_hits,first_graphs,reused_p,reused_d,pad_p,p50_pct,pair_p50_pct,v8_p95_pct,v32_p95_pct,d_rate_pct,d_tpot_pct,old_gap_pct,new_first_pct,cold_jit,warmup_jit,timed_jit
+fwd-base,base,4,1,61413135f02fe2582531d206de0d5a6dc33f8d24,74,36,833,0,0,153.1,12393,12656,14208,6,1892,8,0,0,7395,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,28,0,0
+fwd-jit,jit,4,1,a2cc090fdb9395a458e687aa5b60e44f21c5fa66,74,36,833,0,0,153.63,12393,12656,14208,6,1892,8,0,0,7395,0.754,1.024,1.092,0.885,-0.497,0.074,0.335,0.341,0,0,0

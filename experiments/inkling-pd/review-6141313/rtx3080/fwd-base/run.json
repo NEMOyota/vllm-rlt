@@ -1,0 +1,799 @@
+{
+  "arm": "base",
+  "name": "#261",
+  "tp": 2,
+  "profile": "all",
+  "direction": 0,
+  "first": 1,
+  "p_sizes": [
+    128,
+    256,
+    384,
+    512
+  ],
+  "d_sizes": [
+    1,
+    2,
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "transport": "test-only host fixture",
+  "start": {
+    "P": {
+      "startup_ms": 153098.679466,
+      "info": [
+        {
+          "rank": 0,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 20,
+          "full": [],
+          "piecewise": [
+            128,
+            256,
+            384,
+            512
+          ],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13270777856,
+          "bytes": 0,
+          "io": 0,
+          "remapped": 0,
+          "verified": 0,
+          "guards": 0,
+          "peak": 12995137536,
+          "allocated": 12892283392,
+          "free": 7225409536,
+          "reserved": 13270777856
+        },
+        {
+          "rank": 1,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 20,
+          "full": [],
+          "piecewise": [
+            128,
+            256,
+            384,
+            512
+          ],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13270777856,
+          "bytes": 0,
+          "io": 0,
+          "remapped": 0,
+          "verified": 0,
+          "guards": 0,
+          "peak": 12995137536,
+          "allocated": 12892283392,
+          "free": 7225409536,
+          "reserved": 13270777856
+        }
+      ],
+      "initial": 3071,
+      "free": 3069,
+      "scheduler": "vllm_rlt.core.pd_nixl",
+      "guard": [
+        "1a1966859e0992aeefce233c7f7cdadfc4a048e9a7e89e68081c66cee959b901",
+        "106355fd2de503caa5f6a63bea44a6e9f382d90b50e32a2f655e8727df1367da"
+      ]
+    },
+    "D": {
+      "startup_ms": 152608.95973,
+      "info": [
+        {
+          "rank": 0,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 40,
+          "full": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            16,
+            24,
+            32
+          ],
+          "piecewise": [],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13186891776,
+          "bytes": 0,
+          "io": 0,
+          "remapped": 0,
+          "verified": 0,
+          "guards": 0,
+          "peak": 12921986560,
+          "allocated": 12806458368,
+          "free": 7349141504,
+          "reserved": 13090422784
+        },
+        {
+          "rank": 1,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 40,
+          "full": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            16,
+            24,
+            32
+          ],
+          "piecewise": [],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13186891776,
+          "bytes": 0,
+          "io": 0,
+          "remapped": 0,
+          "verified": 0,
+          "guards": 0,
+          "peak": 12921986560,
+          "allocated": 12806458368,
+          "free": 7349141504,
+          "reserved": 13090422784
+        }
+      ],
+      "initial": 3071,
+      "free": 3064,
+      "scheduler": "vllm_rlt.core.pd_nixl",
+      "guard": [
+        "dc8c87aaddc7ded31f805db66cb3852e4b5f2be3fc1af0e33e34937128c02ff0",
+        "e4fb633737a486fb17e717eb9c6ad771be9502d202510c890de1473cf6e5a642"
+      ]
+    }
+  },
+  "end": {
+    "P": {
+      "free": 3071,
+      "info": [
+        {
+          "rank": 0,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 20,
+          "full": [],
+          "piecewise": [
+            128,
+            256,
+            384,
+            512
+          ],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13270777856,
+          "bytes": 12299796480,
+          "io": 833,
+          "remapped": 0,
+          "verified": 0,
+          "guards": 0,
+          "peak": 12995137536,
+          "allocated": 12892283392,
+          "free": 7225409536,
+          "reserved": 13270777856
+        },
+        {
+          "rank": 1,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 20,
+          "full": [],
+          "piecewise": [
+            128,
+            256,
+            384,
+            512
+          ],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13270777856,
+          "bytes": 12299796480,
+          "io": 833,
+          "remapped": 0,
+          "verified": 0,
+          "guards": 0,
+          "peak": 12995137536,
+          "allocated": 12892283392,
+          "free": 7225409536,
+          "reserved": 13270777856
+        }
+      ]
+    },
+    "D": {
+      "free": 3071,
+      "info": [
+        {
+          "rank": 0,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 40,
+          "full": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            16,
+            24,
+            32
+          ],
+          "piecewise": [],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13186891776,
+          "bytes": 12299796480,
+          "io": 833,
+          "remapped": 11722,
+          "verified": 7104,
+          "guards": 3,
+          "peak": 12921986560,
+          "allocated": 12806458368,
+          "free": 7323975680,
+          "reserved": 13115588608
+        },
+        {
+          "rank": 1,
+          "worker": "RltWorker",
+          "runner": "LoopModelRunner",
+          "model": "LoopInklingForConditionalGeneration",
+          "tp": 2,
+          "owners": 96,
+          "groups": 12,
+          "params": [
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              8,
+              3
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              1023
+            ],
+            [
+              64,
+              0
+            ]
+          ],
+          "entries": 40,
+          "full": [
+            1,
+            2,
+            4,
+            8,
+            12,
+            16,
+            24,
+            32
+          ],
+          "piecewise": [],
+          "graph_shared": true,
+          "isolated": true,
+          "jit_enabled": true,
+          "registry_len": 0,
+          "cache_dtypes": [
+            "torch.bfloat16"
+          ],
+          "params_dtypes": [
+            "torch.bfloat16",
+            "torch.float32",
+            "torch.float8_e4m3fn",
+            "torch.uint8"
+          ],
+          "peak_reserved": 13186891776,
+          "bytes": 12299796480,
+          "io": 833,
+          "remapped": 11722,
+          "verified": 7104,
+          "guards": 3,
+          "peak": 12921986560,
+          "allocated": 12806458368,
+          "free": 7323975680,
+          "reserved": 13115588608
+        }
+      ]
+    }
+  }
+}

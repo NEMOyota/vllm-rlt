@@ -1,0 +1,12 @@
+{
+  "expected_files": 20,
+  "requests": 12,
+  "files": 20,
+  "aligned_and_valid": 20,
+  "mode_ok": 20,
+  "kernels": 151256,
+  "events": 6397447,
+  "total_gzip_bytes": 114956177,
+  "invalid": [],
+  "missing": []
+}

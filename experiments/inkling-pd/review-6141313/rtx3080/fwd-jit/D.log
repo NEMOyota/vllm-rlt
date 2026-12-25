@@ -1,0 +1,263 @@
+(MainProcess pid=77) INFO 12-25 13:34:10 [model.py:788] Resolved architecture: Inkling2LoopForConditionalGeneration
+(MainProcess pid=77) INFO 12-25 13:34:10 [model.py:843] Defaulting to tokenizer_mode='inkling' for Inkling2LoopForConditionalGeneration
+(MainProcess pid=77) INFO 12-25 13:34:10 [model.py:2434] Using max model len 720
+(MainProcess pid=77) WARNING 12-25 13:34:10 [model.py:1193] Model does not support mm_device_do_normalize, forcing mm_device_do_normalize = False.
+(MainProcess pid=77) INFO 12-25 13:34:11 [model.py:1040] All limits of multimodal modalities supported by the model are set to 0, running in text-only mode.
+(MainProcess pid=77) INFO 12-25 13:34:11 [model.py:1097] Disabled mm_prefix attention mode because multimodal inputs are configuration-disabled. Attention backends without mm_prefix support may now be selected.
+(MainProcess pid=77) INFO 12-25 13:34:13 [scheduler.py:394] Chunked prefill is enabled with max_num_batched_tokens=512.
+(MainProcess pid=77) INFO 12-25 13:34:13 [vllm.py:936] Auto-enabling VLLM_USE_BREAKABLE_CUDAGRAPH=1. Set VLLM_USE_BREAKABLE_CUDAGRAPH=0 to opt out.
+(MainProcess pid=77) INFO 12-25 13:34:13 [kernel.py:601] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native'])
+(MainProcess pid=77) INFO 12-25 13:34:13 [nixl_utils.py:35] Setting UCX_RCACHE_MAX_UNRELEASED to '1024' to avoid a rare memory leak in UCX when using NIXL.
+(MainProcess pid=77) INFO 12-25 13:34:13 [nixl_utils.py:77] NIXL is available
+(MainProcess pid=77) INFO 12-25 13:34:13 [compilation.py:446] Enabled custom fusions: norm_quant, act_quant
+CFG D pad range(6, 18) 3 FULL_DECODE_ONLY {'mode': 0, 'cudagraph_mode': 'FULL_DECODE_ONLY', 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 12, 16, 24, 32]} {'rlt_first_prelude_graph': True} mp 2
+(MainProcess pid=77) INFO 12-25 13:34:13 [core.py:156] Initializing a V1 LLM engine (v0.35.0rc0) with config: model='<path>', speculative_config=None, tokenizer='<path>', skip_tokenizer_init=True, tokenizer_mode=inkling, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=720, download_dir=None, load_format=auto, tensor_parallel_size=2, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=True, quantization=inkling2, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=True), seed=0, served_model_name=<path>, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_token_budget': 5120, 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [512], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_DECODE_ONLY: (2, 0)>, 'use_breakable_cudagraph': True, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 12, 16, 24, 32], 'prefill_cudagraph_capture_token_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64], 'max_prefill_cudagraph_capture_tokens': 64, 'decode_cudagraph_capture_request_sizes': [1, 2, 4, 8, 12, 16, 24, 32], 'max_decode_cudagraph_capture_requests': 32, 'max_decode_cudagraph_capture_tokens': None, 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 32, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'], rotary_embedding=['vllm_c', 'native'], rotary_embedding_query_only=['vllm_c', 'native']), enable_flashinfer_autotune=True, enable_flashinfer_mm_encoder_autotune=False, enable_rocm_segmented_attn_autotune=False, enable_rocm_aiter_gemm_warmup=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, monokernel=False, moe_backend='auto', step5_attention_backend='native', sparse_indexer_topk_backend='auto', flashinfer_sparse_mla_kernel='auto', linear_backend='auto', linear_backend_per_quant=None, rdna_hybrid_w4a16_prefill_dequant='disable', b12x_moe_uncompressed_scales=False)
+(MainProcess pid=77) INFO 12-25 13:34:13 [multiproc_executor.py:192] DP group leader: node_rank=0, node_rank_within_dp=0, master_addr=127.0.0.1, mq_connect_ip=127.0.0.1 (local), world_size=2, local_world_size=2
+(MainProcess pid=77) INFO 12-25 13:34:13 [numa_utils.py:575] Automatic NUMA binding unavailable on this host; starting unbound. Enable debug logging for the skip reason.
+(Worker pid=107) INFO 12-25 13:34:14 [parallel_state.py:1981] world_size=2 rank=0 local_rank=0 distributed_init_method=<rendezvous> backend=nccl
+(Worker pid=109) INFO 12-25 13:34:15 [parallel_state.py:1981] world_size=2 rank=1 local_rank=1 distributed_init_method=<rendezvous> backend=nccl
+(Worker pid=107) INFO 12-25 13:34:18 [pynccl.py:148] vLLM is using nccl==2.30.7
+(Worker pid=107) WARNING 12-25 13:34:18 [symm_mem.py:71] SymmMemCommunicator: Device capability 8.6 not supported, communicator is not available.
+(Worker pid=109) WARNING 12-25 13:34:18 [symm_mem.py:71] SymmMemCommunicator: Device capability 8.6 not supported, communicator is not available.
+(Worker pid=107) WARNING 12-25 13:34:18 [flashinfer_all_reduce.py:467] FlashInfer All Reduce is disabled because it is not supported for world_size=2.
+(Worker pid=107) INFO 12-25 13:34:18 [cuda_communicator.py:386] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=109) WARNING 12-25 13:34:18 [flashinfer_all_reduce.py:467] FlashInfer All Reduce is disabled because it is not supported for world_size=2.
+(Worker pid=107) INFO 12-25 13:34:18 [cuda_communicator.py:386] Using ['PYNCCL'] all-reduce backends (in dispatch order) for group 'ep:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'].
+(Worker pid=107) INFO 12-25 13:34:18 [parallel_state.py:2461] rank 0 in world size 2 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank 0, EPLB rank N/A
+(Worker pid=109) INFO 12-25 13:34:19 [cuda.py:240] NVIDIA Confidential Computing not detected via NVML
+(Worker pid=107) INFO 12-25 13:34:19 [cuda.py:240] NVIDIA Confidential Computing not detected via NVML
+(Worker_TP0 pid=107) INFO 12-25 13:34:19 [model_runner.py:421] Loading model from scratch...
+(Worker_TP0 pid=107) INFO 12-25 13:34:19 [base_loader.py:149] Initializing model took 0.105666 seconds
+(Worker_TP0 pid=107) INFO 12-25 13:34:19 [weight_utils.py:1090] Filesystem type for checkpoints: EXT4. Checkpoint size: 18.19 GiB. Available RAM: 53.80 GiB.
+(Worker_TP0 pid=107) INFO 12-25 13:34:19 [weight_utils.py:1113] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+
+Loading safetensors checkpoint shards:   0% Completed | 0/1 [00:00<?, ?it/s]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.72s/it]
+
+Loading safetensors checkpoint shards: 100% Completed | 1/1 [00:01<00:00,  1.72s/it]
+
+(Worker_TP0 pid=107) INFO 12-25 13:34:21 [default_loader.py:572] Loading weights took 2.13 seconds
+(Worker_TP1 pid=109) INFO 12-25 13:34:23 [model_runner.py:461] Model loading took 8.88 GiB memory and 4.430422 seconds
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [utils.py:415] Backends selected for LoopInklingForConditionalGeneration (<path>):
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [utils.py:415]   layer     | count | backend                  | modules
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [utils.py:415]   attention |    24 | INKLING_SCONV_SWA        | model.layers.[0-23].conv_state
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [utils.py:415]   attention |    48 | FLASH_ATTN               | model.layers.[0-23].attn, model.layers.[6-17].attn.pass_caches.[0-1]
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [utils.py:415]   linear    |    50 | unquantized [w=bfloat16] | model.embed_tokens, model.layers.[0-23].attn.{qkvr,wo_ud}, lm_head
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [model_runner.py:461] Model loading took 8.88 GiB memory and 4.430809 seconds
+(Worker_TP0 pid=107) INFO 12-25 13:34:23 [topk_topp_sampler.py:119] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=77) INFO 12-25 13:34:23 [utils.py:428] Using LBNHC KV cache layout.
+2026-12-25 13:34:40,449 - INFO - core.py:638 - flashinfer.jit: Building JIT module sampling; this can take several minutes on first use.
+(MainProcess pid=77) INFO 12-25 13:35:24 [shm_broadcast.py:878] No available shared memory broadcast block found in 60 seconds. This typically happens when some processes are hanging or doing some time-consuming work (e.g. compilation, weight/kv cache quantization).
+(Worker_TP0 pid=107) INFO 12-25 13:35:49 [gpu_worker.py:779] Initial free memory 19.13 GiB, reserved 3.32 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+(Worker_TP1 pid=109) INFO 12-25 13:35:49 [gpu_worker.py:779] Initial free memory 19.13 GiB, reserved 3.32 GiB memory for KV Cache as specified by kv_cache_memory_bytes config and skipped memory profiling. This does not respect the gpu_memory_utilization config. Only use kv_cache_memory_bytes config when you want manual control of KV cache memory size. If OOM'ed, check the difference of initial free memory between the current run and the previous run where kv_cache_memory_bytes is suggested and update it correspondingly.
+(MainProcess pid=77) INFO 12-25 13:35:49 [kv_cache_planning.py:1402] Overriding num_gpu_blocks=3400 with num_gpu_blocks_override=3072
+(MainProcess pid=77) INFO 12-25 13:35:49 [kv_cache_planning.py:1402] Overriding num_gpu_blocks=3400 with num_gpu_blocks_override=3072
+(MainProcess pid=77) INFO 12-25 13:35:49 [kv_cache_utils.py:1218] GPU KV cache size: 4,676 tokens, Maximum concurrency for 720 tokens per request: 6.49x
+(MainProcess pid=77) INFO 12-25 13:35:49 [kv_cache_utils.py:908] kv cache group sizes (8, 8, 8, 8, 8, 8, 64, 64, 64, 64, 64, 64)
+(MainProcess pid=77) INFO 12-25 13:35:49 [kv_cache_utils.py:909] kv lcm block sizes 64
+(Worker_TP0 pid=107) WARNING 12-25 13:35:49 [scheduler.py:320] Using custom scheduler class vllm_rlt.core.pd_nixl.InklingNixlScheduler. This scheduler interface is not public and compatibility may not be maintained. If you have subclassed Scheduler instead of AsyncScheduler, you will see degraded performance due to async scheduling being disabled.
+(Worker_TP1 pid=109) INFO 12-25 13:35:49 [kernel_warmup.py:298] JIT kernel warmup starting.
+(Worker_TP0 pid=107) INFO 12-25 13:35:49 [kernel_warmup.py:298] JIT kernel warmup starting.
+
+JIT kernel warmup (6 compile keys):   0%|          | 0/3 [00:00<?, ?kernel/s](Worker_TP1 pid=109) INFO 12-25 13:35:50 [kernel_warmup.py:308] JIT kernel warmup finished in 0.24s.
+
+JIT kernel warmup (6 compile keys): 100%|██████████| 3/3 [00:00<00:00, 13.07kernel/s, _DecoratedTritonJitKernel (3 keys)]
+(Worker_TP0 pid=107) INFO 12-25 13:35:50 [kernel_warmup.py:308] JIT kernel warmup finished in 0.24s.
+(Worker_TP1 pid=109) INFO 12-25 13:36:26 [cuda_graph.py:665] RLT CUDA Graph startup warmup complete: 40 per-op graphs, FULL decode batches=[1, 2, 4, 8, 12, 16, 24, 32], PIECEWISE prefill capture sizes=[]
+(Worker_TP0 pid=107) INFO 12-25 13:36:26 [cuda_graph.py:665] RLT CUDA Graph startup warmup complete: 40 per-op graphs, FULL decode batches=[1, 2, 4, 8, 12, 16, 24, 32], PIECEWISE prefill capture sizes=[]
+(Worker_TP0 pid=107) INFO 12-25 13:36:27 [parallel_graph.py:173] RLT shared TP graphs: FULL decode=(1, 2, 4, 8, 12, 16, 24, 32) FULL prefill=() PIECEWISE=()
+(Worker_TP1 pid=109) INFO 12-25 13:36:27 [parallel_graph.py:173] RLT shared TP graphs: FULL decode=(1, 2, 4, 8, 12, 16, 24, 32) FULL prefill=() PIECEWISE=()
+(Worker_TP1 pid=109) INFO 12-25 13:36:28 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(Worker_TP0 pid=107) INFO 12-25 13:36:28 [jit_monitor.py:87] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(MainProcess pid=77) INFO 12-25 13:36:28 [core.py:452] init engine (profile, create kv cache, warmup model) took 124.96 s
+(MainProcess pid=77) WARNING 12-25 13:36:28 [scheduler.py:320] Using custom scheduler class vllm_rlt.core.pd_nixl.InklingNixlScheduler. This scheduler interface is not public and compatibility may not be maintained. If you have subclassed Scheduler instead of AsyncScheduler, you will see degraded performance due to async scheduling being disabled.
+(MainProcess pid=77) INFO 12-25 13:36:28 [factory.py:71] Creating v1 connector with name: NixlPullConnector and engine_id: id-fa743989b1
+(MainProcess pid=77) WARNING 12-25 13:36:28 [base.py:272] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+(MainProcess pid=77) INFO 12-25 13:36:28 [base_scheduler.py:112] Initializing NIXL Scheduler id-fa743989b1
+PD_BENCH_BEGIN cold 7+1 0 1798205789605530596
+(MainProcess pid=77) WARNING 12-25 13:36:29 [base_scheduler.py:466] Prefiller stopped at 64 of 65 prompt tokens, but this decoder expected 65; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold 7+1 0 1798205790532627123
+PD_BENCH_BEGIN cold 31+1 1 1798205790542586026
+PD_BENCH_END cold 31+1 1 1798205792798308996
+PD_BENCH_BEGIN cold core7+1 2 1798205792805311626
+PD_BENCH_END cold core7+1 2 1798205793686419612
+PD_BENCH_BEGIN cold core31+1 3 1798205793692520185
+PD_BENCH_END cold core31+1 3 1798205795951801654
+PD_BENCH_BEGIN cold solo-64 4 1798205795958690148
+PD_BENCH_END cold solo-64 4 1798205796331323505
+PD_BENCH_BEGIN cold solo-128 5 1798205796337136396
+(MainProcess pid=77) WARNING 12-25 13:36:36 [base_scheduler.py:466] Prefiller stopped at 128 of 129 prompt tokens, but this decoder expected 129; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold solo-128 5 1798205796730799602
+PD_BENCH_BEGIN cold solo-512 6 1798205796736664485
+(MainProcess pid=77) WARNING 12-25 13:36:36 [base_scheduler.py:466] Prefiller stopped at 512 of 513 prompt tokens, but this decoder expected 513; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold solo-512 6 1798205797287238349
+PD_BENCH_BEGIN cold solo-513 7 1798205797293194625
+(MainProcess pid=77) WARNING 12-25 13:36:37 [base_scheduler.py:466] Prefiller stopped at 513 of 514 prompt tokens, but this decoder expected 514; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold solo-513 7 1798205797890629233
+PD_BENCH_BEGIN cold var-8 8 1798205797896579519
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 32 of 33 prompt tokens, but this decoder expected 33; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 191 of 192 prompt tokens, but this decoder expected 192; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 10 of 11 prompt tokens, but this decoder expected 11; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 43 of 44 prompt tokens, but this decoder expected 44; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 370 of 371 prompt tokens, but this decoder expected 371; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 23 of 24 prompt tokens, but this decoder expected 24; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 122 of 123 prompt tokens, but this decoder expected 123; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:38 [base_scheduler.py:466] Prefiller stopped at 118 of 119 prompt tokens, but this decoder expected 119; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold var-8 8 1798205799093306313
+PD_BENCH_BEGIN cold var-32 9 1798205799099192376
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 85 of 86 prompt tokens, but this decoder expected 86; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 12 of 13 prompt tokens, but this decoder expected 13; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 25 of 26 prompt tokens, but this decoder expected 26; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 16 of 17 prompt tokens, but this decoder expected 17; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 30 of 31 prompt tokens, but this decoder expected 31; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 28 of 29 prompt tokens, but this decoder expected 29; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 36 of 37 prompt tokens, but this decoder expected 37; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 97 of 98 prompt tokens, but this decoder expected 98; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 22 of 23 prompt tokens, but this decoder expected 23; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 65 of 66 prompt tokens, but this decoder expected 66; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 19 of 20 prompt tokens, but this decoder expected 20; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 48 of 49 prompt tokens, but this decoder expected 49; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 21 of 22 prompt tokens, but this decoder expected 22; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 58 of 59 prompt tokens, but this decoder expected 59; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 109 of 110 prompt tokens, but this decoder expected 110; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 55 of 56 prompt tokens, but this decoder expected 56; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 74 of 75 prompt tokens, but this decoder expected 75; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 7 of 8 prompt tokens, but this decoder expected 8; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 26 of 27 prompt tokens, but this decoder expected 27; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 35 of 36 prompt tokens, but this decoder expected 36; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:40 [base_scheduler.py:466] Prefiller stopped at 57 of 58 prompt tokens, but this decoder expected 58; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold var-32 9 1798205801567332432
+PD_BENCH_BEGIN cold pair-tail 10 1798205801573606591
+(MainProcess pid=77) WARNING 12-25 13:36:41 [base_scheduler.py:466] Prefiller stopped at 6 of 7 prompt tokens, but this decoder expected 7; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+(MainProcess pid=77) WARNING 12-25 13:36:41 [base_scheduler.py:466] Prefiller stopped at 11 of 12 prompt tokens, but this decoder expected 12; outputs are correct but the transferred state may not be prefix-cached. Check that P and D run the same vLLM version, block size and speculative config.
+PD_BENCH_END cold pair-tail 10 1798205802060461705
+PD_BENCH_BEGIN cold edge-65 11 1798205802066289645
+PD_BENCH_END cold edge-65 11 1798205802466185173
+PD_BENCH_BEGIN warmup 7+1 12 1798205802471968282
+PD_BENCH_END warmup 7+1 12 1798205803369969196
+PD_BENCH_BEGIN warmup 31+1 13 1798205803375968914
+PD_BENCH_END warmup 31+1 13 1798205805647154671
+PD_BENCH_BEGIN warmup core7+1 14 1798205805654172960
+PD_BENCH_END warmup core7+1 14 1798205806549619376
+PD_BENCH_BEGIN warmup core31+1 15 1798205806555707677
+PD_BENCH_END warmup core31+1 15 1798205808820338907
+PD_BENCH_BEGIN warmup solo-64 16 1798205808827254272
+PD_BENCH_END warmup solo-64 16 1798205809201598048
+PD_BENCH_BEGIN warmup solo-128 17 1798205809207402677
+PD_BENCH_END warmup solo-128 17 1798205809600507324
+PD_BENCH_BEGIN warmup solo-512 18 1798205809606290942
+PD_BENCH_END warmup solo-512 18 1798205810156880170
+PD_BENCH_BEGIN warmup solo-513 19 1798205810162839206
+PD_BENCH_END warmup solo-513 19 1798205810768390811
+PD_BENCH_BEGIN warmup var-8 20 1798205810774327765
+PD_BENCH_END warmup var-8 20 1798205811979032657
+PD_BENCH_BEGIN warmup var-32 21 1798205811984994252
+PD_BENCH_END warmup var-32 21 1798205814448352456
+PD_BENCH_BEGIN warmup pair-tail 22 1798205814454684506
+PD_BENCH_END warmup pair-tail 22 1798205814940953653
+PD_BENCH_BEGIN warmup edge-65 23 1798205814946805073
+PD_BENCH_END warmup edge-65 23 1798205815348067031
+PD_BENCH_BEGIN timed 7+1 24 1798205815353864339
+PD_BENCH_END timed 7+1 24 1798205816280590891
+PD_BENCH_BEGIN timed 31+1 25 1798205816286744604
+PD_BENCH_END timed 31+1 25 1798205818550497691
+PD_BENCH_BEGIN timed core7+1 26 1798205818557518319
+PD_BENCH_END timed core7+1 26 1798205819468165368
+PD_BENCH_BEGIN timed core31+1 27 1798205819474191105
+PD_BENCH_END timed core31+1 27 1798205821744497727
+PD_BENCH_BEGIN timed solo-64 28 1798205821751464092
+PD_BENCH_END timed solo-64 28 1798205822123851568
+PD_BENCH_BEGIN timed solo-128 29 1798205822129666476
+PD_BENCH_END timed solo-128 29 1798205822524908855
+PD_BENCH_BEGIN timed solo-512 30 1798205822530731384
+PD_BENCH_END timed solo-512 30 1798205823083767509
+PD_BENCH_BEGIN timed solo-513 31 1798205823089756015
+PD_BENCH_END timed solo-513 31 1798205823689466425
+PD_BENCH_BEGIN timed var-8 32 1798205823695422169
+PD_BENCH_END timed var-8 32 1798205824904168299
+PD_BENCH_BEGIN timed var-32 33 1798205824910033319
+PD_BENCH_END timed var-32 33 1798205827374929472
+PD_BENCH_BEGIN timed pair-tail 34 1798205827381248511
+PD_BENCH_END timed pair-tail 34 1798205827856565257
+PD_BENCH_BEGIN timed edge-65 35 1798205827862395946
+PD_BENCH_END timed edge-65 35 1798205828261331234
+PD_BENCH_BEGIN timed core7+1 36 1798205828267143471
+PD_BENCH_END timed core7+1 36 1798205829187785431
+PD_BENCH_BEGIN timed 31+1 37 1798205829193821829
+PD_BENCH_END timed 31+1 37 1798205831446606045
+PD_BENCH_BEGIN timed 7+1 38 1798205831453598331
+PD_BENCH_END timed 7+1 38 1798205832356512615
+PD_BENCH_BEGIN timed edge-65 39 1798205832362616374
+PD_BENCH_END timed edge-65 39 1798205832761506565
+PD_BENCH_BEGIN timed pair-tail 40 1798205832767286731
+PD_BENCH_END timed pair-tail 40 1798205833252915162
+PD_BENCH_BEGIN timed var-32 41 1798205833259028331
+PD_BENCH_END timed var-32 41 1798205835714285078
+PD_BENCH_BEGIN timed var-8 42 1798205835720649738
+PD_BENCH_END timed var-8 42 1798205836928981184
+PD_BENCH_BEGIN timed solo-513 43 1798205836934909175
+PD_BENCH_END timed solo-513 43 1798205837537502475
+PD_BENCH_BEGIN timed solo-512 44 1798205837543463458
+PD_BENCH_END timed solo-512 44 1798205838087079590
+PD_BENCH_BEGIN timed solo-128 45 1798205838093051473
+PD_BENCH_END timed solo-128 45 1798205838491026483
+PD_BENCH_BEGIN timed solo-64 46 1798205838496808639
+PD_BENCH_END timed solo-64 46 1798205838876827237
+PD_BENCH_BEGIN timed core31+1 47 1798205838882603523
+PD_BENCH_END timed core31+1 47 1798205841119965823
+PD_BENCH_BEGIN timed solo-512 48 1798205841126921207
+PD_BENCH_END timed solo-512 48 1798205841664570987
+PD_BENCH_BEGIN timed solo-513 49 1798205841670590832
+PD_BENCH_END timed solo-513 49 1798205842269609957
+PD_BENCH_BEGIN timed var-8 50 1798205842275591040
+PD_BENCH_END timed var-8 50 1798205843482017396
+PD_BENCH_BEGIN timed var-32 51 1798205843487941657
+PD_BENCH_END timed var-32 51 1798205845951877877
+PD_BENCH_BEGIN timed pair-tail 52 1798205845958227815
+PD_BENCH_END timed pair-tail 52 1798205846435897741
+PD_BENCH_BEGIN timed edge-65 53 1798205846441758359
+PD_BENCH_END timed edge-65 53 1798205846842113432
+PD_BENCH_BEGIN timed 7+1 54 1798205846847921068
+PD_BENCH_END timed 7+1 54 1798205847719993543
+PD_BENCH_BEGIN timed 31+1 55 1798205847726091231
+PD_BENCH_END timed 31+1 55 1798205849987912781
+PD_BENCH_BEGIN timed core7+1 56 1798205849994950567
+PD_BENCH_END timed core7+1 56 1798205850862436319
+PD_BENCH_BEGIN timed core31+1 57 1798205850868561497
+PD_BENCH_END timed core31+1 57 1798205853129124928
+PD_BENCH_BEGIN timed solo-64 58 1798205853136153203
+PD_BENCH_END timed solo-64 58 1798205853508900127
+PD_BENCH_BEGIN timed solo-128 59 1798205853514746695
+PD_BENCH_END timed solo-128 59 1798205853907370215
+PD_BENCH_BEGIN route 7+1 60 1798205853913350247
+PD_BENCH_END route 7+1 60 1798205854813023687
+PD_BENCH_BEGIN route 31+1 61 1798205854827983164
+PD_BENCH_END route 31+1 61 1798205857103971427
+PD_BENCH_BEGIN route core7+1 62 1798205857128369235
+PD_BENCH_END route core7+1 62 1798205858021001172
+PD_BENCH_BEGIN route core31+1 63 1798205858035175936
+PD_BENCH_END route core31+1 63 1798205860298958735
+PD_BENCH_BEGIN route solo-512 64 1798205860320351591
+PD_BENCH_END route solo-512 64 1798205860861273893
+PD_BENCH_BEGIN route solo-513 65 1798205860874119973
+PD_BENCH_END route solo-513 65 1798205861476450314
+PD_BENCH_BEGIN route var-8 66 1798205861490519602
+PD_BENCH_END route var-8 66 1798205862694604187
+PD_BENCH_BEGIN route var-32 67 1798205862708504649
+PD_BENCH_END route var-32 67 1798205865178836802
+PD_BENCH_BEGIN route pair-tail 68 1798205865200553029
+PD_BENCH_END route pair-tail 68 1798205865688144761
+PD_BENCH_BEGIN audit 7+1 69 1798205865701214489
+PD_BENCH_END audit 7+1 69 1798205874586704345
+PD_BENCH_BEGIN audit 31+1 70 1798205874601328164
+PD_BENCH_END audit 31+1 70 1798205885479696008
+PD_BENCH_BEGIN audit core31+1 71 1798205885502213611
+PD_BENCH_END audit core31+1 71 1798205896355249784
+PD_BENCH_BEGIN audit solo-512 72 1798205896379381159
+PD_BENCH_END audit solo-512 72 1798205896979996835
+PD_BENCH_BEGIN audit solo-513 73 1798205896993229135
+PD_BENCH_END audit solo-513 73 1798205897659404854
+(MainProcess pid=77) INFO 12-25 13:38:17 [multiproc_executor.py:615] [shutdown] Executor: waiting for worker exit count=2
+(Worker_TP0 pid=107) INFO 12-25 13:38:17 [multiproc_executor.py:979] Parent process exited, terminating worker queues
+(MainProcess pid=77) WARNING 12-25 13:38:22 [multiproc_executor.py:627] [shutdown] Executor: workers still running after grace period; sending SIGTERM count=2
