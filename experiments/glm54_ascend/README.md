@@ -204,6 +204,24 @@ bash experiments/glm54_ascend/run_m1.sh --round "$CHECK" --exclusive \
 
 ### 单轮能否直接生成有用的答案
 
+**探索模式**　未取得可用的 0B 时，显式选择 `one-pass-explore` 并指定已核对的 0A 接口和权重描述指纹。
+该入口不读取旧 0B，不接受 `--baseline`，只比较本次启动的两个原生引擎。接口、权重、八卡独占和
+两次加载间的释放检查仍生效。不能用于证明基线可重复、RLT 对齐、动态变深或加速。
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round one-pass-explore --exclusive \
+  --expect-fingerprint "$FINGERPRINT" --gsm-sample --output-root "$HOME/glm54-m1-runs"
+```
+
+也可在宿主机通过 [one_pass_host.py](one_pass_host.py) 调用这一入口。使用私有新目录内的
+`repo` 检出，工作目录与输出目录都需位于同一个读写挂载中。先在宿主机核对分配、驱动和
+固件，确认当前提交后运行 `python3 -I -B experiments/glm54_ascend/one_pass_host.py --help` 查看参数。
+该工具只在现有容器中执行离线实验。成功采集时，内层仍为 `INCOMPLETE`（退出码 2，含
+`no_reviewed_0B`）。仅当两项 `PASS`、身份一致且资源回收通过时，宿主机才打印
+`EXPLORATION=COLLECTED` 并退出 0。单看退出码 2 不能判定采集完成。失败时保留工作目录，禁止自动重试。
+
+**已复核模式**　`one-pass` 仍需已复核的 0B。
+
 ```bash
 bash experiments/glm54_ascend/run_m1.sh --round one-pass --exclusive \
   --baseline "$BASELINE" --gsm-sample --output-root "$HOME/glm54-m1-runs"

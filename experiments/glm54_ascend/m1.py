@@ -30,12 +30,16 @@ from .native_smoke import CheckFailed
 # One native plugin owns the same two model names. Preserve the other
 # Ascend entry points, including global config patches, on both sides.
 RLT_PLUGINS = ",".join([p for p in PLUGINS.split(",") if p != "ascend_model"] + ["rlt"])
+EXPLORE = "one-pass-explore"
+DEPTH_JOBS = ("two_pass", "one_pass")
+REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
     "0B": ("L0", "L1", "0B"),
     "stages": ("native", "rlt"),
     "lifecycle": ("lifecycle",),
-    "one-pass": ("two_pass", "one_pass"),
+    "one-pass": DEPTH_JOBS,
+    EXPLORE: DEPTH_JOBS,
 }
 UNPINNED = {"image_digest", "model_revision"}
 # Match the host's post-shutdown observation window. These waits never
@@ -255,7 +259,18 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         allow_unpinned=args.allow_unpinned,
         expected_fingerprint=args.expect_fingerprint,
     )
-    if args.round == "one-pass" and args.gsm_sample:
+    if args.round == EXPLORE:
+        # The native two-pass engine in this run supplies the comparison.
+        # Never load a failed baseline, or present this result as qualification.
+        if args.baseline or args.one_pass_base_sha or not args.expect_fingerprint:
+            raise CheckFailed("exploration_requires_fingerprint_without_baseline")
+        summary.update(
+            scope="exploratory",
+            baseline_0B="NOT_USED",
+            reference="two_pass",
+            gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
+        )
+    if args.round in ("one-pass", EXPLORE) and args.gsm_sample:
         from .probe_glm54_one_pass import GSM_SAMPLE_SIZE
 
         settings.update(gsm_sample=True, gsm_limit=GSM_SAMPLE_SIZE)
@@ -357,9 +372,9 @@ def main() -> int:
     parser.add_argument("--allow-unpinned", action="store_true", help="diagnosis only, exit 2")
     parser.add_argument("--timeout", type=int, default=3600, help="job or 0B startup timeout (s)")
     gsm = parser.add_mutually_exclusive_group()
-    gsm.add_argument("--gsm-limit", type=int, default=0, help="one-pass only, local GSM8K_JSONL")
+    gsm.add_argument("--gsm-limit", type=int, default=0, help="depth comparison, local GSM8K_JSONL")
     gsm.add_argument(
-        "--gsm-sample", action="store_true", help="one-pass only, bundled GSM8K sample"
+        "--gsm-sample", action="store_true", help="depth comparison, bundled GSM8K sample"
     )
     args = parser.parse_args()
     if args.one_pass_base_sha is not None and (
@@ -371,15 +386,17 @@ def main() -> int:
         parser.error(
             "--one-pass-base-sha requires one-pass, --baseline, --expect-fingerprint and a full SHA"
         )
+    if args.round == EXPLORE and (args.baseline or not args.expect_fingerprint):
+        parser.error("one-pass-explore requires --expect-fingerprint and no --baseline")
     if not 0 <= args.gsm_limit <= 256 or (
-        (args.gsm_limit or args.gsm_sample) and args.round != "one-pass"
+        (args.gsm_limit or args.gsm_sample) and args.round not in ("one-pass", EXPLORE)
     ):
-        parser.error("GSM8K requires one-pass and --gsm-sample or --gsm-limit 0..256")
+        parser.error("GSM8K requires a depth comparison and --gsm-sample or --gsm-limit 0..256")
     if args.timeout <= 0 or (
         args.expect_fingerprint and not re.fullmatch("[0-9a-f]{64}", args.expect_fingerprint)
     ):
         parser.error("invalid timeout or fingerprint")
-    if not args.dry_run and (args.round not in ("quick", "0B")) != bool(args.baseline):
+    if not args.dry_run and (args.round in REVIEWED_ROUNDS) != bool(args.baseline):
         parser.error("only stages, lifecycle and one-pass require --baseline")
     root = args.output_root.resolve()
     if root.is_relative_to(Path.cwd()):

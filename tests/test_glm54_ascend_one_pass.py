@@ -429,7 +429,8 @@ def test_eos_only_is_empty_and_incorrect(tmp_path, monkeypatch):
     assert not row["nonempty"] and not row["correct"]
 
 
-def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkeypatch):
+@pytest.mark.parametrize("explore", [False, True])
+def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkeypatch, explore):
     from experiments.glm54_ascend import m1
 
     monkeypatch.setenv("MODEL_DIR", "/models/local")
@@ -447,7 +448,10 @@ def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkey
     baseline = tmp_path / "0B"
     baseline.mkdir()
     state = dict(env=data, metrics=dict(status="COMPLETE", round="0B", started_utc="test"))
-    (baseline / "state.json").write_text(json.dumps(state))
+    if explore:
+        state["metrics"]["status"] = "FAIL"
+    original = json.dumps(state)
+    (baseline / "state.json").write_text(original)
     monkeypatch.setattr(m1, "fingerprint", lambda *a: data)
     monkeypatch.setattr(m1, "evidence_gaps", lambda *a: ["model_revision"])
     monkeypatch.setattr(m1, "check_idle", lambda *a, **kw: None)
@@ -463,8 +467,8 @@ def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkey
 
     monkeypatch.setattr(m1, "offline", offline)
     args = NS(
-        round="one-pass",
-        baseline=baseline,
+        round=m1.EXPLORE if explore else "one-pass",
+        baseline=None if explore else baseline,
         allow_unpinned=True,
         one_pass_base_sha=None,
         gsm_sample=True,
@@ -477,6 +481,14 @@ def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkey
     summary = dict(round=args.round)
     m1.run_plan(tmp_path, args, summary)
     assert order == ["two_pass", "one_pass"] and summary["status"] == "INCOMPLETE"
+    assert (baseline / "state.json").read_text() == original
+    if explore:
+        assert summary["baseline_0B"] == "NOT_USED" and "baseline_git_sha" not in summary
+        assert summary["scope"] == "exploratory" and summary["reference"] == "two_pass"
+        assert summary["gaps"] == ["no_reviewed_0B", "image_digest", "model_revision"]
+    else:
+        assert summary["baseline_git_sha"] == data["git_sha"]
+        assert summary["gaps"] == ["model_revision"]
     assert summary["jobs"]["two_pass"]["engine"] == summary["jobs"]["one_pass"]["engine"]
     text = m1.feedback(dict(summary, exit=2, elapsed_s=1))
     assert len(text.encode()) < m1.TOTAL_LIMIT
@@ -485,3 +497,24 @@ def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkey
     for job in order:
         rows = json.loads((tmp_path / f"{job}-quality.json").read_bytes())
         assert len(rows) == 6 + probe.GSM_SAMPLE_SIZE
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["one-pass-explore"],
+        ["one-pass-explore", "--baseline", "failed", "--expect-fingerprint", "a" * 64],
+        ["one-pass-explore", "--one-pass-base-sha", "a" * 40, "--expect-fingerprint", "a" * 64],
+        ["one-pass", "--expect-fingerprint", "a" * 64],
+        ["stages", "--expect-fingerprint", "a" * 64],
+        ["lifecycle", "--expect-fingerprint", "a" * 64],
+        ["0B", "--gsm-sample"],
+    ],
+)
+def test_exploration_cannot_substitute_for_reviewed_rounds(monkeypatch, args):
+    from experiments.glm54_ascend import m1
+
+    monkeypatch.setattr("sys.argv", ["m1", "--round", *args, "--exclusive"])
+    with pytest.raises(SystemExit) as exc:
+        m1.main()
+    assert exc.value.code == 2
