@@ -16,9 +16,12 @@ import torch
 
 from experiments.glm54_ascend import device_guard, env_fingerprint, export_feedback, worker_probe
 from experiments.glm54_ascend.native_smoke import CheckFailed
+from experiments.glm54_ascend.npu_inventory import IDLE_LIMIT_MIB, parse_inventory
 
 HERE = Path(__file__).resolve().parent
 LAUNCH = HERE.parent / "experiments/glm54_ascend/run_native.sh"
+# A window with no processes reported on any card. Also use this in the CLI tests.
+IDLE_910B3 = (3446, 3445, 3445, 3444, 3442, 3444, 3445, 3445)
 
 
 @pytest.fixture
@@ -70,10 +73,14 @@ def invoke(tmp_path, checkpoint):
     # No actual npu-smi call even when CPU tests are run on a host with devices.
     tool = tmp_path / "npu-smi"
     tool.write_text(
-        "#!/bin/sh\necho 'HBM-Usage'\n"
-        + "".join(f"echo '| {i} 910B3 | OK | 64 / 65536 |'\n" for i in range(8))
-        + "echo 'Process id private-process 10.8.0.2'\n"
+        "#!/bin/sh\n"
+        "cat <<'END'\n"
+        + inventory_text(IDLE_910B3)
+        + "\nEND\n"
         + 'if [ "$STUB_MODE" = busy ]; then echo "| 0  0 | 1123 | private-process |"; fi\n'
+        + 'if [ "$STUB_MODE" = late-busy ] && [ "$#" = 1 ]; then\n'
+        + '    if [ -f "$0.seen" ]; then echo "| 7 | 1123 | private-process |"; fi\n'
+        + '    touch "$0.seen"\nfi\n'
     )
     tool.chmod(0o700)
     root = tmp_path / "runs"
@@ -421,14 +428,123 @@ def test_utf8_byte_budget_and_recovery_never_mix_runs(tmp_path):
     assert len(payload) < 30_000 and "truncated" in payload.decode() and b"private" not in payload
 
 
+def test_runtime_memory_shortfall_is_separate_from_board_usage(tmp_path):
+    log = tmp_path / "server.log"
+    log.write_text(
+        "[rank3] ValueError: Free memory on device (58.4/61.0 GiB) on startup "
+        "is less than desired GPU memory utilization (0.96, 58.56 GiB). private text\n"
+    )
+    result = export_feedback.diagnostic(log)
+    assert result["runtime_memory_shortfall"] == dict(
+        rank="3", free_gib="58.4", total_gib="61.0", utilization="0.96", requested_gib="58.56"
+    )
+    assert "private" not in json.dumps(result)
+
+
+def test_activity_appearing_during_preflight_stops_before_spawn(invoke):
+    run, metrics = invoke("late-busy")
+    assert metrics["failure"] == "npu_busy_processes"
+    assert (run / "ascend.log").exists()
+    assert not (run / "server.log").exists()
+
+
 def test_protected_port_and_device_activity_block_before_plugins(invoke):
-    for run, metrics in [invoke("ok", port=8078), invoke("busy")]:
-        assert metrics["failure"] in {"reserved_8078", "npu_busy_or_insufficient_hbm"}
+    for (run, metrics), error in [
+        (invoke("ok", port=8078), "reserved_8078"),
+        (invoke("busy"), "npu_busy_processes"),
+    ]:
+        assert metrics["failure"] == error
         assert not (run / "ascend.log").exists() and not (run / "server.log").exists()
 
 
+def inventory_text(used):
+    rows = ["| NPU Name | Health | HBM-Usage(MB) |"]
+    for index, mib in enumerate(used):
+        rows.append(f"| {index} 910B3 | OK | 50.0 |")
+        rows.append(f"| 0 0 | 0000:01:00.0 | 0 | {mib} / 65536 |")
+    rows.append("| NPU Chip | Process id | Process name | Process memory(MB) |")
+    rows.extend(f"| No running processes found in NPU {i} |" for i in range(len(used)))
+    return "\n".join(rows)
+
+
+@pytest.mark.parametrize(
+    "used", [IDLE_910B3, (3445,) * 8, (64,) * 8, (3504,) * 8, (IDLE_LIMIT_MIB,) * 8]
+)
+def test_idle_910b3_baselines(tmp_path, used):
+    (tmp_path / "tcp").write_text("header\n")
+    snapshot = parse_inventory(inventory_text(used), 0)
+    assert snapshot["hbm_mib_used_total"] == [[u, 65536] for u in used]
+    assert snapshot["processes_seen"] is False
+    device_guard.check_idle(snapshot, exclusive=True, net=tmp_path)
+
+
+@pytest.mark.parametrize(
+    ("override", "reason"),
+    [
+        ({"processes_seen": True}, "busy_processes"),
+        ({"processes_seen": None}, "unknown_npu_processes"),
+        ({"exit": 1}, "incomplete"),
+        ({"model_health": [("910B3", "OK")] * 7 + [("910B3", "Alarm")]}, "healthy"),
+        ({"model_health": [("910B4", "OK")] * 8}, "healthy"),
+        ({"hbm_mib_used_total": [[63000, 65536]] * 8}, "busy_above"),
+        ({"hbm_mib_used_total": [[3445, 65536]] * 7}, "incomplete"),
+        ({"hbm_mib_used_total": [[3445, 65536]] * 7 + [[IDLE_LIMIT_MIB + 1, 65536]]}, "busy_above"),
+        ({"hbm_mib_used_total": [[3445, 65536]] * 7 + [[64, 32768]]}, "capacity"),
+        ({"hbm_mib_used_total": [[-1, 65536]] * 8}, "invalid_hbm"),
+    ],
+)
+def test_hidden_listener_does_not_bypass_inventory(tmp_path, override, reason):
+    (tmp_path / "tcp").write_text("header\n")
+    snapshot = parse_inventory(inventory_text(IDLE_910B3), 0)
+    with pytest.raises(CheckFailed, match=reason):
+        device_guard.check_idle(dict(snapshot, **override), exclusive=True, net=tmp_path)
+
+
+@pytest.mark.parametrize("device", ["0", "0   0"])
+def test_host_and_container_parse_process_tables_without_exporting_rows(tmp_path, device):
+    text = inventory_text(IDLE_910B3) + f"\n| {device} | 45678 | private-process | 12 |"
+    out = subprocess.check_output(
+        [sys.executable, "-I", str(LAUNCH.with_name("npu_inventory.py"))],
+        input=text,
+        text=True,
+        cwd=tmp_path,
+    )
+    assert "45678" not in out and "private-process" not in out and "0000:" not in out
+    host = json.loads(out)
+    assert host.pop("idle_error") == "npu_busy_processes"
+    assert host == json.loads(json.dumps(parse_inventory(text, 0)))
+
+
+@pytest.mark.parametrize(
+    "mode", ["duplicate", "no_table", "truncated", "partial", "no_hbm", "malformed_hbm"]
+)
+def test_reject_unverified_inventory(tmp_path, mode):
+    text = inventory_text(IDLE_910B3)
+    if mode == "duplicate":
+        text = text.replace("| 7 910B3", "| 6 910B3")
+    elif mode == "truncated":
+        text = text.split("| No running")[0]
+    elif mode == "partial":
+        text = text.rsplit("\n", 1)[0]
+    elif mode == "no_table":
+        text = text.split("| NPU Chip")[0]
+    elif mode == "malformed_hbm":
+        text = text.replace("3446 /", "63000.0 /")
+    else:
+        text = text.replace("HBM-Usage", "Other")
+    (tmp_path / "tcp").write_text("header\n")
+    with pytest.raises(CheckFailed, match="inventory|unknown_npu_processes"):
+        device_guard.check_idle(parse_inventory(text, 0), exclusive=True, net=tmp_path)
+
+
+def test_idle_summary_without_process_header():
+    text = inventory_text(IDLE_910B3).split("| NPU Chip")[0] + "| No running processes found |"
+    assert parse_inventory(text, 0)["processes_seen"] is False
+    assert parse_inventory(text + "\n| 1 0 | 45678 | busy |", 0)["processes_seen"] is True
+
+
 def test_guard_requires_inventory_and_allocation_and_no_live_listener(tmp_path):
-    idle = dict(exit=0, model_health=[("910B3", "OK")] * 8, hbm_mib_used_total=[[64, 65536]] * 8)
+    idle = parse_inventory(inventory_text(IDLE_910B3), 0)
     tcp = tmp_path / "tcp"
     tcp.write_text("header\n")
     check = device_guard.check_idle

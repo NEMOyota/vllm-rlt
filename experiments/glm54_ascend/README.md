@@ -45,6 +45,27 @@ bash experiments/glm54_ascend/run_native.sh --exclusive --output-root "$HOME/glm
 `ascend,ascend_kv_connector,ascend_model_loader,ascend_service_profiling,ascend_model`。
 拒绝平台识别失败、设备数量不符、非目标模型注册或检测到 RLT 的预检结果。
 
+## 八卡空闲检查
+
+宿主机与容器共用 [npu_inventory.py](npu_inventory.py) 解析设备清单。
+当前配置仅适用于 8 张 64 GiB 910B3。HDK 26.2.rc1 上实测无进程的板级 HBM 读数为
+3441–3504 MiB。以已确认空闲时的上界加 256 MiB 余量，每卡最多 3760 MiB。
+不能用待测机器当前的占用自动校准，也不能仅凭连续两次读数相同判断空闲。
+部署到其他型号、容量或保留量明显不同的环境时，先独立核实空闲观测与模型装载需求。
+
+任一卡超限、有进程、进程信息缺失、设备清单不全、卡型容量或健康状态异常都会拦截。
+仍须确认独占，并在宿主机和容器分别检查监听。私有命名空间可能隐藏其他任务。
+仅回放本地已有的成功采样时，可在仓库根目录运行以下命令，原始日志保留在内网。
+
+```bash
+python3 -I experiments/glm54_ascend/npu_inventory.py < "$RUN_DIR/npu-before.log"
+```
+
+回放只生成诊断 JSON，查看 `idle_error` 是否为 null。它不提供本次运行许可。
+引擎设置 `--gpu-memory-utilization 0.96` 按运行时可用内存另行校验。
+不能将其补数当成板级空闲阈值。若启动日志报告可用内存不足，检查失败摘要中的
+`runtime_memory_shortfall` 和本地原始日志，不自动调低利用率。
+
 ## 如何理解结果
 
 1. `env_fingerprint.py` 用 AST 读取 GLM、DampGate、SFA 和 MRv2 方法参数、继承关系及字段。

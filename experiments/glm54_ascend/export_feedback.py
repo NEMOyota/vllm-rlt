@@ -21,6 +21,14 @@ FRAME = re.compile(
 )
 ERROR = re.compile(r"\b(\w{1,64}(?:Error|Exception)|Exception|KeyboardInterrupt):")
 RANK = re.compile(r"(?:rank[= :]*|Worker_TP)(\d{1,2})\b", re.I)
+# vLLM-Ascend's allocator reports its own numbers after device initialization.
+# Keep those separate from the pre-launch npu-smi readings.
+_DECIMAL = r"\d{1,5}(?:\.\d{1,16})?"
+MEMORY_SHORTFALL = re.compile(
+    rf"Free memory on device \((?P<free_gib>{_DECIMAL})/(?P<total_gib>{_DECIMAL}) GiB\) "
+    rf"on startup is less than desired GPU memory utilization "
+    rf"\((?P<utilization>{_DECIMAL}), (?P<requested_gib>{_DECIMAL}) GiB\)"
+)
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 
 
@@ -50,6 +58,8 @@ def diagnostic(path: Path) -> dict:
                 item = {"rank": rank, "exception": error[1], "frames": list(stack)}
                 result.setdefault("first", item)
                 result["last"] = item
+            if memory := MEMORY_SHORTFALL.search(line):
+                result.setdefault("runtime_memory_shortfall", {"rank": rank, **memory.groupdict()})
             if "out of memory" in line.lower():
                 result["oom_seen"] = True
             if code := re.search(r"\b(?:ERR|EI|EZ|E)[0-9]{4,6}\b", line):

@@ -15,6 +15,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .npu_inventory import parse_inventory
+
 PLUGINS = "ascend,ascend_kv_connector,ascend_model_loader,ascend_service_profiling,ascend_model"
 ARCHS = ("GlmLoopForCausalLM", "GlmLoopForConditionalGeneration")
 BUILD = Path("/usr/share/vllm-ascend/build-info.json")
@@ -210,14 +212,7 @@ def npu_snapshot(run: Path, label: str) -> dict[str, Any]:
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {"status": type(exc).__name__}
     (run / f"npu-{label}.log").write_bytes(result.stdout + result.stderr)
-    output, _, processes = result.stdout.decode(errors="replace").partition("Process id")
-    devices = re.findall(r"\|\s*\d+\s+(9\d\d[A-Z]\d*)\s*\|\s*(\w+)", output)
-    hbm = re.findall(r"(\d+)\s*/\s*(\d{5,6})\s*\|\s*$", output, re.MULTILINE)
-    info: dict[str, Any] = {
-        "exit": result.returncode,
-        "model_health": devices,
-        "processes_seen": bool(re.search(r"\|\s*\d+\s+\d+\s*\|\s*\d+\s*\|", processes)),
-    }
+    info = parse_inventory(result.stdout.decode(errors="replace"), result.returncode)
     if label == "before":
         try:
             topo = subprocess.run(
@@ -231,8 +226,6 @@ def npu_snapshot(run: Path, label: str) -> dict[str, Any]:
             info["topo_labels"] = sorted(set(links))
         except (OSError, subprocess.TimeoutExpired) as exc:
             info["topo_status"] = type(exc).__name__
-    if "HBM-Usage" in output:
-        info["hbm_mib_used_total"] = [[int(u), int(t)] for u, t in hbm]
     return info
 
 

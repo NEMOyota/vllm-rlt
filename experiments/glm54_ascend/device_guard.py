@@ -6,12 +6,16 @@ import re
 from pathlib import Path
 
 from .native_smoke import CheckFailed
+from .npu_inventory import DEVICE_COUNT, idle_error
 
 PROTECTED_PORT = 8078
 
 
 def check_visible(visible: str) -> None:
-    if not re.fullmatch(r"\d+(,\d+){7}", visible) or len(set(map(int, visible.split(",")))) != 8:
+    if not re.fullmatch(r"\d+(,\d+)*", visible):
+        raise CheckFailed("need_eight_distinct_visible_npus")
+    devices = list(map(int, visible.split(",")))
+    if len(devices) != DEVICE_COUNT or len(set(devices)) != DEVICE_COUNT:
         raise CheckFailed("need_eight_distinct_visible_npus")
 
 
@@ -31,15 +35,6 @@ def check_idle(snapshot: dict, *, exclusive: bool, net: Path = Path("/proc/net")
     except (OSError, IndexError, ValueError) as exc:
         raise CheckFailed("cannot_check_listeners") from exc
 
-    health = snapshot.get("model_health", [])
-    hbm = snapshot.get("hbm_mib_used_total", [])
-    if snapshot.get("exit") != 0 or len(health) != 8 or len(hbm) != 8:
-        raise CheckFailed("incomplete_device_inventory")
-    if any(name != "910B3" or state != "OK" for name, state in health):
-        raise CheckFailed("expected_eight_healthy_910b3")
-    # The diagnostic reserves 96% of each device. Reject occupied cards even when
-    # a private container network namespace hides the production listener.
-    if snapshot.get("processes_seen") or any(
-        total < 64000 or used < 0 or used * 100 > total * 4 for used, total in hbm
-    ):
-        raise CheckFailed("npu_busy_or_insufficient_hbm")
+    problem = idle_error(snapshot)
+    if problem:
+        raise CheckFailed(problem)

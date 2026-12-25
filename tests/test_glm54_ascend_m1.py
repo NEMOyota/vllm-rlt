@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+from functools import partial
 from importlib.metadata import distributions
 from pathlib import Path
 from types import SimpleNamespace as NS
@@ -81,7 +82,12 @@ def environment():
     return dict(
         git_sha="a" * 40,
         dirty=False,
-        before={},
+        before=dict(
+            exit=0,
+            model_health=[("910B3", "OK")] * 8,
+            processes_seen=False,
+            hbm_mib_used_total=[[3445, 65536] for _ in range(8)],
+        ),
         interfaces=["a.py sha256=111"],
         unresolved=[],
         checkpoint={"errors": [], "sha256": {"config.json": "hash"}},
@@ -96,7 +102,8 @@ def environment():
 def test_first_round_stops_before_expensive_jobs(tmp_path, monkeypatch, fail_at):
     monkeypatch.setenv("MODEL_DIR", "/private")
     monkeypatch.setattr(m1, "fingerprint", lambda *a: environment())
-    monkeypatch.setattr(m1, "check_idle", Mock())
+    (tmp_path / "tcp").write_text("header\n")
+    monkeypatch.setattr(m1, "check_idle", partial(m1.check_idle, net=tmp_path))
     seen = []
 
     def launch(job, row):
@@ -131,6 +138,24 @@ def test_first_round_stops_before_expensive_jobs(tmp_path, monkeypatch, fail_at)
     expected = jobs[: jobs.index(fail_at) + 1] if fail_at else jobs
     assert seen == expected
     assert all(summary["jobs"][j]["status"] == "NOT_RUN" for j in set(jobs) - set(expected))
+
+
+@pytest.mark.parametrize("job", ["L0", "L1"])
+def test_job_rechecks_memory_before_plugins(tmp_path, monkeypatch, job):
+    (tmp_path / "tcp").write_text("header\n")
+    monkeypatch.setenv("GLM54_EXCLUSIVE", "1")
+    monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES", "0,1,2,3,4,5,6,7")
+    monkeypatch.setattr(m1_job, "check_idle", partial(m1.check_idle, net=tmp_path))
+    snapshot = environment()["before"]
+    monkeypatch.setattr(m1_job, "npu_snapshot", lambda *args: snapshot)
+    plugin = Mock(side_effect=CheckFailed("reached_plugin"))
+    monkeypatch.setattr(m1_job, "check_plugin", plugin)
+    with pytest.raises(CheckFailed, match="reached_plugin"):
+        m1_job.run_job(tmp_path, job, {}, {})
+    snapshot["hbm_mib_used_total"][-1][0] = 63000
+    with pytest.raises(CheckFailed, match="busy_above"):
+        m1_job.run_job(tmp_path, job, {}, {})
+    plugin.assert_called_once_with(job)
 
 
 def test_only_missing_provenance_can_be_diagnosed(monkeypatch):
