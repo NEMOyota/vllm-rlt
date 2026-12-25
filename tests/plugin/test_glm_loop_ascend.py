@@ -356,11 +356,15 @@ def test_mrv2_metadata_and_dummy_embeddings(adapter):
 def test_trace_all_window_reads_and_sampled_logits(adapter, tmp_path):
     """Exercise the real capture and comparison plumbing with 106 synthetic slots."""
     from vllm.forward_context import override_forward_context
+    from vllm.model_executor.models.deepseek_v2 import DeepseekV2Model
 
     from experiments.glm54_ascend.check_glm54_stages import compare_rank
     from experiments.glm54_ascend.stage_probe import StageProbe
 
     model = toy.build(adapter, prelude=26, sharing=4, coda=24, width=2048, capacity=3)
+    # build() returns a fresh class. Use the actual vLLM Eager dispatch, which
+    # bypasses nn.Module forward hooks on the backbone.
+    type(model).__call__ = DeepseekV2Model.__call__
     model.vocab_size = 4
     outer = NS(model=model, compute_logits=lambda h: h)
     original = outer.compute_logits

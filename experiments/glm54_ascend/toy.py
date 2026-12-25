@@ -55,6 +55,8 @@ def build(
     class Toy(adapter.LoopGlmModel):
         def __init__(self):
             torch.nn.Module.__init__(self)
+            # The installed DeepseekV2Model.__call__ reads this even in Eager.
+            self.do_not_compile = True
             self.device = device
             self.config = NS(
                 loop_prelude_layers=prelude,

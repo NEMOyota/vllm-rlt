@@ -47,7 +47,13 @@ class StageProbe:
             for i, gate in enumerate(self.model.damp_gates):
                 hooks.callback(gate.register_forward_hook(partial(self.gate, i)).remove)
             if self.poison:
-                hooks.callback(self.model.register_forward_hook(self.after_stage).remove)
+                # DeepseekV2Model's vLLM decorator calls self.forward directly
+                # in Eager, bypassing nn.Module's forward hooks.
+                hooks.enter_context(
+                    patch.object(
+                        self.model, "forward", partial(self.poison_forward, self.model.forward)
+                    )
+                )
             # LoopAttentionImpl enters the paired window via cache.attend directly.
             for slot in range(54, 82):
                 cache = self.model.attention_impls[slot]._cache_ref()
@@ -93,9 +99,11 @@ class StageProbe:
         if depth == 0:
             self.chunk["topk"] = {a: copy_rows(buf, n) for a, buf in self.buffers.items()}
 
-    def after_stage(self, model, inputs, output):
+    def poison_forward(self, native, *args, **kwargs):
+        output = native(*args, **kwargs)
         if self.region != "core0":
-            return
+            return output
+        from vllm_rlt.models.glm_loop.state import GlmLoopSpanState
         from vllm_rlt.worker.loop_execution import loop_execution
 
         step = loop_execution.get()
@@ -105,7 +113,6 @@ class StageProbe:
         n = self.chunk["rows"]
         if span.token_count != n or span.token_start != int(self.chunk["positions"][0]):
             raise ValueError("span position mismatch")
-        from vllm_rlt.models.glm_loop.state import GlmLoopSpanState
 
         saved = step.states_by_request[span.request_id][span.token_start]
         if not isinstance(saved, GlmLoopSpanState) or not saved.topk:
@@ -116,6 +123,7 @@ class StageProbe:
                 raise RuntimeError(f"poison write failed at anchor {a}")
             self.check_restored(a, saved.topk[a])
         self.chunk["poisoned"] = True
+        return output
 
     def check_restored(self, anchor, tensor):
         ref = self.chunk["topk"][anchor]
