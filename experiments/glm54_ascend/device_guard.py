@@ -2,11 +2,17 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from .native_smoke import CheckFailed
 
 PROTECTED_PORT = 8078
+
+
+def check_visible(visible: str) -> None:
+    if not re.fullmatch(r"\d+(,\d+){7}", visible) or len(set(map(int, visible.split(",")))) != 8:
+        raise CheckFailed("need_eight_distinct_visible_npus")
 
 
 def check_idle(snapshot: dict, *, exclusive: bool, net: Path = Path("/proc/net")) -> None:

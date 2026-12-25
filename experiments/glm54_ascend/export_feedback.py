@@ -125,7 +125,8 @@ def evidence_gaps(data: dict, metrics: dict) -> list[str]:
         ):
             issues.append("layout")
         if (
-            group.get("distinct_storage") != len(ANCHORS)
+            group.get("anchor_writers") != list(ANCHORS)
+            or group.get("distinct_storage") != len(ANCHORS)
             or group.get("bad_alias_slots") != []
             or group.get("later_skip") is not True
             or group.get("rope_cleared") is not True

@@ -19,7 +19,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
-from .device_guard import PROTECTED_PORT, check_idle
+from .device_guard import PROTECTED_PORT, check_idle, check_visible
 from .env_fingerprint import ARCHS, PLUGINS, fingerprint, npu_snapshot
 from .export_feedback import export, save
 from .native_smoke import CheckFailed, Client
@@ -72,8 +72,7 @@ def platform_check(run: Path, env: dict[str, str], part: str) -> dict:
 
 def preflight(run: Path, env: dict[str, str], data: dict) -> None:
     visible = env["ASCEND_RT_VISIBLE_DEVICES"]
-    if not re.fullmatch(r"\d+(,\d+){7}", visible) or len(set(map(int, visible.split(",")))) != 8:
-        raise CheckFailed("need_eight_distinct_visible_npus")
+    check_visible(visible)
     data["visible"] = visible
     data["empty_plugins"] = platform_check(run, dict(env, VLLM_PLUGINS=""), "empty")
     native = data["ascend_plugins"] = platform_check(run, env, "ascend")
@@ -225,6 +224,11 @@ def main() -> int:
     run = Path(tempfile.mkdtemp(prefix="round0-", dir=root))
     print(f"RUN_DIR={run}", flush=True)
     signal.signal(signal.SIGTERM, interrupted)
+    return execute(run, args)
+
+
+def execute(run: Path, args: argparse.Namespace) -> int:
+    """Run one private native check in an existing empty directory."""
     start = time.monotonic()
     data: dict[str, Any] = {}
     metrics: dict[str, Any] = {

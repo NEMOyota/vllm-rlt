@@ -252,8 +252,9 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
     impls = [
         NS(
             position_rope=None,
-            has_indexer=False,
-            skip_topk=True,
+            has_indexer=i in worker_probe.ANCHORS,
+            skip_topk=i not in worker_probe.ANCHORS,
+            use_index_cache=True,
             topk_indices_buffer=buffers[((i - 26) % 28) // 4],
         )
         for i in range(106)
@@ -301,6 +302,7 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
     assert result["tp_ep_dp"] == [8, 8, 1]
     assert result["distinct_storage"] == 7 and result["bad_alias_slots"] == []
     assert result["anchor_tensors"] == ["(2, 2) torch.int32 cpu"]
+    assert result["anchor_writers"] == list(worker_probe.ANCHORS)
     impls[54].topk_indices_buffer = buffers[0].T
     impls[30].topk_indices_buffer = buffers[0]
     worker_probe.describe(worker, result)
@@ -339,6 +341,7 @@ def test_verdict_needs_all_ranks_and_correct_geometry(tmp_path):
         "gates": ["DampGate"] * 2,
         "indexers": "F" * 26 + "FSSS" * 7 + "S" * 28 + "F" * 24,
         "distinct_storage": 7,
+        "anchor_writers": list(worker_probe.ANCHORS),
         "bad_alias_slots": [],
         "later_skip": True,
         "rope_cleared": True,

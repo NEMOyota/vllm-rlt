@@ -113,6 +113,11 @@ def describe(worker: Any, result: dict[str, Any]) -> None:
                 ):
                     bad.append(slot)
     result.update(
+        anchor_writers=[
+            a
+            for a in ANCHORS
+            if impls[a].has_indexer and not impls[a].skip_topk and impls[a].use_index_cache
+        ],
         distinct_storage=len(seen),
         bad_alias_slots=sorted(set(bad)),
         anchor_tensors=sorted(
