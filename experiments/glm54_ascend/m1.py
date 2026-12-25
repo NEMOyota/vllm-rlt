@@ -22,7 +22,7 @@ from typing import Any
 
 from . import round0
 from .device_guard import check_idle, check_visible
-from .env_fingerprint import PLUGINS, digest, fingerprint, npu_snapshot
+from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
 from .m1_job import MODULE, options
 from .native_smoke import CheckFailed
@@ -38,6 +38,23 @@ ROUNDS = {
     "one-pass": ("two_pass", "one_pass"),
 }
 UNPINNED = {"image_digest", "model_revision"}
+# Match the host's post-shutdown observation window. These waits never
+# extend a job timeout, restart a job, or change the idle admission criteria.
+RELEASE_TIMEOUT_S = 120
+RELEASE_POLL_S = 5
+# An isolated one-pass probe may follow a reviewed 0B checkout. No engine,
+# model, native worker snapshot, smoke test, or fingerprint changes qualify.
+PROBE_FILES = {
+    "experiments/glm54_ascend/README.md",
+    "experiments/glm54_ascend/fixtures/LICENSE.gsm8k",
+    "experiments/glm54_ascend/fixtures/gsm8k-8.jsonl",
+    "experiments/glm54_ascend/m1.py",
+    "experiments/glm54_ascend/one_pass_trace.py",
+    "experiments/glm54_ascend/probe_glm54_one_pass.py",
+    "experiments/glm54_ascend/stage_probe.py",
+    "tests/test_glm54_ascend_m1.py",
+    "tests/test_glm54_ascend_one_pass.py",
+}
 
 
 def plugin_directory(run: Path) -> Path:
@@ -88,14 +105,32 @@ def identity(data: dict) -> str:
     return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
-def check_baseline(state: dict, data: dict, allow_unpinned: bool) -> list[str]:
+def check_probe_parent(parent: str, head: str, state: dict) -> None:
+    if (
+        state["env"]["git_sha"] != parent
+        or state["metrics"].get("schema", 0) < 3
+        or git("rev-list", "--parents", "-1", "HEAD") != f"{head} {parent}"
+    ):
+        raise CheckFailed("one_pass_baseline_parent_mismatch")
+    paths = git("diff", "--name-only", "--no-renames", parent, "HEAD", "--")
+    if not paths or not set(paths.splitlines()) <= PROBE_FILES:
+        raise CheckFailed("one_pass_unreviewed_changes")
+
+
+def check_baseline(
+    state: dict, data: dict, allow_unpinned: bool, *, one_pass_base_sha: str | None = None
+) -> list[str]:
     previous, metrics = state["env"], state["metrics"]
     if metrics.get("round") != "0B" or metrics["status"] != "COMPLETE":
         raise CheckFailed("missing_native_baseline")
     if previous["checkpoint"]["errors"]:
         raise CheckFailed("invalid_baseline_checkpoint")
     gaps = evidence_gaps(previous, metrics)
-    for key in ("git_sha", "image_config_id", "image_digest", "model_revision", "packages"):
+    if one_pass_base_sha is not None:
+        check_probe_parent(one_pass_base_sha, data["git_sha"], state)
+    elif previous.get("git_sha") != data.get("git_sha"):
+        raise CheckFailed("baseline_changed_git_sha")
+    for key in ("image_config_id", "image_digest", "model_revision", "packages"):
         if previous.get(key) != data.get(key):
             raise CheckFailed(f"baseline_changed_{key}")
     if identity(previous) != identity(data):
@@ -190,6 +225,20 @@ def offline(run: Path, job: str, timeout: int, row: dict) -> None:
         raise CheckFailed(f"failed_{job}")
 
 
+def wait_for_hbm(run: Path, *, exclusive: bool) -> float:
+    """Allow the previous engine's idle, process-free HBM readings to settle."""
+    start = time.monotonic()
+    while True:
+        try:
+            check_idle(npu_snapshot(run, "between-depths"), exclusive=exclusive)
+            return round(time.monotonic() - start, 3)
+        except CheckFailed as exc:
+            remaining = RELEASE_TIMEOUT_S - (time.monotonic() - start)
+            if str(exc) != "npu_busy_above_idle_baseline" or remaining <= 0:
+                raise
+            time.sleep(min(RELEASE_POLL_S, remaining))
+
+
 def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
     model = Path(os.environ["MODEL_DIR"]) if os.getenv("MODEL_DIR") else None
     data = fingerprint(run, model)
@@ -206,6 +255,10 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         allow_unpinned=args.allow_unpinned,
         expected_fingerprint=args.expect_fingerprint,
     )
+    if args.round == "one-pass" and args.gsm_sample:
+        from .probe_glm54_one_pass import GSM_SAMPLE_SIZE
+
+        settings.update(gsm_sample=True, gsm_limit=GSM_SAMPLE_SIZE)
     if args.dry_run:
         summary["status"] = "DRY_RUN"
         return
@@ -223,17 +276,23 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         raise CheckFailed("invalid_checkpoint")
     if args.baseline:
         state = json.loads((args.baseline / "state.json").read_bytes())
-        summary["gaps"] = check_baseline(state, data, args.allow_unpinned)
+        summary["baseline_git_sha"] = state["env"]["git_sha"]
+        summary["gaps"] = check_baseline(
+            state,
+            data,
+            args.allow_unpinned,
+            one_pass_base_sha=args.one_pass_base_sha if args.round == "one-pass" else None,
+        )
         summary["baseline_utc"] = state["metrics"]["started_utc"]
     if args.round == "stages" and shutil.disk_usage(run).free < 60 * 2**30:
         raise CheckFailed("need_60_GiB_for_local_traces")
-    if args.gsm_limit:
-        path = Path(os.environ.get("GSM8K_JSONL", ""))
+    if settings["gsm_limit"]:
+        from .probe_glm54_one_pass import GSM_SAMPLE, gsm_cases
+
+        path = GSM_SAMPLE if args.gsm_sample else Path(os.environ.get("GSM8K_JSONL", ""))
         if not path.is_file():
             raise CheckFailed("missing_local_gsm8k_test_jsonl")
         settings["gsm_sha256"] = digest(path)
-        from .probe_glm54_one_pass import gsm_cases
-
         gsm_cases(settings)  # Reject an invalid split before loading any weights.
     (run / "settings.json").write_text(json.dumps(settings))
     plugin_directory(run)
@@ -247,6 +306,8 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
             if job == "0B":
                 summary["gaps"] = native_round(run, args, data, row)
             else:
+                if job == "one_pass":
+                    row["release_wait_s"] = wait_for_hbm(run, exclusive=args.exclusive)
                 if job not in ("L0", "L1"):
                     row["engine"] = options(job, settings["budget"])
                 offline(run, job, args.timeout, row)
@@ -290,12 +351,30 @@ def main() -> int:
     parser.add_argument("--exclusive", action="store_true", help="confirm eight dedicated NPUs")
     parser.add_argument("--expect-fingerprint", help="approved interface/descriptor hash")
     parser.add_argument("--baseline", type=Path, help="reviewed 0B directory containing state.json")
+    parser.add_argument(
+        "--one-pass-base-sha", help="reviewed 0B parent commit for a probe-only change"
+    )
     parser.add_argument("--allow-unpinned", action="store_true", help="diagnosis only, exit 2")
     parser.add_argument("--timeout", type=int, default=3600, help="job or 0B startup timeout (s)")
-    parser.add_argument("--gsm-limit", type=int, default=0, help="one-pass only, local GSM8K_JSONL")
+    gsm = parser.add_mutually_exclusive_group()
+    gsm.add_argument("--gsm-limit", type=int, default=0, help="one-pass only, local GSM8K_JSONL")
+    gsm.add_argument(
+        "--gsm-sample", action="store_true", help="one-pass only, bundled GSM8K sample"
+    )
     args = parser.parse_args()
-    if not 0 <= args.gsm_limit <= 256 or (args.gsm_limit and args.round != "one-pass"):
-        parser.error("--gsm-limit requires one-pass and 0..256")
+    if args.one_pass_base_sha is not None and (
+        args.round != "one-pass"
+        or not args.baseline
+        or not args.expect_fingerprint
+        or not re.fullmatch("[0-9a-f]{40}", args.one_pass_base_sha)
+    ):
+        parser.error(
+            "--one-pass-base-sha requires one-pass, --baseline, --expect-fingerprint and a full SHA"
+        )
+    if not 0 <= args.gsm_limit <= 256 or (
+        (args.gsm_limit or args.gsm_sample) and args.round != "one-pass"
+    ):
+        parser.error("GSM8K requires one-pass and --gsm-sample or --gsm-limit 0..256")
     if args.timeout <= 0 or (
         args.expect_fingerprint and not re.fullmatch("[0-9a-f]{64}", args.expect_fingerprint)
     ):

@@ -243,63 +243,6 @@ def test_incomplete_traces_fail_even_if_both_sides_are_identical(bad):
         stages.tensors(trace, 1, True, 1)
 
 
-def test_ablation_jumps_to_expanded_coda_without_a_second_gate():
-    from vllm.forward_context import override_forward_context
-
-    ctx = NS(all_moe_layers=[], moe_layer_index=0)
-    seen = []
-    model = NS(
-        loop_layout=NS(start=26, first_loop_end=54, coda_start=82),
-        end_layer=106,
-        damp_gates=[1, 2],
-        compilation_config=NS(
-            static_all_moe_layers=[f"model.layers.{i}.mlp" for i in (3, 26, 26, 82, 84)]
-        ),
-        _run_layers=lambda *a: seen.append((a[-2], ctx.moe_layer_index)),
-    )
-    calls = ablation.shorten(model)
-    with override_forward_context(ctx):
-        for start, end in ((0, 26), (26, 54), (82, 106)):
-            model._run_layers(None, None, None, start, end)
-        with pytest.raises(CheckFailed):
-            model._run_layers(None, None, None, 54, 82)
-    assert calls == dict(prelude=1, core0=1, coda=1)
-    assert seen[-1] == (82, 3) and model.damp_gates == [1]
-    with pytest.raises(CheckFailed):
-        ablation.shorten(model)
-
-
-def test_teacher_forces_two_pass_history_without_echoing_text(tmp_path, monkeypatch):
-    monkeypatch.setattr(ablation, "PROMPTS", ("sample",))
-    monkeypatch.setattr(ablation, "render_chat_prompt", lambda *a, **kw: "sample")
-    tokenizer = NS(encode=lambda *a, **kw: [1], decode=lambda *a, **kw: "private")
-
-    def rpc(name, timeout):
-        if name == "glm54_shorten":
-            return list(range(8))
-        assert name == "glm54_visits"
-        return [dict(prelude=1, core0=1, coda=1)] * 8
-
-    prompts = []
-
-    def generate(llm, prompt, count):
-        prompts.append(prompt)
-        if count == 1:
-            return [99 if len(prompt) == 2 else 2 + len(prompt)], "length"
-        return [3, 4, 5], "stop"
-
-    monkeypatch.setattr(ablation, "generate", generate)
-    llm = NS(get_tokenizer=lambda: tokenizer, collective_rpc=rpc)
-    info = {}
-    for job in ("two_pass", "one_pass"):
-        ablation.measure(llm, tmp_path, job, info, {"gsm_limit": 0})
-    assert prompts[-3:] == [[1], [1, 3], [1, 3, 4]]
-    row = info["quality"]["short_prompts"][0]
-    assert row["top1"] == dict(matches=2, positions=3, first_difference=1, matching_prefix=1)
-    assert "private" not in json.dumps(info)
-    assert "private" in (tmp_path / "one_pass-quality.json").read_text()
-
-
 def test_gsm_selection_is_local_and_pinned_by_file(tmp_path, monkeypatch):
     path = tmp_path / "test.jsonl"
     monkeypatch.setenv("GSM8K_JSONL", str(path))
@@ -327,3 +270,113 @@ def test_oversized_feedback_preserves_parseable_verdict():
     assert len(text.encode()) < 28000
     result = json.loads(text.split("```json")[1].split("```")[0])
     assert result["error"] == "failed_L1" and "omitted" in result
+
+
+def test_one_pass_parent_is_explicit_and_only_probe_files_can_change(tmp_path, monkeypatch):
+    # A separate, temporary repository checks actual Git history and changed paths.
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", os.devnull)
+
+    def commit(path):
+        path = tmp_path / path
+        path.parent.mkdir(exist_ok=True, parents=True)
+        path.write_text(path.name)
+        subprocess.run(["git", "add", str(path)], check=True)
+        subprocess.run(
+            [
+                "git",
+                "-c",
+                "user.name=test",
+                "-c",
+                "user.email=t@example.org",
+                "commit",
+                "-qm",
+                "test",
+            ],
+            check=True,
+        )
+        return m1.git("rev-parse", "HEAD")
+
+    subprocess.run(["git", "init", "-q"], check=True)
+    previous = dict(environment(), git_sha=commit("base"))
+    state = dict(env=previous, metrics=dict(round="0B", status="COMPLETE", schema=3))
+    data = dict(environment(), git_sha=commit("experiments/glm54_ascend/one_pass_trace.py"))
+    gaps = ["model_revision"]
+    monkeypatch.setattr(m1, "evidence_gaps", lambda *args: gaps)
+    parent = previous["git_sha"]
+    with pytest.raises(CheckFailed, match="changed_git_sha"):
+        m1.check_baseline(state, data, True)
+    assert m1.check_baseline(state, data, True, one_pass_base_sha=parent) == gaps
+    with pytest.raises(CheckFailed, match="parent_mismatch"):
+        m1.check_baseline(state, data, True, one_pass_base_sha="b" * 40)
+    with pytest.raises(CheckFailed, match="baseline_incomplete"):
+        m1.check_baseline(state, data, False, one_pass_base_sha=parent)
+    with pytest.raises(CheckFailed, match="changed_packages"):
+        m1.check_baseline(
+            state, dict(data, packages={"torch": "changed"}), True, one_pass_base_sha=parent
+        )
+    gaps.append("missing_workers")
+    with pytest.raises(CheckFailed, match="baseline_incomplete"):
+        m1.check_baseline(state, data, True, one_pass_base_sha=parent)
+    gaps.pop()
+    state["metrics"]["schema"] = 2
+    with pytest.raises(CheckFailed, match="parent_mismatch"):
+        m1.check_baseline(state, data, True, one_pass_base_sha=parent)
+    state["metrics"]["schema"] = 3
+    changed = dict(environment(), git_sha=commit("vllm_rlt/model.py"))
+    with pytest.raises(CheckFailed, match="parent_mismatch"):
+        m1.check_baseline(state, changed, True, one_pass_base_sha=parent)
+    state["env"] = data
+    with pytest.raises(CheckFailed, match="unreviewed_changes"):
+        m1.check_baseline(state, changed, True, one_pass_base_sha=data["git_sha"])
+
+
+@pytest.mark.parametrize("which", ["stages", "lifecycle", "quick", "0B"])
+def test_parent_override_not_exposed_to_other_rounds(monkeypatch, which):
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "m1",
+            "--round",
+            which,
+            "--baseline",
+            "ignored",
+            "--one-pass-base-sha",
+            "a" * 40,
+            "--expect-fingerprint",
+            "b" * 64,
+            "--dry-run",
+        ],
+    )
+    with pytest.raises(SystemExit) as exc:
+        m1.main()
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("scenario", ["released", "timeout", "process", "bad_inventory"])
+def test_between_depths_only_waits_for_process_free_memory(tmp_path, monkeypatch, scenario):
+    (tmp_path / "tcp").write_text("header\n")
+    monkeypatch.setattr(m1, "check_idle", partial(m1.check_idle, net=tmp_path))
+    sample = environment()["before"]
+    sample["hbm_mib_used_total"][0][0] = 63000
+    if scenario == "process":
+        sample["processes_seen"] = True
+    if scenario == "bad_inventory":
+        sample["exit"] = 1
+    clock = NS(now=0)
+
+    def sleep(seconds):
+        assert 0 < seconds <= m1.RELEASE_POLL_S
+        clock.now += seconds
+        if scenario == "released":
+            sample["hbm_mib_used_total"][0][0] = 3446
+
+    monkeypatch.setattr(m1, "time", NS(monotonic=lambda: clock.now, sleep=sleep))
+    monkeypatch.setattr(m1, "npu_snapshot", lambda *args: sample)
+    if scenario == "released":
+        assert m1.wait_for_hbm(tmp_path, exclusive=True) == m1.RELEASE_POLL_S
+    else:
+        with pytest.raises(CheckFailed):
+            m1.wait_for_hbm(tmp_path, exclusive=True)
+        assert clock.now == (m1.RELEASE_TIMEOUT_S if scenario == "timeout" else 0)

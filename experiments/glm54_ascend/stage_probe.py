@@ -176,15 +176,18 @@ class WorkerProbe:
         describe(self, result)
         return result
 
-    def glm54_shorten(self: Any):
-        from .probe_glm54_one_pass import shorten
+    def glm54_depth_begin(self: Any, passes: int):
+        from .one_pass_trace import DepthProbe
 
-        outer = self.model_runner.get_model()
-        self._glm54_visits = shorten(getattr(outer, "language_model", outer).model)
+        if hasattr(self, "_glm54_depth"):
+            raise RuntimeError("depth probe already active")
+        self._glm54_depth = DepthProbe(self.model_runner.get_model(), passes)
         return self.rank
 
-    def glm54_visits(self: Any):
-        return dict(self._glm54_visits)
+    def glm54_depth_end(self: Any):
+        probe = self._glm54_depth
+        del self._glm54_depth
+        return dict(rank=self.rank, **probe.close())
 
     def glm54_pending(self: Any):
         runner = self.model_runner

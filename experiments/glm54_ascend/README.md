@@ -175,7 +175,8 @@ bash experiments/glm54_ascend/run_m1.sh --round 0B --exclusive \
 `--baseline` 指向已审阅的 `RUN_DIR/0B` 子目录，单独运行 `run_native.sh` 时指向该次的 `RUN_DIR`。
 复用前核对原生重复结果、8 rank、干净的 Git SHA、镜像/模型标识、包版本和文件指纹。
 仅缺上述两个版本标识时，可明确加 `--allow-unpinned` 进行诊断，结果仍标记 `INCOMPLETE`。
-各轮互相独立。先验证 `stages`，出现偏差时停止并分析。下面的命令只会执行所选项。
+各轮互相独立。验证 RLT 时先运行 `stages`。原生单轮实验可以在 0B 复核后单独运行。
+下面的命令只会执行所选项。
 
 ```bash
 BASELINE=/实际已复核的运行目录/0B
@@ -188,7 +189,7 @@ bash experiments/glm54_ascend/run_m1.sh --round "$CHECK" --exclusive \
 | --- | --- |
 | `stages` | 分进程顺序加载原生与 RLT 引擎。六个输入长度为 127、128、129、2047、2048、2049，固定直接传入的 token ID，greedy 生成两步。原生每例三轮，RLT 正常与毒化各一轮。需要本地可用空间至少 60 GiB 保存逐 rank 张量。 |
 | `lifecycle` | 使用同步 RLT 引擎，在 Core[0] 后逐 rank 核对七锚点，取消两个请求中的一个，检查幸存请求。复用已取消的外部 ID，强制抢占并验证计数、重算、输出、请求与状态释放、KV 用量回落。 |
-| `one-pass` | 两个隔离的原生引擎分别跑完整两轮和 `Prelude → Core[0] → Coda → lm_head`。后者仅在预热后跳过第二道 gate 与对应 Core，保留 Coda 的真实专家偏移，核对每个 rank 的调用计数。 |
+| `one-pass` | 顺序加载两次原生权重，分别跑完整双轮和 `Prelude → Core[0] → Gate[0] → Coda → norm → lm_head`。两侧均为原生 Eager，独立于 RLT 的阶段调度。 |
 
 **比较规则**　离线配置两侧都使用 TP8+EP8、DP1、Eager、INT8 KV、block 128、固定 128 个
 逻辑块、4096 上下文、2048 批预算和关闭前缀缓存。除生命周期检查外使用异步调度。
@@ -201,19 +202,50 @@ bash experiments/glm54_ascend/run_m1.sh --round "$CHECK" --exclusive \
 仅输出各指标最坏值和错位数，保留详细数据供内网排障。同步复制、文件写入和钩子会影响计时，
 这些结果仅用于正确性判断。
 
-**1-pass 质量**　固定中英文各一条短输入，每条最多生成 64 个 token。逐个使用完整双轮输出前缀重新
-预测下一 token，记录匹配数、总数、连续匹配前缀和首个差异。Top-1 一致率仅用于草稿质量诊断。
-原始生成文本仅供内网人工查阅。若准备了本地 GSM8K main/test 全量 1319 行 JSONL，每行含
-`question` 和 `answer`，使用 `GSM8K_JSONL` 指向文件，选择 `--round one-pass --gsm-limit 8`
-即可在同次对照中附加小样本。两端固定文件 SHA-256、seed 0 和样本 ID，沿用仓库的
-`thinking_final_v1` 评分，生成上限为 512 token。记录正确率、解析失败、截断和配对胜负。
-未指定时为 `NOT_RUN`。小样本不能外推为 GSM8K-256 精度或推理加速比。
+### 单轮能否直接生成有用的答案
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round one-pass --exclusive \
+  --baseline "$BASELINE" --gsm-sample --output-root "$HOME/glm54-m1-runs"
+```
+
+默认使用与基线相同的提交。若本次只改了实验工具或测试，允许显式指定
+`--one-pass-base-sha <0B 的完整提交号> --expect-fingerprint <0A 摘要>`。
+这要求检出包含父提交（浅克隆至少 `--depth=2`），0B 为唯一直接父提交，改动全部落在
+`m1.PROBE_FILES` 列出的路径内，且通过原有校验和新版 0B 的实时八卡回执检查。
+报告保留基线和实验各自的 SHA。此参数仅限 `one-pass`，不改变 `stages` 或 `lifecycle` 的校验。
+
+**执行证据**　两个独立进程各自用相同配置预热，串行贪心生成。每个进程的 prefill 和 decode
+都用同一深度。单轮只临时保留第一道门控，沿用原生 forward，在 Coda 入口核对门控输出张量
+的身份，并按已注册的 MoE 顺序移动调度位置。每次检查八个 rank 的执行顺序、调用计数、原生
+LM head 身份、logits 词表宽度、门控恢复和 RoPE 清理。先强制生成两个 token 验证两步路径，
+此请求不计分。双轮引擎退出后若八卡健康、无进程且 HBM 仍高，最多等待 120 秒回落。
+保留原有空闲判定和第二次启动前的独立检查。
+
+**阅读 `jobs.*.quality`**　`PASS` 表示执行和采集检查通过。生成质量单独解读。
+
+| 证据 | 口径 |
+| --- | --- |
+| `exact` | 四道中英文短题，各最多 16 个 token。对标准答案做 NFKC 归一、忽略大小写、首尾空白和末尾句号、问号、感叹号。`wins/losses` 分别表示只有单轮答对或只有双轮答对。 |
+| `short_prompts` | 另有两道开放题，各最多 64 个 token。内网查阅 `two_pass-quality.json` 和 `one_pass-quality.json`，核对切题、事实和连贯性。非空和 token 多样性仅供排障。 |
+| `teacher_forced_top1` | 六题按 token 数加权。两个引擎都使用双轮自由生成的真实前缀重新预测，分歧后仍沿用该前缀。双轮值是重新 prefill 对原 decode 的自对照，单轮值衡量与双轮自由生成的匹配。`first_difference` 从 0 计，完全匹配为 null。 |
+| `replay_top1` | 在完全相同的双轮前缀上，直接比较两侧重新 prefill 的预测。该比例不能代替投机解码接受率或吞吐数据。 |
+| `gsm8k` | `--gsm-sample` 使用随附八题，或以 `GSM8K_JSONL` 指向完整的 1319 行 test 文件并改用 `--gsm-limit N`。未选择时为 `NOT_RUN`。复用 `thinking_final_v1`，上限为 512 token，记录配对胜负、解析失败和截断。小样本不代表 GSM8K-256。 |
+
+[八题样本](fixtures/gsm8k-8.jsonl)取自
+[OpenAI GSM8K test.jsonl](https://github.com/openai/grade-school-math/blob/master/grade_school_math/data/test.jsonl)
+（[MIT 许可证](fixtures/LICENSE.gsm8k)）。原文件 SHA-256 为
+`3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14`。
+按 `benchmarks.gsm8k.select_doc_ids(1319, limit=8, seed=0, split="test")`
+选取原始零基行号，仅保留行号、问题和 `####` 后的标准答案。两侧验证同一份输入文件摘要与题号，
+只把问题交给模型。所有原文、token ID 和日志留在内网。
 
 ## CPU 自检
 
 ```bash
 python -m pytest -q tests/plugin/test_glm_loop_ascend.py \
-  tests/test_glm54_ascend_round0.py tests/test_glm54_ascend_m1.py
+  tests/test_glm54_ascend_round0.py tests/test_glm54_ascend_m1.py \
+  tests/test_glm54_ascend_one_pass.py
 python -m mypy --explicit-package-bases experiments/glm54_ascend
 ```
 
