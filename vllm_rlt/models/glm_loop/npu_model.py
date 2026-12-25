@@ -50,7 +50,7 @@ def _check_config(config: Any) -> None:
     ):
         if getattr(parallel, name) != 1:
             raise ValueError(f"GLM-5.4 on RLT Ascend requires {name}=1")
-    for name in ("enable_dbo", "enable_eplb"):
+    for name in ("enable_dbo", "use_ubatching", "enable_eplb"):
         if getattr(parallel, name, False):
             raise ValueError(f"GLM-5.4 on RLT Ascend does not support {name}")
     for name in ("speculative_config", "kv_transfer_config", "lora_config"):
@@ -74,9 +74,13 @@ def _moe_offsets(layout: Any, registered: list[str]) -> tuple[int, ...]:
     offsets = []
     for slot in range(layout.effective_layers):
         offsets.append(calls)
-        physical = layout.physical_layer(slot)
-        if physical in experts:
-            if calls >= len(indices) or indices[calls] != physical:
+        # Only later cycles reuse an earlier MLP. Native Coda layers are
+        # constructed with their expanded slot prefixes, even though those
+        # weights are loaded from lower, physical checkpoint indices.
+        shared = layout.first_loop_end <= slot < layout.coda_start
+        owner = layout.physical_layer(slot) if shared else slot
+        if owner in experts:
+            if calls >= len(indices) or indices[calls] != owner:
                 raise ValueError(f"Unexpected GLM-5.4 MoE call order at slot {slot}")
             calls += 1
     if calls != len(indices):
@@ -92,7 +96,10 @@ def _bind_anchors(
     buffers: dict[int, torch.Tensor] = {}
     storage: set[int] = set()
     for anchor in plan.all_boundary_anchors:
-        buf = getattr(impls[anchor], "topk_indices_buffer", None)
+        owner = impls[anchor]
+        if owner.skip_topk or not owner.has_indexer or not owner.use_index_cache:
+            raise ValueError(f"GLM-5.4 anchor {anchor} cannot refresh its shared indices")
+        buf = getattr(owner, "topk_indices_buffer", None)
         if (
             not isinstance(buf, torch.Tensor)
             or buf.dtype != torch.int32
@@ -118,11 +125,12 @@ def _bind_anchors(
         # The later implementation delegates to its physical source. Merely
         # checking buffer identity misses swaps within a shared indexer group.
         if (
-            not later.skip_topk
+            first.skip_topk != (slot != anchor)
+            or not later.skip_topk
             or later.has_indexer
             or later._cache_ref()._source_ref().impl is not first
         ):
-            raise ValueError(f"Invalid GLM-5.4 window source for Core slot {slot}")
+            raise ValueError(f"Invalid GLM-5.4 indexer or window source for Core slot {slot}")
         for impl in (first, later):
             other = getattr(impl, "topk_indices_buffer", None)
             if other is not buf and (
@@ -232,6 +240,8 @@ class LoopGlmModel(Glm54Model):
             depth >= runtime.stages.cycles or any(s.depth != depth for s in spans)
         ):
             raise ValueError("GLM-5.4 CORE requires a valid uniform depth")
+        if len(spans) > 1 and len({(s.request_id, s.token_start) for s in spans}) != len(spans):
+            raise ValueError("Duplicate GLM-5.4 stage span")
         rows = positions.shape[-1]
         if (
             rows > self.vllm_config.scheduler_config.max_num_batched_tokens

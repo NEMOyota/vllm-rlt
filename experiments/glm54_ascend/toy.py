@@ -16,14 +16,41 @@ POISON = 999999
 STAGES = ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CORE, 1), (LoopOp.CODA, 1))
 
 
-def build(adapter: Any, *, groups=7, width=8, capacity=32, device="cpu", dense=1):
+def build(
+    adapter: Any,
+    *,
+    groups=7,
+    width=8,
+    capacity=32,
+    device="cpu",
+    dense=1,
+    prelude=2,
+    sharing=2,
+    coda=2,
+):
     """Keep several distinct anchor groups while shrinking hidden width and layer count."""
-    prelude, core, coda = 2, groups * 2, 2
+    core = groups * sharing
     start, middle, end = prelude, prelude + core, prelude + core * 2
-    pattern = "FF" + "FS" * groups + "S" * core + "FS"
+    pattern = (
+        "F" * prelude + ("F" + "S" * (sharing - 1)) * groups + "S" * core + "F" + "S" * (coda - 1)
+    )
 
     def physical(slot):
         return slot if slot < middle else slot - core
+
+    class Gate(torch.nn.Module):
+        def __init__(self, observations):
+            super().__init__()
+            self.observations = observations
+
+        def forward(self, x, candidate):
+            self.observations().append(x.clone())
+            return torch.lerp(x, candidate, 0.25)
+
+    def attend(live, hidden):
+        # Two entries at an overlapping position are independent terms.
+        scores = torch.stack([live[:, 0].float() / 10000, hidden[:, 0] / 100], 1)
+        hidden.add_(scores.softmax(1)[:, :1])
 
     class Toy(adapter.LoopGlmModel):
         def __init__(self):
@@ -49,8 +76,15 @@ def build(adapter: Any, *, groups=7, width=8, capacity=32, device="cpu", dense=1
             self.end_layer = len(pattern)
             self.aux_hidden_state_layers = ()
             self.compilation_config = NS(
+                # Mirror expand_loop_moe_calls: duplicate Core prefixes only.
                 static_all_moe_layers=[
-                    f"model.layers.{physical(i)}.mlp" for i in range(dense, self.end_layer)
+                    f"model.layers.{i}.mlp"
+                    for i in (
+                        *range(dense, start),
+                        *range(max(dense, start), middle),
+                        *range(max(dense, start), middle),
+                        *range(max(dense, end), self.end_layer),
+                    )
                 ]
             )
             self.vllm_config = NS(
@@ -69,31 +103,30 @@ def build(adapter: Any, *, groups=7, width=8, capacity=32, device="cpu", dense=1
             )
             self.rope_frequency = torch.tensor([0.5, 0.25, 0.125], device=device)
             self.rope_axes = torch.arange(3, device=device)
-            self.attention_impls = []
+            self.attention_impls: list[Any] = []
             for slot, kind in enumerate(pattern):
                 if kind == "F":
                     buf = torch.zeros(capacity, width, device=device, dtype=torch.int32)
                 impl = NS(
+                    layer_name=f"layers.{slot}.attn",
                     position_rope=None,
                     skip_topk=kind == "S",
                     has_indexer=kind == "F",
+                    use_index_cache=True,
                     topk_indices_buffer=buf,
                 )
                 if middle <= slot < end:
                     src = self.attention_impls[physical(slot)]
-                    impl._cache_ref = lambda src=src: NS(_source_ref=lambda: NS(impl=src))
+                    cache = NS(_source_ref=lambda src=src: NS(impl=src), attend=attend)
+                    impl._cache_ref = lambda cache=cache: cache
                     impl.topk_indices_buffer = src.topk_indices_buffer
                 self.attention_impls.append(impl)
             self.gates = []
-            self.damp_gates = [self.gate, self.gate]
+            self.damp_gates = [Gate(lambda: self.gates) for _ in range(2)]
             self.ranges = []
             self.moe_calls = []
             self.columns = torch.arange(width, device=device, dtype=torch.int32)
             self.fail_at = None
-
-        def gate(self, x, candidate):
-            self.gates.append(x.clone())
-            return torch.lerp(x, candidate, 0.25)
 
         def embed_input_ids(self, ids):
             return ids.float().unsqueeze(-1).repeat(1, 4)
@@ -115,9 +148,7 @@ def build(adapter: Any, *, groups=7, width=8, capacity=32, device="cpu", dense=1
                 if pattern[slot] == "F":
                     live.copy_(positions[:, None].int() * 100 + self.columns + slot)
                 if middle <= slot < end:
-                    # Two entries at an overlapping position are independent terms.
-                    scores = torch.stack([live[:, 0].float() / 10000, hidden[:, 0] / 100], 1)
-                    hidden.add_(scores.softmax(1)[:, :1])
+                    impl._cache_ref().attend(live, hidden)
                 hidden.add_(impl.position_rope[0].reshape(len(positions), -1)[:, :1] / 16)
             return hidden, torch.full_like(hidden, 0.125)
 
@@ -155,7 +186,7 @@ def compare(adapter, *, device="cpu", groups=7, rows=5, width=8):
     model = build(adapter, device=device, groups=groups, capacity=rows, width=width)
     ids = torch.arange(rows, device=device)
     pos = ids if rows == 1 else torch.stack([ids, ids + 1, ids + 2])
-    ctx = NS(
+    ctx: Any = NS(
         moe_layer_index=0,
         all_moe_layers=model.compilation_config.static_all_moe_layers,
         attn_metadata={},
@@ -168,8 +199,9 @@ def compare(adapter, *, device="cpu", groups=7, rows=5, width=8):
     config = NS(sparse_kv_offload_config=NS(enabled=False))
     with patch.object(adapter, "get_ascend_config", return_value=config):
         model.validate_rlt_runtime()
-    prepared = PreparedBatch((), NS(), NS())
-    store = {}
+    stub: Any = NS()
+    prepared = PreparedBatch((), stub, stub)
+    store: dict = {}
     for op, depth in STAGES:
         span = LoopSpan("toy", 0, rows, depth)
         output = stage(model, op, (span,), store, ids, pos, prepared=prepared)

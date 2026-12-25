@@ -149,6 +149,7 @@ def test_native_delegation_and_nested_model_state(adapter, monkeypatch):
         "parallel_config.prefill_context_parallel_size",
         "parallel_config.decode_context_parallel_size",
         "parallel_config.enable_dbo",
+        "parallel_config.use_ubatching",
         "parallel_config.enable_eplb",
         "attention_config.hisparse_config",
         "scheduler_config.disable_hybrid_kv_cache_manager",
@@ -170,7 +171,20 @@ def test_closed_runtime_modes(adapter, field):
 
 @pytest.mark.parametrize(
     "case",
-    ["dtype", "width", "rows", "shared", "strides", "source", "gate", "pattern", "depth", "moe"],
+    [
+        "dtype",
+        "width",
+        "rows",
+        "shared",
+        "strides",
+        "source",
+        "gate",
+        "pattern",
+        "depth",
+        "moe",
+        "writer",
+        "reader",
+    ],
 )
 def test_invalid_geometry_and_buffer_contracts(adapter, case):
     model = toy.build(adapter)
@@ -194,6 +208,10 @@ def test_invalid_geometry_and_buffer_contracts(adapter, case):
         model.config.index_topk_pattern = "X" * len(model.attention_impls)
     elif case == "depth":
         model.config.loop_cycles = 3
+    elif case == "writer":
+        impls[2].use_index_cache = False
+    elif case == "reader":
+        impls[3].skip_topk = False
     elif case == "moe":
         model.compilation_config.static_all_moe_layers.reverse()
     with pytest.raises(ValueError):
@@ -269,6 +287,8 @@ def test_reject_wrong_producer_or_missing_anchor_before_consumer(adapter):
     with pytest.raises(ValueError, match="uniform depth"):
         toy.stage(model, LoopOp.CORE, (replace(a, depth=2),), store, None, ids)
     toy.stage(model, LoopOp.CORE, (replace(a, depth=0),), store, None, ids)
+    with pytest.raises(ValueError, match="Duplicate"):
+        toy.stage(model, LoopOp.CORE, (a, a), store, None, ids)
     missing = store["a"][0].topk.pop(2)
     with pytest.raises(KeyError, match="Top-K"):
         toy.stage(model, LoopOp.CORE, (a,), store, None, ids)
@@ -330,3 +350,14 @@ def test_mrv2_metadata_and_dummy_embeddings(adapter):
             assert metadata() is not prev
     finally:
         loop_execution.reset(token)
+
+
+def test_moe_cursor_uses_expanded_coda_prefixes_with_dense_gaps(adapter):
+    model = toy.build(adapter, prelude=26, sharing=4, coda=24)
+    # Layer 0, alternate Core slots and the first two Coda layers are dense.
+    indices = [1, *range(26, 54, 2), *range(26, 54, 2), 84, 102]
+    layers = [f"language_model.model.layers.{i}.mlp.experts" for i in indices]
+    offsets = adapter._moe_offsets(model.loop_layout, layers)
+    assert [offsets[i] for i in (0, 26, 54, 82, 84, 85)] == [0, 1, 15, 29, 29, 30]
+    with pytest.raises(ValueError, match="MoE"):
+        adapter._moe_offsets(model.loop_layout, [*layers[:-2], "model.layers.56.mlp"])
