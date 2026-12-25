@@ -199,8 +199,19 @@ def test_probe_modes_and_no_expanding_device_mask(invoke):
     assert len({dry, probe, failed}) == 3
 
 
-def test_port_in_use_stops_before_spawn(invoke):
+def test_recheck_same_port_after_graceful_shutdown(invoke):
     with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        port = sock.getsockname()[1]
+    for _ in range(2):
+        _, metrics = invoke("ok", port=port)
+        assert metrics["native"] == "PASS"
+
+
+@pytest.mark.parametrize("reuse", [0, 1])
+def test_port_in_use_stops_before_spawn(invoke, reuse):
+    with socket.socket() as sock:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, reuse)
         sock.bind(("127.0.0.1", 0))
         sock.listen(1)
         run, metrics = invoke("ok", port=sock.getsockname()[1])

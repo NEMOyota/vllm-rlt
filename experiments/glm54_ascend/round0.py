@@ -118,6 +118,8 @@ def serve(
     run: Path, args: argparse.Namespace, env: dict, cmd: list[str], client: Client, metrics: dict
 ) -> None:
     with socket.socket() as check:
+        # Match vLLM's create_server_socket: allow TIME_WAIT, never share a listener.
+        check.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             check.bind((HOST, args.port))
         except OSError as exc:
