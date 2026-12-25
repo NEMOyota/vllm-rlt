@@ -1,0 +1,374 @@
+"""Exercise the shipped launch script with a CPU-only, local vLLM stand-in."""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+import pytest
+import torch
+
+from experiments.glm54_ascend import env_fingerprint, export_feedback, worker_probe
+
+HERE = Path(__file__).resolve().parent
+LAUNCH = HERE.parent / "experiments/glm54_ascend/run_native.sh"
+
+
+@pytest.fixture
+def checkpoint(tmp_path):
+    model = tmp_path / "private-model with spaces"
+    model.mkdir()
+    text = dict(
+        model_type="glm_loop_text",
+        num_hidden_layers=78,
+        loop_prelude_layers=26,
+        loop_layers=28,
+        loop_cycles=2,
+        loop_coda_layers=24,
+    )
+    (model / "config.json").write_text(json.dumps({"text_config": text}))
+    (model / "quant_model_description.json").write_text('{"layer": "W4A8_DYNAMIC"}')
+    (model / "model.safetensors.index.json").write_text('{"weight_map":{"x":"1.safetensors"}}')
+    (model / "1.safetensors").write_bytes(b"synthetic")
+    return model
+
+
+@pytest.fixture
+def invoke(tmp_path, checkpoint):
+    # The CLI is a child interpreter. Replace all device libraries in *that child only*.
+    pkg = tmp_path / "vllm"
+    (pkg / "entrypoints/cli").mkdir(parents=True)
+    shutil.copyfile(HERE / "reference/glm54_native_stub.py", pkg / "entrypoints/cli/main.py")
+    (pkg / "__init__.py").write_text(
+        "from types import SimpleNamespace as NS\n"
+        "from experiments.glm54_ascend.env_fingerprint import ARCHS\n"
+        "ModelRegistry = NS(models={a: NS(module_name='vllm_ascend.models.glm54.model',"
+        " class_name=a) for a in ARCHS})"
+    )
+    (pkg / "platforms.py").write_text(
+        "import os\nfrom types import SimpleNamespace as NS\n"
+        "current_platform = NS(device_type='npu' if os.environ['VLLM_PLUGINS'] else 'cpu')"
+    )
+    (pkg / "plugins.py").write_text(
+        "import os, sys\ndef load_general_plugins():\n"
+        "    if os.environ['STUB_MODE'] == 'rlt': sys.modules['vllm_rlt'] = object()"
+    )
+    (tmp_path / "torch.py").write_text(
+        "import os\nfrom types import SimpleNamespace as NS\n"
+        "npu = NS(device_count=lambda: 8, get_device_name=lambda i: "
+        "'910B4' if i == 7 and os.environ['STUB_MODE'] == 'mixed' else 'Ascend910B3')"
+    )
+    (tmp_path / "vllm_ascend").mkdir()
+    (tmp_path / "vllm_ascend/__init__.py").write_text("raise RuntimeError('no import expected')")
+    # No actual npu-smi call even when CPU tests are run on a host with devices.
+    tool = tmp_path / "npu-smi"
+    tool.write_text("#!/bin/sh\necho 'private-process 10.8.0.2'\n")
+    tool.chmod(0o700)
+    root = tmp_path / "runs"
+
+    def launch(mode, *args, visible="0,1,2,3,4,5,6,7", port=None):
+        env = dict(
+            os.environ,
+            STUB_MODE=mode,
+            MODEL_DIR=str(checkpoint),
+            PYTHONPATH=str(tmp_path),
+            PATH=f"{tmp_path}:{os.environ['PATH']}",
+            ASCEND_RT_VISIBLE_DEVICES=visible,
+            MODEL_REVISION="a" * 40,
+            IMAGE_DIGEST="sha256:" + "b" * 64,
+            VLLM_PLUGINS="rlt",
+            VLLM_API_KEY="private-key",
+        )
+        if port is None:
+            with socket.socket() as sock:
+                sock.bind(("127.0.0.1", 0))
+                port = sock.getsockname()[1]
+        result = subprocess.run(
+            [
+                "bash",
+                str(LAUNCH),
+                "--output-root",
+                str(root),
+                "--startup-timeout",
+                "1" if mode == "slow" else "10",
+                "--port",
+                str(port),
+                *args,
+            ],
+            env=env,
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=25,
+        )
+        assert "FEEDBACK_DIR=" in result.stdout, (result.stdout, result.stderr)
+        feedback = Path(result.stdout.split("FEEDBACK_DIR=")[1].splitlines()[0])
+        assert {p.name for p in feedback.iterdir()} == {
+            "env_fingerprint.md",
+            "report.md",
+            "metrics.json",
+        }
+        single = Path(result.stdout.split("RETURN_FILE=")[1].splitlines()[0])
+        bundle = single.read_bytes()
+        assert all(p.read_bytes() in bundle for p in feedback.iterdir())
+        assert f"FEEDBACK_BYTES={len(bundle)}" in result.stdout
+        assert b"private-" not in bundle and b"10.8.0.2" not in bundle
+        assert len(bundle) < 30_000
+        metrics = json.loads((feedback / "metrics.json").read_bytes())
+        assert result.returncode == metrics["exit_code"]
+        return feedback.parent, metrics
+
+    return launch
+
+
+def test_serial_greedy_repeats_and_incomplete_worker_evidence(invoke):
+    run, metrics = invoke("ok")
+    assert metrics["status"] == "INCOMPLETE" and metrics["exit_code"] == 2
+    assert metrics["native"] == "PASS"
+    assert "missing_workers" in metrics["gaps"]
+    assert metrics["workers"]["missing"] == list(range(8))
+    assert len(metrics["repeats"]) == metrics["requests_started"] == 6
+    assert metrics["repeats"][1]["selected_logit_max_abs"] == 0.5
+    assert metrics["repeats"][1]["first_divergence"] is None
+    assert "private-completion" in (run / "sample-0-0.json").read_text()
+    assert not metrics.get("forced_kill") and metrics["exit_before_shutdown"] is None
+    assert metrics["server_exit"] == -15
+    env = json.loads((run / "state.json").read_bytes())["env"]
+    assert env["empty_plugins"]["device"] == "cpu"
+    assert env["ascend_plugins"]["device"] == "npu"
+
+
+@pytest.mark.parametrize(
+    "mode, failure",
+    [
+        ("exit", "server_exited"),
+        ("slow", "startup_timeout"),
+        ("wrong-model", "served_model_mismatch"),
+        ("wrong-prompt", "prompt_ids_changed"),
+        ("empty", "empty_completion"),
+        ("drift", "native_repeat_diverged"),
+        ("http-error", "http_500"),
+    ],
+)
+def test_failures_stop_and_export(invoke, mode, failure):
+    run, metrics = invoke(mode)
+    assert metrics["exit_code"] == 1 and metrics["failure"] == failure
+    assert metrics["native"] == "FAIL"
+    if mode == "exit":
+        assert metrics["server_exit"] == 17
+        error = metrics["diagnostics"]["server"]["first"]
+        assert error == {
+            "rank": "3",
+            "exception": "RuntimeError",
+            "frames": ["vllm_ascend/models/glm54/model.py:32 run"],
+        }
+    elif mode == "drift":
+        assert metrics["requests_started"] == 2
+        assert metrics["repeats"][-1]["first_divergence"] == 1
+        assert metrics["repeats"][-1]["selected_logit_max_abs"] == 0.5
+    elif mode == "http-error":
+        assert b"private-body" in (run / "http-error.log").read_bytes()
+    if mode != "exit":
+        assert metrics["server_exit"] == -15
+
+
+def test_probe_modes_and_no_expanding_device_mask(invoke):
+    dry, metrics = invoke("ok", "--dry-run")
+    assert metrics["status"] == "DRY_RUN" and not (dry / "ascend.log").exists()
+    probe, metrics = invoke("ok", "--probe-only")
+    assert metrics["status"] == "PROBE_ONLY" and not (probe / "server.log").exists()
+    failed, metrics = invoke("ok", visible="0,1,2,3,4,5,6,6")
+    assert metrics["failure"] == "need_eight_distinct_visible_npus"
+    assert not (failed / "ascend.log").exists()
+    assert len({dry, probe, failed}) == 3
+
+
+def test_port_in_use_stops_before_spawn(invoke):
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        sock.listen(1)
+        run, metrics = invoke("ok", port=sock.getsockname()[1])
+        assert metrics["failure"] == "port_unavailable"
+        assert not (run / "server.log").exists()
+
+
+@pytest.mark.parametrize(
+    ("mode", "failure"),
+    [
+        ("rlt", "unexpected_model_registration"),
+        ("mixed", "expected_910b3"),
+    ],
+)
+def test_wrong_platform_or_model_never_starts_server(invoke, mode, failure):
+    run, metrics = invoke(mode)
+    assert metrics["native"] == "NOT_RUN" and metrics["failure"] == failure
+    assert not (run / "server.log").exists()
+
+
+def test_checkpoint_rejects_missing_shards_and_wrong_precision(checkpoint):
+    meta = env_fingerprint.checkpoint(checkpoint)
+    assert meta["errors"] == [] and meta["shards"] == 1 and meta["shard_bytes"] == 9
+    assert "1.safetensors" not in str(meta)
+    (checkpoint / "1.safetensors").unlink()
+    (checkpoint / "quant_model_description.json").write_text('{"layer":"W8A8"}')
+    assert set(env_fingerprint.checkpoint(checkpoint)["errors"]) == {
+        "no_w4a8_marker",
+        "missing_or_empty_weights",
+    }
+
+
+def test_static_scan_never_executes_or_copies_default_values(tmp_path):
+    path = tmp_path / "model.py"
+    path.write_text(
+        "raise RuntimeError('private-code')\n"
+        "class Glm54Model(Backbone):\n"
+        "    def _run_layers(self, h, /, *args, slot, key='private-default', **kw):\n"
+        "        self.topk_indices_buffer = h\n"
+    )
+    lines = "\n".join(env_fingerprint.source_signatures(path))
+    assert "class Glm54Model(Backbone)" in lines and "topk_indices_buffer" in lines
+    assert "_run_layers(self, h, /, *args, slot, key=?, **kw)" in lines
+    assert "private" not in lines and str(tmp_path) not in lines
+
+
+def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
+    buffers = [torch.empty(2, 2, dtype=torch.int32) for _ in worker_probe.ANCHORS]
+    impls = [
+        NS(
+            position_rope=None,
+            has_indexer=False,
+            skip_topk=True,
+            topk_indices_buffer=buffers[((i - 26) % 28) // 4],
+        )
+        for i in range(106)
+    ]
+    model = NS(
+        loop_layout=NS(start=26, first_loop_end=54, coda_start=82, effective_layers=106),
+        config=NS(index_topk_pattern="F" * 26 + "FSSS" * 7 + "S" * 28 + "F" * 24),
+        damp_gates=[NS(), NS()],
+        attention_impls=impls,
+    )
+    runner = NS(
+        get_model=lambda: NS(language_model=NS(model=model)),
+        model_state=NS(),
+        kv_cache_config=NS(num_blocks=32, kv_cache_groups=[NS(kv_cache_spec=NS())]),
+    )
+    config = NS(
+        model_config=NS(quantization="ascend", dtype=torch.bfloat16, enforce_eager=True),
+        parallel_config=NS(enable_expert_parallel=True),
+        scheduler_config=NS(
+            disable_hybrid_kv_cache_manager=False,
+            async_scheduling=True,
+            enable_chunked_prefill=True,
+        ),
+        cache_config=NS(cache_dtype="auto", enable_prefix_caching=False),
+        compilation_config=NS(static_all_moe_layers=[]),
+    )
+    worker = NS(model_runner=runner, vllm_config=config, rank=3)
+    groups = NS(
+        get_tp_group=lambda: NS(world_size=8),
+        get_ep_group=lambda: NS(world_size=8),
+        get_dp_group=lambda: NS(world_size=1),
+    )
+    monkeypatch.setitem(sys.modules, "vllm.distributed", groups)
+    monkeypatch.setenv("GLM54_ROUND0_RUN", str(tmp_path))
+    worker_probe.NativeSnapshot.destroy_worker_extension(worker)
+    result = json.loads((tmp_path / "rank-3.json").read_bytes())
+    assert result["tp_ep_dp"] == [8, 8, 1]
+    assert result["distinct_storage"] == 7 and result["bad_alias_slots"] == []
+    assert result["anchor_tensors"] == ["(2, 2) torch.int32 cpu"]
+    impls[54].topk_indices_buffer = buffers[0].T
+    impls[30].topk_indices_buffer = buffers[0]
+    worker_probe.describe(worker, result)
+    assert result["distinct_storage"] == 6
+    assert 30 in result["bad_alias_slots"] and 54 in result["bad_alias_slots"]
+
+
+def test_verdict_needs_all_ranks_and_correct_geometry(tmp_path):
+    record = {
+        "tp_ep_dp": [8, 8, 1],
+        "eager": True,
+        "expert_parallel": True,
+        "async_scheduling": True,
+        "chunked_prefill": True,
+        "prefix_caching": False,
+        "rlt_imported": False,
+        "disable_hma": False,
+        "quantization": "ascend",
+        "dtype": "torch.bfloat16",
+        "backbone": "vllm_ascend.models.glm54.model.Glm54Model",
+        "lm": "vllm_ascend.models.glm54.model.Glm54ForCausalLM",
+        "boundaries": [26, 54, 82, 106],
+        "gates": ["DampGate"] * 2,
+        "indexers": "F" * 26 + "FSSS" * 7 + "S" * 28 + "F" * 24,
+        "distinct_storage": 7,
+        "bad_alias_slots": [],
+        "later_skip": True,
+        "rope_cleared": True,
+        "anchor_tensors": ["(2048, 2048) torch.int32 npu"],
+    }
+    data = {
+        "git_sha": "c" * 40,
+        "dirty": False,
+        "interfaces": ["class Glm54Model"],
+        "image_digest": "sha256:" + "b" * 64,
+        "model_revision": "a" * 40,
+    }
+    row = dict(
+        case=0,
+        repeat=0,
+        tokens=2,
+        finish="stop",
+        request_s=0.1,
+        first_divergence=None,
+        selected_logit_max_abs=None,
+    )
+    metrics: dict = dict(
+        phase="evidence",
+        status="COMPLETE",
+        native="PASS",
+        repeats=[dict(row, case=c, repeat=r) for c in range(2) for r in range(3)],
+    )
+    for rank in range(8):
+        (tmp_path / f"rank-{rank}.json").write_text(json.dumps(dict(record, rank=rank)))
+    metrics["workers"] = worker_probe.summarize_workers(tmp_path)
+    assert len(metrics["workers"]["groups"]) == 1
+    files, code = export_feedback.render(data, metrics)
+    assert code == 0 and json.loads(files["metrics.json"])["status"] == "PASS"
+    repeated = dict(metrics, repeats=[row] * 6)
+    assert "incomplete_http_repeats" in export_feedback.evidence_gaps(data, repeated)
+    assert "image_digest" in export_feedback.evidence_gaps(dict(data, image_digest=None), metrics)
+    (tmp_path / "rank-7.json").write_text(json.dumps(dict(record, rank=7, distinct_storage=6)))
+    (tmp_path / "rank-6.json").write_text("{")
+    metrics["workers"] = worker_probe.summarize_workers(tmp_path)
+    files, code = export_feedback.render(data, metrics)
+    assert code == 2 and metrics["workers"]["missing"] == [6]
+    assert "anchor_or_rope@[7]" in json.loads(files["metrics.json"])["gaps"]
+
+
+def test_utf8_byte_budget_and_recovery_never_mix_runs(tmp_path):
+    data = {"interfaces": ["接口" * 10000]}
+    metrics = {"status": "INTERRUPTED", "native": "NOT_RUN", "phase": "startup"}
+    export_feedback.save(tmp_path, data, metrics)
+    with (tmp_path / "server.log").open("w") as log:
+        log.write("private-contents" * 100000 + "\n")
+        log.write("[rank5] RuntimeError: out of memory private-token\n")
+    assert export_feedback.export(tmp_path) == 1
+    first = tmp_path / "feedback"
+    (first / "private-note").write_text("private")
+    assert export_feedback.export(tmp_path) == 1
+    (latest,) = [p for p in tmp_path.glob("feedback-*") if p.is_dir()]
+    assert (first / "private-note").is_file()
+    summary = json.loads((latest / "metrics.json").read_bytes())
+    assert summary["diagnostics"]["server"]["oom_seen"] is True
+    assert summary["status"] == "INTERRUPTED"
+    assert (latest / "env_fingerprint.md").stat().st_size < 15_000
+    payload = latest.with_suffix(".md").read_bytes()
+    assert payload.count(b"```") % 2 == 0
+    assert len(payload) < 30_000 and "truncated" in payload.decode() and b"private" not in payload
