@@ -11,10 +11,24 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from benchmarks.chat_template import render_chat_prompt
-from benchmarks.gsm8k import file_digest, score_thinking, select_doc_ids, thinking_close_id
+from benchmarks.gsm8k import (
+    digest,
+    file_digest,
+    score_thinking,
+    score_thinking_final,
+    select_doc_ids,
+)
 
 from .native_smoke import CheckFailed, token_hash, token_ids
+from .one_pass_tokenizer import (
+    TEXT_SCORER,
+    THINKING_TOKENS,
+    Boundary,
+    Prompt,
+    detect_boundary,
+    final_answer,
+    prepare_prompt,
+)
 from .one_pass_trace import check_ranks, execution
 from .worker_probe import INVENTORY_TIMEOUT_S
 
@@ -42,7 +56,7 @@ PROMPTS = (
 )
 ANSWER_TOKENS = 16
 OPEN_TOKENS = 64
-GSM_TOKENS = 512
+GSM_TOKENS = THINKING_TOKENS
 GSM_TEST_SIZE = 1319
 GSM_SAMPLE = Path(__file__).with_name("fixtures") / "gsm8k-8.jsonl"
 GSM_SAMPLE_SIZE = 8
@@ -130,41 +144,120 @@ def score_summary(counts: Counter[str]) -> dict:
     return dict(counts, accuracy=counts["correct"] / counts["total"])
 
 
-def collect(llm, run: Path, job: str, summary: dict, settings: dict) -> None:
-    tokenizer = llm.get_tokenizer()
+@dataclass(frozen=True)
+class Inputs:
+    smoke: list[int]
+    short: list[Prompt]
+    math: list[tuple[int, dict, Prompt]]
+    boundary: Boundary
+    evidence: dict
+
+
+def prepare_math(
+    tokenizer, cases, explore, max_length
+) -> tuple[Boundary, list[tuple[int, dict, Prompt]]]:
+    if not cases:
+        return Boundary("disabled"), []
+    try:
+        boundary = detect_boundary(tokenizer, exploratory=explore)
+        if boundary.scorer == "NOT_RUN":
+            return boundary, []
+        requests = []
+        for index, doc in cases:
+            prompt = prepare_prompt(
+                tokenizer,
+                doc["question"],
+                GSM_TOKENS,
+                gsm=True,
+                low_effort=boundary.scorer == TEXT_SCORER,
+                max_length=max_length,
+            )
+            requests.append((index, doc, prompt))
+        return boundary, requests
+    except (ValueError, CheckFailed) as exc:
+        # Only optional prompt preparation may degrade. Dataset validation,
+        # generation, scoring and worker errors must remain fatal.
+        if not explore:
+            raise
+        return Boundary(str(exc) if isinstance(exc, CheckFailed) else "gsm_tokenization_failed"), []
+
+
+def prepare_inputs(tokenizer, settings: dict, max_length: int) -> Inputs:
+    """Exercise the actual tokenizer before either expensive model load."""
+    explore = settings.get("exploratory", False)
+    smoke = token_ids(tokenizer.encode("1, 2, 3,", add_special_tokens=False))
+    if len(smoke) + SMOKE_TOKENS > max_length:
+        raise CheckFailed("invalid_one_pass_context")
+    short = [
+        prepare_prompt(
+            tokenizer,
+            case.question,
+            ANSWER_TOKENS if case.answer is not None else OPEN_TOKENS,
+            gsm=False,
+            low_effort=explore,
+            max_length=max_length,
+        )
+        for case in PROMPTS
+    ]
     cases = gsm_cases(settings)
-    close = thinking_close_id(tokenizer) if cases else None
+    boundary, math = prepare_math(tokenizer, cases, explore, max_length)
+    evidence = dict(
+        boundary=boundary.kind,
+        close_tokens=len(boundary.ids),
+        gsm_scorer=boundary.scorer,
+        gsm_requested=len(cases),
+        gsm_prepared=len(math),
+        short_opens_thinking=sum(p.opens_thinking for p in short),
+        gsm_opens_thinking=sum(p.opens_thinking for _, _, p in math),
+        short_effort="low" if explore else "default",
+        gsm_effort="low" if boundary.scorer == TEXT_SCORER else "default",
+        inputs_sha256=digest(
+            [
+                smoke,
+                boundary.ids,
+                [(p.ids, p.limit, p.opens_thinking) for p in short],
+                [(index, p.ids, p.limit, p.opens_thinking) for index, _, p in math],
+            ]
+        ),
+    )
+    return Inputs(smoke, short, math, boundary, evidence)
+
+
+def preflight(run: Path, job: str, settings: dict, max_length: int) -> dict:
+    from vllm.tokenizers import get_tokenizer
+
+    tokenizer = get_tokenizer(os.environ["MODEL_DIR"], local_files_only=True)
+    evidence = prepare_inputs(tokenizer, settings, max_length).evidence
+    if job == "one_pass":
+        reference = json.loads((run / "two_pass.json").read_bytes())
+        if reference.get("tokenizer") != evidence:
+            raise CheckFailed("depth_tokenizer_changed")
+    return evidence
+
+
+def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
+    tokenizer = llm.get_tokenizer()
     reference = None
     if job == "one_pass":
         reference = json.loads((run / "two_pass-quality.json").read_bytes())
-        if len(reference) != len(PROMPTS) + len(cases):
+        if len(reference) != len(PROMPTS) + len(inputs.math):
             raise CheckFailed("incomplete_two_pass_reference")
 
-    smoke_ids = token_ids(tokenizer.encode("1, 2, 3,", add_special_tokens=False))
-    smoke, _ = generate(llm, smoke_ids, SMOKE_TOKENS, ignore_eos=True)
+    smoke, _ = generate(llm, inputs.smoke, SMOKE_TOKENS, ignore_eos=True)
     summary["prefill_decode"] = dict(tokens=len(smoke), output_sha256=token_hash(smoke))
     results: list[dict] = []
 
-    def complete(name: str, question: str, limit: int, *, thinking: bool):
-        prompt = render_chat_prompt(
-            tokenizer, [{"role": "user", "content": question}], enable_thinking=thinking
-        )
-        # Match benchmarks.gsm8k's thinking_final_v1 tokenization exactly.
-        ids = token_ids(
-            tokenizer.encode(prompt)
-            if thinking
-            else tokenizer.encode(prompt, add_special_tokens=False)
-        )
+    def complete(name: str, prompt: Prompt):
+        ids = prompt.ids
         previous = reference[len(results)] if reference is not None else None
         if previous is not None and (previous["id"] != name or previous["prompt_ids"] != ids):
             raise CheckFailed("one_pass_prompt_changed")
-        generated, stop = generate(llm, ids, limit)
+        generated, stop = generate(llm, ids, prompt.limit)
         record = dict(
             id=name,
             prompt_ids=ids,
             token_ids=generated,
             finish=stop,
-            text=tokenizer.decode(generated, skip_special_tokens=True),
         )
         results.append(record)
         return record, previous
@@ -172,13 +265,17 @@ def collect(llm, run: Path, job: str, summary: dict, settings: dict) -> None:
     exact: Counter[str] = Counter()
     rows: list[dict] = []
     summary.update(short_prompts=rows, gsm8k="NOT_RUN")
-    for case in PROMPTS:
-        limit = ANSWER_TOKENS if case.answer is not None else OPEN_TOKENS
-        record, previous = complete(case.name, case.question, limit, thinking=False)
+    for case, prompt in zip(PROMPTS, inputs.short, strict=True):
+        record, previous = complete(case.name, prompt)
         generated = record["token_ids"]
+        record["text"], missing = final_answer(
+            tokenizer, generated, needs_close=prompt.opens_thinking
+        )
         row: dict[str, Any] = dict(
             id=case.name,
             tokens=len(generated),
+            limit=prompt.limit,
+            missing_close=missing,
             finish=record["finish"],
             nonempty=bool(record["text"].strip()),
             unique_tokens=len(set(generated)),
@@ -209,28 +306,50 @@ def collect(llm, run: Path, job: str, summary: dict, settings: dict) -> None:
     if reference is not None:
         summary["replay_top1"] = sum(row["replay_matches"] for row in rows) / positions
 
+    path = run / f"{job}-quality.json"
+    # Preserve the six core answers locally even if a subsequent math request fails.
+    path.write_text(json.dumps(results, ensure_ascii=False))
     gsm: Counter[str] = Counter()
-    for index, doc in cases:
-        record, previous = complete(f"gsm8k_{index}", doc["question"], GSM_TOKENS, thinking=True)
-        score = score_thinking({"doc": doc}, record["token_ids"], tokenizer, close)
+    for index, doc, prompt in inputs.math:
+        record, previous = complete(f"gsm8k_{index}", prompt)
+        if inputs.boundary.scorer == TEXT_SCORER:
+            final, missing = final_answer(tokenizer, record["token_ids"], needs_close=True)
+            score = score_thinking_final({"doc": doc}, None if missing else final)
+        else:
+            score = score_thinking(
+                {"doc": doc}, record["token_ids"], tokenizer, inputs.boundary.ids[0]
+            )
+            missing = not score["has_closing"]
+            final = score.get("final_text", "")
+        record["text"] = final
         record["correct"] = score["correct"]
         add_score(gsm, score["correct"], previous)
+        gsm["missing_close"] += int(missing)
         gsm["unparseable"] += int(score["unparseable"])
         gsm["length_limited"] += int(record["finish"] == "length")
     if gsm:
-        summary["gsm8k"] = dict(score_summary(gsm), ids=[i for i, _ in cases])
+        summary["gsm8k"] = dict(
+            score_summary(gsm), ids=[i for i, _, _ in inputs.math], scorer=inputs.boundary.scorer
+        )
+        path.write_text(json.dumps(results, ensure_ascii=False))
+    elif inputs.evidence["gsm_requested"]:
+        summary["gsm8k_reason"] = inputs.boundary.kind
     summary["sampled_tokens"] = len(smoke) + positions + sum(len(r["token_ids"]) for r in results)
-    (run / f"{job}-quality.json").write_text(json.dumps(results, ensure_ascii=False))
 
 
 def measure(llm, run: Path, job: str, info: dict, settings: dict):
     passes = {"two_pass": 2, "one_pass": 1}[job]
+    inputs = prepare_inputs(
+        llm.get_tokenizer(), settings, llm.llm_engine.model_config.max_model_len
+    )
+    if info.setdefault("tokenizer", inputs.evidence) != inputs.evidence:
+        raise CheckFailed("engine_tokenizer_mismatch")
     summary: dict[str, Any] = {}
     info["quality"] = summary
     ranks = llm.collective_rpc("glm54_depth_begin", args=(passes,), timeout=INVENTORY_TIMEOUT_S)
     try:
         check_ranks(ranks)
-        collect(llm, run, job, summary, settings)
+        collect(llm, run, job, summary, inputs)
     except Exception:
         # Preserve the generation failure even when the trace is incomplete.
         # m1_job also shuts the entire engine down in its finally block.

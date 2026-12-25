@@ -264,6 +264,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         # Never load a failed baseline, or present this result as qualification.
         if args.baseline or args.one_pass_base_sha or not args.expect_fingerprint:
             raise CheckFailed("exploration_requires_fingerprint_without_baseline")
+        settings["exploratory"] = True
         summary.update(
             scope="exploratory",
             baseline_0B="NOT_USED",

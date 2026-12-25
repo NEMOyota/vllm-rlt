@@ -1,13 +1,13 @@
 """Prepare text-only chat prompts without changing the raw generation contract."""
 
 
-def render_chat_prompt(tokenizer, messages, *, enable_thinking=None) -> str:
+def render_chat_prompt(tokenizer, messages, *, enable_thinking=None, reasoning_effort=None) -> str:
     """Render one conversation using the checkpoint's official chat template.
 
     Always starts a new assistant turn. Tools, multimodal content, batched
     conversations and assistant continuation are not supported. ``None`` omits
-    the Thinking option and leaves the checkpoint's template default unchanged.
-    The option only affects prompting, not sampling or recurrent depth.
+    either option and leaves the checkpoint's corresponding default unchanged.
+    Both options only affect prompting, not sampling or recurrent depth.
     """
     if enable_thinking is not None and type(enable_thinking) is not bool:
         raise ValueError("enable_thinking must be a boolean or None")
@@ -30,6 +30,10 @@ def render_chat_prompt(tokenizer, messages, *, enable_thinking=None) -> str:
     from jinja2 import TemplateError
 
     options = {} if enable_thinking is None else {"enable_thinking": enable_thinking}
+    if reasoning_effort is not None:
+        if not isinstance(reasoning_effort, str) or not reasoning_effort.strip():
+            raise ValueError("reasoning_effort must be a nonempty string or None")
+        options["reasoning_effort"] = reasoning_effort
     try:
         prompt = tokenizer.apply_chat_template(
             messages, tokenize=False, add_generation_prompt=True, **options

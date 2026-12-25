@@ -48,6 +48,19 @@ def test_reject_non_boolean_thinking_option_before_render(enabled):
     assert not tokenizer.calls
 
 
+def test_reasoning_effort_is_explicit_and_independent_of_thinking_switch():
+    tokenizer = RecordingTokenizer()
+    messages = [{"role": "user", "content": "Hello"}]
+    render_chat_prompt(tokenizer, messages, enable_thinking=False, reasoning_effort="low")
+    assert tokenizer.calls[0][1] == dict(
+        tokenize=False, add_generation_prompt=True, enable_thinking=False, reasoning_effort="low"
+    )
+    for effort in (False, 0, " "):
+        with pytest.raises(ValueError, match="reasoning_effort"):
+            render_chat_prompt(tokenizer, messages, reasoning_effort=effort)
+    assert len(tokenizer.calls) == 1
+
+
 @pytest.mark.parametrize(
     "messages",
     [

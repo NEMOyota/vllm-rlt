@@ -233,6 +233,20 @@ bash experiments/glm54_ascend/run_m1.sh --round one-pass --exclusive \
 `m1.PROBE_FILES` 列出的路径内，且通过原有校验和新版 0B 的实时八卡回执检查。
 报告保留基线和实验各自的 SHA。此参数仅限 `one-pass`，不改变 `stages` 或 `lifecycle` 的校验。
 
+**分词器预检**　每个引擎加载权重前，用本地 vLLM 分词器渲染并编码整组输入。
+子任务文件 `two_pass.json` 或 `one_pass.json` 中 `phase=tokenizer` 表示正在检查，
+`phase=load` 表示已取得 `tokenizer` 摘要。两侧在加载前比较 `inputs_sha256`、
+模板实际开启思考的题数、评分协议和预算。引擎初始化后再用自身分词器核对一次。
+不改词表、模板或权重，也不把特殊 token 的编号写死。
+
+**评分边界**　原有 `thinking_final_v1` 要求独立的 `</think>` 特殊 token。
+仅 `one-pass-explore` 可以使用 `glm_text_final_v1`。此时须验证普通单 token 或多 token
+序列可以无损编码和解码 `</think>`，排除 BOS、EOS、PAD、UNK 别名。保留特殊符号解码，
+只取最后一个完整结束标记后的文本，沿用原来的 `\boxed{…}` 或末尾 `#### 数值` 规则。
+未闭合的推理不能计为答案。探索模式的短题和文本协议的数学题请求 `reasoning_effort=low`。
+若数学题的结束标记无法核验或数学题模板不兼容，六道核心题继续，报告 `gsm8k=NOT_RUN`
+及 `gsm8k_reason`。不对缺失的题目赋零分。数据集变更、实际引擎错误和执行路径错误仍会中止。
+
 **执行证据**　两个独立进程各自用相同配置预热，串行贪心生成。每个进程的 prefill 和 decode
 都用同一深度。单轮只临时保留第一道门控，沿用原生 forward，在 Coda 入口核对门控输出张量
 的身份，并按已注册的 MoE 顺序移动调度位置。每次检查八个 rank 的执行顺序、调用计数、原生
@@ -244,11 +258,11 @@ LM head 身份、logits 词表宽度、门控恢复和 RoPE 清理。先强制�
 
 | 证据 | 口径 |
 | --- | --- |
-| `exact` | 四道中英文短题，各最多 16 个 token。对标准答案做 NFKC 归一、忽略大小写、首尾空白和末尾句号、问号、感叹号。`wins/losses` 分别表示只有单轮答对或只有双轮答对。 |
-| `short_prompts` | 另有两道开放题，各最多 64 个 token。内网查阅 `two_pass-quality.json` 和 `one_pass-quality.json`，核对切题、事实和连贯性。非空和 token 多样性仅供排障。 |
-| `teacher_forced_top1` | 六题按 token 数加权。两个引擎都使用双轮自由生成的真实前缀重新预测，分歧后仍沿用该前缀。双轮值是重新 prefill 对原 decode 的自对照，单轮值衡量与双轮自由生成的匹配。`first_difference` 从 0 计，完全匹配为 null。 |
+| `exact` | 四道中英文短题，直接回答时最多 16 个 token。只比较最终答案，做 NFKC 归一、忽略大小写、首尾空白和末尾句号、问号、感叹号。`wins/losses` 分别表示只有单轮答对或只有双轮答对。 |
+| `short_prompts` | 另有两道开放题，直接回答时最多 64 个 token。六题中若实际渲染结果仍开启思考，对应题的总上限增至 512，检查 `limit`、`missing_close`、`finish`。内网查阅两份 `*-quality.json` 中的 `text`，核对最终答案的切题、事实和连贯性。 |
+| `teacher_forced_top1` | 六题按完整生成序列的 token 数加权，包含思考部分。两个引擎都使用双轮自由生成的真实前缀重新预测，分歧后仍沿用该前缀。双轮值是重新 prefill 对原 decode 的自对照，单轮值衡量与双轮自由生成的匹配。`first_difference` 从 0 计，完全匹配为 null。 |
 | `replay_top1` | 在完全相同的双轮前缀上，直接比较两侧重新 prefill 的预测。该比例不能代替投机解码接受率或吞吐数据。 |
-| `gsm8k` | `--gsm-sample` 使用随附八题，或以 `GSM8K_JSONL` 指向完整的 1319 行 test 文件并改用 `--gsm-limit N`。未选择时为 `NOT_RUN`。复用 `thinking_final_v1`，上限为 512 token，记录配对胜负、解析失败和截断。小样本不代表 GSM8K-256。 |
+| `gsm8k` | `--gsm-sample` 使用随附八题，或以 `GSM8K_JSONL` 指向完整的 1319 行 test 文件并改用 `--gsm-limit N`。上限为 512 token，记录 `scorer`、配对胜负、未闭合数、解析失败和截断。只比较相同协议。小样本不代表 GSM8K-256。 |
 
 [八题样本](fixtures/gsm8k-8.jsonl)取自
 [OpenAI GSM8K test.jsonl](https://github.com/openai/grade-school-math/blob/master/grade_school_math/data/test.jsonl)

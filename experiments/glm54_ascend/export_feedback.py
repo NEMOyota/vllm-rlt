@@ -16,7 +16,8 @@ ENV_LIMIT = 15_000
 # Leave room for Markdown delimiters and the operator's notes in a 30 kB message.
 TOTAL_LIMIT = 28_000
 FRAME = re.compile(
-    r'File "(?:[^"]*/)?((?:vllm_rlt|vllm_ascend|vllm|torch_npu|torch|glm54_ascend)/[\w/]+\.py)'
+    r'File "(?:[^"]*/)?((?:vllm_rlt|vllm_ascend|vllm|torch_npu|torch|glm54_ascend)/[\w/]+\.py'
+    r"|benchmarks/(?:gsm8k|chat_template)\.py)"
     r'", line (\d+), in ([\w<>]+)'
 )
 ERROR = re.compile(r"\b(\w{1,64}(?:Error|Exception)|Exception|KeyboardInterrupt):")

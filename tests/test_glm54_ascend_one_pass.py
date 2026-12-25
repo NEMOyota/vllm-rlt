@@ -9,8 +9,10 @@ import pytest
 import torch
 from torch import nn
 
+from benchmarks.gsm8k import SCORER_THINKING, thinking_close_id
 from experiments.glm54_ascend import probe_glm54_one_pass as probe
 from experiments.glm54_ascend.native_smoke import CheckFailed
+from experiments.glm54_ascend.one_pass_tokenizer import TEXT_SCORER, final_answer
 from experiments.glm54_ascend.one_pass_trace import DepthProbe, execution, route
 from experiments.glm54_ascend.stage_probe import WorkerProbe
 from experiments.glm54_ascend.worker_probe import INVENTORY_TIMEOUT_S, RANKS
@@ -462,6 +464,7 @@ def test_controller_runs_native_pair_and_exports_bounded_report(tmp_path, monkey
         order.append(job)
         settings = json.loads((run / "settings.json").read_bytes())
         assert settings["gsm_sample"] and settings["gsm_limit"] == probe.GSM_SAMPLE_SIZE
+        assert settings.get("exploratory", False) == explore
         probe.measure(Offline(), run, job, row, settings)
         row.update(status="PASS", exit=0)
 
@@ -518,3 +521,201 @@ def test_exploration_cannot_substitute_for_reviewed_rounds(monkeypatch, args):
     with pytest.raises(SystemExit) as exc:
         m1.main()
     assert exc.value.code == 2
+
+
+def make_tokenizer(kind):
+    from tokenizers import AddedToken, Tokenizer, decoders, models
+    from transformers import TokenizersBackend
+
+    chars = "".join(chr(i) for i in range(32, 127)) + "\n"
+    vocab = {token: i for i, token in enumerate(["<unk>", "<eos>", *chars])}
+    backend = Tokenizer(models.BPE(vocab, [], unk_token="<unk>"))
+    backend.decoder = decoders.Fuse()
+    if kind == "ordinary":
+        backend.add_tokens([AddedToken("</think>", normalized=False)])
+    if kind == "special":
+        backend.add_special_tokens(["</think>"])
+    template = "{{ reasoning_effort | default('default') }} {{ messages[0].content }} <think>\n"
+    return TokenizersBackend(
+        tokenizer_object=backend, unk_token="<unk>", eos_token="<eos>", chat_template=template
+    )
+
+
+def sample_settings():
+    return dict(
+        exploratory=True,
+        gsm_sample=True,
+        gsm_limit=probe.GSM_SAMPLE_SIZE,
+        gsm_sha256=probe.file_digest(probe.GSM_SAMPLE),
+    )
+
+
+@pytest.mark.parametrize("kind", ["ordinary", "split", "special"])
+def test_real_tokenizers_and_always_thinking_template(tmp_path, monkeypatch, kind):
+    """Run real BPE, Jinja and vLLM tokenizer loads without a checkpoint or devices."""
+    tokenizer = make_tokenizer(kind)
+    model = tmp_path / "model"
+    tokenizer.save_pretrained(model)
+    (model / "config.json").write_text(json.dumps({"model_type": "llama"}))
+    monkeypatch.setenv("MODEL_DIR", str(model))
+    settings = sample_settings()
+    if kind != "special":
+        with pytest.raises(ValueError, match="standalone"):
+            thinking_close_id(tokenizer)
+        with pytest.raises(CheckFailed, match="gsm_requires_special"):
+            probe.prepare_inputs(tokenizer, dict(settings, exploratory=False), 4096)
+
+    inputs = probe.prepare_inputs(tokenizer, settings, 4096)
+    assert inputs.evidence["boundary"] == kind
+    assert inputs.evidence["short_opens_thinking"] == 6
+    assert inputs.evidence["gsm_prepared"] == inputs.evidence["gsm_opens_thinking"] == 8
+    assert (inputs.evidence["close_tokens"] == 1) == (kind != "split")
+    assert all(p.limit == probe.THINKING_TOKENS for p in inputs.short)
+    assert tokenizer.decode(inputs.short[0].ids).startswith("low ")
+    assert inputs.evidence["gsm_scorer"] == (SCORER_THINKING if kind == "special" else TEXT_SCORER)
+    llm = Offline()
+    monkeypatch.setattr(llm, "get_tokenizer", lambda: tokenizer)
+    math_prompts = [prompt.ids for _, _, prompt in inputs.math]
+
+    def generate(llm, prompt, count, *, ignore_eos=False):
+        if ignore_eos:
+            tokens = [3, 4]
+        elif count == 1:
+            tokens = [5]
+        else:
+            answer = "#### 23" if prompt in math_prompts else "51"
+            # A missing close must never expose a plausible answer from reasoning.
+            text = ("private #### 999</think>" if llm.depth == 2 else "") + answer
+            tokens = tokenizer.encode(text, add_special_tokens=False) + [tokenizer.eos_token_id]
+        llm.tokens += len(tokens)
+        return tokens, "length" if len(tokens) == count else "stop"
+
+    monkeypatch.setattr(probe, "generate", generate)
+    for job in ("two_pass", "one_pass"):
+        info = {"tokenizer": probe.preflight(tmp_path, job, settings, 4096)}
+        assert info["tokenizer"] == inputs.evidence
+        probe.measure(llm, tmp_path, job, info, settings)
+        assert "private" not in json.dumps(info)
+        (tmp_path / f"{job}.json").write_text(json.dumps(info))
+        rows = json.loads((tmp_path / f"{job}-quality.json").read_text())
+        assert len(rows) == 14 and all("private" not in row["text"] for row in rows)
+        quality = info["quality"]
+        gsm = quality["gsm8k"]
+        assert gsm["scorer"] == inputs.evidence["gsm_scorer"]
+        if job == "two_pass":
+            assert rows[0]["text"] == "51"
+            assert quality["exact"]["correct"] == 1
+            assert gsm["correct"] == 1 and gsm["missing_close"] == 0
+        else:
+            assert not rows[0]["text"] and quality["exact"]["correct"] == 0
+            assert all(row["missing_close"] for row in quality["short_prompts"])
+            assert gsm["unparseable"] == gsm["missing_close"] == 8 and gsm["correct"] == 0
+
+
+@pytest.mark.parametrize("kind", ["unk", "eos", "mismatch"])
+def test_incompatible_marker_does_not_cancel_paired_short_prompts(tmp_path, monkeypatch, kind):
+    llm = Offline()
+    tokenizer = llm.get_tokenizer()
+    tokenizer.all_special_ids = []
+    tokenizer.unk_token_id = 7 if kind == "unk" else 0
+    tokenizer.eos_token_id = 7 if kind == "eos" else 10
+    decode = tokenizer.decode
+    tokenizer.decode = lambda ids, **kwargs: "?" if ids == [7] else decode(ids, **kwargs)
+    monkeypatch.setattr(llm, "get_tokenizer", lambda: tokenizer)
+    for job in ("two_pass", "one_pass"):
+        info = {}
+        probe.measure(llm, tmp_path, job, info, sample_settings())
+        quality = info["quality"]
+        assert quality["gsm8k"] == "NOT_RUN"
+        assert quality["gsm8k_reason"] == (
+            "no_roundtrip" if kind == "mismatch" else "invalid_or_reserved"
+        )
+        assert len(quality["short_prompts"]) == 6 and quality["execution"]["ranks"] == RANKS
+        assert len(json.loads((tmp_path / f"{job}-quality.json").read_text())) == 6
+
+
+def test_literal_boundaries_do_not_accept_unclosed_reasoning():
+    tokenizer = make_tokenizer("split")
+    for text, expected in (
+        ("#### 51", ("", True)),
+        ("first</think>51<think>unfinished", ("", True)),
+        ("first</think>42</think> 51", ("51", False)),
+        ("unfinished</thin", ("", True)),
+        ("</think>", ("", False)),
+    ):
+        ids = tokenizer.encode(text, add_special_tokens=False) + [tokenizer.eos_token_id]
+        assert final_answer(tokenizer, ids, needs_close=True) == expected
+
+
+def test_optional_math_template_error_keeps_all_core_inputs_and_does_not_leak(monkeypatch):
+    tokenizer = Offline().get_tokenizer()
+
+    def render(*a, enable_thinking, **kw):
+        if enable_thinking:
+            raise ValueError("private template path")
+        return "short"
+
+    monkeypatch.setattr(tokenizer, "apply_chat_template", render)
+    inputs = probe.prepare_inputs(tokenizer, sample_settings(), 4096)
+    assert len(inputs.short) == 6 and not inputs.math
+    assert inputs.evidence["boundary"] == "gsm_tokenization_failed"
+    assert "private" not in json.dumps(inputs.evidence)
+    with pytest.raises(ValueError, match="private template path"):
+        probe.prepare_inputs(tokenizer, dict(sample_settings(), exploratory=False), 4096)
+    with pytest.raises(CheckFailed, match="gsm_file_changed"):
+        probe.prepare_inputs(tokenizer, dict(sample_settings(), gsm_sha256="changed"), 4096)
+
+
+def test_gsm_generation_failure_remains_fatal_and_preserves_short_results(tmp_path, monkeypatch):
+    llm = Offline()
+    generate = probe.generate
+
+    def fail_math(llm, prompt, count, **kwargs):
+        if count == probe.GSM_TOKENS:
+            raise RuntimeError("engine stopped")
+        return generate(llm, prompt, count, **kwargs)
+
+    monkeypatch.setattr(probe, "generate", fail_math)
+    with pytest.raises(RuntimeError, match="engine stopped"):
+        probe.measure(llm, tmp_path, "two_pass", {}, sample_settings())
+    assert llm.depth is None
+    rows = json.loads((tmp_path / "two_pass-quality.json").read_bytes())
+    assert [r["id"] for r in rows] == [c.name for c in probe.PROMPTS]
+
+
+def test_scorer_error_keeps_only_known_relative_frames(tmp_path):
+    from experiments.glm54_ascend.export_feedback import diagnostic
+
+    path = tmp_path / "local.log"
+    path.write_text(
+        '  File "/private/benchmarks/local_data.py", line 1, in private\n'
+        '  File "/private/benchmarks/gsm8k.py", line 63, in thinking_close_id\n'
+        "ValueError: private details\n"
+    )
+    data = diagnostic(path)
+    assert data["last"]["frames"] == ["benchmarks/gsm8k.py:63 thinking_close_id"]
+    assert "private" not in json.dumps(data)
+
+
+def test_preflight_detects_drift_before_loading_or_arming_hooks(tmp_path, monkeypatch):
+    from experiments.glm54_ascend import m1_job
+
+    llm = Offline()
+    monkeypatch.setenv("MODEL_DIR", str(tmp_path))
+    monkeypatch.setattr("vllm.tokenizers.get_tokenizer", lambda *a, **kw: llm.get_tokenizer())
+    first = probe.preflight(tmp_path, "two_pass", sample_settings(), 4096)
+    (tmp_path / "two_pass.json").write_text(json.dumps({"tokenizer": first}))
+    llm.prompt = [1, 2]
+    monkeypatch.setattr(m1_job, "check_idle", lambda *a, **kw: None)
+    monkeypatch.setattr(m1_job, "check_visible", lambda *a: None)
+    monkeypatch.setattr(m1_job, "check_plugin", lambda *a: None)
+    monkeypatch.setattr(m1_job, "npu_snapshot", lambda *a: {})
+    monkeypatch.setattr(
+        "vllm.LLM", lambda **kw: pytest.fail("must reject drift before loading weights")
+    )
+    with pytest.raises(CheckFailed, match="depth_tokenizer_changed"):
+        m1_job.run_job(tmp_path, "one_pass", dict(sample_settings(), budget=2048), {})
+    assert json.loads((tmp_path / "one_pass.json").read_text())["phase"] == "tokenizer"
+    with pytest.raises(CheckFailed, match="engine_tokenizer_mismatch"):
+        probe.measure(llm, tmp_path, "two_pass", {"tokenizer": first}, sample_settings())
+    assert llm.depth is None and not llm.inputs

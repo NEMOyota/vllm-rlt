@@ -226,9 +226,16 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
 
     torch.set_num_threads(min(8, torch.get_num_threads()))
     budget = settings["budget"]
+    config = options(job, budget)
+    if job in ("two_pass", "one_pass"):
+        from .probe_glm54_one_pass import preflight
+
+        info["phase"] = "tokenizer"
+        report(run, job, info)
+        info["tokenizer"] = preflight(run, job, settings, config["max_model_len"])
     info["phase"] = "load"
     report(run, job, info)
-    llm = LLM(model=os.environ["MODEL_DIR"], **options(job, budget))
+    llm = LLM(model=os.environ["MODEL_DIR"], **config)
     try:
         info["phase"] = "inventory"
         info["verified_8_ranks"] = inventory(llm, run, job, budget)

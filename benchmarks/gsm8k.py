@@ -483,9 +483,18 @@ def score_thinking(row, token_ids, tokenizer, close_id):
     A nonnumeric candidate is unparseable, not merely an incorrect numeric answer.
     """
     closing = [i for i, token in enumerate(token_ids) if token == close_id]
-    if not closing:
+    final = (
+        tokenizer.decode(token_ids[closing[-1] + 1 :], skip_special_tokens=True)
+        if closing
+        else None
+    )
+    return score_thinking_final(row, final)
+
+
+def score_thinking_final(row, final):
+    """Score the verified final section. None means the reasoning never closed."""
+    if final is None:
         return {"answer": None, "correct": False, "unparseable": True, "has_closing": False}
-    final = tokenizer.decode(token_ids[closing[-1] + 1 :], skip_special_tokens=True)
     extracted = extract_boxed(final)
     if extracted is None:
         match = re.search(r"####\s*([^\r\n]+?)\s*$", final)
