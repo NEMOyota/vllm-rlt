@@ -30,11 +30,20 @@ def register() -> None:
         "ARLoopForCausalLM",
         "vllm_rlt.models.arloop.model:LoopARLoopForCausalLM",
     )
+    register_glm_models()
+
+
+def register_glm_models() -> None:
+    """Select lazy targets so platform-specific model imports stay isolated."""
+    from vllm.model_executor.models import ModelRegistry
+    from vllm.platforms import current_platform
+
+    module = "npu_model" if getattr(current_platform, "device_type", None) == "npu" else "model"
     ModelRegistry.register_model(
         "GlmLoopForCausalLM",
-        "vllm_rlt.models.glm_loop.model:LoopGlmForCausalLM",
+        f"vllm_rlt.models.glm_loop.{module}:LoopGlmForCausalLM",
     )
     ModelRegistry.register_model(
         "GlmLoopForConditionalGeneration",
-        "vllm_rlt.models.glm_loop.model:LoopGlmForConditionalGeneration",
+        f"vllm_rlt.models.glm_loop.{module}:LoopGlmForConditionalGeneration",
     )

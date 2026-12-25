@@ -1,0 +1,332 @@
+"""CPU contracts for the Ascend GLM adapter. No torch-npu or CUDA GLM imports."""
+
+from __future__ import annotations
+
+import importlib
+import sys
+from dataclasses import replace
+from types import SimpleNamespace as NS
+from unittest.mock import Mock
+
+import pytest
+import torch
+
+from experiments.glm54_ascend import toy
+from vllm_rlt.core.loop_types import LoopOp, LoopSpan
+from vllm_rlt.worker.loop_execution import LoopExecution, PreparedBatch, loop_execution
+
+
+def rope(positions, frequency, axes, dtype):
+    if positions.dim() == 1:
+        positions = positions.expand(3, -1)
+    angle = positions[axes].T.float() * frequency
+    return angle.cos().to(dtype), angle.sin().to(dtype)
+
+
+class Native(torch.nn.Module):
+    """Whole-forward reference independent of span storage and RLT slot resolution."""
+
+    def forward(self, input_ids, positions, intermediate_tensors=None, inputs_embeds=None):
+        if intermediate_tensors is not None:
+            raise ValueError("native intermediate")
+        h = self.embed_input_ids(input_ids) if inputs_embeds is None else inputs_embeds
+        for i in self.attention_impls:
+            i.position_rope = rope(positions, self.rope_frequency, self.rope_axes, h.dtype)
+        p = positions[0] if positions.ndim == 2 else positions
+        layout = self.loop_layout
+        try:
+            h = self._finish_region(*self._run_layers(p, h, None, 0, layout.start), len(p))
+            begin = layout.start
+            for gate in self.damp_gates:
+                end = begin + layout.loop_layers
+                region = self._run_layers(p, h.clone(), None, begin, end)
+                h = gate(h, self._finish_region(*region, len(p)))
+                begin = end
+            out, res = self._run_layers(p, h, None, begin, self.end_layer)
+            return self._finish_region(self.norm(out, res)[0], None, len(p))
+        finally:
+            for i in self.attention_impls:
+                i.position_rope = None
+
+
+class NativeState:
+    def prepare_inputs_embeds(self, *args):
+        return args
+
+    def dummy_inputs_embeds(self, rows):
+        return rows
+
+    def prepare_attn(self, batch, mode, tables, mappings, groups, config, **kwargs):
+        return {"mode": mode, **kwargs}
+
+
+@pytest.fixture
+def adapter(monkeypatch):
+    import vllm_rlt.models.glm_loop as package
+
+    modules = {
+        "ascend_config": NS(
+            get_ascend_config=lambda: NS(sparse_kv_offload_config=NS(enabled=False))
+        ),
+        "models.glm54.model": NS(Glm54Model=Native, Glm54ForCausalLM=Native),
+        "models.glm54.loop": NS(interleaved_rope=rope),
+        "models.glm54.multimodal": NS(Glm54ForConditionalGeneration=Native),
+        "worker.v2.model_states.default": NS(AscendModelState=NativeState),
+    }
+    for name, stub in modules.items():
+        monkeypatch.setitem(sys.modules, "vllm_ascend." + name, stub)
+    monkeypatch.setitem(sys.modules, "vllm.models.glm_loop.nvidia.model", None)
+    # Restore both the package attributes and module cache after each test.
+    for name in ("npu_model", "npu_model_state"):
+        path = package.__name__ + "." + name
+        monkeypatch.setattr(package, name, None, raising=False)
+        monkeypatch.setitem(sys.modules, path, None)
+        sys.modules.pop(path)
+    return importlib.import_module(package.__name__ + ".npu_model")
+
+
+@pytest.mark.parametrize("device", ["npu", "cuda", None])
+def test_platform_specific_lazy_registration(monkeypatch, device):
+    import vllm.platforms
+    from vllm.model_executor.models import ModelRegistry
+
+    from vllm_rlt.plugin import register_glm_models
+
+    registry = {}
+    monkeypatch.setattr(vllm.platforms, "current_platform", NS(device_type=device))
+    monkeypatch.setattr(ModelRegistry, "register_model", registry.__setitem__)
+    for _ in range(2):
+        registry["GlmLoopForCausalLM"] = "native"
+        register_glm_models()
+        target = "npu_model" if device == "npu" else "model"
+        assert registry == {
+            f"GlmLoopFor{suffix}": f"vllm_rlt.models.glm_loop.{target}:LoopGlmFor{suffix}"
+            for suffix in ("CausalLM", "ConditionalGeneration")
+        }
+
+
+@pytest.mark.parametrize(("groups", "rows"), [(1, 1), (3, 7), (7, 5)])
+def test_four_stage_parity_even_with_identical_prepared_batch(adapter, groups, rows):
+    toy.compare(adapter, groups=groups, rows=rows)
+
+
+def test_native_delegation_and_nested_model_state(adapter, monkeypatch):
+    model = toy.build(adapter)
+    model.vllm_config.model_config.enforce_eager = False
+    ids, positions, embeds = torch.arange(3), torch.arange(3), torch.zeros((3, 4))
+    with pytest.raises(ValueError, match="native intermediate"):
+        model(ids, positions, object())
+    native = Mock(return_value=object())
+    monkeypatch.setattr(Native, "forward", native)
+    assert model(None, positions, inputs_embeds=embeds) is native.return_value
+    native.assert_called_once_with(None, positions, None, embeds)
+    assert model._rlt is None
+    lm = adapter.LoopGlmForCausalLM()
+    lm.model = model
+    outer = adapter.LoopGlmForConditionalGeneration()
+    outer.language_model = lm
+    outer.multimodal_config = NS(language_model_only=False)
+    assert lm.model_cls is adapter.LoopGlmModel
+    for wrapper in (lm, outer):
+        assert wrapper.get_model_state_cls() is adapter.LoopGlmAscendModelState
+        assert wrapper.rlt_loop_ops
+        assert wrapper(ids, positions, extra=True) is native.return_value
+    with pytest.raises(ValueError, match="language-model-only"):
+        outer.validate_rlt_runtime()
+    outer.multimodal_config.language_model_only = True
+    with pytest.raises(ValueError, match="enforce-eager"):
+        outer.validate_rlt_runtime()
+    model.vllm_config.model_config.enforce_eager = True
+    outer.validate_rlt_runtime()
+    assert model._rlt is not None
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "parallel_config.data_parallel_size",
+        "parallel_config.pipeline_parallel_size",
+        "parallel_config.prefill_context_parallel_size",
+        "parallel_config.decode_context_parallel_size",
+        "parallel_config.enable_dbo",
+        "parallel_config.enable_eplb",
+        "attention_config.hisparse_config",
+        "scheduler_config.disable_hybrid_kv_cache_manager",
+        "cache_config.enable_prefix_caching",
+        "speculative_config",
+        "kv_transfer_config",
+        "lora_config",
+    ],
+)
+def test_closed_runtime_modes(adapter, field):
+    model = toy.build(adapter)
+    config = model.vllm_config
+    parent, _, name = field.rpartition(".")
+    setattr(getattr(config, parent) if parent else config, name, 2)
+    with pytest.raises(ValueError):
+        model.validate_rlt_runtime()
+    assert model._rlt is None
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["dtype", "width", "rows", "shared", "strides", "source", "gate", "pattern", "depth", "moe"],
+)
+def test_invalid_geometry_and_buffer_contracts(adapter, case):
+    model = toy.build(adapter)
+    impls = model.attention_impls
+    anchor = impls[2].topk_indices_buffer
+    if case == "dtype":
+        impls[2].topk_indices_buffer = anchor.long()
+    elif case == "width":
+        impls[2].topk_indices_buffer = anchor[:, :3]
+    elif case == "rows":
+        impls[2].topk_indices_buffer = anchor[:-1]
+    elif case == "shared":
+        impls[4].topk_indices_buffer = anchor
+    elif case == "strides":
+        impls[3].topk_indices_buffer = anchor.as_strided(anchor.shape, (1, 32))
+    elif case == "source":
+        impls[16]._cache_ref = impls[17]._cache_ref
+    elif case == "gate":
+        model.damp_gates.pop()
+    elif case == "pattern":
+        model.config.index_topk_pattern = "X" * len(model.attention_impls)
+    elif case == "depth":
+        model.config.loop_cycles = 3
+    elif case == "moe":
+        model.compilation_config.static_all_moe_layers.reverse()
+    with pytest.raises(ValueError):
+        model.validate_rlt_runtime()
+
+
+def chunk(model, store, key, offset, n, stop=2):
+    ids = torch.arange(n) + offset
+    span = LoopSpan(key, offset, n, 0)
+    for op, depth in toy.STAGES[:stop]:
+        toy.stage(model, op, (replace(span, depth=depth),), store, ids, ids)
+    return replace(span, depth=1)
+
+
+@pytest.mark.parametrize("rows", [127, 128, 129, 2047, 2048, 2049])
+def test_reorder_poison_and_padding(adapter, rows):
+    model = toy.build(adapter, capacity=rows + 3)
+    store = {}
+    a = chunk(model, store, "a", 17, rows - 1)
+    b = chunk(model, store, "b", 5, 1)
+    translation = NS(slots=object())
+    ctx = NS(
+        moe_layer_index=0,
+        all_moe_layers=None,
+        attn_metadata={"bank": NS(catlass_qsfa_translation=translation)},
+    )
+    for buf in model._rlt.buffers.values():
+        buf.fill_(toy.POISON)
+    positions = torch.tensor([5, *range(17, 17 + rows - 1), 0, 0, 0])
+    toy.stage(model, LoopOp.CORE, (b, a), store, None, positions, context=ctx)
+    assert translation.slots is None
+    for anchor, buf in model._rlt.buffers.items():
+        expected = positions[:rows, None].int() * 100 + model.columns + anchor
+        assert torch.equal(buf[:rows], expected)
+        assert torch.all(buf[rows:, 0] == 0) and torch.all(buf[rows:, 1:] == -1)
+    toy.stage(model, LoopOp.CODA, (b, a), store, None, positions)
+    assert store == {}
+
+
+def test_interleaved_chunks_cancellation_preemption_and_reuse(adapter):
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    model, store = toy.build(adapter), {}
+    a = chunk(model, store, "a", 0, 3)
+    other = chunk(model, store, "a", 3, 1)
+    chunk(model, store, "cancelled", 0, 1)
+    chunk(model, store, "preempted", 0, 1)
+    runner = NS(_loop_states=store, _draft_states={}, _loop_input_builder=Mock())
+    LoopModelRunner._update_loop_requests(
+        runner,
+        NS(finished_req_ids={"cancelled"}, preempted_req_ids={"preempted"}, discarded_states={}),
+    )
+    assert set(store) == {"a"} and set(store["a"]) == {0, 3}
+    fresh = chunk(model, store, "cancelled", 0, 2)
+    for span in (other, fresh, a):
+        p = torch.arange(span.token_start, span.token_end)
+        toy.stage(model, LoopOp.CORE, (span,), store, None, p)
+        for anchor, buf in model._rlt.buffers.items():
+            assert torch.equal(buf[: len(p), 0], p * 100 + anchor)
+        toy.stage(model, LoopOp.CODA, (span,), store, None, p)
+    assert store == {}
+
+
+def test_reject_wrong_producer_or_missing_anchor_before_consumer(adapter):
+    model, store = toy.build(adapter), {}
+    a = chunk(model, store, "a", 0, 2, stop=1)
+    ids = torch.arange(2)
+    with pytest.raises(ValueError, match="expected state"):
+        toy.stage(model, LoopOp.CODA, (a,), store, None, ids)
+    assert set(store) == {"a"}
+    with pytest.raises(ValueError, match="uniform depth"):
+        toy.stage(model, LoopOp.CORE, (a, replace(a, depth=0)), store, None, ids)
+    with pytest.raises(ValueError, match="uniform depth"):
+        toy.stage(model, LoopOp.CORE, (replace(a, depth=2),), store, None, ids)
+    toy.stage(model, LoopOp.CORE, (replace(a, depth=0),), store, None, ids)
+    missing = store["a"][0].topk.pop(2)
+    with pytest.raises(KeyError, match="Top-K"):
+        toy.stage(model, LoopOp.CORE, (a,), store, None, ids)
+    assert len(model.ranges) == 2
+    store["a"][0].topk[2] = missing[:1]
+    with pytest.raises(ValueError, match="shape mismatch"):
+        toy.stage(model, LoopOp.CORE, (a,), store, None, ids)
+
+
+@pytest.mark.parametrize("which", range(4))
+def test_stage_failure_cleans_rope_and_restores_moe_cursor(adapter, which):
+    model, store = toy.build(adapter), {}
+    p = torch.arange(3)
+    span = chunk(model, store, "a", 0, 3, stop=which)
+    ctx = NS(
+        moe_layer_index=91,
+        all_moe_layers=model.compilation_config.static_all_moe_layers,
+        attn_metadata={},
+    )
+    op, d = toy.STAGES[which]
+    model.fail_at = (0, 2, 16, 30)[which]
+    with pytest.raises(RuntimeError, match="synthetic"):
+        toy.stage(model, op, (replace(span, depth=d),), store, p, p, context=ctx)
+    assert ctx.moe_layer_index == 91 and loop_execution.get() is None
+    assert all(i.position_rope is None for i in model.attention_impls)
+    assert not store
+
+
+def test_mrv2_metadata_and_dummy_embeddings(adapter):
+    state = adapter.LoopGlmAscendModelState()
+    batch, tables, slots = NS(num_tokens_after_padding=6), (object(), object()), object()
+
+    def metadata(tables=tables, slots=slots, **kw):
+        return state.prepare_attn(batch, "eager", tables, slots, [], None, **kw)
+
+    assert state.prepare_inputs_embeds({}, batch, 42) == ({}, batch, 42)
+    assert metadata() is not metadata()
+    step = LoopExecution(LoopOp.PRELUDE, (), {}, {})
+    step.prepared_batch = PreparedBatch((), NS(cg_mode="eager"), batch, (tables, slots))
+    token = loop_execution.set(step)
+    try:
+        assert state.prepare_inputs_embeds({}, batch, 42) == ({}, batch, 42)
+        first = metadata()
+        step.op = LoopOp.CORE
+        assert state.prepare_inputs_embeds({}, batch, 42) == 6
+        state.attn_metadata = None
+        assert metadata() is first and state.attn_metadata is first
+        step.op = LoopOp.CODA
+        assert state.prepare_inputs_embeds({}, batch, 42) == 6
+        for kwargs in (
+            dict(tables=(object(),)),
+            dict(slots=object()),
+            dict(for_capture=True),
+            dict(model_specific_attn_metadata=object()),
+            dict(ubatch_idx=1),
+        ):
+            prev = metadata()
+            assert metadata(**kwargs) is not prev
+            assert metadata() is not prev
+    finally:
+        loop_execution.reset(token)

@@ -23,6 +23,9 @@ class GlmLoopSpanState:
     hidden: torch.Tensor
     beta: torch.Tensor | None = None
     topk: dict[int, torch.Tensor] | None = None
+    # Ascend computes beta in the gate. Hidden-only boundaries need an explicit
+    # producer to distinguish Prelude from the last Core after rebatching.
+    source_stage: tuple[str, int] | None = None
 
 
 def fill_empty_topk(buf: torch.Tensor, start_row: int, end_row: int) -> None:
@@ -47,6 +50,7 @@ def store_stage_states(
     anchor_ids: Sequence[int],
     *,
     clone: bool,
+    source_stage: tuple[str, int] | None = None,
 ) -> None:
     """Slice and persist per-span stage states into `states_by_request`."""
     single_exact = not clone and len(spans) == 1 and hidden.shape[0] == spans[0].token_count
@@ -66,6 +70,7 @@ def store_stage_states(
             }
         states_by_request.setdefault(span.request_id, {})[span.token_start] = GlmLoopSpanState(
             hidden=part_hidden,
+            source_stage=source_stage,
             beta=part_beta,
             topk=part_topk,
         )
@@ -80,6 +85,7 @@ def pop_and_pack_stage_states(
     restore_anchor_ids: Sequence[int],
     *,
     expect_beta: bool,
+    expected_source_stage: tuple[str, int] | None = None,
 ) -> tuple[torch.Tensor, torch.Tensor | None]:
     """Pop per-span states in `spans` order, pack hidden/beta, and restore Top-K buffers."""
     saved_states: list[GlmLoopSpanState] = []
@@ -90,11 +96,13 @@ def pop_and_pack_stage_states(
                 f"Missing GLM-5.4 stage state for request={span.request_id!r} "
                 f"token_start={span.token_start}"
             )
-        state = req_states.pop(span.token_start)
-        if not req_states:
-            states_by_request.pop(span.request_id, None)
+        state = req_states[span.token_start]
         if not isinstance(state, GlmLoopSpanState):
             raise TypeError(f"Expected GlmLoopSpanState, got {type(state).__name__}")
+        if expected_source_stage is not None and state.source_stage != expected_source_stage:
+            raise ValueError(
+                f"GLM-5.4 expected state from {expected_source_stage}, got {state.source_stage}"
+            )
         if state.hidden.shape[0] != span.token_count:
             raise ValueError(
                 f"GLM-5.4 stage state row mismatch for request={span.request_id!r} "
@@ -189,6 +197,12 @@ def pop_and_pack_stage_states(
         if live_rows < total_rows:
             fill_empty_topk(buf, live_rows, total_rows)
 
+    # Consume only after validating and packing the entire batch.
+    for span in spans:
+        req_states = states_by_request[span.request_id]
+        del req_states[span.token_start]
+        if not req_states:
+            del states_by_request[span.request_id]
     return hidden, beta
 
 
@@ -233,4 +247,5 @@ class GlmLoopBatchState:
             self.anchor_buffers,
             self.anchor_ids,
             clone=self.from_graph or bool(self.anchor_ids),
+            source_stage=self.source_stage,
         )
