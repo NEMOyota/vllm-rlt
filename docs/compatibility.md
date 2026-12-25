@@ -32,6 +32,13 @@ See [model recipes](model-recipes.md) and [performance](performance.md).
 
 ## Feature Gates
 
+- The experimental [GLM-5.4 Ascend checks](../experiments/glm54_ascend/README.md)
+  use the GLM-specific image with vLLM `65ada0c40` and vLLM-Ascend `c6b4ce634`.
+  They keep the packaged vLLM pin unchanged. RLT requires Eager execution,
+  two cycles, text-only inputs, the hybrid KV manager, prefix caching off and
+  DP/PP/PCP/DCP sizes of one. Graph replay, PD transfer, HiSparse, sparse KV
+  offload, LoRA and speculative decoding are outside this validation scope.
+
 - Packed mixed prefill/Core execution requires Inkling loop metadata with
   per-pass cache, TP=1 and both prefill and decode context parallel sizes
   equal to one. LoRA, KV transfer, upstream speculation, microbatching,

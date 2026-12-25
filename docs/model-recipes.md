@@ -269,6 +269,15 @@ vllm-rlt serve /path/to/GLM-5.4-Hopper-W4A8 \
   `DP4+EP4`), and forced mid-decode preemption.
   [Full GLM-5.4 CUDA recipe](recipes/glm54-cuda.md)
 
+### Experimental Ascend Eager adapter
+
+The [M1 validation instructions](../experiments/glm54_ascend/README.md)
+target a dedicated 8×910B3 host, W4A8, TP8+EP8, DP1 and INT8 KV. The adapter
+runs four stages with native GLM attention, gates and MRoPE. RLT owns the
+cross-stage hidden states and snapshots the seven shared Top-K buffers.
+The NPU path awaits device validation. The CUDA results above apply only to
+the listed CUDA configurations.
+
 ## Choosing a Runtime Configuration
 
 For reproducible validation, start with full-depth eager on the target

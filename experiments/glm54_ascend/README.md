@@ -1,7 +1,13 @@
-# GLM-5.4 Ascend · Round 0B
+# GLM-5.4 Ascend · Round 0B 与 M1 Eager
+
+**实验状态**　CPU 检查覆盖接口、阶段状态和验证工具。八卡 W4A8 对齐与性能需由内网实测。
+建议首轮在已分配的空闲节点运行 `run_m1.sh --round 0B`，交回报告后再决定下一轮。
+如只需原生验证，可单独使用下文的 `run_native.sh`。
+
+## 原生基线
 
 基于 [#308](https://github.com/InferMatrixLab/vllm-rlt/pull/308) 的
-`afed1f38d1fe3ff6939da25be5570d107ddc68ec`。本轮确认目标容器内的接口、原生单机服务和重复生成结果。
+`afed1f38d1fe3ff6939da25be5570d107ddc68ec`。0B 确认目标容器内的接口、原生单机服务和重复生成结果。
 全部入口都在本目录。无需安装本仓库，不改容器里的模型、worker、调度器或插件注册文件。
 
 ## 在目标容器里执行
@@ -55,7 +61,7 @@ bash experiments/glm54_ascend/run_native.sh --exclusive --output-root "$HOME/glm
    记录最大绝对差与首个分歧位置（从 0 开始），发现分歧立即停止。未设定浮点容差。
 4. `worker_probe.NativeSnapshot` 通过 vLLM 的 `--worker-extension-cls` 在原生 worker 退出前
    读取每个 rank 的模型、双 Bank 分组与来源、并行组、调度与 KV 配置、两道 gate、展开布局、RoPE 清理状态及缓冲区元数据。
-   逐个比较 26/30/34/38/42/46/50 七组的存储独立性、组内四槽及 +28 对应槽的视图。
+   逐个比较 26/30/34/38/42/46/50 七组的写入条件、存储独立性、组内四槽及 +28 对应槽的视图。
    不注册 forward hook，不读写张量内容，不记录内存地址。该结果只说明退出时的对象关系。
 5. 正常完成、请求失败、超时和中断都走服务回收。先请求 API 进程退出，再清理本轮独立进程组的残留。
    结束后用 `npu-smi info` 确认资源释放。服务的 `server_exit` 与检查脚本的 `exit_code` 分开记录。
@@ -96,3 +102,87 @@ python3 -m experiments.glm54_ascend.export_feedback "$RUN_DIR"
 仅在现场审查后附上必要的 `git diff -U0 HEAD -- experiments/glm54_ascend`。总回传含附录小于 50 KB。
 遇到模型注册冲突、设备健康异常、OOM、通信卡死、数值偏差，立即停下回传。不要改镜像源码、权重、
 调度、通信、量化或通过条件，也不要自动换卡、重试或继续 M1。
+
+## M1 分轮执行
+
+将当前分支检出到独立、干净的工作树。沿用上文的独占要求、模型路径、版本变量和容器环境。
+`run_m1.sh` 只运行显式指定的一轮，先检查设备和版本。`--dry-run` 只做静态清点并输出计划。
+控制进程不导入 vLLM。每个实验启动新 Python 进程，RLT 子进程从本仓库的 `pyproject.toml`
+读取插件入口，通过本轮私有目录注册，保留 Ascend 平台、连接器、加载器和全局补丁，
+将同名模型注册入口 `ascend_model` 替换为 `rlt`。原生子进程恢复完整 Ascend 白名单。
+不会安装依赖、修改 site-packages 或连接已有服务。
+
+### 首轮只运行一次
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round 0B --exclusive \
+  --output-root "$HOME/glm54-m1-runs"
+```
+
+1. L0 加载插件，检查 NPU 数量、两种 GLM 模型注册、worker 类和阶段入口。
+2. L1 在单个 NPU 上运行合成小模型，使用安装包的原生整体 forward、MRoPE、模拟层和四阶段适配器。
+   检查 1/7 组索引、2048 列、单行和 129 行、可变层数、原地修改、毒化恢复、gate 输入和 MoE 调用顺序。
+   不加载 W4A8 分片，不验证真实稀疏算子或 EP 通信。
+3. 前两项通过后仅执行原生 0B，使用 `127.0.0.1:18123` 和上述 6 次 HTTP 请求。
+   结束后服务退出。此时 RLT 尚未加载实际权重。`--round quick` 只运行 L0/L1。
+
+可用 `--expect-fingerprint HEX` 指定 0A 的合并摘要。它覆盖 8 个源码文件的名字和哈希、
+配置/分词器/量化/权重索引哈希、分片名和大小清单摘要。`identity()` 计算口径见 `m1.py`。
+脚本不推断未提供的权重 revision 或镜像 digest。`--timeout` 单位为秒，默认每个离线子任务或
+0B 启动阶段最多 3600 秒，HTTP 单次超时 180 秒。
+
+**回传顶层 `RETURN_FILE`。** 每轮在独立的 `RUN_DIR` 下记录 `feedback.md`，小于 28,000 字节。
+只含结构化指标和受限的错误位置。`summary.json`、子任务日志、样本、张量和 `0B/state.json` 留在内网。
+退出 0 表示所选轮次通过，静态模式另标 `DRY_RUN`。退出 1 表示失败，后续任务保持 `NOT_RUN`。
+若所有实测通过，只有 `image_digest` 或 `model_revision` 缺失，则退出 2，标为 `INCOMPLETE`。
+缺少任一 rank、双 Bank 或锚点证据都会阻断后续运行。报告和操作员结论分开保留。
+
+### 复核后，每次选择一项 L2 实验
+
+`--baseline` 指向已审阅的 `RUN_DIR/0B` 子目录，单独运行 `run_native.sh` 时指向该次的 `RUN_DIR`。
+复用前核对原生重复结果、8 rank、干净的 Git SHA、镜像/模型标识、包版本和文件指纹。
+仅缺上述两个版本标识时，可明确加 `--allow-unpinned` 进行诊断，结果仍标记 `INCOMPLETE`。
+各轮互相独立。先验证 `stages`，出现偏差时停止并分析。下面的命令只会执行所选项。
+
+```bash
+BASELINE=/实际已复核的运行目录/0B
+CHECK=stages
+bash experiments/glm54_ascend/run_m1.sh --round "$CHECK" --exclusive \
+  --baseline "$BASELINE" --output-root "$HOME/glm54-m1-runs"
+```
+
+| `CHECK` | 实验与判定 |
+| --- | --- |
+| `stages` | 分进程顺序加载原生与 RLT 引擎。六个输入长度为 127、128、129、2047、2048、2049，固定直接传入的 token ID，greedy 生成两步。原生每例三轮，RLT 正常与毒化各一轮。需要本地可用空间至少 60 GiB 保存逐 rank 张量。 |
+| `lifecycle` | 使用同步 RLT 引擎，在 Core[0] 后逐 rank 核对七锚点，取消两个请求中的一个，检查幸存请求。复用已取消的外部 ID，强制抢占并验证计数、重算、输出、请求与状态释放、KV 用量回落。 |
+| `one-pass` | 两个隔离的原生引擎分别跑完整两轮和 `Prelude → Core[0] → Coda → lm_head`。后者仅在预热后跳过第二道 gate 与对应 Core，保留 Coda 的真实专家偏移，核对每个 rank 的调用计数。 |
+
+**比较规则**　离线配置两侧都使用 TP8+EP8、DP1、Eager、INT8 KV、block 128、固定 128 个
+逻辑块、4096 上下文、2048 批预算和关闭前缀缓存。除生命周期检查外使用异步调度。
+原生 HTTP 0B 使用自动 KV 容量，仅供启动验证。离线对齐重新采集同预算的原生对照。
+每个输入长度、rank、分块和张量单独用原生重复 1、2 相对 0 的最坏误差作为边界。
+检查 Prelude、两次候选输出、两次 gate 输出、Coda 和两个采样位置的完整词表 logits。
+要求值均有限，cos 不低于下界，rel_l2 和 max_abs 不高于上界，输入和生成的 ID 完全一致。
+所有有效行的七组 int32 索引逐元素精确相等。毒化轮在保存 Core[0] 后写入 `999999`，
+核对快照未受影响，在进入 Core[1] 和全部 28 个窗口读取前检查恢复结果。错误时在读取消费前停止。
+仅输出各指标最坏值和错位数，保留详细数据供内网排障。同步复制、文件写入和钩子会影响计时，
+这些结果仅用于正确性判断。
+
+**1-pass 质量**　固定中英文各一条短输入，每条最多生成 64 个 token。逐个使用完整双轮输出前缀重新
+预测下一 token，记录匹配数、总数、连续匹配前缀和首个差异。Top-1 一致率仅用于草稿质量诊断。
+原始生成文本仅供内网人工查阅。若准备了本地 GSM8K main/test 全量 1319 行 JSONL，每行含
+`question` 和 `answer`，使用 `GSM8K_JSONL` 指向文件，选择 `--round one-pass --gsm-limit 8`
+即可在同次对照中附加小样本。两端固定文件 SHA-256、seed 0 和样本 ID，沿用仓库的
+`thinking_final_v1` 评分，生成上限为 512 token。记录正确率、解析失败、截断和配对胜负。
+未指定时为 `NOT_RUN`。小样本不能外推为 GSM8K-256 精度或推理加速比。
+
+## CPU 自检
+
+```bash
+python -m pytest -q tests/plugin/test_glm_loop_ascend.py \
+  tests/test_glm54_ascend_round0.py tests/test_glm54_ascend_m1.py
+python -m mypy --explicit-package-bases experiments/glm54_ascend
+```
+
+CPU 测试用替身隔离 Ascend 依赖，覆盖原生透传、真实 RLT 调度器和状态、模拟窗口读、
+异常清理、反馈和判定条件。NPU 实机验收仍需按以上轮次提供证据。
