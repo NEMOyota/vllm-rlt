@@ -12,7 +12,13 @@ from torch import nn
 from benchmarks.gsm8k import SCORER_THINKING, thinking_close_id
 from experiments.glm54_ascend import probe_glm54_one_pass as probe
 from experiments.glm54_ascend.native_smoke import CheckFailed
-from experiments.glm54_ascend.one_pass_tokenizer import TEXT_SCORER, final_answer
+from experiments.glm54_ascend.one_pass_tokenizer import (
+    ADDED_SCORER,
+    CLOSE,
+    TEXT_SCORER,
+    detect_boundary,
+    final_answer,
+)
 from experiments.glm54_ascend.one_pass_trace import DepthProbe, execution, route
 from experiments.glm54_ascend.stage_probe import WorkerProbe
 from experiments.glm54_ascend.worker_probe import INVENTORY_TIMEOUT_S, RANKS
@@ -550,8 +556,17 @@ def sample_settings():
     )
 
 
-@pytest.mark.parametrize("kind", ["ordinary", "split", "special"])
-def test_real_tokenizers_and_always_thinking_template(tmp_path, monkeypatch, kind):
+@pytest.mark.parametrize(
+    "kind,expected,scorer",
+    [
+        ("ordinary", "added", ADDED_SCORER),
+        ("split", "split", TEXT_SCORER),
+        ("special", "special", SCORER_THINKING),
+    ],
+)
+def test_real_tokenizers_and_always_thinking_template(
+    tmp_path, monkeypatch, kind, expected, scorer
+):
     """Run real BPE, Jinja and vLLM tokenizer loads without a checkpoint or devices."""
     tokenizer = make_tokenizer(kind)
     model = tmp_path / "model"
@@ -566,13 +581,13 @@ def test_real_tokenizers_and_always_thinking_template(tmp_path, monkeypatch, kin
             probe.prepare_inputs(tokenizer, dict(settings, exploratory=False), 4096)
 
     inputs = probe.prepare_inputs(tokenizer, settings, 4096)
-    assert inputs.evidence["boundary"] == kind
+    assert inputs.evidence["boundary"] == expected
     assert inputs.evidence["short_opens_thinking"] == 6
     assert inputs.evidence["gsm_prepared"] == inputs.evidence["gsm_opens_thinking"] == 8
     assert (inputs.evidence["close_tokens"] == 1) == (kind != "split")
     assert all(p.limit == probe.THINKING_TOKENS for p in inputs.short)
     assert tokenizer.decode(inputs.short[0].ids).startswith("low ")
-    assert inputs.evidence["gsm_scorer"] == (SCORER_THINKING if kind == "special" else TEXT_SCORER)
+    assert inputs.evidence["gsm_scorer"] == scorer
     llm = Offline()
     monkeypatch.setattr(llm, "get_tokenizer", lambda: tokenizer)
     math_prompts = [prompt.ids for _, _, prompt in inputs.math]
@@ -610,6 +625,66 @@ def test_real_tokenizers_and_always_thinking_template(tmp_path, monkeypatch, kin
             assert not rows[0]["text"] and quality["exact"]["correct"] == 0
             assert all(row["missing_close"] for row in quality["short_prompts"])
             assert gsm["unparseable"] == gsm["missing_close"] == 8 and gsm["correct"] == 0
+
+
+def test_glm_observed_added_token_is_an_id_boundary_only_in_exploration():
+    # Values from the W4A8 tokenizer report. Real BPE fixtures above use different IDs.
+    close, eos = 154842, 154820
+    tokenizer = NS(
+        eos_token_id=eos,
+        pad_token_id=eos,
+        bos_token_id=None,
+        unk_token_id=None,
+        all_special_ids=[eos],
+        added_tokens_decoder={
+            154841: NS(content="<think>", special=False),
+            close: NS(content=CLOSE, special=False),
+            154851: NS(content="/nothink", special=False),
+        },
+        convert_tokens_to_ids=lambda s: close if s == CLOSE else None,
+        convert_ids_to_tokens=lambda i: CLOSE if i == close else None,
+        encode=lambda text, add_special_tokens: [close],
+        decode=lambda ids, skip_special_tokens: {(close,): CLOSE, (42,): "#### 42"}[tuple(ids)],
+    )
+    with pytest.raises(ValueError, match="standalone"):
+        thinking_close_id(tokenizer)
+    boundary = detect_boundary(tokenizer, exploratory=True)
+    assert boundary.kind == "added" and boundary.ids == (close,)
+    assert final_answer(
+        tokenizer, [154841, 42, close, 7, close, 42], needs_close=True, boundary=boundary
+    ) == ("#### 42", False)
+    assert final_answer(tokenizer, [154851, 42], needs_close=True, boundary=boundary) == ("", True)
+    assert tokenizer.all_special_ids == [eos] and not tokenizer.added_tokens_decoder[close].special
+    with pytest.raises(ValueError, match="standalone"):
+        thinking_close_id(tokenizer)
+
+
+def test_decoded_lookalike_cannot_substitute_for_an_added_id():
+    tokenizer = make_tokenizer("ordinary")
+    boundary = detect_boundary(tokenizer, exploratory=True)
+    lookalike = make_tokenizer("split").encode("</think>#### 23", add_special_tokens=False)
+    assert tokenizer.decode(lookalike) == "</think>#### 23"
+    assert boundary.ids[0] not in lookalike
+    assert final_answer(tokenizer, lookalike, needs_close=True, boundary=boundary) == ("", True)
+
+
+@pytest.mark.parametrize("bad", ["missing", "content", "mapping", "reverse", "reserved"])
+def test_unverified_added_marker_never_falls_back_to_literal_matching(bad):
+    tokenizer = Offline().get_tokenizer()
+    tokenizer.all_special_ids = []
+    tokenizer.added_tokens_decoder = {7: NS(content=CLOSE, special=False)}
+    tokenizer.decode = lambda *a, **k: CLOSE
+    if bad == "missing":
+        tokenizer.added_tokens_decoder.clear()
+    elif bad == "content":
+        tokenizer.added_tokens_decoder[7].content = "/nothink"
+    elif bad == "mapping":
+        tokenizer.convert_tokens_to_ids = lambda s: 8
+    elif bad == "reverse":
+        tokenizer.convert_ids_to_tokens = lambda i: "<think>"
+    else:
+        tokenizer.pad_token_id = 7
+    assert detect_boundary(tokenizer, exploratory=True).scorer == "NOT_RUN"
 
 
 @pytest.mark.parametrize("kind", ["unk", "eos", "mismatch"])

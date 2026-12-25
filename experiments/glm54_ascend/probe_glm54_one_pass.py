@@ -21,7 +21,6 @@ from benchmarks.gsm8k import (
 
 from .native_smoke import CheckFailed, token_hash, token_ids
 from .one_pass_tokenizer import (
-    TEXT_SCORER,
     THINKING_TOKENS,
     Boundary,
     Prompt,
@@ -156,7 +155,7 @@ class Inputs:
 def prepare_math(
     tokenizer, cases, explore, max_length
 ) -> tuple[Boundary, list[tuple[int, dict, Prompt]]]:
-    if not cases:
+    if not cases and not explore:
         return Boundary("disabled"), []
     try:
         boundary = detect_boundary(tokenizer, exploratory=explore)
@@ -169,7 +168,7 @@ def prepare_math(
                 doc["question"],
                 GSM_TOKENS,
                 gsm=True,
-                low_effort=boundary.scorer == TEXT_SCORER,
+                low_effort=boundary.low_effort,
                 max_length=max_length,
             )
             requests.append((index, doc, prompt))
@@ -204,13 +203,13 @@ def prepare_inputs(tokenizer, settings: dict, max_length: int) -> Inputs:
     evidence = dict(
         boundary=boundary.kind,
         close_tokens=len(boundary.ids),
-        gsm_scorer=boundary.scorer,
+        gsm_scorer=boundary.scorer if math else "NOT_RUN",
         gsm_requested=len(cases),
         gsm_prepared=len(math),
         short_opens_thinking=sum(p.opens_thinking for p in short),
         gsm_opens_thinking=sum(p.opens_thinking for _, _, p in math),
         short_effort="low" if explore else "default",
-        gsm_effort="low" if boundary.scorer == TEXT_SCORER else "default",
+        gsm_effort="low" if boundary.low_effort else "default",
         inputs_sha256=digest(
             [
                 smoke,
@@ -269,7 +268,7 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
         record, previous = complete(case.name, prompt)
         generated = record["token_ids"]
         record["text"], missing = final_answer(
-            tokenizer, generated, needs_close=prompt.opens_thinking
+            tokenizer, generated, needs_close=prompt.opens_thinking, boundary=inputs.boundary
         )
         row: dict[str, Any] = dict(
             id=case.name,
@@ -312,8 +311,10 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
     gsm: Counter[str] = Counter()
     for index, doc, prompt in inputs.math:
         record, previous = complete(f"gsm8k_{index}", prompt)
-        if inputs.boundary.scorer == TEXT_SCORER:
-            final, missing = final_answer(tokenizer, record["token_ids"], needs_close=True)
+        if inputs.boundary.kind != "special":
+            final, missing = final_answer(
+                tokenizer, record["token_ids"], needs_close=True, boundary=inputs.boundary
+            )
             score = score_thinking_final({"doc": doc}, None if missing else final)
         else:
             score = score_thinking(

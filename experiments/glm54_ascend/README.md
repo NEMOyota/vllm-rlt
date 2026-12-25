@@ -240,10 +240,17 @@ bash experiments/glm54_ascend/run_m1.sh --round one-pass --exclusive \
 不改词表、模板或权重，也不把特殊 token 的编号写死。
 
 **评分边界**　原有 `thinking_final_v1` 要求独立的 `</think>` 特殊 token。
-仅 `one-pass-explore` 可以使用 `glm_text_final_v1`。此时须验证普通单 token 或多 token
-序列可以无损编码和解码 `</think>`，排除 BOS、EOS、PAD、UNK 别名。保留特殊符号解码，
-只取最后一个完整结束标记后的文本，沿用原来的 `\boxed{…}` 或末尾 `#### 数值` 规则。
-未闭合的推理不能计为答案。探索模式的短题和文本协议的数学题请求 `reasoning_effort=low`。
+仅 `one-pass-explore` 额外接受以下两种表示。两者都要求编码和解码 `</think>`
+能无损往返，且排除 BOS、EOS、PAD、UNK 别名。
+
+- `added`（`glm_added_final_v1`）要求独立的非特殊 added token。检查 `added_tokens_decoder`
+  中的内容和标志、双向映射与单 token 编码。短题和数学题都从最后一个真实的结束 ID
+  后取答案。其他 ID 即使能拼出相同文本也不能充当这个标记。
+- `split`（`glm_text_final_v1`）仅用于分词器将结束标记编码为多个 token 的情况，
+  保留特殊符号解码，取最后一个完整结束标记后的文本。
+
+两种协议都沿用 `\boxed{…}` 或末尾 `#### 数值` 规则，未闭合的推理不能计为答案。
+探索模式的短题与以上两种协议的数学题请求 `reasoning_effort=low`。
 若数学题的结束标记无法核验或数学题模板不兼容，六道核心题继续，报告 `gsm8k=NOT_RUN`
 及 `gsm8k_reason`。不对缺失的题目赋零分。数据集变更、实际引擎错误和执行路径错误仍会中止。
 

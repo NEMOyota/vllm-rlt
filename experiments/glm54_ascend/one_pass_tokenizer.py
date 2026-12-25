@@ -11,6 +11,7 @@ from .native_smoke import CheckFailed, token_ids
 
 OPEN = "<think>"
 CLOSE = "</think>"
+ADDED_SCORER = "glm_added_final_v1"
 TEXT_SCORER = "glm_text_final_v1"
 # An always-thinking prompt needs room to finish reasoning before the answer.
 THINKING_TOKENS = 512
@@ -55,13 +56,19 @@ class Boundary:
     def scorer(self) -> str:
         if self.kind == "special":
             return SCORER_THINKING
-        if self.kind in ("ordinary", "split"):
+        if self.kind == "added":
+            return ADDED_SCORER
+        if self.kind == "split":
             return TEXT_SCORER
         return "NOT_RUN"
 
+    @property
+    def low_effort(self) -> bool:
+        return self.kind in ("added", "split")
+
 
 def detect_boundary(tokenizer, *, exploratory: bool) -> Boundary:
-    """Only the exploratory probe may use a verified literal text boundary."""
+    """Keep the benchmark strict. Accept a verified GLM marker only in exploration."""
     try:
         return Boundary("special", (thinking_close_id(tokenizer),))
     except ValueError:
@@ -79,11 +86,44 @@ def detect_boundary(tokenizer, *, exploratory: bool) -> Boundary:
         return Boundary("invalid_or_reserved")
     if tokenizer.decode(ids, skip_special_tokens=False) != CLOSE:
         return Boundary("no_roundtrip")
-    return Boundary("ordinary" if len(ids) == 1 else "split", tuple(ids))
+    if len(ids) > 1:
+        return Boundary("split", tuple(ids))
+
+    # Some GLM checkpoints register </think> as an ordinary AddedToken.
+    # Require the exact entry and both mappings, without changing special IDs.
+    (token_id,) = ids
+    entry = getattr(tokenizer, "added_tokens_decoder", {}).get(token_id)
+    mapped = tokenizer.convert_tokens_to_ids(CLOSE)
+    if (
+        getattr(entry, "special", None) is not False
+        or getattr(entry, "content", None) != CLOSE
+        or type(mapped) is not int
+        or mapped != token_id
+        or tokenizer.convert_ids_to_tokens(token_id) != CLOSE
+    ):
+        return Boundary("unverified_added_token")
+    return Boundary("added", (token_id,))
 
 
-def final_answer(tokenizer, ids: list[int], *, needs_close: bool) -> tuple[str, bool]:
+def final_answer(
+    tokenizer, ids: list[int], *, needs_close: bool, boundary: Boundary | None = None
+) -> tuple[str, bool]:
     """Return an answer and whether a required close was missing. Never score reasoning."""
+    if boundary is not None and boundary.kind in ("special", "added"):
+        # A sequence of unrelated IDs may also decode to the marker text.
+        # Find the last actual marker before decoding any answer tokens.
+        (close_id,) = boundary.ids
+        positions = [i for i, token in enumerate(ids) if token == close_id]
+        if needs_close and not positions:
+            return "", True
+        suffix_ids = ids[positions[-1] + 1 :] if positions else ids
+        if not suffix_ids:
+            return "", False
+        raw = tokenizer.decode(suffix_ids, skip_special_tokens=False)
+        if OPEN in raw or CLOSE in raw:
+            return "", True
+        return tokenizer.decode(suffix_ids, skip_special_tokens=True).strip(), False
+
     # Keep the marker even when the tokenizer strips it as a special token.
     # Split after decoding so adjacent whitespace and BPE merges are harmless.
     stop = {getattr(tokenizer, key, None) for key in ("eos_token_id", "pad_token_id")}
