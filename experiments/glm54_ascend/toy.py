@@ -121,7 +121,7 @@ def build(
                     impl._cache_ref = lambda cache=cache: cache
                     impl.topk_indices_buffer = src.topk_indices_buffer
                 self.attention_impls.append(impl)
-            self.gates = []
+            self.gates: list[torch.Tensor] = []
             self.damp_gates = [Gate(lambda: self.gates) for _ in range(2)]
             self.ranges = []
             self.moe_calls = []

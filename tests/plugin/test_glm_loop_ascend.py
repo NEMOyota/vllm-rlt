@@ -352,6 +352,67 @@ def test_mrv2_metadata_and_dummy_embeddings(adapter):
         loop_execution.reset(token)
 
 
+@torch.inference_mode()
+def test_trace_all_window_reads_and_sampled_logits(adapter, tmp_path):
+    """Exercise the real capture and comparison plumbing with 106 synthetic slots."""
+    from vllm.forward_context import override_forward_context
+
+    from experiments.glm54_ascend.check_glm54_stages import compare_rank
+    from experiments.glm54_ascend.stage_probe import StageProbe
+
+    model = toy.build(adapter, prelude=26, sharing=4, coda=24, width=2048, capacity=3)
+    model.vocab_size = 4
+    outer = NS(model=model, compute_logits=lambda h: h)
+    original = outer.compute_logits
+    store = {}
+    for label in ("native0", "native1", "native2", "rlt", "poison"):
+        probe = StageProbe(outer, label == "poison", length=4)
+        probe.install()
+        for start, count in ((0, 3), (3, 1), (4, 1)):
+            positions = torch.arange(start, start + count)
+            ids = positions + 1
+            ctx = NS(
+                moe_layer_index=0,
+                all_moe_layers=model.compilation_config.static_all_moe_layers,
+                attn_metadata={"layers.26.attn": NS(num_actual_tokens=count)},
+            )
+            if label.startswith("native"):
+                with override_forward_context(ctx):
+                    output = model(ids, positions)
+            else:
+                for op, depth in toy.STAGES:
+                    span = LoopSpan("test", start, count, depth)
+                    output = toy.stage(model, op, (span,), store, ids, positions, context=ctx)
+                    if op is LoopOp.CORE and depth == 0 and label == "poison":
+                        assert all((b[:count] == toy.POISON).all() for b in probe.buffers.values())
+            # Include an unused prefill logit and padded rows.
+            outer.compute_logits(torch.stack((output[-1], torch.zeros(4))))
+        folder = tmp_path / label
+        folder.mkdir()
+        probe.finish(folder / "0.pt")
+        assert outer.compute_logits is original and not store
+        assert list(probe.logits) == [3, 4]
+        stats = {}
+        compare_rank(tmp_path, label, 0, 4, 3, stats)
+        if label != "native0":
+            assert stats["logits"] == {"cos": 1.0, "max_abs": 0.0, "rel_l2": 0.0}
+            assert all(stats[f"anchor{a}"] == 0 for a in probe.buffers)
+
+
+def test_poison_check_precedes_window_kernel(adapter):
+    from experiments.glm54_ascend.stage_probe import StageProbe
+
+    model = toy.build(adapter, prelude=26, sharing=4, coda=24)
+    probe = StageProbe(NS(model=model), True, 1)
+    kernel = Mock()
+    buf = probe.buffers[26]
+    probe.chunks.append({"topk": {26: buf[:1].clone()}, "reads": []})
+    buf.fill_(toy.POISON)
+    with pytest.raises(RuntimeError, match="unsafe Top-K"):
+        probe.consume(54, model.attention_impls[54]._cache_ref(), kernel)
+    kernel.assert_not_called()
+
+
 def test_moe_cursor_uses_expanded_coda_prefixes_with_dense_gaps(adapter):
     model = toy.build(adapter, prelude=26, sharing=4, coda=24)
     # Layer 0, alternate Core slots and the first two Coda layers are dense.
@@ -361,3 +422,89 @@ def test_moe_cursor_uses_expanded_coda_prefixes_with_dense_gaps(adapter):
     assert [offsets[i] for i in (0, 26, 54, 82, 84, 85)] == [0, 1, 15, 29, 29, 30]
     with pytest.raises(ValueError, match="MoE"):
         adapter._moe_offsets(model.loop_layout, [*layers[:-2], "model.layers.56.mlp"])
+
+
+@pytest.mark.parametrize("skip_preemption", [False, True])
+def test_lifecycle_probe_drives_real_scheduler_and_span_cleanup(
+    adapter, scheduler_factory, skip_preemption
+):
+    from experiments.glm54_ascend.check_glm54_lifecycle import check_lifecycle
+    from experiments.glm54_ascend.native_smoke import CheckFailed
+    from experiments.glm54_ascend.stage_probe import WorkerProbe
+    from tests.plugin._scheduler_helpers import aborted, complete, request
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    model = toy.build(adapter, capacity=2048)
+    model.config.model_type = "glm_loop_text"
+    scheduler = scheduler_factory(
+        text_config=model.config,
+        sliding_window=128,
+        block_size=128,
+        max_num_batched_tokens=2048,
+        max_model_len=4096,
+        num_kv_blocks=128,
+    )
+    live, requests, store = {}, {}, {}
+    builder = NS(prepared_batch=None, clear_prepared_batch=lambda: None)
+    runner = NS(
+        _loop_input_builder=builder,
+        _loop_states=store,
+        _draft_states={},
+        req_states=NS(req_id_to_index=live),
+    )
+
+    def add(name, prompt, params):
+        req = request(name, prompt=prompt["prompt_token_ids"], max_tokens=params.max_tokens)
+        scheduler.add_request(req)
+        requests[name] = req
+        return name
+
+    def step():
+        plan = scheduler.schedule()
+        LoopModelRunner._update_loop_requests(runner, plan)
+        for rid in plan.finished_req_ids:
+            live.pop(rid, None)
+        if plan.spans:
+            parts = []
+            for span in plan.spans:
+                live[span.request_id] = True
+                parts.append(torch.arange(span.token_start, span.token_end))
+            pos = torch.cat(parts)
+            toy.stage(model, plan.op, tuple(plan.spans), store, pos, pos)
+        complete(scheduler, plan)
+        return [
+            NS(
+                request_id=s.request_id,
+                finished=True,
+                outputs=[NS(token_ids=requests[s.request_id].output_token_ids)],
+            )
+            for s in plan.spans
+            if s.sample and requests[s.request_id].is_finished()
+        ]
+
+    def rpc(name, timeout):
+        assert name == "glm54_pending"
+        return [WorkerProbe.glm54_pending(NS(rank=i, model_runner=runner)) for i in range(8)]
+
+    engine = NS(
+        engine_core=NS(engine_core=NS(scheduler=scheduler)),
+        vllm_config=NS(scheduler_config=NS(async_scheduling=False)),
+        add_request=add,
+        step=step,
+        has_unfinished_requests=scheduler.has_unfinished_requests,
+        abort_request=lambda ids: scheduler.finish_requests(ids, aborted()),
+        reset_prefix_cache=(lambda **kw: True) if skip_preemption else scheduler.reset_prefix_cache,
+    )
+    llm = NS(
+        llm_engine=engine,
+        get_tokenizer=lambda: NS(encode=lambda *a, **kw: [1, 2]),
+        collective_rpc=rpc,
+    )
+    info = {}
+    if skip_preemption:
+        with pytest.raises(CheckFailed, match="missing_preemption_evidence"):
+            check_lifecycle(llm, info)
+    else:
+        check_lifecycle(llm, info)
+        assert info["preemptions"] == 1 and info["cancel_after_core0"] == "PASS"
+        assert not live and not store

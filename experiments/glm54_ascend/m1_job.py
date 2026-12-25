@@ -1,0 +1,267 @@
+"""Isolated process for one M1 check. Use run_m1.sh, never an online endpoint."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+from pathlib import Path
+
+from .device_guard import check_idle, check_visible
+from .env_fingerprint import ARCHS, npu_snapshot
+from .export_feedback import valid_banks
+from .native_smoke import CheckFailed, token_hash, token_ids
+from .worker_probe import ANCHORS
+
+RANKS = list(range(8))
+RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
+MODULE = "experiments.glm54_ascend"
+
+
+def options(job: str, budget: int) -> dict:
+    kwargs = dict(
+        tensor_parallel_size=8,
+        data_parallel_size=1,
+        enable_expert_parallel=True,
+        dtype="bfloat16",
+        quantization="ascend",
+        kv_cache_dtype="int8",
+        block_size=128,
+        gpu_memory_utilization=0.96,
+        # Reserve the same number of logical blocks on A and B, including
+        # headroom for the second group. These are correctness runs only.
+        num_gpu_blocks_override=128,
+        max_model_len=4096,
+        max_num_batched_tokens=budget,
+        max_num_seqs=4,
+        enforce_eager=True,
+        enable_prefix_caching=False,
+        enable_chunked_prefill=True,
+        language_model_only=True,
+        async_scheduling=job != "lifecycle",
+        generation_config="vllm",
+        seed=0,
+        worker_extension_cls=f"{MODULE}.stage_probe.WorkerProbe",
+    )
+    if job in ("rlt", "lifecycle"):
+        kwargs["worker_cls"] = "vllm_rlt.worker.npu_worker.LoopNPUWorker"
+        kwargs["scheduler_cls"] = (
+            "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
+            if job == "rlt"
+            else "vllm_rlt.core.scheduler.LoopScheduler"
+        )
+    return kwargs
+
+
+def report(run: Path, job: str, info: dict):
+    path = run / f"{job}.json"
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(info, allow_nan=False))
+    tmp.replace(path)
+
+
+def check_plugin(job: str):
+    from vllm import ModelRegistry
+    from vllm.platforms import current_platform
+    from vllm.plugins import load_general_plugins
+
+    if current_platform.device_type != "npu":
+        raise CheckFailed("not_npu")
+    import torch
+
+    if getattr(torch, "npu").device_count() != len(RANKS):
+        raise CheckFailed("need_eight_npus")
+    load_general_plugins()
+    if job in ("native", "two_pass", "one_pass"):
+        if "vllm_rlt" in sys.modules or any(
+            not getattr(ModelRegistry.models[name], "module_name", "").startswith(
+                "vllm_ascend.models.glm54."
+            )
+            for name in ARCHS
+        ):
+            raise CheckFailed("not_native")
+    else:
+        from vllm_ascend.worker.worker import NPUWorker
+
+        from vllm_rlt.models.glm_loop import npu_model
+        from vllm_rlt.worker.npu_worker import LoopNPUWorker
+
+        if (
+            any(
+                getattr(ModelRegistry.models[name], "module_name", "") != RLT_MODULE
+                for name in ARCHS
+            )
+            or not issubclass(LoopNPUWorker, NPUWorker)
+            or not npu_model.LoopGlmForCausalLM.rlt_loop_ops
+        ):
+            raise CheckFailed("rlt_registration")
+
+
+def inventory(llm, run: Path, job: str, budget: int):
+    records = llm.collective_rpc("glm54_inventory", timeout=120)
+    (run / f"{job}-ranks.json").write_text(json.dumps(records))
+    if sorted(r["rank"] for r in records) != RANKS:
+        raise CheckFailed("missing_worker_inventory")
+    rlt = job in ("rlt", "lifecycle")
+    for row in records:
+        if (
+            not valid_banks(row)
+            or row["tp_ep_dp"] != [8, 8, 1]
+            or row["kv_blocks"] != 128
+            or row["batch_budget"] != budget
+            or row["async_scheduling"] != (job != "lifecycle")
+            or not row["expert_parallel"]
+            or row["disable_hma"] is not False
+            or row["prefix_caching"]
+            or not row["chunked_prefill"]
+            or not row["eager"]
+            or row["quantization"] != "ascend"
+            or row["dtype"] != "torch.bfloat16"
+            or row["anchor_tensors"] != [f"({budget}, 2048) torch.int32 npu"]
+            or row["anchor_writers"] != list(ANCHORS)
+            or row["distinct_storage"] != len(ANCHORS)
+            or row["bad_alias_slots"]
+            or not row["later_skip"]
+            or not row["rope_cleared"]
+            or row["rlt_imported"] != rlt
+        ):
+            raise CheckFailed(f"wrong_worker_config_rank_{row['rank']}")
+        expected = RLT_MODULE + "." if rlt else "vllm_ascend.models.glm54."
+        if not all(row[key].startswith(expected) for key in ("outer", "lm", "backbone")):
+            raise CheckFailed(f"wrong_model_class_rank_{row['rank']}")
+        if rlt and (
+            not row["model_state"].endswith(".LoopGlmAscendModelState")
+            or not row["runner"].endswith(".LoopNPUModelRunner")
+        ):
+            raise CheckFailed("missing_loop_model_state")
+    return {
+        k: records[0][k]
+        for k in (
+            "backbone",
+            "runner",
+            "model_state",
+            "tp_ep_dp",
+            "kv_blocks",
+            "kv_dtype",
+            "async_depth",
+            "anchor_writers",
+            "anchor_tensors",
+        )
+    }
+
+
+def fixed_prompt(tokenizer, n: int) -> list[int]:
+    # Direct IDs keep both sides on exact lengths regardless of tokenization.
+    ids = token_ids(
+        tokenizer.encode("Loop 计算与注意力。The next integer is 42. ", add_special_tokens=False)
+    )
+    return (ids * (n // len(ids) + 1))[:n]
+
+
+def run_cases(llm, run: Path, job: str, budget: int, info: dict) -> None:
+    from vllm import SamplingParams
+
+    from .check_glm54_stages import LENGTHS, compare_rank
+
+    labels = ("native0", "native1", "native2") if job == "native" else ("rlt", "poison")
+    params = SamplingParams(temperature=0, seed=0, max_tokens=2, ignore_eos=True)
+    for n in LENGTHS:
+        root = run / str(n)
+        prompt = fixed_prompt(llm.get_tokenizer(), n)
+        for label in labels:
+            info["current"] = [label, n]
+            report(run, job, info)
+            dest = root / label
+            dest.mkdir(parents=True)
+            llm.collective_rpc("glm54_start", args=(label == "poison", n), timeout=120)
+            (output,) = llm.generate({"prompt_token_ids": prompt}, params, use_tqdm=False)
+            ranks = llm.collective_rpc("glm54_finish", args=(str(dest),), timeout=300)
+            if sorted(ranks) != RANKS:
+                raise CheckFailed("missing_stage_rank")
+            (choice,) = output.outputs
+            generated = token_ids(list(choice.token_ids))
+            if (
+                output.prompt_token_ids != prompt
+                or len(generated) != 2
+                or not output.finished
+                or choice.finish_reason != "length"
+            ):
+                raise CheckFailed("invalid_generation")
+            ids = {"input": token_hash(prompt), "output": token_hash(generated)}
+            (dest / "tokens.json").write_text(json.dumps(ids))
+            matches = ids == json.loads((root / "native0/tokens.json").read_text())
+            info["matched_tokens"] = matches
+            summary = info.setdefault("worst", {}).setdefault(
+                "native_repeats" if job == "native" else label, {}
+            )
+            for rank in RANKS:
+                try:
+                    compare_rank(root, label, rank, n, budget, summary)
+                except CheckFailed:
+                    info["failed_rank"] = rank
+                    raise
+            if not matches:
+                raise CheckFailed("greedy_or_prompt_mismatch")
+            info.setdefault("checked", {}).setdefault(label, []).append(n)
+    info.pop("current")
+
+
+def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
+    check_idle(npu_snapshot(run, f"{job}-before"), exclusive=os.getenv("GLM54_EXCLUSIVE") == "1")
+    check_visible(os.getenv("ASCEND_RT_VISIBLE_DEVICES", ""))
+    check_plugin(job)
+    if job == "L0":
+        return
+    if job == "L1":
+        from vllm_rlt.models.glm_loop import npu_model
+
+        from .toy import compare
+
+        for groups, rows in ((1, 1), (7, 129)):
+            compare(npu_model, device="npu", groups=groups, rows=rows, width=2048)
+        info.update(synthetic_rows=[1, 129], anchors=[1, 7])
+        return
+
+    import torch
+    from vllm import LLM
+
+    torch.set_num_threads(min(8, torch.get_num_threads()))
+    budget = settings["budget"]
+    info["phase"] = "load"
+    report(run, job, info)
+    llm = LLM(model=os.environ["MODEL_DIR"], **options(job, budget))
+    try:
+        info["phase"] = "inventory"
+        info["verified_8_ranks"] = inventory(llm, run, job, budget)
+        info["phase"] = "execute"
+        report(run, job, info)
+        if job in ("native", "rlt"):
+            run_cases(llm, run, job, budget, info)
+        if job == "lifecycle":
+            from .check_glm54_lifecycle import check_lifecycle
+
+            check_lifecycle(llm, info)
+        if job in ("two_pass", "one_pass"):
+            from .probe_glm54_one_pass import measure
+
+            measure(llm, run, job, info, settings)
+    finally:
+        llm.llm_engine.engine_core.shutdown()
+
+
+def main():
+    run, job = Path(sys.argv[1]), sys.argv[2]
+    settings = json.loads((run / "settings.json").read_text())
+    info = {"phase": "plugins", "status": "FAIL"}
+    try:
+        run_job(run, job, settings, info)
+        info.update(status="PASS", phase="done")
+    except Exception as exc:
+        info["error"] = str(exc) if isinstance(exc, CheckFailed) else type(exc).__name__
+        raise
+    finally:
+        report(run, job, info)
+
+
+if __name__ == "__main__":
+    main()
