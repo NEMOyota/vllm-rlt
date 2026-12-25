@@ -67,10 +67,13 @@ class Client:
             self.request("/health", timeout=timeout)
         except (OSError, http.client.HTTPException, CheckFailed):
             return False
+        self.check_model(timeout)
+        return True
+
+    def check_model(self, timeout: float | None = None) -> None:
         listing = self.request("/v1/models", timeout=timeout)
         if [m["id"] for m in listing["data"]] != [self.model]:
             raise CheckFailed("served_model_mismatch")
-        return True
 
     def smoke(self, metrics: dict[str, Any]) -> None:
         rows = metrics["repeats"] = []

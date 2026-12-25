@@ -133,16 +133,24 @@ def native_round(run: Path, args: argparse.Namespace, data: dict, row: dict) -> 
                 "repeats",
                 "server_exit",
                 "startup_s",
+                "worker_snapshot",
             )
         },
     )
-    row["missing_workers"] = metrics.get("workers", {}).get("missing", "NOT_RUN")
+    workers = metrics.get("workers", {})
+    row["missing_workers"] = workers.get("missing", "NOT_RUN")
+    row["worker_read_errors"] = workers.get("read_errors", {})
     row["plugins"] = metrics["plugins"]
     row["empty_plugins"] = state["env"].get("empty_plugins")
-    groups = metrics.get("workers", {}).get("groups", [])
+    groups = workers.get("groups", [])
     if groups:
         row["group_count"] = len(groups)
         row["first_group"] = groups[0]
+        row["worker_probe_errors"] = [
+            {k: group[k] for k in ("ranks", "probe_error", "probe_line") if k in group}
+            for group in groups
+            if "probe_error" in group
+        ]
     if code == 1:
         row["diagnostic"] = {
             k: diagnostic(directory / f"{k}.log") for k in ("server", "ascend", "controller")

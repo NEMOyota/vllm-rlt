@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import os
 import shutil
@@ -10,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
+from unittest.mock import AsyncMock
 
 import pytest
 import torch
@@ -150,6 +152,8 @@ def test_serial_greedy_repeats_and_incomplete_worker_evidence(invoke):
     )
     assert "missing_workers" in metrics["gaps"]
     assert metrics["workers"]["missing"] == list(range(8))
+    assert metrics["worker_snapshot"] == {"ranks": list(range(8))}
+    assert (run / "stub-rpc").exists()
     assert len(metrics["repeats"]) == metrics["requests_started"] == 6
     assert metrics["repeats"][1]["selected_logit_max_abs"] == 0.5
     assert metrics["repeats"][1]["first_divergence"] is None
@@ -159,6 +163,110 @@ def test_serial_greedy_repeats_and_incomplete_worker_evidence(invoke):
     env = json.loads((run / "state.json").read_bytes())["env"]
     assert env["empty_plugins"]["device"] == "cpu"
     assert env["ascend_plugins"]["device"] == "npu"
+
+
+def test_rank_zero_file_is_required_even_with_eight_acknowledgements(invoke):
+    _, metrics = invoke("no-zero")
+    assert metrics["native"] == "PASS"
+    assert metrics["status"] == "INCOMPLETE" and metrics["exit_code"] == 2
+    assert metrics["workers"]["missing"] == [0]
+    assert metrics["workers"]["read_errors"] == {"0": "FileNotFoundError"}
+    assert "missing_workers" in metrics["gaps"]
+
+
+@pytest.mark.parametrize(
+    ("mode", "error"),
+    [
+        ("rpc-timeout", "worker_snapshot_rpc_failed"),
+        ("duplicate", "worker_snapshot_ranks_mismatch"),
+        ("no-middleware", "worker_snapshot_not_acknowledged"),
+    ],
+)
+def test_live_snapshot_fails_closed_and_stops_server(invoke, mode, error):
+    run, metrics = invoke(mode)
+    assert metrics["native"] == "PASS" and metrics["requests_started"] == 6
+    assert metrics["failure"] == error and metrics["phase"] == "worker_snapshot"
+    assert metrics["server_exit"] == -15 and metrics["exit_code"] == 1
+    if mode == "rpc-timeout":
+        assert metrics["worker_snapshot"] == {"error": "TimeoutError"}
+    assert (run / "stub-rpc").exists() == (mode != "no-middleware")
+
+
+def test_plain_native_never_requests_live_snapshot(invoke):
+    run, metrics = invoke("ok", "--plain-native")
+    assert metrics["native"] == "PASS" and metrics["exit_code"] == 2
+    assert "missing_workers" in metrics["gaps"]
+    assert "--middleware" not in metrics["command"] and not (run / "stub-rpc").exists()
+
+
+def test_only_one_successful_models_get_consumes_armed_probe(tmp_path, monkeypatch):
+    monkeypatch.setenv("GLM54_ROUND0_RUN", str(tmp_path))
+    trigger = tmp_path / worker_probe.SNAPSHOT_REQUEST
+    receipt = tmp_path / worker_probe.SNAPSHOT_RECEIPT
+    rpc = AsyncMock(return_value=list(range(8)))
+    app = NS(state=NS(engine_client=NS(collective_rpc=rpc)))
+
+    def request(method="GET", path="/v1/models", status=200):
+        req = NS(method=method, url=NS(path=path), app=app)
+        response = NS(status_code=status)
+        handler = AsyncMock(return_value=response)
+        assert asyncio.run(worker_probe.snapshot_middleware(req, handler)) is response
+        handler.assert_awaited_once_with(req)
+
+    request()
+    trigger.touch()
+    request(status=401)
+    request(status=500)
+    request(path="/health")
+    request(method="POST")
+    rpc.assert_not_awaited()
+    assert trigger.exists() and not receipt.exists()
+    request()
+    request()
+    rpc.assert_awaited_once_with("glm54_snapshot", timeout=worker_probe.INVENTORY_TIMEOUT_S)
+    assert not trigger.exists() and worker_probe.valid_receipt(json.loads(receipt.read_bytes()))
+
+
+@pytest.mark.parametrize(
+    "ranks", [[False, *range(1, 8)], [*range(7), 6], list(range(1, 8)), list(range(9))]
+)
+def test_receipt_must_contain_every_distinct_integer_rank(ranks):
+    assert not worker_probe.valid_receipt({"ranks": ranks})
+
+
+def test_saved_worker_audit_identifies_late_or_changed_files_without_rewriting(tmp_path):
+    def write(rank, **fields):
+        (tmp_path / f"rank-{rank}.json").write_text(json.dumps({"rank": rank, **fields}))
+
+    for rank in range(1, 8):
+        write(rank)
+    saved = worker_probe.summarize_workers(tmp_path)
+    metrics = dict(round="0B", status="COMPLETE", workers=saved)
+    export_feedback.save(tmp_path, {}, metrics)
+    original = (tmp_path / "state.json").read_bytes()
+    assert export_feedback.audit_workers(tmp_path)["read_errors"] == {0: "FileNotFoundError"}
+    (tmp_path / "rank-0.json").write_text("{")
+    assert export_feedback.audit_workers(tmp_path)["read_errors"] == {0: "JSONDecodeError"}
+    (tmp_path / "rank-0.json").write_text('{"rank": 1}')
+    assert export_feedback.audit_workers(tmp_path)["read_errors"] == {0: "rank_mismatch"}
+    write(0)
+    late = export_feedback.audit_workers(tmp_path)
+    assert late["stored_missing"] == [0] and late["file_missing"] == [] and not late["changed"]
+    assert "missing_workers" not in late["file_gaps"]
+    write(2, kv_blocks=1)
+    assert export_feedback.audit_workers(tmp_path)["changed"] == [2]
+    assert (tmp_path / "state.json").read_bytes() == original
+    assert not (tmp_path / "feedback").exists()
+
+
+def test_checkout_status_has_shared_mount_time_budget(monkeypatch):
+    def check(args, **kwargs):
+        assert args == ["git", "status", "--porcelain"]
+        assert kwargs["timeout"] == 120
+        return ""
+
+    monkeypatch.setattr(subprocess, "check_output", check)
+    assert env_fingerprint.git("status", "--porcelain") == ""
 
 
 @pytest.mark.parametrize(
@@ -307,7 +415,7 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
         ),
         compilation_config=NS(static_all_moe_layers=[]),
     )
-    worker = NS(model_runner=runner, vllm_config=config, rank=3)
+    worker = NS(model_runner=runner, vllm_config=config, rank=0)
     groups = NS(
         get_tp_group=lambda: NS(world_size=8),
         get_ep_group=lambda: NS(world_size=8),
@@ -315,8 +423,9 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
     )
     monkeypatch.setitem(sys.modules, "vllm.distributed", groups)
     monkeypatch.setenv("GLM54_ROUND0_RUN", str(tmp_path))
-    worker_probe.NativeSnapshot.destroy_worker_extension(worker)
-    result = json.loads((tmp_path / "rank-3.json").read_bytes())
+    assert worker_probe.NativeSnapshot.glm54_snapshot(worker) == 0
+    result = json.loads((tmp_path / "rank-0.json").read_bytes())
+    assert result["rank"] == 0 and not (tmp_path / "rank-0.tmp").exists()
     assert result["tp_ep_dp"] == [8, 8, 1]
     assert result["distinct_storage"] == 7 and result["bad_alias_slots"] == []
     assert result["anchor_tensors"] == ["(2, 2) torch.int32 cpu"]
@@ -395,6 +504,10 @@ def test_verdict_needs_all_ranks_and_correct_geometry(tmp_path):
     assert len(metrics["workers"]["groups"]) == 1
     files, code = export_feedback.render(data, metrics)
     assert code == 0 and json.loads(files["metrics.json"])["status"] == "PASS"
+    live = dict(metrics, schema=3)
+    assert export_feedback.evidence_gaps(data, live) == ["missing_live_snapshot"]
+    live["worker_snapshot"] = {"ranks": list(range(8))}
+    assert not export_feedback.evidence_gaps(data, live)
     repeated = dict(metrics, repeats=[row] * 6)
     assert "incomplete_http_repeats" in export_feedback.evidence_gaps(data, repeated)
     assert "image_digest" in export_feedback.evidence_gaps(dict(data, image_digest=None), metrics)

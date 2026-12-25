@@ -1,4 +1,4 @@
-"""Read native worker metadata at teardown. No forward hook or extra collective."""
+"""Read native worker metadata on demand, while all TP workers are still alive."""
 
 from __future__ import annotations
 
@@ -9,7 +9,14 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from .npu_inventory import DEVICE_COUNT
+
 ANCHORS = (26, 30, 34, 38, 42, 46, 50)
+RANKS = list(range(DEVICE_COUNT))
+SNAPSHOT_REQUEST = "snapshot.request"
+SNAPSHOT_RECEIPT = "snapshot-receipt.json"
+# Match the offline inventory RPC. The enclosing HTTP request has its own deadline.
+INVENTORY_TIMEOUT_S = 120
 
 
 def kind(obj: Any) -> str:
@@ -129,15 +136,20 @@ def describe(worker: Any, result: dict[str, Any]) -> None:
     )
 
 
+def _publish(path: Path, data: dict) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, allow_nan=False))
+    tmp.replace(path)
+
+
 class NativeSnapshot:
-    """vLLM calls this optional extension just before native worker.shutdown()."""
+    """Return the actual worker rank only after publishing its own complete file."""
 
-    def destroy_worker_extension(self: Any) -> None:
-        # vLLM passes the worker, not an instance constructed by this script.
-        from vllm.distributed import get_dp_group, get_ep_group, get_tp_group
-
+    def glm54_snapshot(self: Any) -> int:
         result: dict[str, Any] = {"rank": self.rank}
         try:
+            from vllm.distributed import get_dp_group, get_ep_group, get_tp_group
+
             result["tp_ep_dp"] = [
                 g().world_size for g in (get_tp_group, get_ep_group, get_dp_group)
             ]
@@ -148,23 +160,58 @@ class NativeSnapshot:
                 import traceback
 
                 result["probe_line"] = traceback.extract_tb(exc.__traceback__)[-1].lineno
-        path = Path(os.environ["GLM54_ROUND0_RUN"]) / f"rank-{self.rank}.json"
-        path.write_text(json.dumps(result))
+        _publish(Path(os.environ["GLM54_ROUND0_RUN"]) / f"rank-{self.rank}.json", result)
+        return self.rank
+
+
+async def snapshot_middleware(request: Any, call_next: Any) -> Any:
+    """Use an authenticated models check as a barrier. No public RPC endpoint."""
+    response = await call_next(request)
+    if request.method != "GET" or request.url.path != "/v1/models" or response.status_code != 200:
+        return response
+    run = Path(os.environ["GLM54_ROUND0_RUN"])
+    try:
+        # Only the controller can arm this one-shot request, after all six samples.
+        (run / SNAPSHOT_REQUEST).unlink()
+    except FileNotFoundError:
+        return response
+    try:
+        ranks = await request.app.state.engine_client.collective_rpc(
+            "glm54_snapshot", timeout=INVENTORY_TIMEOUT_S
+        )
+        if not isinstance(ranks, list) or not all(type(r) is int for r in ranks):
+            raise ValueError("invalid worker replies")
+        receipt: dict[str, Any] = {"ranks": sorted(ranks)}
+    except Exception as exc:
+        receipt = {"error": type(exc).__name__}
+    _publish(run / SNAPSHOT_RECEIPT, receipt)
+    return response
+
+
+def valid_receipt(receipt: dict) -> bool:
+    ranks = receipt.get("ranks")
+    return "error" not in receipt and ranks == RANKS and all(type(r) is int for r in ranks)
 
 
 def summarize_workers(run: Path) -> dict[str, Any]:
     groups: dict[str, list[int]] = {}
-    missing = []
-    for rank in range(8):
+    errors: dict[int, str] = {}
+    for rank in RANKS:
         try:
             record = json.loads((run / f"rank-{rank}.json").read_bytes())
-            if record.pop("rank") != rank:
-                raise ValueError("rank mismatch")
+            if not isinstance(record, dict) or "ranks" in record:
+                errors[rank] = "invalid_record"
+                continue
+            actual = record.pop("rank", None)
+            if type(actual) is not int or actual != rank:
+                errors[rank] = "rank_mismatch"
+                continue
             key = json.dumps(record, sort_keys=True)
             groups.setdefault(key, []).append(rank)
-        except (OSError, ValueError, KeyError, TypeError, AttributeError):
-            missing.append(rank)
+        except (OSError, ValueError) as exc:
+            errors[rank] = type(exc).__name__
     return {
-        "missing": missing,
+        "missing": list(errors),
+        "read_errors": errors,
         "groups": [{"ranks": ranks, **json.loads(k)} for k, ranks in groups.items()],
     }

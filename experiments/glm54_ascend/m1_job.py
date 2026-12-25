@@ -11,9 +11,8 @@ from .device_guard import check_idle, check_visible
 from .env_fingerprint import ARCHS, npu_snapshot
 from .export_feedback import valid_banks
 from .native_smoke import CheckFailed, token_hash, token_ids
-from .worker_probe import ANCHORS
+from .worker_probe import ANCHORS, INVENTORY_TIMEOUT_S, RANKS
 
-RANKS = list(range(8))
 RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
 MODULE = "experiments.glm54_ascend"
 
@@ -98,7 +97,7 @@ def check_plugin(job: str):
 
 
 def inventory(llm, run: Path, job: str, budget: int):
-    records = llm.collective_rpc("glm54_inventory", timeout=120)
+    records = llm.collective_rpc("glm54_inventory", timeout=INVENTORY_TIMEOUT_S)
     (run / f"{job}-ranks.json").write_text(json.dumps(records))
     if sorted(r["rank"] for r in records) != RANKS:
         raise CheckFailed("missing_worker_inventory")

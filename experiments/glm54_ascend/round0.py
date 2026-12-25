@@ -23,7 +23,7 @@ from .device_guard import PROTECTED_PORT, check_idle, check_visible
 from .env_fingerprint import ARCHS, PLUGINS, fingerprint, npu_snapshot
 from .export_feedback import export, save
 from .native_smoke import CheckFailed, Client
-from .worker_probe import summarize_workers
+from .worker_probe import SNAPSHOT_RECEIPT, SNAPSHOT_REQUEST, summarize_workers, valid_receipt
 
 MODULE = "experiments.glm54_ascend"
 HOST = "127.0.0.1"
@@ -51,6 +51,7 @@ def command(port: int, alias: str, plain: bool) -> list[str]:
     ]
     if not plain:
         cmd.extend(["--worker-extension-cls", f"{MODULE}.worker_probe.NativeSnapshot"])
+        cmd.extend(["--middleware", f"{MODULE}.worker_probe.snapshot_middleware"])
     return cmd
 
 
@@ -95,7 +96,7 @@ def preflight(run: Path, env: dict[str, str], data: dict) -> None:
 
 
 def stop_server(proc: subprocess.Popen, metrics: dict) -> None:
-    # Let the API server drain and workers run their teardown hooks first.
+    # Let the API server drain before cleaning up a failed process group.
     metrics["exit_before_shutdown"] = proc.poll()
     if proc.returncode is None:
         proc.terminate()
@@ -112,6 +113,25 @@ def stop_server(proc: subprocess.Popen, metrics: dict) -> None:
         os.killpg(proc.pid, signal.SIGKILL)
         metrics["forced_kill"] = True
     metrics["server_exit"] = proc.wait(timeout=10)
+
+
+def capture_workers(run: Path, client: Client, metrics: dict) -> None:
+    """Complete and inspect the live RPC before allowing server shutdown."""
+    metrics["phase"] = "worker_snapshot"
+    (run / SNAPSHOT_REQUEST).touch(exist_ok=False)
+    try:
+        client.check_model()
+        try:
+            receipt = json.loads((run / SNAPSHOT_RECEIPT).read_bytes())
+        except FileNotFoundError as exc:
+            raise CheckFailed("worker_snapshot_not_acknowledged") from exc
+        metrics["worker_snapshot"] = receipt
+        if "error" in receipt:
+            raise CheckFailed("worker_snapshot_rpc_failed")
+        if not valid_receipt(receipt):
+            raise CheckFailed("worker_snapshot_ranks_mismatch")
+    finally:
+        metrics["workers"] = summarize_workers(run)
 
 
 def serve(
@@ -143,6 +163,8 @@ def serve(
             client.smoke(metrics)
             metrics["native"] = "PASS"
             metrics["loaded"] = npu_snapshot(run, "loaded")
+            if not args.plain_native:
+                capture_workers(run, client, metrics)
             metrics["phase"] = "shutdown"
         finally:
             stop_server(proc, metrics)
@@ -212,7 +234,7 @@ def main() -> int:
     parser.add_argument("--port", type=int, default=18123)
     parser.add_argument("--startup-timeout", type=int, default=1800, help="seconds")
     parser.add_argument("--request-timeout", type=int, default=180, help="seconds per HTTP request")
-    parser.add_argument("--plain-native", action="store_true", help="omit the teardown extension")
+    parser.add_argument("--plain-native", action="store_true", help="omit the live worker probe")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--dry-run", action="store_true", help="static inventory only")
     mode.add_argument("--probe-only", action="store_true", help="also test plugins without weights")
@@ -234,7 +256,7 @@ def execute(run: Path, args: argparse.Namespace) -> int:
     start = time.monotonic()
     data: dict[str, Any] = {}
     metrics: dict[str, Any] = {
-        "schema": 2,
+        "schema": 3,
         "round": "0A" if args.dry_run else "0B",
         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "startup_timeout_s": args.startup_timeout,
@@ -253,8 +275,6 @@ def execute(run: Path, args: argparse.Namespace) -> int:
         )
     if metrics["native"] != "NOT_RUN":
         metrics["after"] = npu_snapshot(run, "after")
-        if not args.plain_native:
-            metrics["workers"] = summarize_workers(run)
     metrics["elapsed_s"] = round(time.monotonic() - start, 3)
     save(run, data, metrics)
     return export(run)

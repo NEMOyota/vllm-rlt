@@ -10,7 +10,7 @@ from collections import deque
 from pathlib import Path
 
 from .native_smoke import PROMPTS, REPEATS
-from .worker_probe import ANCHORS
+from .worker_probe import ANCHORS, RANKS, summarize_workers, valid_receipt
 
 ENV_LIMIT = 15_000
 # Leave room for Markdown delimiters and the operator's notes in a 30 kB message.
@@ -101,9 +101,9 @@ def evidence_gaps(data: dict, metrics: dict) -> list[str]:
     if metrics.get("native") != "PASS" or actual != expected:
         gaps.append("incomplete_http_repeats")
     workers = metrics.get("workers", {})
-    if sorted(rank for group in workers.get("groups", []) for rank in group["ranks"]) != list(
-        range(8)
-    ):
+    if metrics.get("schema", 0) >= 3 and not valid_receipt(metrics.get("worker_snapshot", {})):
+        gaps.append("missing_live_snapshot")
+    if sorted(rank for group in workers.get("groups", []) for rank in group["ranks"]) != RANKS:
         gaps.append("missing_workers")
     for group in workers.get("groups", []):
         issues = []
@@ -242,6 +242,32 @@ def render(data: dict, metrics: dict) -> tuple[dict[str, str], int]:
     return {"env_fingerprint.md": env, "report.md": message, "metrics.json": encoded}, code
 
 
+def audit_workers(run: Path) -> dict:
+    """Re-read this run's files without changing its recorded verdict or baseline."""
+    state = json.loads((run / "state.json").read_bytes())
+    metrics = state["metrics"]
+    if metrics.get("round") != "0B" or metrics.get("status") != "COMPLETE":
+        raise ValueError("need a completed native 0B run")
+
+    def expand(workers: dict) -> dict:
+        return {
+            rank: {k: v for k, v in group.items() if k != "ranks"}
+            for group in workers["groups"]
+            for rank in group["ranks"]
+        }
+
+    saved = metrics["workers"]
+    current = summarize_workers(run)
+    before, after = expand(saved), expand(current)
+    return {
+        "stored_missing": saved["missing"],
+        "file_missing": current["missing"],
+        "read_errors": current["read_errors"],
+        "changed": [rank for rank, old in before.items() if old != after.get(rank)],
+        "file_gaps": evidence_gaps(state["env"], {**metrics, "workers": current}),
+    }
+
+
 def export(run: Path) -> int:
     state = json.loads((run / "state.json").read_bytes())
     metrics = state["metrics"]
@@ -278,4 +304,9 @@ def export(run: Path) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run", type=Path)
-    raise SystemExit(export(parser.parse_args().run))
+    parser.add_argument("--audit-workers", action="store_true", help="read-only 0B file check")
+    args = parser.parse_args()
+    if args.audit_workers:
+        print(json.dumps(audit_workers(args.run)))
+    else:
+        raise SystemExit(export(args.run))

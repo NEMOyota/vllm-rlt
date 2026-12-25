@@ -17,6 +17,8 @@ from typing import Any
 
 from .npu_inventory import parse_inventory
 
+# Inspecting the complete checkout on the shared model mount can take tens of seconds.
+GIT_TIMEOUT_S = 120
 PLUGINS = "ascend,ascend_kv_connector,ascend_model_loader,ascend_service_profiling,ascend_model"
 ARCHS = ("GlmLoopForCausalLM", "GlmLoopForConditionalGeneration")
 BUILD = Path("/usr/share/vllm-ascend/build-info.json")
@@ -81,7 +83,7 @@ def identity(value: Any) -> str:
 def git(*args: str) -> str | None:
     try:
         return subprocess.check_output(
-            ["git", *args], stderr=subprocess.DEVNULL, text=True, timeout=10
+            ["git", *args], stderr=subprocess.DEVNULL, text=True, timeout=GIT_TIMEOUT_S
         ).strip()
     except (OSError, subprocess.SubprocessError):
         return None

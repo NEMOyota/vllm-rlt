@@ -38,7 +38,7 @@ bash experiments/glm54_ascend/run_native.sh --exclusive --output-root "$HOME/glm
 | `--exclusive` | 仅限已获独占的空闲机器。除静态检查外均须指定，脚本检查本机 TCP 8078 监听、8 卡健康度、进程和 HBM 余量，拒绝指定端口 8078。容器内读数不能代替宿主机分配确认。 |
 | `--port 18123` | 仅监听 127.0.0.1，发现端口占用就停。每轮用独立模型别名和临时 API key。 |
 | `--startup-timeout 1800 --request-timeout 180` | 启动等待上限和 HTTP 套接字超时，单位为秒。 |
-| `--plain-native` | 关闭 worker 退出探针，仅用于隔离扩展兼容性问题。即使 HTTP 成功，也会标记缺少 rank 证据。 |
+| `--plain-native` | 关闭实时 worker 探针及配套中间件，仅用于隔离扩展兼容性问题。即使 HTTP 成功，也会标记缺少 rank 证据。 |
 
 默认命令已包含所有预检，只加载一次权重。空 `VLLM_PLUGINS` 单独测，失败不阻断白名单测试。
 目标镜像的 `vllm/plugins/__init__.py` 会对平台与通用插件同时应用过滤，因此服务使用
@@ -80,10 +80,14 @@ python3 -I experiments/glm54_ascend/npu_inventory.py < "$RUN_DIR/npu-before.log"
    要求输入 ID 回显一致、非空文本、计数正确、分数有限、输出 token 与停止原因和本组第一次一致。
    `--logprobs-mode raw_logits` 配合 `logprobs=1`，仅比较共同前缀中已选 token 的返回分数。
    记录最大绝对差与首个分歧位置（从 0 开始），发现分歧立即停止。未设定浮点容差。
-4. `worker_probe.NativeSnapshot` 通过 vLLM 的 `--worker-extension-cls` 在原生 worker 退出前
-   读取每个 rank 的模型、双 Bank 分组与来源、并行组、调度与 KV 配置、两道 gate、展开布局、RoPE 清理状态及缓冲区元数据。
+4. 六次生成完成后，控制进程在本轮私有目录写一次性请求标记，再发一次带认证的 `GET /v1/models`。
+   仅当该查询成功且标记存在时，`--middleware` 才调用一次引擎内部固定的 `glm54_snapshot` RPC。
+   保持开发模式关闭，不增加 HTTP 路由。每个原生 worker 通过 `--worker-extension-cls`
+   读取本 rank 的模型、双 Bank 分组与来源、并行组、调度与 KV 配置、两道 gate、展开布局、RoPE 清理状态及缓冲区元数据。
    逐个比较 26/30/34/38/42/46/50 七组的写入条件、存储独立性、组内四槽及 +28 对应槽的视图。
-   不注册 forward hook，不读写张量内容，不记录内存地址。该结果只说明退出时的对象关系。
+   不注册 forward hook，不读写张量内容，不记录内存地址。该结果只说明采样结束时的对象关系。
+   每个 worker 原子发布自己的 `rank-N.json` 后回报实际 rank。控制进程在停服前核对 0–7
+   的回执和八份记录。重复回执、缺失文件、错误的 rank 或字段校验失败均阻断后续实验。
 5. 正常完成、请求失败、超时和中断都走服务回收。先请求 API 进程退出，再清理本轮独立进程组的残留。
    结束后用 `npu-smi info` 确认资源释放。服务的 `server_exit` 与检查脚本的 `exit_code` 分开记录。
 
@@ -117,6 +121,14 @@ python3 -I experiments/glm54_ascend/npu_inventory.py < "$RUN_DIR/npu-before.log"
 
 ```bash
 python3 -m experiments.glm54_ascend.export_feedback "$RUN_DIR"
+```
+
+若怀疑旧版退出探针晚于汇总写盘，以下命令只读复核同一轮的原始文件。
+M1 的 `RUN_DIR` 在此处应指向该轮的 `0B` 子目录。输出原缺失项、当前缺失项、读取错误、
+已记录内容发生变化的 rank 以及按原规则重算的缺口。不会改写旧结论、补造记录或授权后续实验。
+
+```bash
+python3 -m experiments.glm54_ascend.export_feedback --audit-workers "$RUN_DIR"
 ```
 
 允许针对本目录内导入路径、字段大小写、脚本参数的临时小修，增删合计 ≤10 行，保留修改前的报告。

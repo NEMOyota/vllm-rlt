@@ -1,10 +1,15 @@
 """CPU-only loopback fixture for the native Round 0 client and process supervisor."""
 
+import asyncio
 import json
 import os
 import sys
 import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
+from types import SimpleNamespace as NS
+
+from experiments.glm54_ascend.worker_probe import snapshot_middleware
 
 MODEL = sys.argv[sys.argv.index("--served-model-name") + 1]
 MODE = os.environ["STUB_MODE"]
@@ -18,10 +23,33 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(payload).encode())
 
+    async def collective_rpc(self, method, timeout):
+        assert Handler.completions == 6 and method == "glm54_snapshot" and timeout > 0
+        run = Path(os.environ["GLM54_ROUND0_RUN"])
+        (run / "stub-rpc").touch(exist_ok=False)
+        if MODE == "rpc-timeout":
+            raise TimeoutError("private-detail")
+        if MODE == "duplicate":
+            return [1, *range(1, 8)]
+        if MODE == "no-zero":
+            for rank in range(1, 8):
+                (run / f"rank-{rank}.json").write_text(json.dumps({"rank": rank}))
+        return list(reversed(range(8)))
+
     def do_GET(self):
         if self.path == "/health":
             self.respond({})
         elif self.path == "/v1/models":
+            assert self.headers["Authorization"] == "Bearer " + os.environ["VLLM_API_KEY"]
+            if "--middleware" in sys.argv and MODE != "no-middleware":
+                request = NS(
+                    method="GET", url=NS(path=self.path), app=NS(state=NS(engine_client=self))
+                )
+
+                async def success(request):
+                    return NS(status_code=200)
+
+                asyncio.run(snapshot_middleware(request, success))
             self.respond({"data": [{"id": MODEL if MODE != "wrong-model" else "another"}]})
         else:
             self.respond({}, 404)
@@ -60,6 +88,12 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     assert sys.argv[1] == "serve"
     assert "rlt" not in os.environ["VLLM_PLUGINS"]
+    assert os.environ["VLLM_SERVER_DEV_MODE"] == "0"
+    assert ("--worker-extension-cls" in sys.argv) == ("--middleware" in sys.argv)
+    if "--middleware" in sys.argv:
+        assert sys.argv[sys.argv.index("--middleware") + 1].endswith(
+            ".worker_probe.snapshot_middleware"
+        )
     assert sys.argv[sys.argv.index("--host") + 1] == "127.0.0.1"
     assert sys.argv[sys.argv.index("--tensor-parallel-size") + 1] == "8"
     assert "--enable-expert-parallel" in sys.argv and "--enforce-eager" in sys.argv
