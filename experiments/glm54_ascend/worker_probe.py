@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,25 @@ ANCHORS = (26, 30, 34, 38, 42, 46, 50)
 
 def kind(obj: Any) -> str:
     return f"{type(obj).__module__}.{type(obj).__name__}"
+
+
+def cache_layout(groups: list[Any]) -> list[dict]:
+    """Reduce MRv2's per-layer specs without exporting names or block addresses."""
+    layout = []
+    for group in groups:
+        specs = group.kv_cache_specs.values()
+        windows = [s for s in specs if type(s).__name__ == "Glm54WindowCacheSpec"]
+        layout.append(
+            {
+                "specs": dict(Counter(type(s).__name__ for s in specs)),
+                "block_sizes": sorted({s.block_size for s in specs}),
+                "window_sizes": sorted({s.sliding_window for s in windows}),
+                "window_sources": sorted(
+                    {s.source_layer_index for s in windows if s.source_layer_index is not None}
+                ),
+            }
+        )
+    return layout
 
 
 def describe(worker: Any, result: dict[str, Any]) -> None:
@@ -41,7 +61,10 @@ def describe(worker: Any, result: dict[str, Any]) -> None:
         kv_dtype=config.cache_config.cache_dtype,
         kv_blocks=cache.num_blocks,
         kv_groups=len(cache.kv_cache_groups),
-        kv_types=sorted({type(g.kv_cache_spec).__name__ for g in cache.kv_cache_groups}),
+        kv_layout=cache_layout(cache.kv_cache_groups),
+        utilization=config.cache_config.gpu_memory_utilization,
+        batch_budget=config.scheduler_config.max_num_batched_tokens,
+        async_depth=config.scheduler_config.async_scheduling_depth,
         disable_hma=config.scheduler_config.disable_hybrid_kv_cache_manager,
         fast_moe_cold_start=getattr(compilation, "fast_moe_cold_start", None),
         moe_entries=len(compilation.static_all_moe_layers),
@@ -63,6 +86,10 @@ def describe(worker: Any, result: dict[str, Any]) -> None:
         later=kind(impls[54]),
         rope_cleared=all(i.position_rope is None for i in impls),
         later_skip=all(i.skip_topk and not i.has_indexer for i in impls[54:82]),
+        paired_sources=all(
+            later._cache_ref()._source_ref().impl is first
+            for first, later in zip(impls[26:54], impls[54:82], strict=True)
+        ),
     )
     # Compare storage and exact views locally. Never persist addresses or tensor data.
     buffers = [i.topk_indices_buffer for i in impls]
@@ -112,6 +139,10 @@ class NativeSnapshot:
             describe(self, result)
         except Exception as exc:
             result["probe_error"] = type(exc).__name__
+            if exc.__traceback__:
+                import traceback
+
+                result["probe_line"] = traceback.extract_tb(exc.__traceback__)[-1].lineno
         path = Path(os.environ["GLM54_ROUND0_RUN"]) / f"rank-{self.rank}.json"
         path.write_text(json.dumps(result))
 

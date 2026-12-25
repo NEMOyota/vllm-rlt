@@ -19,6 +19,7 @@ from contextlib import suppress
 from pathlib import Path
 from typing import Any
 
+from .device_guard import PROTECTED_PORT, check_idle
 from .env_fingerprint import ARCHS, PLUGINS, fingerprint, npu_snapshot
 from .export_feedback import export, save
 from .native_smoke import CheckFailed, Client
@@ -43,6 +44,7 @@ def command(port: int, alias: str, plain: bool) -> list[str]:
         str(port),
         *"--tensor-parallel-size 8 --data-parallel-size 1 --enable-expert-parallel".split(),
         *"--quantization ascend --dtype bfloat16 --language-model-only --enforce-eager".split(),
+        *"--kv-cache-dtype int8 --block-size 128 --gpu-memory-utilization 0.96".split(),
         *"--async-scheduling --enable-chunked-prefill --no-enable-prefix-caching".split(),
         *"--max-model-len 4096 --max-num-batched-tokens 2048 --max-num-seqs 4".split(),
         *"--generation-config vllm --seed 0 --logprobs-mode raw_logits".split(),
@@ -80,8 +82,11 @@ def preflight(run: Path, env: dict[str, str], data: dict) -> None:
     inventory = data["before"].get("model_health", [])
     if any(health != "OK" for _, health in inventory):
         raise CheckFailed("unhealthy_npu")
-    if not all(name.endswith("910B3") for name in native["device_names"]) and (
-        len(inventory) != 8 or any(name != "910B3" for name, _ in inventory)
+    # Some runtimes report only "Ascend910B". An explicit SKU disagreement
+    # cannot be explained by that abbreviation.
+    if any(
+        re.search(r"9\d\d[A-Z]\d+", name) and not name.endswith("910B3")
+        for name in native["device_names"]
     ):
         raise CheckFailed("expected_910b3")
     if native["rlt_imported"] or any(
@@ -158,6 +163,10 @@ def run_round(run: Path, args: argparse.Namespace, data: dict, metrics: dict) ->
     if args.dry_run:
         metrics["status"] = "DRY_RUN"
         return
+    metrics["phase"] = "allocation"
+    if args.port == PROTECTED_PORT:
+        raise CheckFailed("reserved_8078")
+    check_idle(data["before"], exclusive=args.exclusive)
     metrics["phase"] = "preflight"
     save(run, data, metrics)
     env = dict(
@@ -179,6 +188,7 @@ def run_round(run: Path, args: argparse.Namespace, data: dict, metrics: dict) ->
         return
     if model is None:
         raise CheckFailed("missing_local_model")
+    check_idle(npu_snapshot(run, "prelaunch"), exclusive=args.exclusive)
     cmd[cmd.index("MODEL_DIR")] = str(model)
     metrics.update(phase="startup", native="FAIL")
     save(run, data, metrics)
@@ -197,6 +207,7 @@ def interrupted(signum: int, frame: Any) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-root", type=Path, default=Path.home() / "glm54-round0-runs")
+    parser.add_argument("--exclusive", action="store_true", help="confirm 8 dedicated idle NPUs")
     parser.add_argument("--port", type=int, default=18123)
     parser.add_argument("--startup-timeout", type=int, default=1800, help="seconds")
     parser.add_argument("--request-timeout", type=int, default=180, help="seconds per HTTP request")
@@ -217,7 +228,8 @@ def main() -> int:
     start = time.monotonic()
     data: dict[str, Any] = {}
     metrics: dict[str, Any] = {
-        "schema": 1,
+        "schema": 2,
+        "round": "0A" if args.dry_run else "0B",
         "started_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "startup_timeout_s": args.startup_timeout,
         "request_timeout_s": args.request_timeout,

@@ -14,7 +14,8 @@ from types import SimpleNamespace as NS
 import pytest
 import torch
 
-from experiments.glm54_ascend import env_fingerprint, export_feedback, worker_probe
+from experiments.glm54_ascend import device_guard, env_fingerprint, export_feedback, worker_probe
+from experiments.glm54_ascend.native_smoke import CheckFailed
 
 HERE = Path(__file__).resolve().parent
 LAUNCH = HERE.parent / "experiments/glm54_ascend/run_native.sh"
@@ -68,7 +69,12 @@ def invoke(tmp_path, checkpoint):
     (tmp_path / "vllm_ascend/__init__.py").write_text("raise RuntimeError('no import expected')")
     # No actual npu-smi call even when CPU tests are run on a host with devices.
     tool = tmp_path / "npu-smi"
-    tool.write_text("#!/bin/sh\necho 'private-process 10.8.0.2'\n")
+    tool.write_text(
+        "#!/bin/sh\necho 'HBM-Usage'\n"
+        + "".join(f"echo '| {i} 910B3 | OK | 64 / 65536 |'\n" for i in range(8))
+        + "echo 'Process id private-process 10.8.0.2'\n"
+        + 'if [ "$STUB_MODE" = busy ]; then echo "| 0  0 | 1123 | private-process |"; fi\n'
+    )
     tool.chmod(0o700)
     root = tmp_path / "runs"
 
@@ -93,6 +99,7 @@ def invoke(tmp_path, checkpoint):
             [
                 "bash",
                 str(LAUNCH),
+                "--exclusive",
                 "--output-root",
                 str(root),
                 "--startup-timeout",
@@ -131,6 +138,9 @@ def test_serial_greedy_repeats_and_incomplete_worker_evidence(invoke):
     run, metrics = invoke("ok")
     assert metrics["status"] == "INCOMPLETE" and metrics["exit_code"] == 2
     assert metrics["native"] == "PASS"
+    assert (
+        "--kv-cache-dtype int8 --block-size 128 --gpu-memory-utilization 0.96" in metrics["command"]
+    )
     assert "missing_workers" in metrics["gaps"]
     assert metrics["workers"]["missing"] == list(range(8))
     assert len(metrics["repeats"]) == metrics["requests_started"] == 6
@@ -248,6 +258,8 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
         )
         for i in range(106)
     ]
+    for idx in range(26, 54):
+        impls[idx + 28]._cache_ref = lambda idx=idx: NS(_source_ref=lambda: NS(impl=impls[idx]))
     model = NS(
         loop_layout=NS(start=26, first_loop_end=54, coda_start=82, effective_layers=106),
         config=NS(index_topk_pattern="F" * 26 + "FSSS" * 7 + "S" * 28 + "F" * 24),
@@ -257,17 +269,23 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
     runner = NS(
         get_model=lambda: NS(language_model=NS(model=model)),
         model_state=NS(),
-        kv_cache_config=NS(num_blocks=32, kv_cache_groups=[NS(kv_cache_spec=NS())]),
+        kv_cache_config=NS(
+            num_blocks=32, kv_cache_groups=[NS(kv_cache_specs={"a": NS(block_size=128)})]
+        ),
     )
     config = NS(
         model_config=NS(quantization="ascend", dtype=torch.bfloat16, enforce_eager=True),
         parallel_config=NS(enable_expert_parallel=True),
         scheduler_config=NS(
+            max_num_batched_tokens=2048,
+            async_scheduling_depth=2,
             disable_hybrid_kv_cache_manager=False,
             async_scheduling=True,
             enable_chunked_prefill=True,
         ),
-        cache_config=NS(cache_dtype="auto", enable_prefix_caching=False),
+        cache_config=NS(
+            cache_dtype="int8", enable_prefix_caching=False, gpu_memory_utilization=0.96
+        ),
         compilation_config=NS(static_all_moe_layers=[]),
     )
     worker = NS(model_runner=runner, vllm_config=config, rank=3)
@@ -293,6 +311,19 @@ def test_snapshot_detects_bad_views_and_shared_storage(tmp_path, monkeypatch):
 def test_verdict_needs_all_ranks_and_correct_geometry(tmp_path):
     record = {
         "tp_ep_dp": [8, 8, 1],
+        "paired_sources": True,
+        "kv_layout": [
+            {"specs": {"AscendMLAAttentionSpec": 78}, "block_sizes": [128]},
+            {
+                "specs": {"Glm54WindowCacheSpec": 28},
+                "window_sizes": [128],
+                "window_sources": list(range(26, 54)),
+                "block_sizes": [128],
+            },
+        ],
+        "kv_dtype": "int8",
+        "kv_blocks": 400,
+        "utilization": 0.96,
         "eager": True,
         "expert_parallel": True,
         "async_scheduling": True,
@@ -313,6 +344,8 @@ def test_verdict_needs_all_ranks_and_correct_geometry(tmp_path):
         "rope_cleared": True,
         "anchor_tensors": ["(2048, 2048) torch.int32 npu"],
     }
+    assert not export_feedback.valid_banks(dict(record, paired_sources=False))
+    assert not export_feedback.valid_banks(dict(record, kv_dtype="auto"))
     data = {
         "git_sha": "c" * 40,
         "dirty": False,
@@ -372,3 +405,26 @@ def test_utf8_byte_budget_and_recovery_never_mix_runs(tmp_path):
     payload = latest.with_suffix(".md").read_bytes()
     assert payload.count(b"```") % 2 == 0
     assert len(payload) < 30_000 and "truncated" in payload.decode() and b"private" not in payload
+
+
+def test_protected_port_and_device_activity_block_before_plugins(invoke):
+    for run, metrics in [invoke("ok", port=8078), invoke("busy")]:
+        assert metrics["failure"] in {"reserved_8078", "npu_busy_or_insufficient_hbm"}
+        assert not (run / "ascend.log").exists() and not (run / "server.log").exists()
+
+
+def test_guard_requires_inventory_and_allocation_and_no_live_listener(tmp_path):
+    idle = dict(exit=0, model_health=[("910B3", "OK")] * 8, hbm_mib_used_total=[[64, 65536]] * 8)
+    tcp = tmp_path / "tcp"
+    tcp.write_text("header\n")
+    check = device_guard.check_idle
+    check(idle, exclusive=True, net=tmp_path)
+    with pytest.raises(CheckFailed, match="allocation"):
+        check(idle, exclusive=False, net=tmp_path)
+    with pytest.raises(CheckFailed, match="inventory"):
+        check({}, exclusive=True, net=tmp_path)
+    with pytest.raises(CheckFailed, match="busy"):
+        check(dict(idle, hbm_mib_used_total=[[62521, 65536]] * 8), exclusive=True, net=tmp_path)
+    (tmp_path / "tcp6").write_text(f"header\n 0: 00000000:{8078:04X} peer 0A\n")
+    with pytest.raises(CheckFailed, match="8078_listening"):
+        check(idle, exclusive=True, net=tmp_path)

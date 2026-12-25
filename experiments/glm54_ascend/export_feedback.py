@@ -16,7 +16,7 @@ ENV_LIMIT = 15_000
 # Leave room for Markdown delimiters and the operator's notes in a 30 kB message.
 TOTAL_LIMIT = 28_000
 FRAME = re.compile(
-    r'File "(?:[^"]*/)?((?:vllm_ascend|vllm|torch_npu|torch|glm54_ascend)/[\w/]+\.py)'
+    r'File "(?:[^"]*/)?((?:vllm_rlt|vllm_ascend|vllm|torch_npu|torch|glm54_ascend)/[\w/]+\.py)'
     r'", line (\d+), in ([\w<>]+)'
 )
 ERROR = re.compile(r"\b(\w{1,64}(?:Error|Exception)|Exception|KeyboardInterrupt):")
@@ -55,6 +55,23 @@ def diagnostic(path: Path) -> dict:
             if code := re.search(r"\b(?:ERR|EI|EZ|E)[0-9]{4,6}\b", line):
                 result.setdefault("device_error_code", code[0])
     return result
+
+
+def valid_banks(group: dict) -> bool:
+    layout = group.get("kv_layout", [])
+    if len(layout) != 2 or any(g.get("block_sizes") != [128] for g in layout):
+        return False
+    main, window = layout
+    return (
+        group.get("kv_dtype") == "int8"
+        and group.get("utilization") == 0.96
+        and group.get("kv_blocks", 0) > 0
+        and main["specs"].get("AscendMLAAttentionSpec") == 78
+        and window["specs"].get("Glm54WindowCacheSpec") == 28
+        and window["window_sizes"] == [128]
+        and window["window_sources"] == list(range(26, 54))
+        and group.get("paired_sources") is True
+    )
 
 
 def evidence_gaps(data: dict, metrics: dict) -> list[str]:
@@ -97,6 +114,8 @@ def evidence_gaps(data: dict, metrics: dict) -> list[str]:
             or not group.get("backbone", "").startswith("vllm_ascend.models.glm54.")
         ):
             issues.append("native_config")
+        if not valid_banks(group):
+            issues.append("kv_banks")
         pattern = group.get("indexers", "")
         if (
             group.get("boundaries") != [26, 54, 82, 106]
@@ -150,7 +169,7 @@ def render(data: dict, metrics: dict) -> tuple[dict[str, str], int]:
         ENV_LIMIT,
     )
     report = [
-        f"# Round 0 · {status} · native {metrics['native']}",
+        f"# Round {metrics.get('round', '0')} · {status} · native {metrics['native']}",
         f"Phase {metrics['phase']} · exit {code} · elapsed {metrics.get('elapsed_s', 'N/A')} s",
         f"Git `{data.get('git_sha') or 'N/A'}` · dirty {data.get('dirty')}",
         f"Failure `{metrics.get('failure', 'N/A')}` · gaps {', '.join(gaps) or 'none recorded'}",

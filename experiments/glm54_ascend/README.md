@@ -1,4 +1,4 @@
-# GLM-5.4 Ascend · Round 0
+# GLM-5.4 Ascend · Round 0B
 
 基于 [#308](https://github.com/InferMatrixLab/vllm-rlt/pull/308) 的
 `afed1f38d1fe3ff6939da25be5570d107ddc68ec`。本轮确认目标容器内的接口、原生单机服务和重复生成结果。
@@ -13,12 +13,12 @@
 
 从仓库根目录运行。`MODEL_DIR` 是容器内实际路径。`IMAGE_DIGEST` 只填现场 RepoDigest 的
 `sha256:` 及 64 位十六进制值。`MODEL_REVISION` 填权重快照的提交哈希，支持 7–64 位十六进制。
-取不到的标识请留空。镜像标签、容器 ID、本仓库 SHA 和权重目录名不能替代这些标识。
+取不到的标识请留空。可用 `IMAGE_CONFIG_ID` 单独记录容器对应的镜像配置 ID。镜像标签、容器 ID、本仓库 SHA 和权重目录名不能替代这些标识。
 
 ```bash
 export MODEL_DIR=/实际挂载路径/GLM-5.4-w4a8-Ascend
 # 从现场记录填写 IMAGE_DIGEST 和 MODEL_REVISION
-bash experiments/glm54_ascend/run_native.sh --output-root "$HOME/glm54-round0-runs"
+bash experiments/glm54_ascend/run_native.sh --exclusive --output-root "$HOME/glm54-round0-runs"
 ```
 
 输出根目录应在仓库外，建议使用持久化挂载。每次新建权限 0700 的 `RUN_DIR`。
@@ -28,7 +28,8 @@ bash experiments/glm54_ascend/run_native.sh --output-root "$HOME/glm54-round0-ru
 | 可选参数 | 用途 |
 | --- | --- |
 | `--dry-run` | 读取版本、文件签名、快照元数据和可获得的 npu-smi 信息。不会导入推理引擎或启动服务。 |
-| `--probe-only` | 再用两个隔离的 Python 进程检查插件、设备、两种 GLM 注册。可省略 `MODEL_DIR`。 |
+| `--probe-only --exclusive` | 再用两个隔离的 Python 进程检查插件、设备、两种 GLM 注册。可省略 `MODEL_DIR`。 |
+| `--exclusive` | 仅限已获独占的空闲机器。除静态检查外均须指定，脚本检查本机 TCP 8078 监听、8 卡健康度、进程和 HBM 余量，拒绝指定端口 8078。容器内读数不能代替宿主机分配确认。 |
 | `--port 18123` | 仅监听 127.0.0.1，发现端口占用就停。每轮用独立模型别名和临时 API key。 |
 | `--startup-timeout 1800 --request-timeout 180` | 启动等待上限和 HTTP 套接字超时，单位为秒。 |
 | `--plain-native` | 关闭 worker 退出探针，仅用于隔离扩展兼容性问题。即使 HTTP 成功，也会标记缺少 rank 证据。 |
@@ -46,14 +47,14 @@ bash experiments/glm54_ascend/run_native.sh --output-root "$HOME/glm54-round0-ru
    W4A8 标记只做预检。未逐字节校验全部权重，也未独立认证人工填写的两个版本标识。
 2. `round0.py` 使用原生 `python3 -m vllm.entrypoints.cli.main serve`，固定 DP1、TP8、EP、
    BF16、Ascend 量化、纯文本、Eager、异步调度、分块 prefill、关闭前缀缓存。
-   上下文 4096、批 token 预算 2048、最大序列数 4 是诊断配置。启动参数见 `report.md`。
+   KV INT8、block 128、显存比例 0.96。上下文 4096、批 token 预算 2048、最大序列数 4 是诊断配置。启动参数见 `report.md`。
 3. `native_smoke.py` 先验证 `/health` 和 `/v1/models`。两条公开短输入各调用一次 `/tokenize`，
    将同一组 ID 串行提交给 `/v1/completions` 三次。greedy、seed 0、最多生成 16 token、正常 EOS。
    要求输入 ID 回显一致、非空文本、计数正确、分数有限、输出 token 与停止原因和本组第一次一致。
    `--logprobs-mode raw_logits` 配合 `logprobs=1`，仅比较共同前缀中已选 token 的返回分数。
    记录最大绝对差与首个分歧位置（从 0 开始），发现分歧立即停止。未设定浮点容差。
 4. `worker_probe.NativeSnapshot` 通过 vLLM 的 `--worker-extension-cls` 在原生 worker 退出前
-   读取每个 rank 的模型、并行组、调度与 KV 配置、两道 gate、展开布局、RoPE 清理状态及缓冲区元数据。
+   读取每个 rank 的模型、双 Bank 分组与来源、并行组、调度与 KV 配置、两道 gate、展开布局、RoPE 清理状态及缓冲区元数据。
    逐个比较 26/30/34/38/42/46/50 七组的存储独立性、组内四槽及 +28 对应槽的视图。
    不注册 forward hook，不读写张量内容，不记录内存地址。该结果只说明退出时的对象关系。
 5. 正常完成、请求失败、超时和中断都走服务回收。先请求 API 进程退出，再清理本轮独立进程组的残留。

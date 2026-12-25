@@ -210,10 +210,14 @@ def npu_snapshot(run: Path, label: str) -> dict[str, Any]:
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {"status": type(exc).__name__}
     (run / f"npu-{label}.log").write_bytes(result.stdout + result.stderr)
-    output = result.stdout.decode(errors="replace").split("Process id")[0]
+    output, _, processes = result.stdout.decode(errors="replace").partition("Process id")
     devices = re.findall(r"\|\s*\d+\s+(9\d\d[A-Z]\d*)\s*\|\s*(\w+)", output)
     hbm = re.findall(r"(\d+)\s*/\s*(\d{5,6})\s*\|\s*$", output, re.MULTILINE)
-    info: dict[str, Any] = {"exit": result.returncode, "model_health": devices[:8]}
+    info: dict[str, Any] = {
+        "exit": result.returncode,
+        "model_health": devices,
+        "processes_seen": bool(re.search(r"\|\s*\d+\s+\d+\s*\|\s*\d+\s*\|", processes)),
+    }
     if label == "before":
         try:
             topo = subprocess.run(
@@ -228,7 +232,7 @@ def npu_snapshot(run: Path, label: str) -> dict[str, Any]:
         except (OSError, subprocess.TimeoutExpired) as exc:
             info["topo_status"] = type(exc).__name__
     if "HBM-Usage" in output:
-        info["hbm_mib_used_total"] = [[int(u), int(t)] for u, t in hbm[:8]]
+        info["hbm_mib_used_total"] = [[int(u), int(t)] for u, t in hbm]
     return info
 
 
@@ -283,6 +287,7 @@ def fingerprint(run: Path, model: Path | None) -> dict[str, Any]:
     branch = git("branch", "--show-current")
     image = os.getenv("IMAGE_DIGEST", "")
     revision = os.getenv("MODEL_REVISION", "")
+    config_id = os.getenv("IMAGE_CONFIG_ID", "")
     data: dict[str, Any] = {
         "git_sha": git("rev-parse", "HEAD"),
         "branch": branch if branch == "wip/glm54-npu-m1" else "other/detached",
@@ -290,6 +295,7 @@ def fingerprint(run: Path, model: Path | None) -> dict[str, Any]:
         "machine": platform.machine(),
         "python": platform.python_version(),
         "kernel": platform.release().split("-")[0],
+        "image_config_id": config_id if re.fullmatch(r"sha256:[0-9a-f]{64}", config_id) else None,
         "image_digest": image if re.fullmatch(r"sha256:[0-9a-f]{64}", image) else None,
         "model_revision": revision if re.fullmatch(r"[0-9a-fA-F]{7,64}", revision) else None,
         "before": npu_snapshot(run, "before"),
