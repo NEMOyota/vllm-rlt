@@ -23,6 +23,10 @@ from experiments.glm54_ascend.npu_inventory import IDLE_HIGH_WATER_MIB
         "diagnose_partial",
         "diagnose_digest",
         "diagnose_extra",
+        "direct",
+        "direct_partial",
+        "direct_digest",
+        "direct_not_restored",
     ],
 )
 def test_exploration_host(tmp_path, monkeypatch, capsys, case):
@@ -40,6 +44,7 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
         model="/mnt/model",
         expect_fingerprint="c" * 64,
         diagnose_inputs_sha256="d" * 64 if case.startswith("diagnose") else None,
+        direct_inputs_sha256="d" * 64 if case.startswith("direct") else None,
     )
     launched = []
 
@@ -78,7 +83,11 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
     def launch(cmd, **kwargs):
         launched.append(cmd)
         assert "--baseline" not in cmd
-        if args.diagnose_inputs_sha256:
+        if args.direct_inputs_sha256:
+            assert cmd[cmd.index("--round") + 1] == "one-pass-direct"
+            assert cmd[cmd.index("--expect-inputs") + 1] == args.direct_inputs_sha256
+            assert "--gsm-sample" not in cmd
+        elif args.diagnose_inputs_sha256:
             assert cmd[cmd.index("--round") + 1] == "one-pass-diagnose"
             assert cmd[cmd.index("--expect-inputs") + 1] == args.diagnose_inputs_sha256
             assert "--gsm-sample" not in cmd
@@ -109,6 +118,26 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
                 diagnosis=dict(complete=case != "diagnose_partial"),
             )
             data["jobs"]["one_pass"]["status"] = "PASS" if case == "diagnose_extra" else "NOT_RUN"
+        if args.direct_inputs_sha256:
+            data["round"] = "one-pass-direct"
+            data["jobs"] = dict(
+                paired=dict(
+                    status="PASS",
+                    tokenizer=dict(
+                        protocol="direct_v1",
+                        gsm_prepared=8,
+                        source_inputs_sha256="bad" if case == "direct_digest" else "d" * 64,
+                    ),
+                    depths={
+                        key: dict(
+                            complete=True,
+                            gsm_completed=7 if case == "direct_partial" and count == 1 else 8,
+                            execution=dict(passes=count, restored=case != "direct_not_restored"),
+                        )
+                        for key, count in (("two_pass", 2), ("one_pass", 1))
+                    },
+                )
+            )
         (path / "summary.json").write_text(json.dumps(data))
         (path / "feedback.md").write_text("test")
         return 2
@@ -120,10 +149,11 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
             host.run(args)
         assert not launched and not (work / "run.started").exists()
         return
-    assert host.run(args) == (0 if case in ("ok", "diagnose") else 1)
+    assert host.run(args) == (0 if case in ("ok", "diagnose", "direct") else 1)
     output = capsys.readouterr().out
     assert ("EXPLORATION=COLLECTED" in output) == (case == "ok")
     assert ("DIAGNOSTIC=COLLECTED" in output) == (case == "diagnose")
+    assert ("DIRECT=COLLECTED" in output) == (case == "direct")
     with pytest.raises(SystemExit, match="already_run"):
         host.run(args)
     assert len(launched) == 1

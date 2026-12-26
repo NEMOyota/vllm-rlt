@@ -120,8 +120,64 @@ def test_same_engine_four_controls_one_prefix_and_no_quality_claim(tmp_path):
         assert key not in json.dumps(llm.info)
 
 
-def test_controller_loads_exactly_one_native_engine_and_never_advances(tmp_path, monkeypatch):
-    llm = Resident(tmp_path)
+class DirectResident(Resident):
+    """Serial answers with an outstanding async notification at each depth boundary."""
+
+    def __init__(self, run):
+        super().__init__(run)
+        self.settings.pop("diagnostic")
+        self.settings["direct"] = True
+        self.info = {}
+        self.begins = []
+
+    def collective_rpc(self, name, timeout, args=()):
+        if name == "glm54_depth_begin":
+            assert not self.pending and not self.core.batch_queue
+            self.begins.append(args[0])
+        return super().collective_rpc(name, timeout, args)
+
+    def generate(self, request, params, use_tqdm):
+        assert not self.pending and not self.core.batch_queue
+        point = json.loads((self.run / "paired.json").read_bytes())["progress"]
+        stage, case = point["stage"], point["case"]
+        assert point["depth"] == ("two_pass" if self.depth == 2 else "one_pass")
+        ids = list(request["prompt_token_ids"])
+        self.inputs.append((self.depth, stage, case, ids))
+        assert params.max_tokens <= probe.OPEN_TOKENS
+        assert params.ignore_eos == (stage == "smoke")
+        if stage == "smoke":
+            tokens = [1, 2]
+        elif stage == "replay":
+            tokens = [self.tokenizer.eos_token_id]
+        else:
+            assert ids[-1:] == self.tokenizer.encode("</think>", add_special_tokens=False)
+            answer = "51" if case == "arithmetic_en" else "private"
+            if stage == "gsm8k":
+                answer = "23" if self.depth == 2 else "2 or 23"
+                if case == "gsm8k_1257":
+                    self.core.batch_queue.append("lookahead")
+                    self.pending = True
+            tokens = self.tokenizer.encode(answer, add_special_tokens=False) + [
+                self.tokenizer.eos_token_id
+            ]
+        self.tokens += len(tokens)
+        self.batch = NS(outputs=[NS(new_token_ids=tokens)])
+        self.client.get_output()
+        finish = "length" if len(tokens) == params.max_tokens else "stop"
+        return [
+            NS(
+                prompt_token_ids=ids,
+                outputs=[NS(token_ids=tokens, finish_reason=finish)],
+                finished=True,
+            )
+        ]
+
+
+@pytest.mark.parametrize("direct", [False, True])
+def test_controller_loads_exactly_one_native_engine_and_never_advances(
+    tmp_path, monkeypatch, direct
+):
+    llm = DirectResident(tmp_path) if direct else Resident(tmp_path)
     loader = Mock(return_value=llm)
     llm.client.shutdown = Mock()
     monkeypatch.setattr("vllm.LLM", loader)
@@ -145,15 +201,15 @@ def test_controller_loads_exactly_one_native_engine_and_never_advances(tmp_path,
     monkeypatch.setattr(m1, "fingerprint", lambda *a: data)
 
     def launch(run, job, timeout, row):
-        assert job == "two_pass"
+        assert job == ("paired" if direct else "two_pass")
         settings = json.loads((run / "settings.json").read_bytes())
-        assert settings["diagnostic"] and settings["gsm_sample"]
+        assert settings["direct" if direct else "diagnostic"] and settings["gsm_sample"]
         m1_job.run_job(run, job, settings, row)
         row.update(status="PASS", phase="done", exit=0)
 
     monkeypatch.setattr(m1, "offline", launch)
     args = NS(
-        round=m1.DIAGNOSE,
+        round=m1.DIRECT if direct else m1.DIAGNOSE,
         baseline=None,
         one_pass_base_sha=None,
         expect_fingerprint=m1.identity(data),
@@ -165,16 +221,71 @@ def test_controller_loads_exactly_one_native_engine_and_never_advances(tmp_path,
         dry_run=False,
         exclusive=True,
     )
-    summary = dict(round=m1.DIAGNOSE)
+    summary = dict(round=args.round)
     m1.run_plan(tmp_path, args, summary)
     loader.assert_called_once_with(model=str(tmp_path), **m1_job.options("two_pass", 2048))
     llm.client.shutdown.assert_called_once_with()
-    assert summary["scope"] == "diagnostic" and summary["status"] == "INCOMPLETE"
-    assert summary["jobs"]["one_pass"]["status"] == "NOT_RUN"
-    assert summary["jobs"]["two_pass"]["diagnosis"]["complete"]
+    assert summary["status"] == "INCOMPLETE" and summary["baseline_0B"] == "NOT_USED"
+    if direct:
+        assert summary["scope"] == "exploratory" and llm.begins == [2, 1]
+        assert not llm.pending and not llm.core.batch_queue and llm.depth is None
+        job = summary["jobs"]["paired"]
+        tok = job["tokenizer"]
+        assert tok["source_inputs_sha256"] == args.expect_inputs != tok["inputs_sha256"]
+        assert tok["protocol"] == "direct_v1" and tok["gsm_scorer"] == probe.DIRECT_SCORER
+        assert tok["gsm_opens_thinking"] == tok["short_opens_thinking"] == 0
+        a, b = (job["depths"][key] for key in m1_job.DEPTHS)
+        for depth, metrics in ((2, a), (1, b)):
+            assert metrics["complete"] and metrics["execution"]["passes"] == depth
+            assert metrics["execution"]["restored"] and metrics["drain_steps"] == 2
+            assert metrics["exact"]["total"] == 4 and metrics["exact"]["correct"] == 1
+            assert len(metrics["short_prompts"]) == 6 and metrics["gsm_completed"] == 8
+        assert a["gsm8k"]["correct"] == b["gsm8k"]["losses"] == 1
+        assert b["gsm8k"]["unparseable"] == 8 and b["replay_top1"] == 1
+        assert a["positions"] == b["positions"] > 0
+        assert [r[1:] for r in llm.inputs if r[0] == 2] == [r[1:] for r in llm.inputs if r[0] == 1]
+        assert "private" in (tmp_path / "one_pass-quality.json").read_text()
+    else:
+        assert summary["scope"] == "diagnostic"
+        assert summary["jobs"]["one_pass"]["status"] == "NOT_RUN"
+        assert summary["jobs"]["two_pass"]["diagnosis"]["complete"]
     text = m1.feedback(dict(summary, exit=2, elapsed_s=1))
     assert len(text.encode()) < m1.TOTAL_LIMIT and "omitted" not in text
-    assert "token_ids" not in text and "prompt_ids" not in text
+    assert "token_ids" not in text and "prompt_ids" not in text and "private" not in text
+
+
+@pytest.mark.parametrize("failure", ["source", "kv", "rank"])
+def test_direct_never_switches_after_bad_reference(tmp_path, failure):
+    llm = DirectResident(tmp_path)
+    if failure == "source":
+        llm.settings["expected_inputs"] = "0" * 64
+    elif failure == "kv":
+        llm.scheduler.get_kv_cache_usage = lambda: float(bool(llm.begins))
+    else:
+        rpc = llm.collective_rpc
+
+        def partial(name, **kwargs):
+            rows = rpc(name, **kwargs)
+            return rows[:-1] if name == "glm54_depth_end" else rows
+
+        llm.collective_rpc = partial
+    with pytest.raises(
+        CheckFailed, match="direct_source_inputs_changed|kv_not_released|missing_ranks"
+    ):
+        probe.measure_pair(llm, tmp_path, llm.info, llm.settings)
+    assert llm.depth is None and 1 not in llm.begins
+    assert not (tmp_path / "one_pass-quality.json").exists()
+
+
+def test_direct_scores_only_complete_answers():
+    doc = {"answer": "#### 23"}
+    for text in ("2 or 23", "23 kg", "23\n#### 23", "23,0", ""):
+        assert probe.score_direct_number(doc, text, "stop")["unparseable"]
+    assert probe.score_direct_number(doc, "23", "length")["unparseable"]
+    assert probe.score_direct_number(doc, "23.0", "stop")["correct"]
+    t = make_tokenizer("ordinary")
+    ids = t.encode("private</think>23", add_special_tokens=False)
+    assert probe.direct_answer(t, ids) == ("", True)
 
 
 @pytest.mark.parametrize(
@@ -184,6 +295,8 @@ def test_controller_loads_exactly_one_native_engine_and_never_advances(tmp_path,
         ["--round", "one-pass-diagnose", "--expect-inputs", "short"],
         ["--round", "one-pass-diagnose", "--expect-inputs", "1" * 64, "--gsm-sample"],
         ["--round", "one-pass-explore", "--expect-inputs", "1" * 64],
+        ["--round", "one-pass-direct"],
+        ["--round", "one-pass-direct", "--expect-inputs", "1" * 64, "--gsm-limit", "2"],
     ],
 )
 def test_diagnostic_cli_cannot_select_a_quality_run(monkeypatch, flags):

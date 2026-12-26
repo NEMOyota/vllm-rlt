@@ -51,6 +51,8 @@ class DepthProgress:
     def start(self, stage: str, **fields) -> None:
         self.stage_start = time.monotonic()
         self.fields = dict(stage=stage, **fields)
+        if "active_depth" in self.info:
+            self.fields["depth"] = self.info["active_depth"]
         self.steps = self.tokens = self.reported_tokens = 0
         self.get_output_s = self.observer_s = 0.0
         self.first_token: float | None = None
@@ -110,6 +112,7 @@ class DepthProgress:
                         stage_s=round(returned - self.stage_start, 6),
                         stage=self.fields["stage"],
                         case=self.fields["case"],
+                        **({"depth": self.fields["depth"]} if "depth" in self.fields else {}),
                         offset=self.tokens - len(ids),
                         token_ids=ids,
                     )

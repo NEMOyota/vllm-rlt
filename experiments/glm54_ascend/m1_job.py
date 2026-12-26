@@ -18,7 +18,8 @@ from .worker_probe import ANCHORS, INVENTORY_TIMEOUT_S, RANKS
 
 RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
 MODULE = "experiments.glm54_ascend"
-DEPTH_JOBS = ("two_pass", "one_pass")
+DEPTHS = ("two_pass", "one_pass")
+DEPTH_JOBS = (*DEPTHS, "paired")
 
 
 def options(job: str, budget: int) -> dict:
@@ -72,7 +73,7 @@ def check_plugin(job: str):
     if getattr(torch, "npu").device_count() != len(RANKS):
         raise CheckFailed("need_eight_npus")
     load_general_plugins()
-    if job in ("native", "two_pass", "one_pass"):
+    if job == "native" or job in DEPTH_JOBS:
         if "vllm_rlt" in sys.modules or any(
             not getattr(ModelRegistry.models[name], "module_name", "").startswith(
                 "vllm_ascend.models.glm54."
@@ -250,7 +251,11 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .check_glm54_lifecycle import check_lifecycle
 
             check_lifecycle(llm, info)
-        if settings.get("diagnostic"):
+        if job == "paired":
+            from .probe_glm54_one_pass import measure_pair
+
+            measure_pair(llm, run, info, settings)
+        elif settings.get("diagnostic"):
             from .depth_diagnostic import diagnose
 
             diagnose(llm, run, info, settings)
@@ -270,9 +275,10 @@ def main():
     settings = json.loads((run / "settings.json").read_text())
     info: dict = {"phase": "plugins", "status": "FAIL"}
     try:
-        periodic = job in DEPTH_JOBS and not settings.get("diagnostic")
-        if settings.get("diagnostic"):
-            if job != "two_pass" or not settings.get("exploratory"):
+        periodic = job in DEPTHS and not settings.get("diagnostic")
+        if settings.get("diagnostic") or job == "paired":
+            expected = "paired" if settings.get("direct") else "two_pass"
+            if job != expected or not settings.get("exploratory"):
                 raise CheckFailed("unexpected_diagnostic_job")
             plog = run / f"{job}-ascend"
             plog.mkdir(mode=0o700)

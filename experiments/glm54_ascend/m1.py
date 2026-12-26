@@ -25,7 +25,7 @@ from .depth_evidence import evidence
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
-from .m1_job import DEPTH_JOBS, MODULE, options
+from .m1_job import DEPTH_JOBS, DEPTHS, MODULE, options
 from .native_smoke import CheckFailed
 from .one_pass_progress import HEARTBEAT_S
 
@@ -34,14 +34,16 @@ from .one_pass_progress import HEARTBEAT_S
 RLT_PLUGINS = ",".join([p for p in PLUGINS.split(",") if p != "ascend_model"] + ["rlt"])
 EXPLORE = "one-pass-explore"
 DIAGNOSE = "one-pass-diagnose"
+DIRECT = "one-pass-direct"
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
     "0B": ("L0", "L1", "0B"),
     "stages": ("native", "rlt"),
     "lifecycle": ("lifecycle",),
-    "one-pass": DEPTH_JOBS,
-    EXPLORE: DEPTH_JOBS,
+    "one-pass": DEPTHS,
+    EXPLORE: DEPTHS,
+    DIRECT: ("paired",),
     DIAGNOSE: ("two_pass",),
 }
 UNPINNED = {"image_digest", "model_revision"}
@@ -316,7 +318,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         allow_unpinned=args.allow_unpinned,
         expected_fingerprint=args.expect_fingerprint,
     )
-    if args.round in (EXPLORE, DIAGNOSE):
+    if args.round in (EXPLORE, DIAGNOSE, DIRECT):
         # The native two-pass engine in this run supplies the comparison.
         # Never load a failed baseline, or present this result as qualification.
         if args.baseline or args.one_pass_base_sha or not args.expect_fingerprint:
@@ -328,14 +330,19 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
             reference="two_pass",
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
         )
-    if args.round == DIAGNOSE:
-        # Reproduce the full tokenizer fingerprint. Only arithmetic_en goes to
-        # the engine. The bundled math rows are never generated or scored.
+    if args.round in (DIAGNOSE, DIRECT):
+        # Both modes first reproduce the original thinking-prompt fingerprint.
         if not re.fullmatch("[0-9a-f]{64}", args.expect_inputs or ""):
             raise CheckFailed("diagnostic_requires_input_digest")
-        settings.update(diagnostic=True, expected_inputs=args.expect_inputs)
-        summary["jobs"]["one_pass"] = {"status": "NOT_RUN"}
-    if args.round == DIAGNOSE or (args.round in ("one-pass", EXPLORE) and args.gsm_sample):
+        settings["expected_inputs"] = args.expect_inputs
+        if args.round == DIAGNOSE:
+            settings["diagnostic"] = True
+            summary["jobs"]["one_pass"] = {"status": "NOT_RUN"}
+        else:
+            settings["direct"] = True
+    if args.round in (DIAGNOSE, DIRECT) or (
+        args.round in ("one-pass", EXPLORE) and args.gsm_sample
+    ):
         from .probe_glm54_one_pass import GSM_SAMPLE_SIZE
 
         settings.update(gsm_sample=True, gsm_limit=GSM_SAMPLE_SIZE)
@@ -459,13 +466,13 @@ def main() -> int:
         parser.error(
             "--one-pass-base-sha requires one-pass, --baseline, --expect-fingerprint and a full SHA"
         )
-    if args.round in (EXPLORE, DIAGNOSE) and (args.baseline or not args.expect_fingerprint):
+    if args.round in (EXPLORE, DIAGNOSE, DIRECT) and (args.baseline or not args.expect_fingerprint):
         parser.error(f"{args.round} requires --expect-fingerprint and no --baseline")
-    if args.round == DIAGNOSE:
+    if args.round in (DIAGNOSE, DIRECT):
         if not re.fullmatch("[0-9a-f]{64}", args.expect_inputs or ""):
-            parser.error("one-pass-diagnose requires --expect-inputs with a SHA-256 digest")
+            parser.error(f"{args.round} requires --expect-inputs with a SHA-256 digest")
     elif args.expect_inputs is not None:
-        parser.error("--expect-inputs applies only to one-pass-diagnose")
+        parser.error("--expect-inputs applies only to one-pass-diagnose or one-pass-direct")
     if not 0 <= args.gsm_limit <= 256 or (
         (args.gsm_limit or args.gsm_sample) and args.round not in ("one-pass", EXPLORE)
     ):

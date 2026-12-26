@@ -76,11 +76,16 @@ def idle(cid, before=None):
 def command(args, cid):
     host, mount = args.mount
     repo = mount / REPO.relative_to(host)
-    expected = getattr(args, "diagnose_inputs_sha256", None)
+    direct = getattr(args, "direct_inputs_sha256", None)
+    expected = direct if direct is not None else getattr(args, "diagnose_inputs_sha256", None)
     mode = ["one-pass-explore", "--gsm-sample"]
     if expected is not None:
         require(re.fullmatch("[0-9a-f]{64}", expected), "input_digest")
-        mode = ["one-pass-diagnose", "--expect-inputs", expected]
+        mode = [
+            "one-pass-direct" if direct is not None else "one-pass-diagnose",
+            "--expect-inputs",
+            expected,
+        ]
     require(REPO.name == "repo" and WORK.stat().st_mode & 0o077 == 0, "private_workdir")
     require(not (WORK / "runs").exists() and not (WORK / "run.started").exists(), "already_run")
     require(read("git", "-C", REPO, "rev-parse", "HEAD") == args.commit, "commit")
@@ -166,7 +171,6 @@ def run(args):
     statuses = [
         summary.get("jobs", {}).get(job, {}).get("status") for job in ("two_pass", "one_pass")
     ]
-    print("JOBS two_pass={} one_pass={}".format(*statuses))
     validated = (
         ok
         and code == summary["exit"] == 2
@@ -177,6 +181,32 @@ def run(args):
         and summary["environment"]["git_sha"] == args.commit
         and summary.get("baseline_0B") == "NOT_USED"
     )
+    direct = getattr(args, "direct_inputs_sha256", None)
+    if direct is not None:
+        job = summary.get("jobs", {}).get("paired", {})
+        depths = job.get("depths", {})
+        tokens = job.get("tokenizer", {})
+        print("PAIRED", job.get("status"), "ACTIVE", job.get("active_depth", "none"))
+        if (
+            validated
+            and summary.get("round") == "one-pass-direct"
+            and summary.get("scope") == "exploratory"
+            and job.get("status") == "PASS"
+            and tokens.get("source_inputs_sha256") == direct
+            and tokens.get("protocol") == "direct_v1"
+            and tokens.get("gsm_prepared", 0) > 0
+            and all(
+                depths.get(key, {}).get("complete") is True
+                and depths[key].get("gsm_completed") == tokens["gsm_prepared"]
+                and depths[key].get("execution", {}).get("passes") == count
+                and depths[key]["execution"].get("restored") is True
+                for key, count in (("two_pass", 2), ("one_pass", 1))
+            )
+        ):
+            print("DIRECT=COLLECTED BASELINE_0B=NOT_USED")
+            return 0
+        return 1
+    print("JOBS two_pass={} one_pass={}".format(*statuses))
     expected = getattr(args, "diagnose_inputs_sha256", None)
     if expected is not None:
         job = summary.get("jobs", {}).get("two_pass", {})
@@ -210,7 +240,9 @@ def main():
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--image-config-id", required=True)
     parser.add_argument("--expect-fingerprint", required=True)
-    parser.add_argument("--diagnose-inputs-sha256", help="run only the two-pass diagnostic")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--diagnose-inputs-sha256", help="run only the two-pass diagnostic")
+    mode.add_argument("--direct-inputs-sha256", help="run a resident direct-answer pair")
     parser.add_argument("--commit", required=True)
     args = parser.parse_args()
     os.umask(0o077)

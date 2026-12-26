@@ -377,3 +377,20 @@ python -m mypy --explicit-package-bases experiments/glm54_ascend
 
 CPU 测试用替身隔离 Ascend 依赖，覆盖原生透传、真实 RLT 调度器和状态、模拟窗口读、
 异常清理、反馈和判定条件。NPU 实机验收仍需按以上轮次提供证据。
+
+### 单次加载的直答对照
+
+给宿主机入口 `one_pass_host.py` 传 `--direct-inputs-sha256 "$INPUTS_SHA256"`，
+沿用上轮输入摘要。该参数选择 `one-pass-direct`。它先复现原始输入指纹，再为直答输入
+单独记录摘要。模板若打开思考区，就在输入末尾补上已核验的 `</think>`。两侧共享
+同一组输入 ID、同一原生 Eager 引擎和权重。先双轮，排空队列并恢复探针后再单轮。
+
+每侧执行两步 smoke、4 道精确题（上限 16 token）、2 道开放题（64）和 8 道固定
+GSM8K 样本（16，只答数字）。六道短题按双轮生成的每个前缀逐位置回放。精确题和数学题
+若截断或重新输出思考标记则记错。该分数只代表 `direct_v1` 直答协议。开放题由内网查
+`two_pass-quality.json` 和 `one_pass-quality.json` 的最终文本，反馈只传评价。
+
+查看 `jobs.paired.depths.two_pass` 和 `one_pass` 的 `execution`、`exact`、`gsm8k`、
+`teacher_forced_top1` 和单轮 `replay_top1`。运行中看 `paired-progress.jsonl` 的
+`depth` 与 `stage`。两侧共用一次超时预算。宿主机 `DIRECT=COLLECTED` 表示完成采集，
+内层 `INCOMPLETE` / 退出码 2 仍保留未验收 0B 的事实。

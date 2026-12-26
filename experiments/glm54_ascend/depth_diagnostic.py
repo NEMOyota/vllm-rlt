@@ -9,35 +9,12 @@ from typing import Any
 from . import probe_glm54_one_pass as probe
 from .native_smoke import CheckFailed, token_hash
 from .one_pass_progress import DepthProgress, atomic_json
+from .one_pass_trace import drain
 
 # Four equal-length legs share one 256-token output budget. These requests
 # deliberately ignore EOS. Their text is never interpreted as a quality score.
 CASE = "arithmetic_en"
 LEG_TOKENS = 64
-
-
-def drain(engine, initial_usage: float) -> int:
-    """Flush finished-request notifications and any lookahead before changing hooks."""
-    core = engine.engine_core.engine_core
-    scheduler = core.scheduler
-    # At most the queued batches and one final finished-request notification.
-    limit = core.batch_queue_size + 1
-    for steps in range(limit + 1):
-        if (
-            engine.has_unfinished_requests()
-            or scheduler.has_unfinished_requests()
-            or core.deferred_step is not None
-        ):
-            raise CheckFailed("diagnostic_request_still_live")
-        if not core.batch_queue and not scheduler.has_requests():
-            if scheduler.get_kv_cache_usage() != initial_usage:
-                raise CheckFailed("diagnostic_kv_not_released")
-            return steps
-        if steps == limit:
-            break
-        if engine.step():
-            raise CheckFailed("diagnostic_unexpected_output_while_draining")
-    raise CheckFailed("diagnostic_queue_not_drained")
 
 
 def observed_timing(progress: DepthProgress, started: float, count: int) -> dict:

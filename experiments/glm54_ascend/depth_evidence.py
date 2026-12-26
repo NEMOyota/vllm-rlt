@@ -314,7 +314,7 @@ def system_window(run: Path, job: str, end: datetime) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path, help="private host WORK directory")
-    parser.add_argument("--job", choices=("two_pass", "one_pass"), default="two_pass")
+    parser.add_argument("--job", choices=("two_pass", "one_pass", "paired"), default="two_pass")
     parser.add_argument("--commit", required=True)
     parser.add_argument(
         "--host-logs",
@@ -342,7 +342,12 @@ def main() -> None:
         cleanup_forced=row.get("forced_kill", False),
         worker_inventory=bool(row.get("verified_8_ranks")),
         execution_verified=bool(
-            row.get("quality", {}).get("execution") or row.get("diagnosis", {}).get("execution")
+            row.get("quality", {}).get("execution")
+            or row.get("diagnosis", {}).get("execution")
+            or all(
+                row.get("depths", {}).get(key, {}).get("execution")
+                for key in ("two_pass", "one_pass")
+            )
         ),
         # The round end includes group cleanup and the final memory inventory.
         approx_round_end_utc=end.strftime(UTC),

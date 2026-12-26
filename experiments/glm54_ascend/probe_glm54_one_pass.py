@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import re
+import time
 import unicodedata
 from collections import Counter
 from contextlib import contextmanager, suppress
 from dataclasses import dataclass
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +25,8 @@ from benchmarks.gsm8k import (
 from .native_smoke import CheckFailed, token_hash, token_ids
 from .one_pass_progress import DepthProgress, atomic_json
 from .one_pass_tokenizer import (
+    CLOSE,
+    OPEN,
     THINKING_TOKENS,
     Boundary,
     Prompt,
@@ -29,7 +34,7 @@ from .one_pass_tokenizer import (
     final_answer,
     prepare_prompt,
 )
-from .one_pass_trace import check_ranks, execution
+from .one_pass_trace import check_ranks, drain, execution
 from .worker_probe import INVENTORY_TIMEOUT_S
 
 
@@ -60,6 +65,7 @@ GSM_TOKENS = THINKING_TOKENS
 GSM_TEST_SIZE = 1319
 GSM_SAMPLE = Path(__file__).with_name("fixtures") / "gsm8k-8.jsonl"
 GSM_SAMPLE_SIZE = 8
+DIRECT_SCORER = "glm_direct_number_v1"
 # First token samples the prompt, the second requires a decode step. This
 # diagnostic never contributes to quality, including for an immediate EOS.
 SMOKE_TOKENS = 2
@@ -151,6 +157,67 @@ class Inputs:
     math: list[tuple[int, dict, Prompt]]
     boundary: Boundary
     evidence: dict
+    direct: bool = False
+
+
+def direct_inputs(tokenizer, base: Inputs, max_length: int) -> Inputs:
+    """Close the assistant's open thinking turn *in the prompt* for both depths."""
+    if len(base.math) != GSM_SAMPLE_SIZE or base.boundary.kind not in ("added", "special"):
+        raise CheckFailed("direct_requires_verified_boundary_and_sample")
+
+    def close(prompt: Prompt, limit: int) -> Prompt:
+        ids = prompt.ids + (list(base.boundary.ids) if prompt.opens_thinking else [])
+        if len(ids) + limit > max_length:
+            raise CheckFailed("invalid_one_pass_context")
+        return Prompt(ids, limit, False)
+
+    short = [
+        close(p, ANSWER_TOKENS if c.answer is not None else OPEN_TOKENS)
+        for c, p in zip(PROMPTS, base.short, strict=True)
+    ]
+    math = []
+    for index, doc, _ in base.math:
+        p = prepare_prompt(
+            tokenizer,
+            doc["question"] + "\nReply with the final number only, without units or explanation.",
+            ANSWER_TOKENS,
+            gsm=False,
+            low_effort=True,
+            max_length=max_length,
+        )
+        math.append((index, doc, close(p, ANSWER_TOKENS)))
+    evidence = dict(
+        base.evidence,
+        protocol="direct_v1",
+        source_inputs_sha256=base.evidence["inputs_sha256"],
+        inputs_sha256=digest(
+            [
+                base.smoke,
+                [(c.name, p.ids, p.limit) for c, p in zip(PROMPTS, short, strict=True)],
+                [(index, p.ids, p.limit) for index, _, p in math],
+            ]
+        ),
+        short_opens_thinking=0,
+        gsm_opens_thinking=0,
+        gsm_effort="low",
+        gsm_scorer=DIRECT_SCORER,
+    )
+    return Inputs(base.smoke, short, math, base.boundary, evidence, direct=True)
+
+
+def direct_answer(tokenizer, ids: list[int]) -> tuple[str, bool]:
+    # Never accept a regenerated reasoning section or extract digits from prose.
+    raw = tokenizer.decode(ids, skip_special_tokens=False)
+    if OPEN in raw or CLOSE in raw:
+        return "", True
+    return tokenizer.decode(ids, skip_special_tokens=True).strip(), False
+
+
+def score_direct_number(doc: dict, text: str, finish: str) -> dict:
+    value = normalize(text)
+    valid = finish == "stop" and re.fullmatch(r"[-+]?[0-9]+(?:\.[0-9]+)?", value) is not None
+    gold = doc["answer"].rsplit("####", 1)[1].strip().replace(",", "")
+    return dict(correct=valid and Decimal(value) == Decimal(gold), unparseable=not valid)
 
 
 def prepare_math(
@@ -220,7 +287,16 @@ def prepare_inputs(tokenizer, settings: dict, max_length: int) -> Inputs:
             ]
         ),
     )
-    return Inputs(smoke, short, math, boundary, evidence)
+    inputs = Inputs(smoke, short, math, boundary, evidence)
+    if settings.get("direct"):
+        if (
+            not explore
+            or settings.get("diagnostic")
+            or evidence["inputs_sha256"] != settings["expected_inputs"]
+        ):
+            raise CheckFailed("direct_source_inputs_changed")
+        return direct_inputs(tokenizer, inputs, max_length)
+    return inputs
 
 
 def preflight(run: Path, job: str, settings: dict, max_length: int) -> dict:
@@ -289,9 +365,14 @@ def collect(
     for case, prompt in zip(PROMPTS, inputs.short, strict=True):
         record, previous = complete("short", case.name, prompt)
         generated = record["token_ids"]
-        record["text"], missing = final_answer(
-            tokenizer, generated, needs_close=prompt.opens_thinking, boundary=inputs.boundary
-        )
+        invalid = False
+        if inputs.direct:
+            record["text"], invalid = direct_answer(tokenizer, generated)
+            missing = False
+        else:
+            record["text"], missing = final_answer(
+                tokenizer, generated, needs_close=prompt.opens_thinking, boundary=inputs.boundary
+            )
         row: dict[str, Any] = dict(
             id=case.name,
             tokens=len(generated),
@@ -302,8 +383,12 @@ def collect(
             unique_tokens=len(set(generated)),
             output_sha256=token_hash(generated),
         )
+        if inputs.direct:
+            row["unexpected_thinking"] = invalid
         if case.answer is not None:
             correct = normalize(record["text"]) == normalize(case.answer)
+            if inputs.direct and record["finish"] == "length":
+                correct = False
             record["correct"] = row["correct"] = correct
             add_score(exact, correct, previous)
             if exact["total"] == exact_total:
@@ -339,7 +424,12 @@ def collect(
     for index, doc, prompt in inputs.math:
         summary["gsm8k"] = "IN_PROGRESS"
         record, previous = complete("gsm8k", f"gsm8k_{index}", prompt)
-        if inputs.boundary.kind != "special":
+        if inputs.direct:
+            final, invalid = direct_answer(tokenizer, record["token_ids"])
+            gsm["unexpected_thinking"] += int(invalid)
+            missing = False
+            score = score_direct_number(doc, final, record["finish"])
+        elif inputs.boundary.kind != "special":
             final, missing = final_answer(
                 tokenizer, record["token_ids"], needs_close=True, boundary=inputs.boundary
             )
@@ -361,7 +451,9 @@ def collect(
         progress.record("scored", missing_close=missing)
     if gsm:
         summary["gsm8k"] = dict(
-            score_summary(gsm), ids=[i for i, _, _ in inputs.math], scorer=inputs.boundary.scorer
+            score_summary(gsm),
+            ids=[i for i, _, _ in inputs.math],
+            scorer=inputs.evidence["gsm_scorer"],
         )
     elif inputs.evidence["gsm_requested"]:
         summary["gsm8k_reason"] = inputs.boundary.kind
@@ -411,4 +503,29 @@ def measure(llm, run: Path, job: str, info: dict, settings: dict):
     with traced_depth(llm, passes, progress, summary), progress.observe(llm):
         collect(llm, run, job, summary, inputs, progress)
     summary["complete"] = True
+    progress.record("done")
+
+
+def measure_pair(llm, run: Path, info: dict, settings: dict) -> None:
+    """One resident Eager engine. Never change gates with queued work or live KV."""
+    progress = DepthProgress(run, "paired", info)
+    inputs = engine_inputs(llm, info, settings, progress)
+    if not inputs.direct:
+        raise CheckFailed("paired_requires_direct_inputs")
+    engine = llm.llm_engine
+    usage = engine.engine_core.engine_core.scheduler.get_kv_cache_usage()
+    depths = info["depths"] = {}
+    for job, passes in (("two_pass", 2), ("one_pass", 1)):
+        info["active_depth"] = job
+        summary: dict[str, Any] = {"complete": False}
+        depths[job] = summary
+        started = time.monotonic()
+        with traced_depth(llm, passes, progress, summary), progress.observe(llm):
+            collect(llm, run, job, summary, inputs, progress)
+            progress.start("drain")
+            summary["drain_steps"] = drain(engine, usage)
+        summary.update(complete=True, elapsed_s=round(time.monotonic() - started, 3))
+        progress.record("done")
+    info.pop("active_depth")
+    progress.start("paired_complete")
     progress.record("done")
