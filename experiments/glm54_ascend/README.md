@@ -261,6 +261,37 @@ LM head 身份、logits 词表宽度、门控恢复和 RoPE 清理。先强制�
 此请求不计分。双轮引擎退出后若八卡健康、无进程且 HBM 仍高，最多等待 120 秒回落。
 保留原有空闲判定和第二次启动前的独立检查。
 
+**运行中查看进度**　宿主机入口先打印 `WORK` 路径。在另一个终端设置 `WORK` 为这个路径后，
+以下命令只读最近的心跳与进度。可重复查看，不必重启引擎。
+
+```bash
+tail -n 4 "$WORK/local.log"
+for file in "$WORK"/runs/m1-*/*-progress.jsonl; do
+  if [[ -f "$file" ]]; then tail -v -n 4 "$file"; fi
+done
+```
+
+- 控制器每 30 秒向 `local.log` 写入 `HEARTBEAT`。`elapsed_s` 从该子进程启动算起，
+  `checkpoint_age_s` 是最近一次状态文件更新距今的秒数。心跳只表示控制器仍在等待。
+  每侧 3600 秒预算含加载，心跳不会重置预算。超时前的读数保存在 `jobs.*.timeout_snapshot`。
+- `two_pass.json` 和 `one_pass.json` 用原子替换更新。先检查 `phase`，再读 `progress`。
+  `execute` 阶段的 `*-progress.jsonl` 每行一条事件，含 UTC、执行阶段累计秒数与当前步骤秒数。
+  `engine_tokenizer` 核对引擎分词器，`depth_begin` 等待八卡安装探针，`prepare_cases` 准备题目，
+  `smoke` 验证两步生成。此后每题 `short` 生成并评分，紧接着 `replay` 逐前缀重算。
+  六题后执行 `gsm8k`，最后 `depth_end` 回收并核验八卡证据。`phase=shutdown` 表示正在关闭引擎。
+- `engine_observer=true` 时，只查看当前进程中 V1 客户端返回的 CPU 端 token 列表。
+  `engine_steps` 计返回次数，允许空批次。`engine_tokens` 计该步骤已观察到的 token 数。
+  在第一次返回、首个 token、之后每新增 16 个 token 或间隔 10 秒后有返回时更新。
+  `replay` 每完成一个前缀记录 `completed/positions`。若观察器不可用，仍有请求级事件。
+  `generated` 表示自由生成已返回且通过检查，`scored` 表示已处理答案。
+- `*-tokens.jsonl` 逐行追加未核验的引擎输出，供内网核对尚未返回的请求。`*-quality.json`
+  在每题生成返回、评分、整题回放完成后分别原子更新。前者可能有尚未完成的 token，
+  后者可能缺少 `text` 或 `teacher_forced`。`quality.complete=false` 的部分数据只供定位。
+  强制结束后子进程文件可能仍显示 `RUNNING`，最终状态以控制器 `summary.json` 为准。
+- `*-stacks.log` 每 120 秒记录一次驱动进程 Python 线程栈。文件中 `Timeout` 是定时采样标记，
+  任务超时看控制器的 `timeout_two_pass` 或 `timeout_one_pass`。对比最后两次采样与相邻心跳，
+  区分等待首个 token、持续解码和逐前缀回放。调用栈、题面、答案和原始 ID 只留内网。
+
 **阅读 `jobs.*.quality`**　`PASS` 表示执行和采集检查通过。生成质量单独解读。
 
 | 证据 | 口径 |

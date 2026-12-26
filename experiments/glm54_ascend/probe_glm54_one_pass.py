@@ -20,6 +20,7 @@ from benchmarks.gsm8k import (
 )
 
 from .native_smoke import CheckFailed, token_hash, token_ids
+from .one_pass_progress import DepthProgress, atomic_json
 from .one_pass_tokenizer import (
     THINKING_TOKENS,
     Boundary,
@@ -231,23 +232,38 @@ def preflight(run: Path, job: str, settings: dict, max_length: int) -> dict:
         reference = json.loads((run / "two_pass.json").read_bytes())
         if reference.get("tokenizer") != evidence:
             raise CheckFailed("depth_tokenizer_changed")
+        if reference.get("quality", {}).get("complete") is not True:
+            raise CheckFailed("incomplete_two_pass_reference")
     return evidence
 
 
-def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
+def collect(
+    llm, run: Path, job: str, summary: dict, inputs: Inputs, progress: DepthProgress
+) -> None:
+    progress.start("prepare_cases")
     tokenizer = llm.get_tokenizer()
+    path = run / f"{job}-quality.json"
     reference = None
     if job == "one_pass":
         reference = json.loads((run / "two_pass-quality.json").read_bytes())
         if len(reference) != len(PROMPTS) + len(inputs.math):
             raise CheckFailed("incomplete_two_pass_reference")
+        for previous in reference[: len(PROMPTS)]:
+            if len(token_ids(previous["token_ids"])) != len(previous.get("teacher_forced", [])):
+                raise CheckFailed("missing_teacher_forced_predictions")
+    progress.record("done")
 
+    progress.start(
+        "smoke", case="prefill_decode", prompt_tokens=len(inputs.smoke), limit=SMOKE_TOKENS
+    )
     smoke, _ = generate(llm, inputs.smoke, SMOKE_TOKENS, ignore_eos=True)
     summary["prefill_decode"] = dict(tokens=len(smoke), output_sha256=token_hash(smoke))
+    progress.record("done", tokens=len(smoke))
     results: list[dict] = []
 
-    def complete(name: str, prompt: Prompt):
+    def complete(stage: str, name: str, prompt: Prompt):
         ids = prompt.ids
+        progress.start(stage, case=name, prompt_tokens=len(ids), limit=prompt.limit)
         previous = reference[len(results)] if reference is not None else None
         if previous is not None and (previous["id"] != name or previous["prompt_ids"] != ids):
             raise CheckFailed("one_pass_prompt_changed")
@@ -259,13 +275,17 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
             finish=stop,
         )
         results.append(record)
+        # Save the validated output even if decoding or scoring it later fails.
+        atomic_json(path, results)
+        progress.record("generated", tokens=len(generated), finish=stop)
         return record, previous
 
     exact: Counter[str] = Counter()
+    exact_total = sum(case.answer is not None for case in PROMPTS)
     rows: list[dict] = []
-    summary.update(short_prompts=rows, gsm8k="NOT_RUN")
+    summary.update(short_prompts=rows, gsm8k="NOT_RUN", gsm_completed=0)
     for case, prompt in zip(PROMPTS, inputs.short, strict=True):
-        record, previous = complete(case.name, prompt)
+        record, previous = complete("short", case.name, prompt)
         generated = record["token_ids"]
         record["text"], missing = final_answer(
             tokenizer, generated, needs_close=prompt.opens_thinking, boundary=inputs.boundary
@@ -284,11 +304,20 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
             correct = normalize(record["text"]) == normalize(case.answer)
             record["correct"] = row["correct"] = correct
             add_score(exact, correct, previous)
+            if exact["total"] == exact_total:
+                summary["exact"] = score_summary(exact)
+        rows.append(row)
+        atomic_json(path, results)
+        progress.record("scored", missing_close=missing)
         # Both engines replay every prefix of the two-pass generation. Compare
         # the reference against itself too: fresh prefill can differ from decode.
         target = token_ids(previous["token_ids"]) if previous is not None else generated
         ids = record["prompt_ids"]
-        predicted = [generate(llm, ids + target[:j], 1)[0][0] for j in range(len(target))]
+        progress.start("replay", case=case.name, positions=len(target), completed=0)
+        predicted = []
+        for j in range(len(target)):
+            predicted.append(generate(llm, ids + target[:j], 1)[0][0])
+            progress.record("prefix", completed=len(predicted))
         record["teacher_forced"] = predicted
         row["top1"] = agreement(target, predicted)
         if previous is not None:
@@ -296,21 +325,18 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
             row["replay_matches"] = agreement(token_ids(previous["teacher_forced"]), predicted)[
                 "matches"
             ]
-        rows.append(row)
-    if exact:
-        summary["exact"] = score_summary(exact)
+        atomic_json(path, results)
+        progress.record("done", matches=row["top1"]["matches"])
     matches = sum(row["top1"]["matches"] for row in rows)
     positions = sum(row["top1"]["positions"] for row in rows)
     summary.update(teacher_forced_top1=matches / positions, matches=matches, positions=positions)
     if reference is not None:
         summary["replay_top1"] = sum(row["replay_matches"] for row in rows) / positions
 
-    path = run / f"{job}-quality.json"
-    # Preserve the six core answers locally even if a subsequent math request fails.
-    path.write_text(json.dumps(results, ensure_ascii=False))
     gsm: Counter[str] = Counter()
     for index, doc, prompt in inputs.math:
-        record, previous = complete(f"gsm8k_{index}", prompt)
+        summary["gsm8k"] = "IN_PROGRESS"
+        record, previous = complete("gsm8k", f"gsm8k_{index}", prompt)
         if inputs.boundary.kind != "special":
             final, missing = final_answer(
                 tokenizer, record["token_ids"], needs_close=True, boundary=inputs.boundary
@@ -328,11 +354,13 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
         gsm["missing_close"] += int(missing)
         gsm["unparseable"] += int(score["unparseable"])
         gsm["length_limited"] += int(record["finish"] == "length")
+        summary["gsm_completed"] = gsm["total"]
+        atomic_json(path, results)
+        progress.record("scored", missing_close=missing)
     if gsm:
         summary["gsm8k"] = dict(
             score_summary(gsm), ids=[i for i, _, _ in inputs.math], scorer=inputs.boundary.scorer
         )
-        path.write_text(json.dumps(results, ensure_ascii=False))
     elif inputs.evidence["gsm_requested"]:
         summary["gsm8k_reason"] = inputs.boundary.kind
     summary["sampled_tokens"] = len(smoke) + positions + sum(len(r["token_ids"]) for r in results)
@@ -340,22 +368,34 @@ def collect(llm, run: Path, job: str, summary: dict, inputs: Inputs) -> None:
 
 def measure(llm, run: Path, job: str, info: dict, settings: dict):
     passes = {"two_pass": 2, "one_pass": 1}[job]
+    progress = DepthProgress(run, job, info)
+    progress.start("engine_tokenizer")
     inputs = prepare_inputs(
         llm.get_tokenizer(), settings, llm.llm_engine.model_config.max_model_len
     )
     if info.setdefault("tokenizer", inputs.evidence) != inputs.evidence:
         raise CheckFailed("engine_tokenizer_mismatch")
-    summary: dict[str, Any] = {}
+    summary: dict[str, Any] = {"complete": False}
     info["quality"] = summary
+    progress.record("done")
+    progress.start("depth_begin")
     ranks = llm.collective_rpc("glm54_depth_begin", args=(passes,), timeout=INVENTORY_TIMEOUT_S)
     try:
         check_ranks(ranks)
-        collect(llm, run, job, summary, inputs)
-    except Exception:
+        progress.record("done")
+        with progress.observe(llm):
+            collect(llm, run, job, summary, inputs, progress)
+    except Exception as exc:
         # Preserve the generation failure even when the trace is incomplete.
         # m1_job also shuts the entire engine down in its finally block.
+        with suppress(OSError):
+            progress.record("error", exception=type(exc).__name__)
         with suppress(Exception):
             llm.collective_rpc("glm54_depth_end", timeout=INVENTORY_TIMEOUT_S)
         raise
+    progress.start("depth_end")
     traces = llm.collective_rpc("glm54_depth_end", timeout=INVENTORY_TIMEOUT_S)
+    progress.record("received")
     summary["execution"] = execution(traces, passes, sampled_tokens=summary["sampled_tokens"])
+    summary["complete"] = True
+    progress.record("done")

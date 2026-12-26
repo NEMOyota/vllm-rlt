@@ -290,6 +290,99 @@ class Offline:
         return [NS(prompt_token_ids=ids, outputs=[choice], finished=True)]
 
 
+def test_live_engine_steps_and_private_tokens_precede_generate_return(tmp_path, monkeypatch):
+    from experiments.glm54_ascend.one_pass_progress import TOKEN_INTERVAL
+
+    llm = Offline()
+    public = tmp_path / "two_pass-progress.jsonl"
+    local = tmp_path / "two_pass-tokens.jsonl"
+    status = tmp_path / "two_pass.json"
+    batches = [
+        NS(outputs=[]),
+        NS(outputs=[NS(new_token_ids=[154842])]),
+        NS(outputs=[NS(new_token_ids=[67890] * TOKEN_INTERVAL)]),
+        NS(outputs=[NS(new_token_ids=[67891])]),
+    ]
+    output = iter(batches).__next__
+    core = llm.llm_engine.engine_core = NS(get_output=output)
+
+    original = llm.generate
+    monkeypatch.setattr(probe, "PROMPTS", (probe.Case("open", "open"),))
+
+    def generate(request, params, use_tqdm):
+        if params.ignore_eos:
+            return original(request, params, use_tqdm)
+        assert json.loads(status.read_bytes())["progress"]["stage"] == "short"
+        assert core.get_output() is batches[0] and not local.read_bytes()
+        progress = json.loads(status.read_bytes())["progress"]
+        assert progress["engine_steps"] == 1 and progress["engine_tokens"] == 0
+        assert core.get_output() is batches[1]
+        assert json.loads(local.read_text())["token_ids"] == [154842]
+        assert json.loads(status.read_bytes())["progress"]["engine_tokens"] == 1
+        assert core.get_output() is batches[2]
+        assert json.loads(status.read_bytes())["progress"]["engine_tokens"] == 1 + TOKEN_INTERVAL
+        assert core.get_output() is batches[3]
+        raise RuntimeError("private error")
+
+    monkeypatch.setattr(llm, "generate", generate)
+    with pytest.raises(RuntimeError, match="private error"):
+        probe.measure(llm, tmp_path, "two_pass", {}, {"gsm_limit": 0})
+    assert llm.depth is None and core.get_output is output
+    assert [json.loads(line)["offset"] for line in local.read_text().splitlines()] == [
+        0,
+        1,
+        1 + TOKEN_INTERVAL,
+    ]
+    info = json.loads(status.read_bytes())
+    assert info["engine_observer"] and not info["quality"]["complete"]
+    assert info["progress"]["engine_tokens"] == 2 + TOKEN_INTERVAL
+    assert info["progress"]["exception"] == "RuntimeError"
+    assert not (tmp_path / "two_pass-quality.json").exists()
+    for path in (public, status):
+        text = path.read_text()
+        assert "private" not in text and "token_ids" not in text and "154842" not in text
+
+
+def test_generation_is_saved_before_scoring_and_each_prefix_is_checkpointed(tmp_path, monkeypatch):
+    llm = Offline()
+    status = tmp_path / "two_pass.json"
+    quality = tmp_path / "two_pass-quality.json"
+    original_answer, original_generate = probe.final_answer, probe.generate
+
+    def score(*args, **kwargs):
+        saved = json.loads(quality.read_bytes())[0]
+        assert saved["token_ids"] == [3, 4, 5] and "text" not in saved
+        assert json.loads(status.read_bytes())["progress"]["event"] == "generated"
+        return original_answer(*args, **kwargs)
+
+    def generate(llm, prompt, count, **kwargs):
+        if count == 1:
+            saved = json.loads(quality.read_bytes())[0]
+            assert saved["text"] == "private" and "teacher_forced" not in saved
+            info = json.loads(status.read_bytes())
+            assert info["progress"]["completed"] == len(prompt) - 1
+            if len(prompt) == 3:
+                raise ValueError("private details")
+        return original_generate(llm, prompt, count, **kwargs)
+
+    monkeypatch.setattr(probe, "final_answer", score)
+    monkeypatch.setattr(probe, "generate", generate)
+    with pytest.raises(ValueError, match="private details"):
+        probe.measure(llm, tmp_path, "two_pass", {}, {"gsm_limit": 0})
+    info = json.loads(status.read_bytes())
+    assert llm.depth is None and not info["engine_observer"] and not info["quality"]["complete"]
+    assert "teacher_forced_top1" not in info["quality"] and "exact" not in info["quality"]
+    assert "top1" not in info["quality"]["short_prompts"][0]
+    assert not list(tmp_path.glob("*.tmp"))
+    log = (tmp_path / "two_pass-progress.jsonl").read_text()
+    assert "private" not in log and "private" not in status.read_text()
+    replay = [row for row in map(json.loads, log.splitlines()) if row["stage"] == "replay"]
+    assert [row["completed"] for row in replay] == [0, 1, 2, 2]
+    assert replay[-1] == info["progress"]
+    assert replay[-1]["case"] == "arithmetic_en" and replay[-1]["positions"] == 3
+    assert replay[-1]["event"] == "error"
+
+
 def test_teacher_forces_past_divergence_and_keeps_answers_local(tmp_path, monkeypatch):
     monkeypatch.setattr(probe, "PROMPTS", (probe.Case("exact", "sum", "51"),))
     llm = Offline()
@@ -297,6 +390,7 @@ def test_teacher_forces_past_divergence_and_keeps_answers_local(tmp_path, monkey
     probe.measure(llm, tmp_path, "two_pass", a, {"gsm_limit": 0})
     probe.measure(llm, tmp_path, "one_pass", b, {"gsm_limit": 0})
     assert llm.depth is None
+    assert a["quality"]["complete"] and b["quality"]["complete"]
     assert llm.inputs == [(depth, ids) for depth in [2, 1] for ids in ([1], [1], [1, 3], [1, 3, 4])]
     assert a["quality"]["teacher_forced_top1"] == 1
     assert a["quality"]["execution"]["passes"] == 2
@@ -435,6 +529,23 @@ def test_eos_only_is_empty_and_incorrect(tmp_path, monkeypatch):
     probe.measure(llm, tmp_path, "two_pass", info, {"gsm_limit": 0})
     (row,) = info["quality"]["short_prompts"]
     assert not row["nonempty"] and not row["correct"]
+
+
+def test_exact_is_available_before_the_open_prompts_finish(tmp_path, monkeypatch):
+    generate = probe.generate
+
+    def stop_at_open(llm, prompt, count, **kwargs):
+        if count == probe.OPEN_TOKENS:
+            raise RuntimeError("open request failed")
+        return generate(llm, prompt, count, **kwargs)
+
+    monkeypatch.setattr(probe, "generate", stop_at_open)
+    with pytest.raises(RuntimeError, match="open request failed"):
+        probe.measure(Offline(), tmp_path, "two_pass", {}, {"gsm_limit": 0})
+    info = json.loads((tmp_path / "two_pass.json").read_bytes())
+    assert info["progress"]["case"] == "explain_zh"
+    assert info["quality"]["exact"]["total"] == 4 and not info["quality"]["complete"]
+    assert "teacher_forced_top1" not in info["quality"]
 
 
 @pytest.mark.parametrize("explore", [False, True])
@@ -756,6 +867,37 @@ def test_gsm_generation_failure_remains_fatal_and_preserves_short_results(tmp_pa
     assert llm.depth is None
     rows = json.loads((tmp_path / "two_pass-quality.json").read_bytes())
     assert [r["id"] for r in rows] == [c.name for c in probe.PROMPTS]
+    info = json.loads((tmp_path / "two_pass.json").read_text())
+    assert info["progress"]["stage"] == "gsm8k" and info["progress"]["case"] == "gsm8k_182"
+    assert info["quality"]["gsm8k"] == "IN_PROGRESS" and not info["quality"]["complete"]
+    assert info["quality"]["gsm_completed"] == 0 and "exact" in info["quality"]
+
+
+def test_partial_math_cannot_become_a_valid_reference(tmp_path, monkeypatch):
+    llm = Offline()
+    original = probe.generate
+    math_calls = 0
+
+    def generate(llm, prompt, count, **kwargs):
+        nonlocal math_calls
+        if count == probe.GSM_TOKENS:
+            math_calls += 1
+            if math_calls == 2:
+                rows = json.loads((tmp_path / "two_pass-quality.json").read_bytes())
+                assert rows[-1]["id"] == "gsm8k_182" and rows[-1]["correct"] is False
+                raise RuntimeError("second math request")
+        return original(llm, prompt, count, **kwargs)
+
+    monkeypatch.setattr(probe, "generate", generate)
+    monkeypatch.setenv("MODEL_DIR", str(tmp_path))
+    monkeypatch.setattr("vllm.tokenizers.get_tokenizer", lambda *a, **kw: llm.get_tokenizer())
+    with pytest.raises(RuntimeError, match="second math request"):
+        probe.measure(llm, tmp_path, "two_pass", {}, sample_settings())
+    info = json.loads((tmp_path / "two_pass.json").read_bytes())
+    assert info["quality"]["gsm_completed"] == 1 and info["quality"]["gsm8k"] == "IN_PROGRESS"
+    assert info["progress"]["case"] == "gsm8k_392"
+    with pytest.raises(CheckFailed, match="incomplete_two_pass_reference"):
+        probe.preflight(tmp_path, "one_pass", sample_settings(), 4096)
 
 
 def test_scorer_error_keeps_only_known_relative_frames(tmp_path):

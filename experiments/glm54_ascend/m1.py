@@ -24,14 +24,14 @@ from . import round0
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
-from .m1_job import MODULE, options
+from .m1_job import DEPTH_JOBS, MODULE, options
 from .native_smoke import CheckFailed
+from .one_pass_progress import HEARTBEAT_S
 
 # One native plugin owns the same two model names. Preserve the other
 # Ascend entry points, including global config patches, on both sides.
 RLT_PLUGINS = ",".join([p for p in PLUGINS.split(",") if p != "ascend_model"] + ["rlt"])
 EXPLORE = "one-pass-explore"
-DEPTH_JOBS = ("two_pass", "one_pass")
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
@@ -202,18 +202,51 @@ def native_round(run: Path, args: argparse.Namespace, data: dict, row: dict) -> 
     return check_baseline(state, data, allow_unpinned=True)
 
 
+def wait_for_depth(proc, run: Path, job: str, timeout: int, row: dict) -> int:
+    """A stalled driver cannot suppress the controller's heartbeat or reset its deadline."""
+    start = time.monotonic()
+    deadline = start + timeout
+    path = run / f"{job}.json"
+    while True:
+        remaining = deadline - time.monotonic()
+        try:
+            return proc.wait(timeout=max(0, min(HEARTBEAT_S, remaining)))
+        except subprocess.TimeoutExpired:
+            now = time.monotonic()
+            heartbeat: dict = dict(job=job, elapsed_s=round(now - start, 1))
+            try:
+                with path.open("rb") as snapshot:
+                    data = json.load(snapshot)
+                    age = time.time() - os.fstat(snapshot.fileno()).st_mtime
+                heartbeat.update(phase=data["phase"], checkpoint_age_s=round(max(0, age), 1))
+                if "progress" in data:
+                    heartbeat["progress"] = data["progress"]
+            except (OSError, ValueError, KeyError):
+                heartbeat["phase"] = "no_snapshot"
+            print("HEARTBEAT", json.dumps(heartbeat), flush=True)
+            if now >= deadline:
+                row["timeout_snapshot"] = heartbeat
+                raise
+
+
 def offline(run: Path, job: str, timeout: int, row: dict) -> None:
     env = environment(run, job)
     row["plugins"] = env["VLLM_PLUGINS"]
     row["command"] = f'python3 -m {MODULE}.m1_job "$RUN_DIR" {job}'
     cmd = [sys.executable, "-m", f"{MODULE}.m1_job", str(run), job]
     path = run / f"{job}.log"
+    if job in DEPTH_JOBS:
+        env["PYTHONUNBUFFERED"] = "1"
     with path.open("wb") as log:
         proc = subprocess.Popen(
             cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
         )
         try:
-            row["exit"] = proc.wait(timeout=timeout)
+            row["exit"] = (
+                wait_for_depth(proc, run, job, timeout, row)
+                if job in DEPTH_JOBS
+                else proc.wait(timeout=timeout)
+            )
         except subprocess.TimeoutExpired as exc:
             raise CheckFailed(f"timeout_{job}") from exc
         finally:
@@ -339,23 +372,30 @@ def feedback(summary: dict) -> str:
         f"Phase {summary['phase']} · exit {summary['exit']} · {summary['elapsed_s']} s\n\n"
         "Scope is this round only. Performance and all unlisted checks are N/A.\n\n"
     )
+    limit = TOTAL_LIMIT - len(header.encode()) - 32
     body = json.dumps(summary, indent=2, allow_nan=False)
-    if len(body) + len(header.encode()) > TOTAL_LIMIT - 32:
+    if len(body) > limit:
         body = json.dumps(summary, separators=(",", ":"), allow_nan=False)
-    if len(body) + len(header.encode()) > TOTAL_LIMIT - 32:
+    if len(body) > limit:
         # Always leave a parseable record. Never cut a JSON string or a stack frame.
-        body = json.dumps(
-            {
-                "omitted": "see local summary.json",
-                "git_sha": summary["environment"]["git_sha"],
-                "round": summary["round"],
-                "status": summary["status"],
-                "exit": summary["exit"],
-                "error": summary.get("error"),
-                "phase": summary["phase"],
-                "jobs": {k: v["status"] for k, v in summary["jobs"].items()},
-            }
-        )
+        brief = {
+            "omitted": "see local summary.json",
+            "git_sha": summary["environment"]["git_sha"],
+            "round": summary["round"],
+            "status": summary["status"],
+            "exit": summary["exit"],
+            "error": summary.get("error"),
+            "phase": summary["phase"],
+            "jobs": {k: v["status"] for k, v in summary["jobs"].items()},
+        }
+        progress = {
+            k: v.get("timeout_snapshot", v.get("progress"))
+            for k, v in summary["jobs"].items()
+            if k in DEPTH_JOBS and ("timeout_snapshot" in v or "progress" in v)
+        }
+        body = json.dumps(dict(brief, progress=progress)) if progress else json.dumps(brief)
+        if len(body) > limit:
+            body = json.dumps(brief)
     return header + "```json\n" + body + "\n```\n"
 
 

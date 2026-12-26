@@ -5,16 +5,19 @@ from __future__ import annotations
 import json
 import os
 import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import ARCHS, npu_snapshot
 from .export_feedback import valid_banks
 from .native_smoke import CheckFailed, token_hash, token_ids
+from .one_pass_progress import atomic_json, driver_stacks
 from .worker_probe import ANCHORS, INVENTORY_TIMEOUT_S, RANKS
 
 RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
 MODULE = "experiments.glm54_ascend"
+DEPTH_JOBS = ("two_pass", "one_pass")
 
 
 def options(job: str, budget: int) -> dict:
@@ -53,10 +56,7 @@ def options(job: str, budget: int) -> dict:
 
 
 def report(run: Path, job: str, info: dict):
-    path = run / f"{job}.json"
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(info, allow_nan=False))
-    tmp.replace(path)
+    atomic_json(run / f"{job}.json", info)
 
 
 def check_plugin(job: str):
@@ -227,7 +227,7 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
     torch.set_num_threads(min(8, torch.get_num_threads()))
     budget = settings["budget"]
     config = options(job, budget)
-    if job in ("two_pass", "one_pass"):
+    if job in DEPTH_JOBS:
         from .probe_glm54_one_pass import preflight
 
         info["phase"] = "tokenizer"
@@ -238,6 +238,8 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
     llm = LLM(model=os.environ["MODEL_DIR"], **config)
     try:
         info["phase"] = "inventory"
+        if job in DEPTH_JOBS:
+            report(run, job, info)
         info["verified_8_ranks"] = inventory(llm, run, job, budget)
         info["phase"] = "execute"
         report(run, job, info)
@@ -247,10 +249,12 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .check_glm54_lifecycle import check_lifecycle
 
             check_lifecycle(llm, info)
-        if job in ("two_pass", "one_pass"):
+        if job in DEPTH_JOBS:
             from .probe_glm54_one_pass import measure
 
             measure(llm, run, job, info, settings)
+            info["phase"] = "shutdown"
+            report(run, job, info)
     finally:
         llm.llm_engine.engine_core.shutdown()
 
@@ -260,12 +264,18 @@ def main():
     settings = json.loads((run / "settings.json").read_text())
     info = {"phase": "plugins", "status": "FAIL"}
     try:
-        run_job(run, job, settings, info)
+        with driver_stacks(run, job) if job in DEPTH_JOBS else nullcontext():
+            if job in DEPTH_JOBS:
+                info["status"] = "RUNNING"
+                report(run, job, info)
+            run_job(run, job, settings, info)
         info.update(status="PASS", phase="done")
     except Exception as exc:
         info["error"] = str(exc) if isinstance(exc, CheckFailed) else type(exc).__name__
         raise
     finally:
+        if info["status"] == "RUNNING":
+            info["status"] = "FAIL"
         report(run, job, info)
 
 

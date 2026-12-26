@@ -195,6 +195,73 @@ def test_timeout_stops_only_the_child_it_started(tmp_path, monkeypatch):
     stop.assert_called_once_with(proc, row)
 
 
+@pytest.mark.parametrize("fail", [False, True])
+def test_driver_publishes_live_state_and_scopes_stack_collection(tmp_path, monkeypatch, fail):
+    from experiments.glm54_ascend import one_pass_progress as progress
+
+    timer, cancel = Mock(), Mock()
+    monkeypatch.setattr(progress.faulthandler, "dump_traceback_later", timer)
+    monkeypatch.setattr(progress.faulthandler, "cancel_dump_traceback_later", cancel)
+    monkeypatch.setattr("sys.argv", ["m1_job", str(tmp_path), "two_pass"])
+    (tmp_path / "settings.json").write_text("{}")
+    path = tmp_path / "two_pass.json"
+
+    def run_job(*args):
+        assert json.loads(path.read_bytes()) == {"phase": "plugins", "status": "RUNNING"}
+        assert not timer.call_args.kwargs["file"].closed
+        if fail:
+            raise RuntimeError("private details")
+
+    monkeypatch.setattr(m1_job, "run_job", run_job)
+    if fail:
+        with pytest.raises(RuntimeError):
+            m1_job.main()
+    else:
+        m1_job.main()
+    timer.assert_called_once_with(
+        progress.STACK_SAMPLE_S, repeat=True, file=timer.call_args.kwargs["file"]
+    )
+    assert timer.call_args.kwargs["file"].closed
+    cancel.assert_called_once_with()
+    assert json.loads(path.read_bytes())["status"] == ("FAIL" if fail else "PASS")
+    assert "private" not in path.read_text()
+
+
+@pytest.mark.parametrize("finished", [True, False])
+def test_depth_heartbeats_read_checkpoints_without_renewing_deadline(
+    tmp_path, monkeypatch, capsys, finished
+):
+    clock = NS(now=0)
+    deadline = 2 * m1.HEARTBEAT_S + 3
+    progress = dict(stage="replay", case="explain_zh", completed=23, positions=512)
+    waits = []
+
+    def wait(timeout):
+        waits.append(timeout)
+        clock.now += timeout
+        if clock.now == 2 * m1.HEARTBEAT_S:
+            m1_job.report(tmp_path, "two_pass", dict(phase="execute", progress=progress))
+        if finished and clock.now == deadline:
+            return 0
+        assert clock.now <= deadline
+        raise subprocess.TimeoutExpired("test", timeout)
+
+    monkeypatch.setattr(m1, "time", NS(monotonic=lambda: clock.now, time=m1.time.time))
+    row = {}
+    args = (NS(wait=wait), tmp_path, "two_pass", deadline, row)
+    if finished:
+        assert m1.wait_for_depth(*args) == 0 and "timeout_snapshot" not in row
+    else:
+        with pytest.raises(subprocess.TimeoutExpired):
+            m1.wait_for_depth(*args)
+        assert row["timeout_snapshot"]["progress"] == progress
+        assert row["timeout_snapshot"]["elapsed_s"] == deadline
+    assert waits == [m1.HEARTBEAT_S, m1.HEARTBEAT_S, 3]
+    ticks = [json.loads(s.removeprefix("HEARTBEAT ")) for s in capsys.readouterr().out.splitlines()]
+    assert ticks[0]["phase"] == "no_snapshot"
+    assert ticks[1]["progress"] == progress and ticks[1]["checkpoint_age_s"] >= 0
+
+
 def test_repeated_controls_bound_each_tensor_separately():
     a = torch.tensor([[1.0, 2.0]])
     ref = {"0.prelude": a, "0.coda": a, "0.anchor26": torch.tensor([[1, 2]])}
@@ -270,6 +337,18 @@ def test_oversized_feedback_preserves_parseable_verdict():
     assert len(text.encode()) < 28000
     result = json.loads(text.split("```json")[1].split("```")[0])
     assert result["error"] == "failed_L1" and "omitted" in result
+    snapshot = dict(phase="execute", progress=dict(stage="smoke", engine_tokens=1))
+    summary.update(
+        round=m1.EXPLORE,
+        phase="two_pass",
+        error="timeout_two_pass",
+        jobs={"two_pass": dict(status="FAIL", timeout_snapshot=snapshot, diagnostic="x" * 30000)},
+    )
+    text = m1.feedback(summary)
+    assert len(text.encode()) < m1.TOTAL_LIMIT
+    assert json.loads(text.split("```json")[1].split("```")[0])["progress"]["two_pass"] == snapshot
+    snapshot["oversized"] = "x" * m1.TOTAL_LIMIT
+    assert len(m1.feedback(summary).encode()) < m1.TOTAL_LIMIT
 
 
 def test_one_pass_parent_is_explicit_and_only_probe_files_can_change(tmp_path, monkeypatch):
