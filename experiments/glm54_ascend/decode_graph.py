@@ -61,7 +61,7 @@ def replay_delta(before: Counts, after: Counts, size: int, expected: int) -> dic
     return {k: v - before[size][k] for k, v in after[size].items()}
 
 
-def measure_graph(llm, run: Path, info: dict) -> None:
+def measure_graph(llm, run: Path, info: dict, *, include_prefill: bool = False) -> None:
     from vllm import SamplingParams
 
     engine = llm.llm_engine
@@ -75,10 +75,13 @@ def measure_graph(llm, run: Path, info: dict) -> None:
         low_effort=True,
         max_length=engine.model_config.max_model_len,
     ).ids
-    progress = DepthProgress(run, "graph", info)
+    progress = DepthProgress(run, "aclgraph" if include_prefill else "graph", info)
     legs: dict[str, dict] = {}
     outputs: dict[str, list[int]] = {}
-    counts = snapshot(llm, run, "initial")
+    initial = graph_counters(llm, run, "initial")
+    counts = initial["counts"]
+    if include_prefill and (2 not in counts or len(prompt) in initial["prefill_sizes"]):
+        raise CheckFailed("incompatible_decode_control")
     summary: dict[str, Any] = dict(
         case=CASE,
         prompt_sha256=token_hash(prompt),
@@ -90,7 +93,7 @@ def measure_graph(llm, run: Path, info: dict) -> None:
         legs=legs,
         complete=False,
     )
-    info["comparison"] = summary
+    info["decode" if include_prefill else "comparison"] = summary
 
     def request(name: str, count: int, *, eager=False) -> None:
         nonlocal counts
@@ -120,26 +123,41 @@ def measure_graph(llm, run: Path, info: dict) -> None:
     for i in range(3):
         request(f"graph{i}", LEG_TOKENS)
 
-    # Three different prompts must share a padded four-row decode bucket.
-    progress.start("padded")
-    prompts = [prompt + suffix for suffix in ([], prompt[:1], prompt[:2])]
-    batch = llm.generate(
-        [{"prompt_token_ids": p} for p in prompts],
-        SamplingParams(temperature=0, seed=0, max_tokens=8, ignore_eos=True),
-        use_tqdm=False,
-    )
-    if len(batch) != len(prompts) or any(
-        not out.finished or out.prompt_token_ids != ids or len(out.outputs[0].token_ids) != 8
-        for out, ids in zip(batch, prompts, strict=True)
-    ):
-        raise CheckFailed("invalid_padded_generation")
-    drain(engine, usage)
-    after = snapshot(llm, run, "padded")
-    summary["padded_replays_per_rank"] = replay_delta(counts, after, 4, 7)
-    summary["padded_first_vs_single"] = probe.agreement(
-        outputs["graph0"][:8], list(batch[0].outputs[0].token_ids)
-    )
-    progress.record("done")
+    # Cover both an exact two-row batch and three requests padded to four rows.
+    def batch_request(label: str, requests: int, bucket: int) -> None:
+        nonlocal counts
+        progress.start(label)
+        prompts = [prompt + prompt[:i] for i in range(requests)]
+        batch = llm.generate(
+            [{"prompt_token_ids": p} for p in prompts],
+            SamplingParams(temperature=0, seed=0, max_tokens=8, ignore_eos=True),
+            use_tqdm=False,
+        )
+        if len(batch) != len(prompts) or any(
+            not out.finished or out.prompt_token_ids != ids or len(out.outputs[0].token_ids) != 8
+            for out, ids in zip(batch, prompts, strict=True)
+        ):
+            raise CheckFailed(f"invalid_{label}_generation")
+        drain(engine, usage)
+        after = graph_counters(llm, run, label)
+        if after["prefill_counts"] != initial["prefill_counts"]:
+            raise CheckFailed("unexpected_prefill_during_decode_control")
+        summary[f"{label}_replays_per_rank"] = replay_delta(counts, after["counts"], bucket, 7)
+        counts = after["counts"]
+        summary[f"{label}_first_vs_single"] = probe.agreement(
+            outputs["graph0"][:8], list(batch[0].outputs[0].token_ids)
+        )
+        progress.record("done")
+
+    if include_prefill:
+        batch_request("pair", 2, 2)
+    batch_request("padded", 3, 4)
+    if include_prefill:
+        # The short Decode prompt misses the exact Prefill bucket. Run its A/B
+        # before disabling Decode, so neither graph path ever needs re-enabling.
+        from .prefill_graph import measure_prefill
+
+        measure_prefill(llm, run, info, progress=progress)
 
     # Disable loop graph dispatch only after the last graph request has drained.
     # This disposable engine never returns to service.

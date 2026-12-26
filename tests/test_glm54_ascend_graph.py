@@ -1,11 +1,12 @@
 """Exercise the disposable TP8 benchmark using the real worker counter RPC."""
 
+import json
 from types import SimpleNamespace as NS
 from unittest.mock import Mock
 
 import pytest
 
-from experiments.glm54_ascend import decode_graph, m1, m1_job
+from experiments.glm54_ascend import decode_graph, m1, m1_job, prefill_graph
 from experiments.glm54_ascend.native_smoke import CheckFailed
 from experiments.glm54_ascend.stage_probe import REGIONS, WorkerProbe
 from vllm_rlt.core.loop_types import LoopOp
@@ -55,7 +56,7 @@ class Engine:
             runner = worker.model_runner
             if runner._loop_input_builder.tp_graph_padding:
                 for (_, _, size), entry in runner._loop_cudagraph_manager.stage_graphs.items():
-                    if size == (4 if batched else 1):
+                    if size == ({2: 2, 3: 4}[len(prompts)] if batched else 1):
                         entry.replays += params.max_tokens - 1
         return [
             NS(
@@ -106,16 +107,10 @@ def test_graph_evidence_rejects_missing_rank_and_silent_fallback(tmp_path):
         decode_graph.snapshot(engine, tmp_path, "missing")
 
 
-def test_fixed_prefill_ttft_and_decode_counters(tmp_path, monkeypatch):
-    from experiments.glm54_ascend import prefill_graph
-
+@pytest.fixture
+def prefill_engine(monkeypatch):
     engine = Engine()
     width = m1_job.PREFILL_TOKENS
-    assert m1.ROUNDS["prefill-graph"] == ("prefill",)
-    assert m1_job.options("prefill", 2048)["additional_config"] == {
-        "rlt_ascend_prefill_tokens": width
-    }
-    assert "additional_config" not in m1_job.options("graph", 2048)
     for worker in engine.workers:
         manager = worker.model_runner._loop_cudagraph_manager
         manager.exact_prefill_sizes = (width,)
@@ -129,7 +124,10 @@ def test_fixed_prefill_ttft_and_decode_counters(tmp_path, monkeypatch):
     def generate(prompt, params, **kwargs):
         for worker in engine.workers:
             manager = worker.model_runner._loop_cudagraph_manager
-            if len(prompt["prompt_token_ids"]) in manager.exact_prefill_sizes:
+            if (
+                not isinstance(prompt, list)
+                and len(prompt["prompt_token_ids"]) in manager.exact_prefill_sizes
+            ):
                 for entry in manager.prefill_graphs.values():
                     entry.replays += 1
         for _ in range(params.max_tokens):
@@ -139,8 +137,19 @@ def test_fixed_prefill_ttft_and_decode_counters(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "generate", generate)
     monkeypatch.setattr(prefill_graph, "fixed_prompt", lambda _, n: list(range(n)))
     monkeypatch.setattr(prefill_graph, "drain", lambda *args: 0)
+    monkeypatch.setattr(decode_graph, "prepare_prompt", lambda *a, **k: NS(ids=[9, 10, 11]))
+    monkeypatch.setattr(decode_graph, "drain", lambda *args: 0)
+    return engine
+
+
+def test_fixed_prefill_ttft_and_decode_counters(tmp_path, prefill_engine):
+    assert m1.ROUNDS["prefill-graph"] == ("prefill",)
+    assert m1_job.options("prefill", 2048)["additional_config"] == {
+        "rlt_ascend_prefill_tokens": m1_job.PREFILL_TOKENS
+    }
+    assert "additional_config" not in m1_job.options("graph", 2048)
     info = {}
-    prefill_graph.measure_prefill(engine, tmp_path, info)
+    prefill_graph.measure_prefill(prefill_engine, tmp_path, info)
     report = info["comparison"]
     assert report["complete"] and report["ttft_speedup"] > 0
     assert all(row["first_difference"] is None for row in report["graph_vs_eager"])
@@ -148,3 +157,53 @@ def test_fixed_prefill_ttft_and_decode_counters(tmp_path, monkeypatch):
         prefill = int(key == "warmup" or key.startswith("graph"))
         assert leg["prefill_per_rank"] == dict.fromkeys(REGIONS.values(), prefill)
         assert leg["decode_per_rank"] == dict.fromkeys(REGIONS.values(), 1)
+
+
+def test_aclgraph_one_load_and_independent_controls(tmp_path, prefill_engine, monkeypatch):
+    import vllm
+
+    assert m1.ROUNDS["aclgraph"] == ("aclgraph",)
+    assert m1.environment(tmp_path, "aclgraph")["VLLM_PLUGINS"] == m1.RLT_PLUGINS
+    loader = Mock(return_value=prefill_engine)
+    monkeypatch.setattr(vllm, "LLM", loader)
+    monkeypatch.setenv("MODEL_DIR", "/test")
+    for name in ("check_idle", "npu_snapshot", "check_visible", "check_plugin", "inventory"):
+        monkeypatch.setattr(m1_job, name, Mock(return_value=None))
+    shutdown = prefill_engine.llm_engine.engine_core.shutdown = Mock()
+    info = {}
+    m1_job.run_job(tmp_path, "aclgraph", {"budget": 2048}, info)
+    loader.assert_called_once_with(model="/test", **m1_job.options("prefill", 2048))
+    shutdown.assert_called_once()
+    assert info["decode"]["complete"] and info["prefill"]["complete"]
+    assert info["decode"]["legs"]["graph0"]["replays_per_rank"]["core1"] == 63
+    assert info["decode"]["pair_replays_per_rank"] == dict.fromkeys(REGIONS.values(), 7)
+    assert info["decode"]["padded_replays_per_rank"]["core0"] == 7
+    assert info["decode"]["legs"]["eager"]["replays_per_rank"]["core0"] == 0
+    assert info["prefill"]["legs"]["graph0"]["prefill_per_rank"]["core1"] == 1
+    assert info["prefill"]["legs"]["eager0"]["prefill_per_rank"]["core1"] == 0
+    assert info["prefill"]["legs"]["eager0"]["decode_per_rank"]["core1"] == 1
+    assert json.loads((tmp_path / "aclgraph.json").read_text()) == info
+    assert (tmp_path / "graph-graph0-ranks.json").exists()
+    assert (tmp_path / "graph-prefill_graph0-ranks.json").exists()
+    summary = dict(
+        round="aclgraph",
+        status="INCOMPLETE",
+        phase="done",
+        exit=2,
+        elapsed_s=100,
+        jobs={"aclgraph": info},
+        environment={"git_sha": "a" * 40},
+    )
+    feedback = m1.feedback(summary)
+    assert len(feedback.encode()) < m1.TOTAL_LIMIT and "omitted" not in feedback
+
+
+def test_aclgraph_prefill_failure_keeps_decode_evidence(tmp_path, prefill_engine):
+    for worker in prefill_engine.workers:
+        worker.model_runner._loop_cudagraph_manager.exact_prefill_sizes = ()
+    with pytest.raises(CheckFailed, match="missing_prefill_capture"):
+        decode_graph.measure_graph(prefill_engine, tmp_path, {}, include_prefill=True)
+    info = json.loads((tmp_path / "aclgraph.json").read_text())
+    assert info["decode"]["legs"]["graph2"]["replays_per_rank"]["coda"] == 63
+    assert not info["decode"]["complete"] and not info["prefill"]["complete"]
+    assert info["progress"]["stage"] == "prefill_inventory"

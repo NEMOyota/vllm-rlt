@@ -18,10 +18,13 @@ from .stage_probe import REGIONS
 from .worker_probe import RANKS
 
 
-def measure_prefill(llm, run: Path, info: dict) -> None:
+def measure_prefill(llm, run: Path, info: dict, *, progress: DepthProgress | None = None) -> None:
     engine = llm.llm_engine
     usage = engine.engine_core.engine_core.scheduler.get_kv_cache_usage()
-    progress = DepthProgress(run, "prefill", info)
+    combined = progress is not None
+    if progress is None:
+        progress = DepthProgress(run, "prefill", info)
+    prefix = "prefill_" if combined else ""
     width = PREFILL_TOKENS
     prompt = fixed_prompt(llm.get_tokenizer(), width)
     alternate = list(reversed(prompt))
@@ -39,8 +42,9 @@ def measure_prefill(llm, run: Path, info: dict) -> None:
         seed=0,
         temperature=0,
     )
-    info["comparison"] = summary
-    counters = graph_counters(llm, run, "initial")
+    info["prefill" if combined else "comparison"] = summary
+    progress.start(prefix + "inventory")
+    counters = graph_counters(llm, run, prefix + "initial")
     if counters["prefill_sizes"] != [width] or set(
         counters["prefill_counts"].get(width, {})
     ) != set(REGIONS.values()):
@@ -48,7 +52,7 @@ def measure_prefill(llm, run: Path, info: dict) -> None:
 
     def request(label: str, ids: list[int], *, expect_graph: bool) -> None:
         nonlocal counters
-        progress.start(label, case="fixed_prefill", prompt_tokens=len(ids), limit=2)
+        progress.start(prefix + label, case="fixed_prefill", prompt_tokens=len(ids), limit=2)
         # One first token plus a decode step consuming the populated KV caches.
         with progress.observe(llm):
             start = time.monotonic()
@@ -64,7 +68,7 @@ def measure_prefill(llm, run: Path, info: dict) -> None:
             **observed_timing(progress, start, len(tokens)),
         )
         drain(engine, usage)
-        after = graph_counters(llm, run, label)
+        after = graph_counters(llm, run, prefix + label)
         row["prefill_per_rank"] = replay_delta(
             counters["prefill_counts"], after["prefill_counts"], width, int(expect_graph)
         )
@@ -77,7 +81,7 @@ def measure_prefill(llm, run: Path, info: dict) -> None:
     request("above", prompt + prompt[:1], expect_graph=False)
     for mode in ("graph", "eager"):
         if mode == "eager":
-            counters = graph_counters(llm, run, "switch", disable_prefill=True)
+            counters = graph_counters(llm, run, prefix + "switch", disable_prefill=True)
             if counters["prefill_sizes"]:
                 raise CheckFailed("prefill_dispatch_still_enabled")
             request("eager_warmup", prompt, expect_graph=False)
@@ -96,5 +100,5 @@ def measure_prefill(llm, run: Path, info: dict) -> None:
     ]
     summary["ttft_speedup"] = round(summary["eager_ttft_ms"] / summary["graph_ttft_ms"], 3)
     summary["complete"] = True
-    progress.start("comparison_complete")
+    progress.start(prefix + "comparison_complete")
     progress.record("done")

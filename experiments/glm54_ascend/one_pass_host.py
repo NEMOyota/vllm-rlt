@@ -20,6 +20,11 @@ POLL_S = 5
 PREFLIGHT_TIMEOUT_S = 120
 # Mirror export_feedback.TOTAL_LIMIT without loading container packages on the host.
 FEEDBACK_LIMIT_BYTES = 28_000
+GRAPH_ROUNDS = {
+    "decode-graph": ("graph", ("comparison",)),
+    "prefill-graph": ("prefill", ("comparison",)),
+    "aclgraph": ("aclgraph", ("decode", "prefill")),
+}
 
 
 def require(ok, reason):
@@ -79,10 +84,8 @@ def command(args, cid):
     direct = getattr(args, "direct_inputs_sha256", None)
     expected = direct if direct is not None else getattr(args, "diagnose_inputs_sha256", None)
     mode = ["one-pass-explore", "--gsm-sample"]
-    if getattr(args, "prefill_graph", False):
-        mode = ["prefill-graph"]
-    elif getattr(args, "decode_graph", False):
-        mode = ["decode-graph"]
+    if getattr(args, "graph_round", None):
+        mode = [args.graph_round]
     elif expected is not None:
         require(re.fullmatch("[0-9a-f]{64}", expected), "input_digest")
         mode = [
@@ -186,16 +189,17 @@ def run(args):
         and summary.get("baseline_0B") == "NOT_USED"
     )
     direct = getattr(args, "direct_inputs_sha256", None)
-    prefill = getattr(args, "prefill_graph", False)
-    if prefill or getattr(args, "decode_graph", False):
-        job = summary.get("jobs", {}).get("prefill" if prefill else "graph", {})
+    graph_round = getattr(args, "graph_round", None)
+    if graph_round:
+        name, sections = GRAPH_ROUNDS[graph_round]
+        job = summary.get("jobs", {}).get(name, {})
         if (
             validated
-            and summary.get("round") == ("prefill-graph" if prefill else "decode-graph")
+            and summary.get("round") == graph_round
             and job.get("status") == "PASS"
-            and job.get("comparison", {}).get("complete")
+            and all(job.get(key, {}).get("complete") is True for key in sections)
         ):
-            print("PREFILL_GRAPH=COLLECTED" if prefill else "DECODE_GRAPH=COLLECTED", flush=True)
+            print(graph_round.upper().replace("-", "_") + "=COLLECTED", flush=True)
             return 0
         return 1
     if direct is not None:
@@ -257,12 +261,16 @@ def main():
     parser.add_argument("--image-config-id", required=True)
     parser.add_argument("--expect-fingerprint", required=True)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--prefill-graph", action="store_true", help="test exact-length prefill graphs"
-    )
-    mode.add_argument(
-        "--decode-graph", action="store_true", help="compare RLT stage graphs and Eager"
-    )
+    for graph_round in GRAPH_ROUNDS:
+        mode.add_argument(
+            "--" + graph_round,
+            dest="graph_round",
+            action="store_const",
+            const=graph_round,
+            help="compare both graph paths in one engine"
+            if graph_round == "aclgraph"
+            else f"run only the {graph_round} comparison",
+        )
     mode.add_argument("--diagnose-inputs-sha256", help="run only the two-pass diagnostic")
     mode.add_argument("--direct-inputs-sha256", help="run a resident direct-answer pair")
     parser.add_argument("--commit", required=True)

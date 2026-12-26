@@ -19,6 +19,12 @@ from .npu_inventory import parse_inventory
 
 # Inspecting the complete checkout on the shared model mount can take tens of seconds.
 GIT_TIMEOUT_S = 120
+EXPERIMENT_BRANCHES = (
+    "wip/glm54-npu-m1",
+    "wip/glm54-npu-m2",
+    "wip/glm54-npu-prefill",
+    "wip/glm54-npu-aclgraph",
+)
 PLUGINS = "ascend,ascend_kv_connector,ascend_model_loader,ascend_service_profiling,ascend_model"
 ARCHS = ("GlmLoopForCausalLM", "GlmLoopForConditionalGeneration")
 BUILD = Path("/usr/share/vllm-ascend/build-info.json")
@@ -285,9 +291,7 @@ def fingerprint(run: Path, model: Path | None) -> dict[str, Any]:
     config_id = os.getenv("IMAGE_CONFIG_ID", "")
     data: dict[str, Any] = {
         "git_sha": git("rev-parse", "HEAD"),
-        "branch": branch
-        if branch in ("wip/glm54-npu-m1", "wip/glm54-npu-m2", "wip/glm54-npu-prefill")
-        else "other/detached",
+        "branch": branch if branch in EXPERIMENT_BRANCHES else "other/detached",
         "dirty": bool(status) if status is not None else None,
         "machine": platform.machine(),
         "python": platform.python_version(),

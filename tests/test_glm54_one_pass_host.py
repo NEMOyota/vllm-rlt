@@ -27,6 +27,10 @@ from experiments.glm54_ascend.npu_inventory import IDLE_HIGH_WATER_MIB
         "direct_partial",
         "direct_digest",
         "direct_not_restored",
+        "decode-graph",
+        "prefill-graph",
+        "aclgraph",
+        "aclgraph_partial",
     ],
 )
 def test_exploration_host(tmp_path, monkeypatch, capsys, case):
@@ -45,6 +49,7 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
         expect_fingerprint="c" * 64,
         diagnose_inputs_sha256="d" * 64 if case.startswith("diagnose") else None,
         direct_inputs_sha256="d" * 64 if case.startswith("direct") else None,
+        graph_round=case.split("_")[0] if "graph" in case else None,
     )
     launched = []
 
@@ -83,7 +88,10 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
     def launch(cmd, **kwargs):
         launched.append(cmd)
         assert "--baseline" not in cmd
-        if args.direct_inputs_sha256:
+        if args.graph_round:
+            assert cmd[cmd.index("--round") + 1] == args.graph_round
+            assert "--gsm-sample" not in cmd
+        elif args.direct_inputs_sha256:
             assert cmd[cmd.index("--round") + 1] == "one-pass-direct"
             assert cmd[cmd.index("--expect-inputs") + 1] == args.direct_inputs_sha256
             assert "--gsm-sample" not in cmd
@@ -138,6 +146,19 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
                     },
                 )
             )
+        if args.graph_round:
+            data["round"] = args.graph_round
+            if args.graph_round == "aclgraph":
+                data["jobs"] = dict(
+                    aclgraph=dict(
+                        status="PASS",
+                        decode=dict(complete=True),
+                        prefill=dict(complete=case != "aclgraph_partial"),
+                    )
+                )
+            else:
+                key = "prefill" if case == "prefill-graph" else "graph"
+                data["jobs"] = {key: dict(status="PASS", comparison=dict(complete=True))}
         (path / "summary.json").write_text(json.dumps(data))
         (path / "feedback.md").write_text("test")
         return 2
@@ -149,11 +170,14 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
             host.run(args)
         assert not launched and not (work / "run.started").exists()
         return
-    assert host.run(args) == (0 if case in ("ok", "diagnose", "direct") else 1)
+    success = case in ("ok", "diagnose", "direct", "decode-graph", "prefill-graph", "aclgraph")
+    assert host.run(args) == (0 if success else 1)
     output = capsys.readouterr().out
     assert ("EXPLORATION=COLLECTED" in output) == (case == "ok")
     assert ("DIAGNOSTIC=COLLECTED" in output) == (case == "diagnose")
     assert ("DIRECT=COLLECTED" in output) == (case == "direct")
+    for marker in ("ACLGRAPH", "PREFILL_GRAPH", "DECODE_GRAPH"):
+        assert (marker + "=COLLECTED" in output) == (case == marker.lower().replace("_", "-"))
     with pytest.raises(SystemExit, match="already_run"):
         host.run(args)
     assert len(launched) == 1

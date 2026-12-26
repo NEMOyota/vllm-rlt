@@ -1,8 +1,29 @@
-# GLM-5.4 Ascend · Round 0B、M1 Eager 与 M2 Decode ACLGraph
+# GLM-5.4 Ascend · Round 0B、M1 Eager 与 M2 ACLGraph
 
 **实验状态**　CPU 检查覆盖接口、阶段状态和验证工具。八卡 W4A8 对齐与性能需由内网实测。
 建议首轮在已分配的空闲节点运行 `run_m1.sh --round 0B`，交回报告后再决定下一轮。
 如只需原生验证，可单独使用下文的 `run_native.sh`。
+
+## M2 一次加载验证 Decode 和定长 Prefill
+
+宿主机入口 `one_pass_host.py --aclgraph` 合并了下文两组对照，无需再运行两个独立入口。
+若直接在已分配的独占容器里运行，先设置 `MODEL_DIR`、已核实的指纹 `FP` 和仓库外的输出目录 `OUT`。
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round aclgraph --exclusive \
+  --expect-fingerprint "$FP" --output-root "$OUT" --timeout 3600
+```
+
+全程复用同一个 TP8/EP8/DP1 引擎和 KV 池。初始化时同时捕获 Decode 和 128 token Prefill 图。
+
+1. 用短提示词测三次 64 token 解码，另测两请求命中 2 行、三请求补齐到 4 行。每卡四阶段每次应分别回放 63、7、7 次，Prefill 图计数不变。
+2. 保持 Decode 图开启，测试 127 和 129 的回退，比较 128 token 的 A、B、A 输入。排空后只关 Prefill 回放，再跑相同的 A、B、A。
+3. 再次排空，关闭 Decode 回放，使用第一步相同的短提示词跑 64 token Eager 对照。
+
+一份 `feedback.md` 内分别读取 `jobs.aclgraph.decode` 和 `jobs.aclgraph.prefill`，字段与下文各自的 `comparison` 一致。
+进度保存在 `aclgraph-progress.jsonl`，Prefill 阶段和逐卡快照带 `prefill_` 前缀。中途失败时保留已完成的测量，不重启引擎。
+宿主机只在两组均完成且资源回收通过时打印 `ACLGRAPH=COLLECTED`。探索轮未引用 0B，内层仍为 `INCOMPLETE`，退出码 2。
+对照只关闭 RLT 的阶段图回放，保留已捕获的图和引擎配置。采集完成后需单独检查输出分叉，不能替代正式精度或原生框架对照。
 
 ## M2 四阶段 Decode ACLGraph
 

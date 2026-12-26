@@ -21,7 +21,7 @@ MODULE = "experiments.glm54_ascend"
 DEPTHS = ("two_pass", "one_pass")
 DEPTH_JOBS = (*DEPTHS, "paired")
 PREFILL_TOKENS = 128  # One KV page on the GLM W4A8 reference configuration.
-GRAPH_JOBS = ("graph", "prefill")
+GRAPH_JOBS = ("graph", "prefill", "aclgraph")
 RLT_JOBS = ("rlt", "lifecycle", *GRAPH_JOBS)
 MONITORED_JOBS = (*DEPTH_JOBS, *GRAPH_JOBS)
 
@@ -62,7 +62,7 @@ def options(job: str, budget: int) -> dict:
         kwargs["compilation_config"] = dict(
             cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=[1, 2, 4]
         )
-    if job == "prefill":
+    if job in ("prefill", "aclgraph"):
         kwargs["additional_config"] = {"rlt_ascend_prefill_tokens": PREFILL_TOKENS}
     return kwargs
 
@@ -261,10 +261,10 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .check_glm54_lifecycle import check_lifecycle
 
             check_lifecycle(llm, info)
-        if job == "graph":
+        if job in ("graph", "aclgraph"):
             from .decode_graph import measure_graph
 
-            measure_graph(llm, run, info)
+            measure_graph(llm, run, info, include_prefill=job == "aclgraph")
         elif job == "prefill":
             from .prefill_graph import measure_prefill
 
