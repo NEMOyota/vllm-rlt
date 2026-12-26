@@ -55,7 +55,9 @@ def test_frozen_inputs_and_boundaries(tmp_path):
     assert hashlib.sha256(path.read_bytes()).hexdigest() == digest
 
 
-def test_plan_and_paired_engines(tmp_path):
+def test_plan_and_paired_engines(tmp_path, monkeypatch):
+    monkeypatch.setenv("VLLM_ENABLE_STARTUP_PLAN", "1")
+    assert m1.environment(tmp_path, "native")["VLLM_ENABLE_STARTUP_PLAN"] == "1"
     assert [c.key for c in w_plan.REQUIRED] == [
         "W1-C1-N8",
         "W1-C1-N64",
@@ -78,6 +80,7 @@ def test_plan_and_paired_engines(tmp_path):
         native, rlt = m1.ROUNDS["w-" + layout]
         for job in (native, rlt):
             env = m1.environment(tmp_path, job)
+            assert env["VLLM_ENABLE_STARTUP_PLAN"] == "0"
             assert env["VLLM_ENABLE_V1_MULTIPROCESSING"] == "1"
             assert (env["VLLM_PLUGINS"] == m1.RLT_PLUGINS) == (job == rlt)
         a = m1_job.options(native, 2048)
@@ -86,10 +89,82 @@ def test_plan_and_paired_engines(tmp_path):
         assert b.pop("scheduler_cls").endswith(".LoopScheduler")
         assert a == b and not a["async_scheduling"] and not a["enforce_eager"]
         assert a["tensor_parallel_size"] * dp == 8 and a["enable_expert_parallel"]
-        assert a["num_gpu_blocks_override"] * dp == 512
+        assert a.get("num_gpu_blocks_override") is None
+        assert a.get("kv_cache_memory_bytes") is None
+        assert a["gpu_memory_utilization"] == 0.96
         assert a["max_model_len"] >= 4096 + 128
         assert a["max_num_seqs"] * dp == 32
         assert max(a["compilation_config"]["decode_cudagraph_capture_request_sizes"]) == 32 // dp
+
+
+def inventory(job, rank, blocks):
+    dp = w_plan.W_JOBS[job]
+    tp = 8 // dp
+    rlt = job.startswith("rlt_")
+    model = (m1_job.RLT_MODULE if rlt else "vllm_ascend.models.glm54") + ".Glm54Model"
+    row = dict(
+        rank=rank,
+        tp_ep_dp=[tp, 8, dp],
+        kv_blocks=blocks,
+        kv_dtype="int8",
+        utilization=0.96,
+        kv_layout=[
+            dict(specs={"AscendMLAAttentionSpec": 78}, block_sizes=[128]),
+            dict(
+                specs={"Glm54WindowCacheSpec": 28},
+                block_sizes=[128],
+                window_sizes=[128],
+                window_sources=list(range(26, 54)),
+            ),
+        ],
+        paired_sources=True,
+        batch_budget=2048,
+        async_scheduling=False,
+        async_depth=2,
+        expert_parallel=True,
+        disable_hma=False,
+        prefix_caching=False,
+        chunked_prefill=True,
+        eager=False,
+        quantization="ascend",
+        dtype="torch.bfloat16",
+        anchor_tensors=["(2048, 2048) torch.int32 npu"],
+        anchor_writers=list(m1_job.ANCHORS),
+        distinct_storage=7,
+        bad_alias_slots=[],
+        later_skip=True,
+        rope_cleared=True,
+        rlt_imported=rlt,
+        outer=model,
+        lm=model,
+        backbone=model,
+        model_state="test.LoopGlmAscendModelState" if rlt else "test.AscendModelState",
+        runner="test.LoopNPUModelRunner" if rlt else "test.NPUModelRunner",
+    )
+    if dp > 1:
+        row["dp_tp"] = [rank // tp, rank % tp]
+    return row
+
+
+def test_auto_capacity_checks_tp_peers_and_preserves_fixed_probes(tmp_path):
+    workers = [inventory("native_tp8", i, 723) for i in reversed(range(8))]
+    snapshots = [dict(kv_tokens=59882, kv_max_concurrency=14.176)] * 8
+    verified = m1_job.verify_inventory(workers, tmp_path, "native_tp8", 2048)
+    assert verified["kv_blocks"] == 723
+    assert w_series.kv_by_dp(workers, snapshots) == [
+        dict(blocks=723, tokens=59882, max_concurrency=14.176, utilization=0.96)
+    ]
+    workers[0]["kv_blocks"] = 712
+    with pytest.raises(CheckFailed, match="inconsistent_kv_capacity_dp_0"):
+        w_series.kv_by_dp(workers, snapshots)
+    workers[0]["kv_blocks"] = 0
+    with pytest.raises(CheckFailed, match="wrong_worker_config_rank_7"):
+        m1_job.verify_inventory(workers, tmp_path, "native_tp8", 2048)
+    graph = [inventory("rlt_tp8", i, 128) for i in range(8)]
+    m1_job.verify_inventory(graph, tmp_path, "graph", 2048)
+    graph[2]["kv_blocks"] = 129
+    with pytest.raises(CheckFailed, match="wrong_worker_config_rank_2"):
+        m1_job.verify_inventory(graph, tmp_path, "graph", 2048)
 
 
 class Stream:
@@ -141,7 +216,13 @@ def test_per_wave_medians_latency_directions_and_reduced_work():
 
     def arm(rates, **kw):
         waves = [dict(wave, tok_s=r, completed=64, **kw) for r in rates]
-        return dict(status="PASS", runtime={}, corpus={}, cases={case: w_report.aggregate(waves)})
+        return dict(
+            status="PASS",
+            runtime={},
+            corpus={},
+            kv_by_dp=[{"blocks": 660}],
+            cases={case: w_report.aggregate(waves)},
+        )
 
     def compare(rates, **kw):
         result = w_report.compare(dict(native_tp8=arm([10, 12, 11]), rlt_tp8=arm(rates, **kw)))
@@ -153,6 +234,18 @@ def test_per_wave_medians_latency_directions_and_reduced_work():
     assert compare([14, 13, 15], tpot95=8)["ratios"]["tpot95"] == 0.5
     assert not compare([14, 13, 15], ttft95=34)["numeric_floor"]
     assert compare([14, 13, 15], tpot50=None)["numeric_floor"] is None
+    native = arm([10, 12, 11])
+    rlt = arm([14, 13, 15])
+    for capacities in ([{"blocks": 702}], []):
+        rlt["kv_by_dp"] = capacities
+        result = w_report.compare(dict(native_tp8=native, rlt_tp8=rlt))["tp8"]
+        assert not result["matched"] and not result["kv_matched"]
+        assert result["required_at_floor"] is None
+        pair = result["cases"][case]
+        assert pair["ratios"]["tok_s"] == 14 / 11
+        assert pair["numeric_floor"] is None and "gain_candidate" not in pair
+        table = w_report.tables(dict(comparison={"tp8": result}))
+        assert "kv_matched=False numeric_floor=NA" in table
 
 
 def test_full_controller_with_four_fake_engines(tmp_path, monkeypatch):
@@ -170,7 +263,6 @@ def test_full_controller_with_four_fake_engines(tmp_path, monkeypatch):
     monkeypatch.setattr(m1, "check_idle", lambda *a, **k: None)
     waits = []
     monkeypatch.setattr(m1, "wait_for_hbm", lambda *a, **k: waits.append(1))
-    monkeypatch.setattr(w_series, "verify_inventory", lambda *a: {})
     loaded = []
 
     def offline(run, job, timeout, row):
@@ -180,10 +272,15 @@ def test_full_controller_with_four_fake_engines(tmp_path, monkeypatch):
 
         async def workers(_engine, method):
             if method == "glm54_inventory":
-                return []
+                return [
+                    inventory(job, i, 813 if engine.dp == 1 else 127 + i // 2)
+                    for i in reversed(range(8))
+                ]
             return [
                 dict(
                     rank=i,
+                    kv_tokens=67335 if engine.dp == 1 else 10485 + (i // 2) * 82,
+                    kv_max_concurrency=15.941 if engine.dp == 1 else 2.482 + (i // 2) * 0.02,
                     mode="FULL_DECODE_ONLY",
                     sizes=[1, 2, 4],
                     max_len=4224,
@@ -219,7 +316,13 @@ def test_full_controller_with_four_fake_engines(tmp_path, monkeypatch):
     m1.run_plan(tmp_path, args, summary)
     assert loaded == list(w_plan.W_JOBS) and len(waits) == 3
     assert summary["w_complete"] and summary["status"] == "INCOMPLETE"
+    assert summary["settings"]["kv_allocation"] == "auto"
+    assert all(pair["kv_matched"] for pair in summary["comparison"].values())
+    dp4 = summary["jobs"]["native_dp4"]
+    assert [pool["blocks"] for pool in dp4["kv_by_dp"]] == [127, 128, 129, 130]
+    assert "kv_blocks" not in dp4["verified_8_ranks"]
     feedback = m1.feedback(summary)
+    assert '"kv_by_dp":[{"blocks":813' in feedback
     assert "private" not in feedback and "W7-C32-N256" in feedback and "DP4/TP8" in feedback
     assert len(feedback.encode()) < m1.TOTAL_LIMIT
     assert all(len(v["cases"]) == 17 for v in summary["comparison"].values())

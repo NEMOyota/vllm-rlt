@@ -192,9 +192,13 @@ class WorkerProbe:
     def glm54_w_status(self: Any):
         """Read capture and allocator evidence between waves, never in the hot path."""
         from vllm.distributed import get_ep_group
+        from vllm.v1.core.kv_cache_utils import get_kv_cache_capacity
 
         runner = self.model_runner
         config = self.vllm_config
+        # Main and sliding-window groups share the pool. Use the engine's
+        # group-aware capacity estimate instead of multiplying by block size.
+        tokens, concurrency = get_kv_cache_capacity(config, runner.kv_cache_config)
         manager = getattr(runner, "_loop_cudagraph_manager", None)
         if manager is None:
             sizes = runner.cudagraph_manager.captured_token_counts()
@@ -204,6 +208,8 @@ class WorkerProbe:
             replays = sum(entry.replays for entry in manager.stage_graphs.values())
         return dict(
             rank=get_ep_group().rank_in_group,
+            kv_tokens=tokens,
+            kv_max_concurrency=round(concurrency, 3),
             mode=config.compilation_config.cudagraph_mode.name,
             sizes=sorted(sizes),
             stage_replays=replays,

@@ -41,9 +41,6 @@ def options(job: str, budget: int) -> dict:
         kv_cache_dtype="int8",
         block_size=128,
         gpu_memory_utilization=0.96,
-        # Reserve the same number of logical blocks on A and B, including
-        # headroom for the second group. This is not a production KV budget.
-        num_gpu_blocks_override=128,
         max_model_len=4096,
         max_num_batched_tokens=budget,
         max_num_seqs=4,
@@ -64,11 +61,15 @@ def options(job: str, budget: int) -> dict:
             else "vllm_rlt.core.scheduler.LoopScheduler"
         )
     if job in W_JOBS:
+        # Leave both block count and KV bytes to vLLM's memory profiler.
         kwargs.update(engine_limits(dp))
-    elif job in GRAPH_JOBS:
-        kwargs["compilation_config"] = dict(
-            cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=[1, 2, 4]
-        )
+    else:
+        # Keep the original small pool for reproducible correctness probes.
+        kwargs["num_gpu_blocks_override"] = 128
+        if job in GRAPH_JOBS:
+            kwargs["compilation_config"] = dict(
+                cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=[1, 2, 4]
+            )
     if job in ("prefill", "aclgraph"):
         kwargs["additional_config"] = {"rlt_ascend_prefill_tokens": PREFILL_TOKENS}
     if job == "buckets":
@@ -129,6 +130,7 @@ def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
     if sorted(r["rank"] for r in records) != RANKS:
         raise CheckFailed("missing_worker_inventory")
     config = options(job, budget)
+    fixed_blocks = config.get("num_gpu_blocks_override")
     dp = config["data_parallel_size"]
     tp = config["tensor_parallel_size"]
     if dp > 1 and sorted(r["dp_tp"] for r in records) != [
@@ -140,7 +142,7 @@ def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
         if (
             not valid_banks(row)
             or row["tp_ep_dp"] != [tp, len(RANKS), dp]
-            or row["kv_blocks"] != config["num_gpu_blocks_override"]
+            or (fixed_blocks is not None and row["kv_blocks"] != fixed_blocks)
             or row["batch_budget"] != budget
             or row["async_scheduling"] != config["async_scheduling"]
             or not row["expert_parallel"]
@@ -167,7 +169,7 @@ def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
             or not row["runner"].endswith(".LoopNPUModelRunner")
         ):
             raise CheckFailed("missing_loop_model_state")
-    return {
+    verified = {
         k: records[0][k]
         for k in (
             "backbone",
@@ -181,6 +183,10 @@ def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
             "anchor_tensors",
         )
     }
+    if len({row["kv_blocks"] for row in records}) > 1:
+        # Independent DP replicas may differ. The W report lists each one.
+        del verified["kv_blocks"]
+    return verified
 
 
 def fixed_prompt(tokenizer, n: int) -> list[int]:

@@ -60,17 +60,21 @@ def compare(jobs: dict) -> dict:
         b = jobs.get("rlt_" + layout, {})
         if not a and not b:
             continue
-        matched = (
+        comparable = (
             a.get("status") == b.get("status") == "PASS"
             and a.get("corpus") == b.get("corpus") is not None
             and a.get("runtime") == b.get("runtime") is not None
         )
+        # Automatic sizing can leave different room for KV after model profiling.
+        # Ratios still describe the two deployments, but cannot credit the scheduler.
+        kv_matched = bool(a.get("kv_by_dp")) and a["kv_by_dp"] == b.get("kv_by_dp")
+        matched = comparable and kv_matched
         pairs = {}
         for case in CASES:
             left = a.get("cases", {}).get(case.key)
             right = b.get("cases", {}).get(case.key)
             if (
-                not matched
+                not comparable
                 or not left
                 or not right
                 or any(
@@ -85,12 +89,16 @@ def compare(jobs: dict) -> dict:
                 x, y = left["median"][key], right["median"][key]
                 ratios[key] = (y / x if key == "tok_s" else x / y) if x and y else None
             complete = all(v is not None for v in ratios.values())
-            floor = all(v is not None and v >= FLOOR for v in ratios.values()) if complete else None
+            floor = (
+                all(v is not None and v >= FLOOR for v in ratios.values())
+                if matched and complete
+                else None
+            )
             same_work = [w["tokens"] for w in left["waves"]] == [
                 w["tokens"] for w in right["waves"]
             ]
             pair = dict(ratios=ratios, numeric_floor=floor, equal_output_tokens=same_work)
-            if case.concurrency == 32:
+            if matched and case.concurrency == 32:
                 # Conservative screen, not a significance test. A shorter natural
                 # output or overlapping range cannot establish a gain.
                 pair["gain_candidate"] = bool(
@@ -99,10 +107,13 @@ def compare(jobs: dict) -> dict:
             pairs[case.key] = pair
         result[layout] = dict(
             matched=matched,
+            kv_matched=kv_matched,
             cases=pairs,
             required_at_floor=sum(
                 pairs.get(c.key, {}).get("numeric_floor") is True for c in REQUIRED
-            ),
+            )
+            if matched
+            else None,
         )
     return result
 
@@ -118,6 +129,7 @@ def tables(summary: dict) -> str:
         "Offline AsyncLLM, fixed two passes, sync scheduler, eager prefill, FULL_DECODE_ONLY.",
         f"{WARMUPS} warmup requests then {REPEATS} measured waves per case. Times in ms.",
         "No async or serving qualification. Native capture sizes do not prove replay.",
+        "Auto KV per DP replica. Unequal or unknown capacities give diagnostic ratios only.",
     ]
     for name, job in jobs.items():
         meta = {
@@ -130,6 +142,7 @@ def tables(summary: dict) -> str:
                 "elapsed_s",
                 "runtime",
                 "verified_8_ranks",
+                "kv_by_dp",
                 "corpus",
                 "peak_allocated_mib",
                 "sampled_hbm_mib",
@@ -161,17 +174,21 @@ def tables(summary: dict) -> str:
                 f"{'NA' if None in events else sum(events)}"
             )
     for layout, result in summary.get("comparison", {}).items():
+        count = result["required_at_floor"]
+        floor = f"{count}/{len(REQUIRED)}" if count is not None else "NA"
         lines.extend(
             [
                 f"\n## {layout} matched={result['matched']} "
-                f"numeric_floor={result['required_at_floor']}/{len(REQUIRED)}",
+                f"kv_matched={result['kv_matched']} numeric_floor={floor}",
                 "case tok/s(B/A) TTFT50/95(A/B) TPOT50/95(A/B) floor equal_work C32_candidate",
             ]
         )
         for key, pair in result["cases"].items():
             ratios = " ".join(fmt(pair["ratios"][k]) for k in METRICS)
+            verdict = pair["numeric_floor"]
             lines.append(
-                f"{key} {ratios} {pair['numeric_floor']} {pair['equal_output_tokens']} "
+                f"{key} {ratios} {verdict if verdict is not None else 'NA'} "
+                f"{pair['equal_output_tokens']} "
                 f"{pair.get('gain_candidate', 'NA')}"
             )
     for arm in ("native", "rlt"):

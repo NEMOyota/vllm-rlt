@@ -158,12 +158,30 @@ async def status(engine, config: dict) -> list[dict]:
     return rows
 
 
+def kv_by_dp(workers: list[dict], snapshots: list[dict]) -> list[dict]:
+    """Count a TP-shared logical pool once per DP replica, in DP rank order."""
+    pools: dict[int, dict] = {}
+    for worker in workers:
+        dp = worker["dp_tp"][0] if "dp_tp" in worker else 0
+        snapshot = snapshots[worker["rank"]]  # status() sorts and verifies EP ranks.
+        pool = dict(
+            blocks=worker["kv_blocks"],
+            tokens=snapshot["kv_tokens"],
+            max_concurrency=snapshot["kv_max_concurrency"],
+            utilization=worker["utilization"],
+        )
+        if pools.setdefault(dp, pool) != pool:
+            raise CheckFailed(f"inconsistent_kv_capacity_dp_{dp}")
+    return [pools[dp] for dp in sorted(pools)]
+
+
 async def measure(engine, run: Path, job: str, config: dict, info: dict, prompts: dict) -> None:
     info["phase"] = "inventory"
     report(run, job, info)
     workers = await all_workers(engine, "glm54_inventory")
     info["verified_8_ranks"] = verify_inventory(workers, run, job, config["max_num_batched_tokens"])
     initial = await status(engine, config)
+    info["kv_by_dp"] = kv_by_dp(workers, initial)
     info["runtime"] = {
         k: initial[0][k] for k in ("mode", "sizes", "attention", "max_len", "max_seqs")
     }

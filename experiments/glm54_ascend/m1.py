@@ -124,6 +124,9 @@ def environment(run: Path, job: str) -> dict[str, str]:
         TRANSFORMERS_OFFLINE="1",
         GLM54_EXCLUSIVE="1",
     )
+    if job in W_JOBS:
+        # Profile this launch even if the image enables cached startup plans.
+        env["VLLM_ENABLE_STARTUP_PLAN"] = "0"
     env.setdefault("ASCEND_RT_VISIBLE_DEVICES", "0,1,2,3,4,5,6,7")
     return env
 
@@ -248,8 +251,9 @@ def wait_for_depth(proc, run: Path, job: str, timeout: int, row: dict) -> int:
                     data = json.load(snapshot)
                     age = time.time() - os.fstat(snapshot.fileno()).st_mtime
                 heartbeat.update(phase=data["phase"], checkpoint_age_s=round(max(0, age), 1))
-                if "progress" in data:
-                    heartbeat["progress"] = data["progress"]
+                for key in ("progress", "kv_by_dp"):
+                    if key in data:
+                        heartbeat[key] = data[key]
             except (OSError, ValueError, KeyError):
                 heartbeat["phase"] = "no_snapshot"
             if job in W_JOBS:
@@ -363,11 +367,12 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
                 BUCKETS: "rlt_eager_prefill",
                 ACLGRAPH: {"decode": "rlt_eager_dispatch", "prefill": "rlt_eager_prefill"},
                 **dict.fromkeys(HYBRID, "rlt_hybrid_smoke"),
-                **dict.fromkeys(W_ROUNDS, "matched_native_full_depth"),
+                **dict.fromkeys(W_ROUNDS, "native_full_depth_auto_kv"),
             }.get(args.round, "two_pass"),
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
         )
     if args.round in W_ROUNDS:
+        settings["kv_allocation"] = "auto"
         settings["sharegpt_sha256"] = os.getenv("RLT_SHAREGPT_SHA256")
         summary["gaps"].extend(["synchronous_scheduler", "offline_stream"])
     if args.round in (DIAGNOSE, DIRECT):

@@ -505,3 +505,18 @@ FULL_DECODE_ONLY。DP>1 时 Prefill 走 Eager，请省略两个 Prefill 图参�
 
 `HYBRID_DP4=COLLECTED` 或 `HYBRID_DP2=COLLECTED` 仅证明以上拓扑、请求执行和回放
 证据完整。原生重复基线、数值对齐、目标并发下的 KV 容量、吞吐与尾延迟需另测。
+
+## W 系列的 KV 预算
+
+性能测试优先选择 `one_pass_host.py --w-series tp8`，只运行 EP8 下的原生 TP8 和
+RLT TP8。两组均使用完整双轮、同步调度、Eager Prefill 和 FULL_DECODE_ONLY。
+用 `python3 experiments/glm54_ascend/w_plan.py` 可离线查看工作负载。
+
+W 系列让 vLLM 在每次加载时重新测量显存，按 `gpu_memory_utilization=0.96`
+规划 KV 池。所有拓扑均不指定块数或字节数，不复用缓存的启动计划。0.96 是
+引擎显存预算比例，实际峰值仍需实测。M1 和图功能检查保留原来的固定池。
+
+心跳和反馈中的 `kv_by_dp` 按 DP 编号列出每个副本的逻辑块数、双组 KV 的
+估算 token 容量、满长并发估计与显存预算比例。TP 组共享逻辑块编号，不能按卡累加。
+原生和 RLT 的实际容量不同或缺失时，报告保留探索性比值，标记 `kv_matched=False`，
+跳过达标计数及高并发收益判定。即使容量一致，同步数据也仅用于诊断。
