@@ -1,0 +1,368 @@
+"""Measure full-depth TP8 asynchronously. One engine load per arm."""
+
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+import os
+import sys
+import time
+import traceback
+from pathlib import Path
+from typing import Any
+
+from .check_sharegpt import read_sharegpt
+from .plan import CORPUS_SIZE, DIGEST, MAX_MODEL_LEN, PLANS, WARMUPS, Case, options
+from .report import aggregate, wave_metrics
+
+
+class CheckFailed(RuntimeError):
+    pass
+
+
+class Stopped(Exception):
+    pass
+
+
+def write(path, data):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(data, allow_nan=False))
+    tmp.replace(path)
+
+
+def token_ids(value: Any) -> list[int]:
+    if (
+        not isinstance(value, list)
+        or not value
+        or not all(type(i) is int and i >= 0 for i in value)
+    ):
+        raise CheckFailed("invalid_token_ids")
+    return value
+
+
+def prepare(tokenizer, rows: list[dict], cases) -> tuple[dict, dict]:
+    """Freeze the first human turn even for records starting with an assistant."""
+    if len(rows) != CORPUS_SIZE:
+        raise CheckFailed("expected_256_sharegpt_rows")
+    natural = []
+    for row in rows:
+        text = next((t["value"] for t in row["conversations"] if t["from"] == "human"), None)
+        if not text:
+            raise CheckFailed("sharegpt_missing_human")
+        natural.append(token_ids(tokenizer.encode(text, add_special_tokens=False)))
+    lengths = list(map(len, natural))
+    prompts: dict[int | None, list[list[int]]] = {None: natural}
+    # Fixed rows start at the corresponding turn and continue into the next
+    # turn, wrapping at the end of the file. No padding tokens or resampling.
+    stream = [token for prompt in natural for token in prompt]
+    for case in cases:
+        if case.width is None:
+            if max(lengths) + case.cap > MAX_MODEL_LEN:
+                raise CheckFailed("sharegpt_context_overflow")
+            continue
+        if case.width not in prompts:
+            count = max(c.requests for c in cases if c.width == case.width)
+            source = stream * (2 + case.width // len(stream))
+            offset = 0
+            fixed = prompts[case.width] = []
+            for length in lengths[:count]:
+                fixed.append(source[offset : offset + case.width])
+                offset += length
+    manifest = hashlib.sha256()
+    for case in cases:
+        payload = [case.key, case.cap, case.ignore_eos, prompts[case.width][: case.requests]]
+        manifest.update(json.dumps(payload, separators=(",", ":")).encode())
+    return prompts, dict(
+        inputs_sha256=manifest.hexdigest(),
+        rows=len(rows),
+        min_tokens=min(lengths),
+        max_tokens=max(lengths),
+    )
+
+
+async def request(engine, prompt: list[int], params, label: str, rank: int | None) -> dict:
+    """Measure at the AsyncLLM stream boundary. Exclude the client slot wait."""
+    first = None
+    count = 0
+    result = None
+    start = time.perf_counter()
+    last = start
+    async for output in engine.generate(
+        {"prompt_token_ids": prompt}, params, request_id=label, data_parallel_rank=rank
+    ):
+        now = time.perf_counter()
+        (choice,) = output.outputs
+        if choice.token_ids:
+            last = now
+            if first is None:
+                first = now
+            count += len(choice.token_ids)  # DELTA, including coalesced outputs.
+        if output.finished:
+            if (
+                first is None
+                or count > params.max_tokens
+                or choice.finish_reason not in ("length", "stop")
+                or (params.ignore_eos and choice.finish_reason != "length")
+                or (choice.finish_reason == "length" and count != params.max_tokens)
+            ):
+                raise CheckFailed("invalid_w_completion")
+            result = dict(
+                input=len(prompt),
+                output=count,
+                finish=choice.finish_reason,
+                dp=rank,
+                ttft_ms=(first - start) * 1000,
+                tpot_ms=(last - first) * 1000 / (count - 1) if count > 1 and last > first else None,
+                e2e_ms=(now - start) * 1000,
+                preemptions=getattr(output.metrics, "num_preemptions", None),
+            )
+    if result is None:
+        raise CheckFailed("missing_w_final")
+    return result
+
+
+async def wave(engine, case: Case, prompts: list[list[int]], number: int) -> dict:
+    from vllm import SamplingParams
+    from vllm.sampling_params import RequestOutputKind
+
+    params = SamplingParams(
+        temperature=0,
+        seed=0,
+        max_tokens=case.cap,
+        ignore_eos=case.ignore_eos,
+        output_kind=RequestOutputKind.DELTA,
+        detokenize=False,
+    )
+    # Both arms use the same admission order with continuous refill.
+    slots = asyncio.Semaphore(case.concurrency)
+    count = WARMUPS if number == 0 else case.requests
+    records: list[dict] = [{} for _ in range(count)]
+
+    async def submit(index: int) -> None:
+        async with slots:
+            key = f"{case.key}-{number}-{index}"
+            rank = None
+            records[index] = await request(engine, prompts[index], params, key, rank)
+
+    started = time.perf_counter()
+    try:
+        async with asyncio.TaskGroup() as group:
+            for i in range(count):
+                group.create_task(submit(i))
+    except ExceptionGroup as exc:
+        error = exc.exceptions[0]
+        code = str(error) if isinstance(error, CheckFailed) else type(error).__name__
+        completed = sum(bool(r) for r in records)
+        raise CheckFailed(
+            f"{code}_completed_{completed}_failed_{len(exc.exceptions)}_expected_{count}"
+        ) from exc
+    elapsed = time.perf_counter() - started
+    return dict(case=case.key, wave=number, wall_s=elapsed, requests=records)
+
+
+STAGES = ("prelude", "core0", "core1", "coda")
+
+
+def validate(rows, arm, max_seqs=32):
+    if sorted(r["rank"] for r in rows) != list(range(8)):
+        raise CheckFailed("missing_or_duplicate_rank")
+    rlt = arm == "rlt_tp8"
+    expected = "vllm_rlt.models.glm_loop.npu_model." if rlt else "vllm_ascend.models.glm54."
+    for row in rows:
+        rank = row["rank"]
+        if (
+            row["topology"] != [8, 8, 1]
+            or not row["async_scheduling"]
+            or row["async_depth"] < 2
+            or row["runner"] != ("LoopNPUModelRunner" if rlt else "NPUModelRunner")
+            or not row["backbone"].startswith(expected)
+            or row["rlt"] != rlt
+            or row["max_len"] != MAX_MODEL_LEN
+            or row["max_seqs"] != max_seqs
+            or row["budget"] != 2048
+            or not row["chunked"]
+            or row["prefix"]
+            or row["kv_dtype"] != "int8"
+            or row["quantization"] != "ascend"
+            or row["dtype"] != "torch.bfloat16"
+            or row["mode"] != "FULL_DECODE_ONLY"
+            or not row["sizes"]
+            or row["override"] is not None
+            or row["fixed_bytes"] is not None
+            or row["utilization"] != 0.96
+            or min(row["kv_blocks"], row["kv_tokens"]) <= 0
+            or (rlt and set(row["replays"] or {}) != set(STAGES))
+        ):
+            raise CheckFailed(f"unexpected_runtime_rank_{rank}")
+        if any(row[k] != rows[0][k] for k in row if k not in {"rank", "peak_mib"}):
+            raise CheckFailed(f"inconsistent_tp_rank_{rank}")
+    return rows[0]
+
+
+async def inventory(engine, arm, folder, label):
+    replicas = await engine.engine_core.call_utility_all_async(
+        "collective_rpc", "w_snapshot", 120, (), {}
+    )
+    rows = sorted([r for replica in replicas for r in replica], key=lambda r: r["rank"])
+    write(folder / (label + "-ranks.json"), rows)
+    row = validate(rows, arm)
+    return row, [r["peak_mib"] for r in rows]
+
+
+async def collect(engine, folder, arm, plan, prompts, info, mark):
+    cases, repeats = PLANS[plan]
+    mark("inventory")
+    first, peaks = await inventory(engine, arm, folder, "initial")
+    info.update(
+        runtime={
+            k: first[k]
+            for k in (
+                "topology",
+                "mode",
+                "sizes",
+                "async_scheduling",
+                "async_depth",
+                "max_len",
+                "max_seqs",
+                "budget",
+                "chunked",
+                "prefix",
+                "kv_dtype",
+                "quantization",
+                "dtype",
+                "attention",
+            )
+        },
+        kv={k: first[k] for k in ("kv_blocks", "kv_tokens", "utilization")},
+        runner=first["runner"],
+        backbone=first["backbone"],
+        ranks=8,
+        peak_allocated_mib=peaks,
+        cases={},
+    )
+    with (folder / "waves.jsonl").open("x") as log:
+        for case in cases:
+            metrics = []
+            hashes = []
+            for number in range(repeats + 1):
+                label = case.key + ("-warmup" if number == 0 else f"-wave{number}")
+                mark(label)
+                data = await wave(engine, case, prompts[case.width], number)
+                log.write(json.dumps(data, allow_nan=False) + "\n")
+                log.flush()
+                if number == 0:
+                    before, _ = await inventory(engine, arm, folder, label)
+                    continue
+                metrics.append(wave_metrics(data))
+                work = [(r["output"], r["finish"]) for r in data["requests"]]
+                hashes.append(hashlib.sha256(json.dumps(work).encode()).hexdigest())
+            end, peaks = await inventory(engine, arm, folder, case.key + "-end")
+            info["peak_allocated_mib"] = peaks
+            result = aggregate(metrics, repeats)
+            result["work_hashes"] = hashes
+            if arm == "rlt_tp8":
+                delta = [end["replays"][s] - before["replays"][s] for s in STAGES]
+                if min(delta) < 0 or (case.name == "W1" and min(delta) == 0):
+                    raise CheckFailed("invalid_rlt_decode_counters")
+                result["replays"] = "/".join(str(n) for n in delta)
+            info["cases"][case.key] = result
+            mark(case.key + "-complete")
+
+
+def check_plugin(arm):
+    import torch
+    from vllm import ModelRegistry
+    from vllm.platforms import current_platform
+    from vllm.plugins import load_general_plugins
+
+    if current_platform.device_type != "npu" or torch.npu.device_count() != 8:
+        raise CheckFailed("need_eight_npus")
+    load_general_plugins()
+    if arm == "native_tp8":
+        if "vllm_rlt" in sys.modules:
+            raise CheckFailed("rlt_in_native")
+        prefix = "vllm_ascend.models.glm54."
+    else:
+        import vllm_rlt
+
+        if Path(vllm_rlt.__file__).resolve().parent != Path.cwd() / "vllm_rlt":
+            raise CheckFailed("rlt_import_path")
+        prefix = "vllm_rlt.models.glm_loop.npu_model"
+    for arch in ("GlmLoopForCausalLM", "GlmLoopForConditionalGeneration"):
+        if not getattr(ModelRegistry.models.get(arch), "module_name", "").startswith(prefix):
+            raise CheckFailed("wrong_model_registry")
+    torch.set_num_threads(min(8, torch.get_num_threads()))
+
+
+async def execute(folder, arm, plan, info, mark):
+    mark("plugins")
+    check_plugin(arm)
+    from vllm.engine.arg_utils import AsyncEngineArgs
+    from vllm.tokenizers import get_tokenizer
+    from vllm.v1.engine.async_llm import AsyncLLM
+
+    mark("tokenize")
+    model = os.environ["MODEL_DIR"]
+    data = read_sharegpt(Path(os.environ["RLT_SHAREGPT_PATH"]), DIGEST)
+    prompts, info["corpus"] = prepare(
+        get_tokenizer(model, local_files_only=True), data, PLANS[plan][0]
+    )
+    reference = folder.parent / "inputs.json"
+    if arm == "native_tp8":
+        write(reference, info["corpus"])
+    elif json.loads(reference.read_bytes()) != info["corpus"]:
+        raise CheckFailed("different_prompt_ids")
+    config = options(arm)
+    write(folder / "options.json", config)
+    mark("load")
+    engine = AsyncLLM.from_engine_args(AsyncEngineArgs(model=model, **config))
+    try:
+        await collect(engine, folder, arm, plan, prompts, info, mark)
+    finally:
+        engine.shutdown()
+
+
+def main():
+    folder = Path(os.environ["W_RUN"])
+    arm = os.environ["W_ARM"]
+    plan = os.environ["W_PLAN"]
+    start = time.monotonic()
+    info = dict(status="RUNNING", plan=plan, arm=arm)
+
+    def save():
+        info["elapsed_s"] = round(time.monotonic() - start, 3)
+        write(folder / "progress.json", info)
+
+    def mark(phase):
+        info["phase"] = phase
+        save()
+        print("PHASE", phase, flush=True)
+        if (folder.parents[1] / "STOP").is_file():
+            raise Stopped()
+
+    try:
+        asyncio.run(execute(folder, arm, plan, info, mark))
+    except Stopped:
+        info.update(status="STOPPED")
+        save()
+        return 3
+    except Exception as exc:
+        traceback.print_exc()
+        frame = traceback.extract_tb(exc.__traceback__)[-1]
+        info.update(
+            status="FAIL",
+            error_type=type(exc).__name__,
+            location=f"{Path(frame.filename).name}:{frame.lineno}",
+        )
+        if isinstance(exc, CheckFailed):
+            info["check"] = str(exc)[:180]
+        save()
+        return 1
+    info.update(status="PASS", phase="done")
+    save()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
