@@ -24,6 +24,8 @@ class Engine:
             manager = NS(
                 mode=NS(name="FULL_DECODE_ONLY"),
                 full_decode_sizes=(1, 2, 4),
+                exact_prefill_sizes=(),
+                prefill_graphs={},
                 stage_graphs={
                     (op, d, size): NS(replays=0)
                     for size in (1, 2, 4)
@@ -102,3 +104,47 @@ def test_graph_evidence_rejects_missing_rank_and_silent_fallback(tmp_path):
     engine.workers.pop()
     with pytest.raises(CheckFailed, match="missing_graph_rank"):
         decode_graph.snapshot(engine, tmp_path, "missing")
+
+
+def test_fixed_prefill_ttft_and_decode_counters(tmp_path, monkeypatch):
+    from experiments.glm54_ascend import prefill_graph
+
+    engine = Engine()
+    width = m1_job.PREFILL_TOKENS
+    assert m1.ROUNDS["prefill-graph"] == ("prefill",)
+    assert m1_job.options("prefill", 2048)["additional_config"] == {
+        "rlt_ascend_prefill_tokens": width
+    }
+    assert "additional_config" not in m1_job.options("graph", 2048)
+    for worker in engine.workers:
+        manager = worker.model_runner._loop_cudagraph_manager
+        manager.exact_prefill_sizes = (width,)
+        manager.prefill_graphs = {
+            (op, d, width): NS(replays=0) for op, d, s in manager.stage_graphs if s == 1
+        }
+    original = engine.generate
+    core = engine.llm_engine.engine_core
+    core.get_output = lambda: NS(outputs=[NS(new_token_ids=[1])])
+
+    def generate(prompt, params, **kwargs):
+        for worker in engine.workers:
+            manager = worker.model_runner._loop_cudagraph_manager
+            if len(prompt["prompt_token_ids"]) in manager.exact_prefill_sizes:
+                for entry in manager.prefill_graphs.values():
+                    entry.replays += 1
+        for _ in range(params.max_tokens):
+            core.get_output()
+        return original(prompt, params, **kwargs)
+
+    monkeypatch.setattr(engine, "generate", generate)
+    monkeypatch.setattr(prefill_graph, "fixed_prompt", lambda _, n: list(range(n)))
+    monkeypatch.setattr(prefill_graph, "drain", lambda *args: 0)
+    info = {}
+    prefill_graph.measure_prefill(engine, tmp_path, info)
+    report = info["comparison"]
+    assert report["complete"] and report["ttft_speedup"] > 0
+    assert all(row["first_difference"] is None for row in report["graph_vs_eager"])
+    for key, leg in report["legs"].items():
+        prefill = int(key == "warmup" or key.startswith("graph"))
+        assert leg["prefill_per_rank"] == dict.fromkeys(REGIONS.values(), prefill)
+        assert leg["decode_per_rank"] == dict.fromkeys(REGIONS.values(), 1)

@@ -79,7 +79,9 @@ def command(args, cid):
     direct = getattr(args, "direct_inputs_sha256", None)
     expected = direct if direct is not None else getattr(args, "diagnose_inputs_sha256", None)
     mode = ["one-pass-explore", "--gsm-sample"]
-    if getattr(args, "decode_graph", False):
+    if getattr(args, "prefill_graph", False):
+        mode = ["prefill-graph"]
+    elif getattr(args, "decode_graph", False):
         mode = ["decode-graph"]
     elif expected is not None:
         require(re.fullmatch("[0-9a-f]{64}", expected), "input_digest")
@@ -184,15 +186,16 @@ def run(args):
         and summary.get("baseline_0B") == "NOT_USED"
     )
     direct = getattr(args, "direct_inputs_sha256", None)
-    if getattr(args, "decode_graph", False):
-        job = summary.get("jobs", {}).get("graph", {})
+    prefill = getattr(args, "prefill_graph", False)
+    if prefill or getattr(args, "decode_graph", False):
+        job = summary.get("jobs", {}).get("prefill" if prefill else "graph", {})
         if (
             validated
-            and summary.get("round") == "decode-graph"
+            and summary.get("round") == ("prefill-graph" if prefill else "decode-graph")
             and job.get("status") == "PASS"
             and job.get("comparison", {}).get("complete")
         ):
-            print("DECODE_GRAPH=COLLECTED", flush=True)
+            print("PREFILL_GRAPH=COLLECTED" if prefill else "DECODE_GRAPH=COLLECTED", flush=True)
             return 0
         return 1
     if direct is not None:
@@ -254,6 +257,9 @@ def main():
     parser.add_argument("--image-config-id", required=True)
     parser.add_argument("--expect-fingerprint", required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--prefill-graph", action="store_true", help="test exact-length prefill graphs"
+    )
     mode.add_argument(
         "--decode-graph", action="store_true", help="compare RLT stage graphs and Eager"
     )

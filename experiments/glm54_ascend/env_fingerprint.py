@@ -286,7 +286,7 @@ def fingerprint(run: Path, model: Path | None) -> dict[str, Any]:
     data: dict[str, Any] = {
         "git_sha": git("rev-parse", "HEAD"),
         "branch": branch
-        if branch in ("wip/glm54-npu-m1", "wip/glm54-npu-m2")
+        if branch in ("wip/glm54-npu-m1", "wip/glm54-npu-m2", "wip/glm54-npu-prefill")
         else "other/detached",
         "dirty": bool(status) if status is not None else None,
         "machine": platform.machine(),

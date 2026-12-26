@@ -19,10 +19,12 @@ from .worker_probe import INVENTORY_TIMEOUT_S, RANKS
 Counts = dict[int, dict[str, int]]
 
 
-def snapshot(llm, run: Path, label: str, *, eager=False, switch=False) -> Counts:
+def graph_counters(
+    llm, run: Path, label: str, *, eager=False, switch=False, disable_prefill=False
+) -> dict:
     rows = llm.collective_rpc(
         "glm54_graph_snapshot",
-        kwargs={"switch_to_eager": switch},
+        kwargs={"switch_to_eager": switch, "disable_prefill": disable_prefill},
         timeout=INVENTORY_TIMEOUT_S,
     )
     atomic_json(run / f"graph-{label}-ranks.json", rows)
@@ -34,12 +36,18 @@ def snapshot(llm, run: Path, label: str, *, eager=False, switch=False) -> Counts
             row["mode"] != "FULL_DECODE_ONLY"
             or row["enabled"] != (not eager)
             or row["counts"] != counts
+            or row["prefill_counts"] != rows[0]["prefill_counts"]
+            or row["prefill_sizes"] != rows[0]["prefill_sizes"]
             or set(row["sizes"]) != set(counts)
             or not {1, 4}.issubset(counts)
             or any(set(stages) != set(REGIONS.values()) for stages in counts.values())
         ):
             raise CheckFailed(f"invalid_graph_inventory_or_replays_rank_{row['rank']}")
-    return counts
+    return rows[0]
+
+
+def snapshot(llm, run: Path, label: str, *, eager=False, switch=False) -> Counts:
+    return graph_counters(llm, run, label, eager=eager, switch=switch)["counts"]
 
 
 def replay_delta(before: Counts, after: Counts, size: int, expected: int) -> dict[str, int]:

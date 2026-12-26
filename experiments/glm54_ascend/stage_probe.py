@@ -200,24 +200,35 @@ class WorkerProbe:
             "live": len(runner.req_states.req_id_to_index),
         }
 
-    def glm54_graph_snapshot(self: Any, *, switch_to_eager: bool = False):
+    def glm54_graph_snapshot(
+        self: Any, *, switch_to_eager: bool = False, disable_prefill: bool = False
+    ):
         """Only on a drained, disposable TP engine. Keep the same weights and KV pool."""
         runner = self.model_runner
         manager = runner._loop_cudagraph_manager
         builder = runner._loop_input_builder
-        if switch_to_eager:
+        if switch_to_eager or disable_prefill:
             builder.clear_prepared_batch()
+        if switch_to_eager:
             builder.tp_graph_padding = False
-        counts: dict[int, dict[str, int]] = {}
-        for (op, depth, size), entry in manager.stage_graphs.items():
-            name = f"core{depth}" if op.value == "core" else op.value
-            counts.setdefault(size, {})[name] = entry.replays
+        if disable_prefill:
+            manager.exact_prefill_sizes = ()
+
+        def counts(entries):
+            result: dict[int, dict[str, int]] = {}
+            for (op, depth, size), entry in entries.items():
+                name = f"core{depth}" if op.value == "core" else op.value
+                result.setdefault(size, {})[name] = entry.replays
+            return result
+
         return dict(
             rank=self.rank,
             mode=manager.mode.name,
             enabled=builder.tp_graph_padding,
             sizes=list(manager.full_decode_sizes),
-            counts=counts,
+            counts=counts(manager.stage_graphs),
+            prefill_sizes=list(manager.exact_prefill_sizes),
+            prefill_counts=counts(manager.prefill_graphs),
         )
 
     def glm54_start(self: Any, poison: bool, length: int):

@@ -29,6 +29,24 @@ Prefill、混合批次和超出捕获范围的请求走 Eager。图中包含各�
 `vs_graph0` 记录重复生成及 Eager 与首轮图输出的差异，首个分歧从 0 计。输出差异需要单独复核。
 此轮未使用已验收的 0B，完整采集仍会返回 `INCOMPLETE`（退出码 2）。宿主机入口 `one_pass_host.py --decode-graph` 另行检查资源回收和采集结果。正式精度、原生框架性能对照、DP8 和矩阵压测需另测。
 
+## M2 实验性定长 Prefill ACLGraph
+
+参考 [RLT #293](https://github.com/InferMatrixLab/vllm-rlt/pull/293) 的显式启用和跨卡协商思路。
+[上游 GLM-5.4 的校验](https://github.com/vllm-project/vllm-ascend/blob/f9eaf2da6a3f4f448b98be4ca51247ea04970703/vllm_ascend/models/glm54/config.py#L227-L228) 要求 Eager 或 `FULL_DECODE_ONLY`。
+本实验保留此配置，只有 RLT 为 Prefill 录制额外的四张阶段图，默认关闭。它依赖目标镜像的 MRv2、SFA、Indexer 和双 KV Bank 实现，实际设备支持与性能待验证。
+
+在上节相同的独占环境中运行以下命令。宿主机包装器也支持 `--prefill-graph`。
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round prefill-graph --exclusive \
+  --expect-fingerprint "$FP" --output-root "$OUT" --timeout 3600
+```
+
+- 本轮显式设置 `additional_config={"rlt_ascend_prefill_tokens": 128}`。每个阶段只允许一个从位置 0 开始、恰好 128 token 的全新查询。已有上下文的续块、多请求、混合批次及其他长度保持原路径。即使 token 总数相同，Prefill 与 Decode 也有独立的图、TP 协商结果和计数器。
+- 每个请求生成两步。首 token 由 Prefill 产生，第二步检查 Decode 对 KV 的消费。先预热并验证 127 和 129 各回退一次，再以两套不同的输入按 A、B、A 顺序运行。排空请求后只关闭 Prefill 回放，保持同一引擎和 Decode 图，预热后重复 A、B、A。
+- 读取 `jobs.prefill.comparison`。128 的图组每卡每阶段 Prefill 回放 1 次，边界与对照组为 0，所有请求的 Decode 均为 1。两组 `first_token_ms` 的中位数计算 `ttft_speedup`，计时从调用生成接口到主机观测到第一个 token，含调度。预热和逐卡 RPC 排除在统计外。
+- `same_prompt` 和 `graph_vs_eager` 分别列出组内重复及跨模式的 token 差异。采集完成仅代表回放路径及计数得到验证。若有分歧，先复核同模式重复性和 KV 写入，再考虑容量分桶。当前没有把短查询补到 128 的路径。
+
 ## 原生基线
 
 基于 [#308](https://github.com/InferMatrixLab/vllm-rlt/pull/308) 的

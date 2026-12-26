@@ -20,8 +20,10 @@ RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
 MODULE = "experiments.glm54_ascend"
 DEPTHS = ("two_pass", "one_pass")
 DEPTH_JOBS = (*DEPTHS, "paired")
-RLT_JOBS = ("rlt", "lifecycle", "graph")
-MONITORED_JOBS = (*DEPTH_JOBS, "graph")
+PREFILL_TOKENS = 128  # One KV page on the GLM W4A8 reference configuration.
+GRAPH_JOBS = ("graph", "prefill")
+RLT_JOBS = ("rlt", "lifecycle", *GRAPH_JOBS)
+MONITORED_JOBS = (*DEPTH_JOBS, *GRAPH_JOBS)
 
 
 def options(job: str, budget: int) -> dict:
@@ -40,11 +42,11 @@ def options(job: str, budget: int) -> dict:
         max_model_len=4096,
         max_num_batched_tokens=budget,
         max_num_seqs=4,
-        enforce_eager=job != "graph",
+        enforce_eager=job not in GRAPH_JOBS,
         enable_prefix_caching=False,
         enable_chunked_prefill=True,
         language_model_only=True,
-        async_scheduling=job not in ("lifecycle", "graph"),
+        async_scheduling=job not in ("lifecycle", *GRAPH_JOBS),
         generation_config="vllm",
         seed=0,
         worker_extension_cls=f"{MODULE}.stage_probe.WorkerProbe",
@@ -56,10 +58,12 @@ def options(job: str, budget: int) -> dict:
             if job == "rlt"
             else "vllm_rlt.core.scheduler.LoopScheduler"
         )
-    if job == "graph":
+    if job in GRAPH_JOBS:
         kwargs["compilation_config"] = dict(
             cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=[1, 2, 4]
         )
+    if job == "prefill":
+        kwargs["additional_config"] = {"rlt_ascend_prefill_tokens": PREFILL_TOKENS}
     return kwargs
 
 
@@ -116,12 +120,12 @@ def inventory(llm, run: Path, job: str, budget: int):
             or row["tp_ep_dp"] != [8, 8, 1]
             or row["kv_blocks"] != 128
             or row["batch_budget"] != budget
-            or row["async_scheduling"] != (job not in ("lifecycle", "graph"))
+            or row["async_scheduling"] != (job not in ("lifecycle", *GRAPH_JOBS))
             or not row["expert_parallel"]
             or row["disable_hma"] is not False
             or row["prefix_caching"]
             or not row["chunked_prefill"]
-            or row["eager"] != (job != "graph")
+            or row["eager"] != (job not in GRAPH_JOBS)
             or row["quantization"] != "ascend"
             or row["dtype"] != "torch.bfloat16"
             or row["anchor_tensors"] != [f"({budget}, 2048) torch.int32 npu"]
@@ -261,6 +265,10 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .decode_graph import measure_graph
 
             measure_graph(llm, run, info)
+        elif job == "prefill":
+            from .prefill_graph import measure_prefill
+
+            measure_prefill(llm, run, info)
         elif job == "paired":
             from .probe_glm54_one_pass import measure_pair
 
