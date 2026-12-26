@@ -189,6 +189,30 @@ class WorkerProbe:
         self._glm54_depth = DepthProbe(self.model_runner.get_model(), passes)
         return self.rank
 
+    def glm54_w_status(self: Any):
+        """Read capture and allocator evidence between waves, never in the hot path."""
+        from vllm.distributed import get_ep_group
+
+        runner = self.model_runner
+        config = self.vllm_config
+        manager = getattr(runner, "_loop_cudagraph_manager", None)
+        if manager is None:
+            sizes = runner.cudagraph_manager.captured_token_counts()
+            replays = None
+        else:
+            sizes = list(manager.full_decode_sizes)
+            replays = sum(entry.replays for entry in manager.stage_graphs.values())
+        return dict(
+            rank=get_ep_group().rank_in_group,
+            mode=config.compilation_config.cudagraph_mode.name,
+            sizes=sorted(sizes),
+            stage_replays=replays,
+            max_seqs=config.scheduler_config.max_num_seqs,
+            max_len=config.model_config.max_model_len,
+            attention=sorted({g.backend.__name__ for groups in runner.attn_groups for g in groups}),
+            peak_allocated_mib=int(getattr(torch, "npu").max_memory_allocated() // 2**20),
+        )
+
     def glm54_depth_end(self: Any):
         probe = self._glm54_depth
         del self._glm54_depth

@@ -31,6 +31,9 @@ from experiments.glm54_ascend.npu_inventory import IDLE_HIGH_WATER_MIB
         "prefill-graph",
         "aclgraph",
         "aclgraph_partial",
+        "w",
+        "w_partial",
+        "w_digest",
     ],
 )
 def test_exploration_host(tmp_path, monkeypatch, capsys, case):
@@ -51,7 +54,12 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
         direct_inputs_sha256="d" * 64 if case.startswith("direct") else None,
         graph_round=case.split("_")[0] if "graph" in case else None,
     )
-    launched = []
+    launched: list[list[str]] = []
+    if case.startswith("w"):
+        args.w_series = "both"
+        args.sharegpt = tmp_path / "inputs.json"
+        args.sharegpt.write_text("[]")
+        args.sharegpt_sha256 = "e" * 64
 
     def read(*cmd):
         if cmd[:2] == ("docker", "inspect"):
@@ -88,7 +96,12 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
     def launch(cmd, **kwargs):
         launched.append(cmd)
         assert "--baseline" not in cmd
-        if args.graph_round:
+        if case.startswith("w"):
+            assert cmd[cmd.index("--round") + 1] == "w-both"
+            assert f"RLT_SHAREGPT_PATH={args.sharegpt}" in cmd
+            assert f"RLT_SHAREGPT_SHA256={args.sharegpt_sha256}" in cmd
+            assert int(cmd[cmd.index("--timeout") + 1]) == host.SERIES_TIMEOUT_S
+        elif args.graph_round:
             assert cmd[cmd.index("--round") + 1] == args.graph_round
             assert "--gsm-sample" not in cmd
         elif args.direct_inputs_sha256:
@@ -119,6 +132,14 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
                 one_pass=dict(status="FAIL" if case == "failed" else "PASS"),
             ),
         )
+        if case.startswith("w"):
+            data.update(
+                round="w-both",
+                w_complete=case != "w_partial",
+                settings=dict(
+                    sharegpt_sha256="wrong" if case == "w_digest" else args.sharegpt_sha256
+                ),
+            )
         if args.diagnose_inputs_sha256:
             data.update(scope="diagnostic", round="one-pass-diagnose")
             data["jobs"]["two_pass"].update(
@@ -170,12 +191,13 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
             host.run(args)
         assert not launched and not (work / "run.started").exists()
         return
-    success = case in ("ok", "diagnose", "direct", "decode-graph", "prefill-graph", "aclgraph")
+    success = case in ("ok", "diagnose", "direct", "decode-graph", "prefill-graph", "aclgraph", "w")
     assert host.run(args) == (0 if success else 1)
     output = capsys.readouterr().out
     assert ("EXPLORATION=COLLECTED" in output) == (case == "ok")
     assert ("DIAGNOSTIC=COLLECTED" in output) == (case == "diagnose")
     assert ("DIRECT=COLLECTED" in output) == (case == "direct")
+    assert ("W_SERIES=COLLECTED" in output) == (case == "w")
     for marker in ("ACLGRAPH", "PREFILL_GRAPH", "DECODE_GRAPH"):
         assert (marker + "=COLLECTED" in output) == (case == marker.lower().replace("_", "-"))
     with pytest.raises(SystemExit, match="already_run"):

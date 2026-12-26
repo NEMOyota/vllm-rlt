@@ -14,6 +14,7 @@ from .env_fingerprint import ARCHS, npu_snapshot
 from .export_feedback import valid_banks
 from .native_smoke import CheckFailed, token_hash, token_ids
 from .one_pass_progress import atomic_json, driver_stacks
+from .w_plan import W_JOBS, engine_limits
 from .worker_probe import ANCHORS, INVENTORY_TIMEOUT_S, RANKS
 
 RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
@@ -23,13 +24,14 @@ DEPTH_JOBS = (*DEPTHS, "paired")
 PREFILL_TOKENS = 128  # One KV page on the GLM W4A8 reference configuration.
 PREFILL_BUCKETS = (64, 128, 256)
 HYBRID_JOBS = {"dp4": 4, "dp2": 2}
-GRAPH_JOBS = ("graph", "prefill", "buckets", "aclgraph", *HYBRID_JOBS)
-RLT_JOBS = ("rlt", "lifecycle", *GRAPH_JOBS)
+RLT_GRAPHS = ("graph", "prefill", "buckets", "aclgraph", *HYBRID_JOBS)
+GRAPH_JOBS = (*RLT_GRAPHS, *W_JOBS)
+RLT_JOBS = ("rlt", "lifecycle", *RLT_GRAPHS, *(j for j in W_JOBS if j.startswith("rlt_")))
 MONITORED_JOBS = (*DEPTH_JOBS, *GRAPH_JOBS)
 
 
 def options(job: str, budget: int) -> dict:
-    dp = HYBRID_JOBS.get(job, 1)
+    dp = W_JOBS.get(job, HYBRID_JOBS.get(job, 1))
     kwargs = dict(
         tensor_parallel_size=len(RANKS) // dp,
         data_parallel_size=dp,
@@ -61,7 +63,9 @@ def options(job: str, budget: int) -> dict:
             if job == "rlt"
             else "vllm_rlt.core.scheduler.LoopScheduler"
         )
-    if job in GRAPH_JOBS:
+    if job in W_JOBS:
+        kwargs.update(engine_limits(dp))
+    elif job in GRAPH_JOBS:
         kwargs["compilation_config"] = dict(
             cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=[1, 2, 4]
         )
@@ -69,7 +73,7 @@ def options(job: str, budget: int) -> dict:
         kwargs["additional_config"] = {"rlt_ascend_prefill_tokens": PREFILL_TOKENS}
     if job == "buckets":
         kwargs["additional_config"] = {"rlt_ascend_prefill_buckets": list(PREFILL_BUCKETS)}
-    if job in HYBRID_JOBS:
+    if job in HYBRID_JOBS or job in W_JOBS:
         kwargs.update(data_parallel_size_local=dp, distributed_executor_backend="mp")
     return kwargs
 
@@ -90,7 +94,7 @@ def check_plugin(job: str):
     if getattr(torch, "npu").device_count() != len(RANKS):
         raise CheckFailed("need_eight_npus")
     load_general_plugins()
-    if job == "native" or job in DEPTH_JOBS:
+    if job == "native" or job in DEPTH_JOBS or (job in W_JOBS and job not in RLT_JOBS):
         if "vllm_rlt" in sys.modules or any(
             not getattr(ModelRegistry.models[name], "module_name", "").startswith(
                 "vllm_ascend.models.glm54."
@@ -124,8 +128,9 @@ def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
     (run / f"{job}-ranks.json").write_text(json.dumps(records))
     if sorted(r["rank"] for r in records) != RANKS:
         raise CheckFailed("missing_worker_inventory")
-    dp = HYBRID_JOBS.get(job, 1)
-    tp = len(RANKS) // dp
+    config = options(job, budget)
+    dp = config["data_parallel_size"]
+    tp = config["tensor_parallel_size"]
     if dp > 1 and sorted(r["dp_tp"] for r in records) != [
         [d, t] for d in range(dp) for t in range(tp)
     ]:
@@ -135,14 +140,14 @@ def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
         if (
             not valid_banks(row)
             or row["tp_ep_dp"] != [tp, len(RANKS), dp]
-            or row["kv_blocks"] != 128
+            or row["kv_blocks"] != config["num_gpu_blocks_override"]
             or row["batch_budget"] != budget
-            or row["async_scheduling"] != (job not in ("lifecycle", *GRAPH_JOBS))
+            or row["async_scheduling"] != config["async_scheduling"]
             or not row["expert_parallel"]
             or row["disable_hma"] is not False
             or row["prefix_caching"]
             or not row["chunked_prefill"]
-            or row["eager"] != (job not in GRAPH_JOBS)
+            or row["eager"] != config["enforce_eager"]
             or row["quantization"] != "ascend"
             or row["dtype"] != "torch.bfloat16"
             or row["anchor_tensors"] != [f"({budget}, 2048) torch.int32 npu"]
@@ -256,6 +261,13 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
     torch.set_num_threads(min(8, torch.get_num_threads()))
     budget = settings["budget"]
     config = options(job, budget)
+    if job in W_JOBS:
+        import asyncio
+
+        from .w_series import run_series
+
+        asyncio.run(run_series(run, job, config, info))
+        return
     if job in DEPTH_JOBS:
         from .probe_glm54_one_pass import preflight
 

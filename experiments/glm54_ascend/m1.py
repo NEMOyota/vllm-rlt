@@ -20,14 +20,16 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from typing import Any
 
-from . import round0
+from . import round0, w_report
 from .depth_evidence import evidence
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
 from .m1_job import DEPTHS, HYBRID_JOBS, MODULE, MONITORED_JOBS, RLT_JOBS, options
 from .native_smoke import CheckFailed
+from .npu_inventory import DEVICE_COUNT
 from .one_pass_progress import HEARTBEAT_S
+from .w_plan import CASES, W_JOBS, W_ROUNDS
 
 # One native plugin owns the same two model names. Preserve the other
 # Ascend entry points, including global config patches, on both sides.
@@ -40,7 +42,17 @@ PREFILL = "prefill-graph"
 BUCKETS = "prefill-buckets"
 ACLGRAPH = "aclgraph"
 HYBRID = {f"hybrid-{job}": (job,) for job in HYBRID_JOBS}
-EXPLORATORY_ROUNDS = {EXPLORE, DIAGNOSE, DIRECT, GRAPH, PREFILL, BUCKETS, ACLGRAPH, *HYBRID}
+EXPLORATORY_ROUNDS = {
+    EXPLORE,
+    DIAGNOSE,
+    DIRECT,
+    GRAPH,
+    PREFILL,
+    BUCKETS,
+    ACLGRAPH,
+    *HYBRID,
+    *W_ROUNDS,
+}
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
@@ -55,6 +67,7 @@ ROUNDS = {
     BUCKETS: ("buckets",),
     ACLGRAPH: ("aclgraph",),
     **HYBRID,
+    **W_ROUNDS,
     DIAGNOSE: ("two_pass",),
 }
 UNPINNED = {"image_digest", "model_revision"}
@@ -103,7 +116,7 @@ def environment(run: Path, job: str) -> dict[str, str]:
         os.environ,
         PYTHONPATH=os.pathsep.join(paths),
         VLLM_PLUGINS=RLT_PLUGINS if rlt else PLUGINS,
-        VLLM_ENABLE_V1_MULTIPROCESSING="1" if job in HYBRID_JOBS else "0",
+        VLLM_ENABLE_V1_MULTIPROCESSING="1" if job in HYBRID_JOBS or job in W_JOBS else "0",
         VLLM_WORKER_MULTIPROC_METHOD="spawn",
         VLLM_NO_USAGE_STATS="1",
         VLLM_DO_NOT_TRACK="1",
@@ -239,6 +252,13 @@ def wait_for_depth(proc, run: Path, job: str, timeout: int, row: dict) -> int:
                     heartbeat["progress"] = data["progress"]
             except (OSError, ValueError, KeyError):
                 heartbeat["phase"] = "no_snapshot"
+            if job in W_JOBS:
+                sample = npu_snapshot(run, f"{job}-live").get("hbm_mib_used_total", [])
+                if len(sample) == DEVICE_COUNT:
+                    peak = row.setdefault("sampled_hbm_mib", [0] * len(sample))
+                    for i, (used, _) in enumerate(sample):
+                        peak[i] = max(peak[i], used)
+                    heartbeat["hbm_mib"] = [used for used, _ in sample]
             print("HEARTBEAT", json.dumps(heartbeat), flush=True)
             if now >= deadline:
                 row["timeout_snapshot"] = heartbeat
@@ -343,9 +363,13 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
                 BUCKETS: "rlt_eager_prefill",
                 ACLGRAPH: {"decode": "rlt_eager_dispatch", "prefill": "rlt_eager_prefill"},
                 **dict.fromkeys(HYBRID, "rlt_hybrid_smoke"),
+                **dict.fromkeys(W_ROUNDS, "matched_native_full_depth"),
             }.get(args.round, "two_pass"),
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
         )
+    if args.round in W_ROUNDS:
+        settings["sharegpt_sha256"] = os.getenv("RLT_SHAREGPT_SHA256")
+        summary["gaps"].extend(["synchronous_scheduler", "offline_stream"])
     if args.round in (DIAGNOSE, DIRECT):
         # Both modes first reproduce the original thinking-prompt fingerprint.
         if not re.fullmatch("[0-9a-f]{64}", args.expect_inputs or ""):
@@ -409,14 +433,23 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
             if job == "0B":
                 summary["gaps"] = native_round(run, args, data, row)
             else:
-                if job == "one_pass":
+                if job == "one_pass" or (job in W_JOBS and job != jobs[0]):
                     row["release_wait_s"] = wait_for_hbm(run, exclusive=args.exclusive)
                 if job not in ("L0", "L1"):
                     row["engine"] = options(job, settings["budget"])
                 offline(run, job, args.timeout, row)
         finally:
             row["elapsed_s"] = round(time.monotonic() - start, 3)
+            if job in W_JOBS:
+                summary["comparison"] = w_report.compare(summary["jobs"])
+                # Preserve earlier arms if a later engine fails or runs overnight.
+                (run / "w-progress.md").write_text(w_report.tables(summary))
         print(f"{job} {row['status']}", flush=True)
+    if args.round in W_ROUNDS:
+        summary["w_complete"] = all(
+            row["status"] == "PASS" and len(row["cases"]) == len(CASES)
+            for row in summary["jobs"].values()
+        )
     summary.update(status="INCOMPLETE" if summary.get("gaps") else "PASS", phase="done")
 
 
@@ -427,6 +460,24 @@ def feedback(summary: dict) -> str:
         "Scope is this round only. All unlisted checks are N/A.\n\n"
     )
     limit = TOTAL_LIMIT - len(header.encode()) - 32
+    if summary["round"] in W_ROUNDS:
+        meta = {
+            k: summary.get(k)
+            for k in (
+                "scope",
+                "gaps",
+                "fingerprint",
+                "baseline_0B",
+                "error",
+                "controller",
+                "settings",
+                "after",
+            )
+        }
+        meta["git_sha"] = summary.get("environment", {}).get("git_sha")
+        compact = json.dumps(meta, separators=(",", ":")) + "\n" + w_report.tables(summary)
+        if len(compact.encode()) < limit:
+            return header + compact
     body = json.dumps(summary, indent=2, allow_nan=False)
     if len(body) > limit:
         body = json.dumps(summary, separators=(",", ":"), allow_nan=False)

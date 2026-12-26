@@ -18,6 +18,9 @@ RUNNER = "experiments/glm54_ascend/run_m1.sh"
 RELEASE_TIMEOUT_S = 120
 POLL_S = 5
 PREFLIGHT_TIMEOUT_S = 120
+# The series keeps one engine alive for the complete matrix, including
+# serial 4096-token inputs and natural-EOS requests. This is a per-arm limit.
+SERIES_TIMEOUT_S = 12 * 60 * 60
 # Mirror export_feedback.TOTAL_LIMIT without loading container packages on the host.
 FEEDBACK_LIMIT_BYTES = 28_000
 GRAPH_ROUNDS = {
@@ -87,7 +90,10 @@ def command(args, cid):
     direct = getattr(args, "direct_inputs_sha256", None)
     expected = direct if direct is not None else getattr(args, "diagnose_inputs_sha256", None)
     mode = ["one-pass-explore", "--gsm-sample"]
-    if getattr(args, "graph_round", None):
+    series = getattr(args, "w_series", None)
+    if series:
+        mode = [f"w-{series}"]
+    elif getattr(args, "graph_round", None):
         mode = [args.graph_round]
     elif expected is not None:
         require(re.fullmatch("[0-9a-f]{64}", expected), "input_digest")
@@ -122,6 +128,17 @@ def command(args, cid):
         VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS="3000",
         PYTORCH_NPU_ALLOC_CONF="expandable_segments:True",
     )
+    if series:
+        require(args.sharegpt and args.sharegpt.is_file(), "missing_local_sharegpt")
+        path = args.sharegpt.resolve()
+        require(
+            host in path.parents and REPO not in path.parents, "sharegpt_outside_mount_or_in_repo"
+        )
+        require(re.fullmatch("[0-9a-f]{64}", args.sharegpt_sha256 or ""), "sharegpt_digest")
+        env.update(
+            RLT_SHAREGPT_PATH=str(mount / path.relative_to(host)),
+            RLT_SHAREGPT_SHA256=args.sharegpt_sha256,
+        )
     base = ["docker", "exec", "-w", str(repo)]
     for key, value in env.items():
         base.extend(["-e", f"{key}={value}"])
@@ -148,7 +165,7 @@ def command(args, cid):
         "--output-root",
         str(repo.parent / "runs"),
         "--timeout",
-        "3600",
+        str(SERIES_TIMEOUT_S if series else 3600),
     ]
 
 
@@ -193,6 +210,17 @@ def run(args):
     )
     direct = getattr(args, "direct_inputs_sha256", None)
     graph_round = getattr(args, "graph_round", None)
+    series = getattr(args, "w_series", None)
+    if series:
+        if (
+            validated
+            and summary.get("round") == f"w-{series}"
+            and summary.get("settings", {}).get("sharegpt_sha256") == args.sharegpt_sha256
+            and summary.get("w_complete") is True
+        ):
+            print("W_SERIES=COLLECTED SCOPE=EXPLORATORY", flush=True)
+            return 0
+        return 1
     if graph_round:
         name, sections = GRAPH_ROUNDS[graph_round]
         job = summary.get("jobs", {}).get(name, {})
@@ -276,6 +304,9 @@ def main():
         )
     mode.add_argument("--diagnose-inputs-sha256", help="run only the two-pass diagnostic")
     mode.add_argument("--direct-inputs-sha256", help="run a resident direct-answer pair")
+    mode.add_argument("--w-series", choices=("both", "tp8", "dp4"), help="paired W1-W7 matrix")
+    parser.add_argument("--sharegpt", type=Path, help="host JSON file on the shared mount")
+    parser.add_argument("--sharegpt-sha256", help="original ShareGPT JSON digest")
     parser.add_argument("--commit", required=True)
     args = parser.parse_args()
     os.umask(0o077)
