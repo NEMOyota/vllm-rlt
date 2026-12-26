@@ -475,3 +475,33 @@ MRv2 保留真实 slot、采样位置和请求长度。仅注意力看到固定�
 以及 `repeat` 中跨桶复跑的结果。每次核对八卡的逐阶段回放增量。
 `PREFILL_BUCKETS=COLLECTED` 仅表示采集和回放计数通过。耗时含首次执行，
 输出不符必须单独报告。两 token 检查不替代数值回归或正式性能对照。
+
+### Ascend TP × DP 与共享 EP（实验）
+
+GLM-5.4 纯文本双轮路径可在一台机器上使用多个 TP 副本。每个副本一个
+EngineCore，独立管理本地请求和 KV。由 vLLM 建组，PP=1、无上下文并行时
+EP 组覆盖 TP × DP 个 rank。运行时没有写死 TP、DP 或卡数。沿用内部负载均衡，
+关闭前缀缓存、推测解码、DBO、EPLB 及细粒度 LM head TP。支持 Eager 或
+FULL_DECODE_ONLY。DP>1 时 Prefill 走 Eager，请省略两个 Prefill 图参数。
+
+每个活跃副本按 Prelude、Core[0]、Core[1]、Coda 投票，空闲副本提供零票。
+没有本地工作或本地进度不符时执行同一阶段的填充前向，沿用 MRv2 的无效 KV
+槽位，不提交请求状态。图捕获前在 EP 组比较计划，捕获后只使用所有 rank 都
+具备的桶。每一步由 MRv2 同步图模式和宽度，单 token 的 Prefill 尾段也走 Eager。
+
+在上述宿主机命令中单独选择一个参数，每次只创建一个离线 AsyncLLM，不监听 HTTP。
+
+| 参数 | 八卡拓扑 | 用途 |
+| --- | --- | --- |
+| `--hybrid-dp4` | TP2 × DP4 × EP8 | 首选探索，实际 HBM 余量待测 |
+| `--hybrid-dp2` | TP4 × DP2 × EP8 | 单独测量更低的权重复制开销 |
+
+`jobs.dp4.hybrid` 或 `jobs.dp2.hybrid` 包含三段结果。先只向组 0 发 25 token
+输入，再并发向每组发长短不同的请求，最后在末组复跑最初的输入。单请求段输出
+8 token，四阶段每卡各应回放 7 次。空闲组的 28 次必须全部属于填充回放，活跃组
+填充回放为 0。检查所有 DP 副本和 TP rank，不依赖只返回首组结果的前端 RPC。
+`same_output` 单列跨组输出哈希是否一致，`peak_allocated_mib` 是 PyTorch 分配器
+峰值，设备总占用另看 npu-smi。原始逐卡数据留在本次运行目录。
+
+`HYBRID_DP4=COLLECTED` 或 `HYBRID_DP2=COLLECTED` 仅证明以上拓扑、请求执行和回放
+证据完整。原生重复基线、数值对齐、目标并发下的 KV 容量、吞吐与尾延迟需另测。

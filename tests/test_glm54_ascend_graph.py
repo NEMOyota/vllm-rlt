@@ -241,3 +241,88 @@ def test_multiple_prefill_buckets_and_eager_pairs(tmp_path, prefill_engine):
         None,
         64,
     ]
+
+
+@pytest.mark.parametrize("dp", [2, 4])
+def test_hybrid_engine_and_replay_evidence(tmp_path, monkeypatch, dp):
+    import asyncio
+
+    from vllm.engine.arg_utils import AsyncEngineArgs
+    from vllm.v1.engine.async_llm import AsyncLLM
+
+    from experiments.glm54_ascend import hybrid, one_pass_host
+
+    job, tp = f"dp{dp}", 8 // dp
+    name = f"hybrid-{job}"
+    assert name in m1.EXPLORATORY_ROUNDS and m1.ROUNDS[name] == (job,)
+    assert one_pass_host.GRAPH_ROUNDS[name] == (job, ("hybrid",))
+    assert m1.environment(tmp_path, job)["VLLM_ENABLE_V1_MULTIPROCESSING"] == "1"
+    config = m1_job.options(job, 2048)
+    args = AsyncEngineArgs(model="local", **config)
+    assert args.tensor_parallel_size == tp
+    assert args.enable_expert_parallel and not args.async_scheduling and not args.enforce_eager
+    assert args.data_parallel_size_local == args.data_parallel_size == dp
+    assert "additional_config" not in config
+
+    workers = Engine().workers
+    idle = [0] * len(workers)
+
+    async def rpc(method, target, timeout, args, kwargs):
+        assert method == "collective_rpc" and timeout > 0
+        if target == "glm54_inventory":
+            return [[{"rank": d * tp + t} for t in range(tp)] for d in range(dp)]
+        assert target == "glm54_graph_snapshot"
+        rows = [
+            dict(w.glm54_graph_snapshot(), dp=r // tp, dummy=idle[r], peak_allocated_mib=42 + r)
+            for r, w in enumerate(workers)
+        ]
+        return [rows[i : i + tp] for i in range(0, 8, tp)]
+
+    async def generate(prompt, params, request_id, data_parallel_rank):
+        count = params.max_tokens
+        for rank, worker in enumerate(workers):
+            manager = worker.model_runner._loop_cudagraph_manager
+            for (_, _, size), entry in manager.stage_graphs.items():
+                if size == 1:
+                    entry.replays += count - 1
+                    if rank // tp != data_parallel_rank:
+                        idle[rank] += count - 1
+        yield NS(finished=False)
+        yield NS(finished=True, outputs=[NS(token_ids=[data_parallel_rank] * count)])
+
+    engine = NS(
+        engine_core=NS(call_utility_all_async=rpc),
+        generate=generate,
+        get_tokenizer=lambda: NS(encode=lambda *a, **k: [1, 2]),
+        shutdown=Mock(),
+    )
+    monkeypatch.setattr(AsyncLLM, "from_engine_args", lambda args: engine)
+    monkeypatch.setenv("MODEL_DIR", "local")
+    monkeypatch.setattr(hybrid, "verify_inventory", lambda rows, *args: len(rows))
+    info = {}
+    asyncio.run(hybrid.run_hybrid(tmp_path, job, config, info))
+    engine.shutdown.assert_called_once_with()
+    assert info["verified_8_ranks"] == 8
+    result = info["hybrid"]
+    assert result["complete"] and not result["same_output"]
+    assert (
+        result["solo_per_stage"] == result["repeat_per_stage"] == dict.fromkeys(REGIONS.values(), 7)
+    )
+    assert [s["dp"] for s in result["skew"]] == list(range(dp))
+    assert result["peak_allocated_mib"] == list(range(42, 50))
+
+    # A missing idle join or a duplicated TP lane must invalidate collection.
+    before = asyncio.run(hybrid.snapshot(engine, tmp_path, "start"))
+    after = asyncio.run(hybrid.snapshot(engine, tmp_path, "end"))
+    for row in after:
+        for stage in REGIONS.values():
+            row["counts"][1][stage] += 7
+    with pytest.raises(CheckFailed, match="wrong_idle"):
+        hybrid.check_solo(before, after, 0)
+    invalid = [{"rank": i, "dp_tp": [0, 0]} for i in range(8)]
+    with pytest.raises(CheckFailed, match="missing_dp_tp_lane"):
+        m1_job.verify_inventory(invalid, tmp_path, job, 2048)
+    workers.pop()
+    with pytest.raises(CheckFailed, match="missing_graph_rank"):
+        asyncio.run(hybrid.run_hybrid(tmp_path, job, config, {}))
+    assert engine.shutdown.call_count == 2

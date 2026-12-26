@@ -25,6 +25,8 @@ GRAPH_ROUNDS = {
     "prefill-buckets": ("buckets", ("buckets",)),
     "prefill-graph": ("prefill", ("comparison",)),
     "aclgraph": ("aclgraph", ("decode", "prefill")),
+    "hybrid-dp4": ("dp4", ("hybrid",)),
+    "hybrid-dp2": ("dp2", ("hybrid",)),
 }
 
 

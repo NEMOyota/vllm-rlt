@@ -22,15 +22,17 @@ DEPTHS = ("two_pass", "one_pass")
 DEPTH_JOBS = (*DEPTHS, "paired")
 PREFILL_TOKENS = 128  # One KV page on the GLM W4A8 reference configuration.
 PREFILL_BUCKETS = (64, 128, 256)
-GRAPH_JOBS = ("graph", "prefill", "buckets", "aclgraph")
+HYBRID_JOBS = {"dp4": 4, "dp2": 2}
+GRAPH_JOBS = ("graph", "prefill", "buckets", "aclgraph", *HYBRID_JOBS)
 RLT_JOBS = ("rlt", "lifecycle", *GRAPH_JOBS)
 MONITORED_JOBS = (*DEPTH_JOBS, *GRAPH_JOBS)
 
 
 def options(job: str, budget: int) -> dict:
+    dp = HYBRID_JOBS.get(job, 1)
     kwargs = dict(
-        tensor_parallel_size=8,
-        data_parallel_size=1,
+        tensor_parallel_size=len(RANKS) // dp,
+        data_parallel_size=dp,
         enable_expert_parallel=True,
         dtype="bfloat16",
         quantization="ascend",
@@ -67,6 +69,8 @@ def options(job: str, budget: int) -> dict:
         kwargs["additional_config"] = {"rlt_ascend_prefill_tokens": PREFILL_TOKENS}
     if job == "buckets":
         kwargs["additional_config"] = {"rlt_ascend_prefill_buckets": list(PREFILL_BUCKETS)}
+    if job in HYBRID_JOBS:
+        kwargs.update(data_parallel_size_local=dp, distributed_executor_backend="mp")
     return kwargs
 
 
@@ -113,14 +117,24 @@ def check_plugin(job: str):
 
 def inventory(llm, run: Path, job: str, budget: int):
     records = llm.collective_rpc("glm54_inventory", timeout=INVENTORY_TIMEOUT_S)
+    return verify_inventory(records, run, job, budget)
+
+
+def verify_inventory(records: list[dict], run: Path, job: str, budget: int):
     (run / f"{job}-ranks.json").write_text(json.dumps(records))
     if sorted(r["rank"] for r in records) != RANKS:
         raise CheckFailed("missing_worker_inventory")
+    dp = HYBRID_JOBS.get(job, 1)
+    tp = len(RANKS) // dp
+    if dp > 1 and sorted(r["dp_tp"] for r in records) != [
+        [d, t] for d in range(dp) for t in range(tp)
+    ]:
+        raise CheckFailed("missing_dp_tp_lane")
     rlt = job in RLT_JOBS
     for row in records:
         if (
             not valid_banks(row)
-            or row["tp_ep_dp"] != [8, 8, 1]
+            or row["tp_ep_dp"] != [tp, len(RANKS), dp]
             or row["kv_blocks"] != 128
             or row["batch_budget"] != budget
             or row["async_scheduling"] != (job not in ("lifecycle", *GRAPH_JOBS))
@@ -250,6 +264,15 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
         info["tokenizer"] = preflight(run, job, settings, config["max_model_len"])
     info["phase"] = "load"
     report(run, job, info)
+    if job in HYBRID_JOBS:
+        import asyncio
+
+        from .hybrid import run_hybrid
+
+        # LLM's offline frontend rejects internal DP. AsyncLLM runs the
+        # same local engines and load balancer as serving, without HTTP.
+        asyncio.run(run_hybrid(run, job, config, info))
+        return
     llm = LLM(model=os.environ["MODEL_DIR"], **config)
     try:
         info["phase"] = "inventory"

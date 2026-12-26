@@ -27,6 +27,10 @@ def graph_counters(
         kwargs={"switch_to_eager": switch, "disable_prefill": disable_prefill},
         timeout=INVENTORY_TIMEOUT_S,
     )
+    return verify_graph_counters(rows, run, label, eager=eager)
+
+
+def verify_graph_counters(rows: list[dict], run: Path, label: str, *, eager=False) -> dict:
     atomic_json(run / f"graph-{label}-ranks.json", rows)
     if sorted(r["rank"] for r in rows) != RANKS:
         raise CheckFailed("missing_graph_rank")

@@ -25,7 +25,7 @@ from .depth_evidence import evidence
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
-from .m1_job import DEPTHS, MODULE, MONITORED_JOBS, RLT_JOBS, options
+from .m1_job import DEPTHS, HYBRID_JOBS, MODULE, MONITORED_JOBS, RLT_JOBS, options
 from .native_smoke import CheckFailed
 from .one_pass_progress import HEARTBEAT_S
 
@@ -39,7 +39,8 @@ GRAPH = "decode-graph"
 PREFILL = "prefill-graph"
 BUCKETS = "prefill-buckets"
 ACLGRAPH = "aclgraph"
-EXPLORATORY_ROUNDS = {EXPLORE, DIAGNOSE, DIRECT, GRAPH, PREFILL, BUCKETS, ACLGRAPH}
+HYBRID = {f"hybrid-{job}": (job,) for job in HYBRID_JOBS}
+EXPLORATORY_ROUNDS = {EXPLORE, DIAGNOSE, DIRECT, GRAPH, PREFILL, BUCKETS, ACLGRAPH, *HYBRID}
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
@@ -53,6 +54,7 @@ ROUNDS = {
     PREFILL: ("prefill",),
     BUCKETS: ("buckets",),
     ACLGRAPH: ("aclgraph",),
+    **HYBRID,
     DIAGNOSE: ("two_pass",),
 }
 UNPINNED = {"image_digest", "model_revision"}
@@ -101,7 +103,7 @@ def environment(run: Path, job: str) -> dict[str, str]:
         os.environ,
         PYTHONPATH=os.pathsep.join(paths),
         VLLM_PLUGINS=RLT_PLUGINS if rlt else PLUGINS,
-        VLLM_ENABLE_V1_MULTIPROCESSING="0",  # In-process core, eight TP workers.
+        VLLM_ENABLE_V1_MULTIPROCESSING="1" if job in HYBRID_JOBS else "0",
         VLLM_WORKER_MULTIPROC_METHOD="spawn",
         VLLM_NO_USAGE_STATS="1",
         VLLM_DO_NOT_TRACK="1",
@@ -340,6 +342,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
                 PREFILL: "rlt_eager_prefill",
                 BUCKETS: "rlt_eager_prefill",
                 ACLGRAPH: {"decode": "rlt_eager_dispatch", "prefill": "rlt_eager_prefill"},
+                **dict.fromkeys(HYBRID, "rlt_hybrid_smoke"),
             }.get(args.round, "two_pass"),
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
         )

@@ -173,6 +173,11 @@ class WorkerProbe:
             rank=self.rank,
             tp_ep_dp=[g().world_size for g in (get_tp_group, get_ep_group, get_dp_group)],
         )
+        if get_dp_group().world_size > 1:
+            result.update(
+                rank=get_ep_group().rank_in_group,
+                dp_tp=[get_dp_group().rank_in_group, get_tp_group().rank_in_group],
+            )
         describe(self, result)
         return result
 
@@ -221,7 +226,7 @@ class WorkerProbe:
                 result.setdefault(size, {})[name] = entry.replays
             return result
 
-        return dict(
+        result = dict(
             rank=self.rank,
             mode=manager.mode.name,
             enabled=builder.tp_graph_padding,
@@ -230,6 +235,17 @@ class WorkerProbe:
             prefill_sizes=list(manager.exact_prefill_sizes),
             prefill_counts=counts(manager.prefill_graphs),
         )
+        if getattr(builder, "dp_graph_padding", False):
+            from vllm.distributed import get_dp_group, get_ep_group
+
+            result.update(
+                rank=get_ep_group().rank_in_group,
+                dp=get_dp_group().rank_in_group,
+                enabled=True,
+                dummy=sum(e.dummy_replays for e in manager.stage_graphs.values()),
+                peak_allocated_mib=int(getattr(torch, "npu").max_memory_allocated() // 2**20),
+            )
+        return result
 
     def glm54_start(self: Any, poison: bool, length: int):
         self._glm54_probe = StageProbe(self.model_runner.get_model(), poison, length)
