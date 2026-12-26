@@ -9,6 +9,7 @@ from vllm_ascend.worker.v2.model_states.default import AscendModelState
 
 from vllm_rlt.core.loop_types import LoopOp
 from vllm_rlt.worker.loop_execution import loop_execution, prepare_cached_attn_metadata
+from vllm_rlt.worker.npu_graph import AscendStagePlan
 
 if TYPE_CHECKING:
     from vllm.config import CUDAGraphMode
@@ -21,6 +22,32 @@ if TYPE_CHECKING:
 
 class LoopGlmAscendModelState(AscendModelState):
     """Leave MRoPE and both attention banks under the native runner's ownership."""
+
+    supports_tp_ep_graph_padding = True
+
+    def supports_tp_graph_padding(self, runner: Any) -> bool:
+        # SFA consumes persistent device tensors. Unlike Ouro's FIA backend,
+        # it has no per-launch host length task to rebind.
+        from vllm_ascend.attention.indexer import AscendSFAIndexerBackend
+        from vllm_ascend.attention.sfa_v1 import AscendSFABackend
+
+        backends = {g.backend for groups in runner.attn_groups for g in groups}
+        return (
+            runner.pcp_manager is None
+            and runner.dcp_size == 1
+            and runner.ubatch_runner is None
+            and runner.parallel_config.data_parallel_size == 1
+            and bool(backends)
+            and all(issubclass(b, (AscendSFABackend, AscendSFAIndexerBackend)) for b in backends)
+        )
+
+    def create_loop_graph_capture(
+        self, runner: Any, *, has_prefill_shapes: bool
+    ) -> AscendStagePlan:
+        if has_prefill_shapes or not self.supports_tp_graph_padding(runner):
+            raise ValueError("GLM Ascend stage graphs require decode-only SFA attention")
+        outer = runner.get_model()
+        return getattr(outer, "language_model", outer).model.decode_graph_plan()
 
     def prepare_inputs_embeds(
         self,

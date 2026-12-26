@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from copy import copy
 from typing import TYPE_CHECKING, Any
 
 from vllm.config import VllmConfig
 from vllm.config.compilation import CUDAGraphMode
 from vllm_ascend.worker.v2.model_runner import NPUModelRunner
 
+from vllm_rlt.models.glm_loop.config import is_glm_loop_text_config
 from vllm_rlt.worker.model_runner import LoopModelRunner
 from vllm_rlt.worker.npu_graph import LoopAscendGraphManager, _torch_npu
 
@@ -41,6 +43,13 @@ class LoopNPUModelRunner(LoopModelRunner, NPUModelRunner):
     ) -> LoopAscendGraphManager | None:
         if graph_mode is None or graph_mode.decode_mode() is not CUDAGraphMode.FULL:
             return None
+        model = getattr(vllm_config, "model_config", None)
+        if is_glm_loop_text_config(getattr(model, "hf_text_config", None)):
+            # MRv2 dispatch reads self.compilation_config and must stay NONE.
+            # GLM and its SFA indexer read vllm_config during load and KV init.
+            # Share the layer registries, but give them the real capture mode.
+            self.compilation_config = copy(vllm_config.compilation_config)
+            vllm_config.compilation_config.cudagraph_mode = graph_mode
         if self.update_stream is None:
             self.update_stream = _torch_npu().Stream()
         return LoopAscendGraphManager(vllm_config, graph_mode, self.update_stream)

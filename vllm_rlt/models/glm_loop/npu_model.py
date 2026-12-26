@@ -1,4 +1,4 @@
-"""Eager RLT stages for the native vLLM-Ascend GLM-5.4 text backbone."""
+"""RLT stages for the native vLLM-Ascend GLM-5.4 text backbone."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import torch
+from vllm.config import CUDAGraphMode
 from vllm.forward_context import get_forward_context, is_forward_context_available
 from vllm.model_executor.models.utils import extract_layer_index
 from vllm.sequence import IntermediateTensors
@@ -28,6 +29,7 @@ from vllm_rlt.models.glm_loop.state import (
     store_stage_states,
 )
 from vllm_rlt.worker.loop_execution import LoopExecution, loop_execution
+from vllm_rlt.worker.npu_graph import AscendStagePlan, LoopAscendGraphManager
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,8 +41,9 @@ class _Runtime:
 
 
 def _check_config(config: Any) -> None:
-    if not config.model_config.enforce_eager:
-        raise ValueError("GLM-5.4 on RLT Ascend requires --enforce-eager")
+    mode = getattr(getattr(config, "compilation_config", None), "cudagraph_mode", None)
+    if not config.model_config.enforce_eager and mode is not CUDAGraphMode.FULL_DECODE_ONLY:
+        raise ValueError("GLM-5.4 on RLT Ascend requires --enforce-eager or FULL_DECODE_ONLY")
     parallel = config.parallel_config
     for name in (
         "data_parallel_size",
@@ -178,15 +181,28 @@ class LoopGlmModel(Glm54Model):
             _moe_offsets(layout, self.compilation_config.static_all_moe_layers),
         )
 
+    def decode_graph_plan(self) -> AscendStagePlan:
+        self.validate_rlt_runtime()
+        assert self._rlt is not None
+        return AscendStagePlan(
+            self.hidden_size,
+            self._run_region,
+            (self._rlt.stages, self._rlt.topk.all_boundary_anchors, self._rlt.moe_offsets),
+        )
+
     def _run_region(
         self,
-        step: LoopExecution,
+        op: LoopOp,
         depth: int,
         positions: torch.Tensor,
         hidden: torch.Tensor,
-        runtime: _Runtime,
     ) -> torch.Tensor:
-        start, end = runtime.stages.slot_range_for_op(step.op, depth)
+        """Pure stage boundary shared by Eager and capture. No request bookkeeping."""
+        runtime = self._rlt
+        assert runtime is not None
+        start, end = runtime.stages.slot_range_for_op(op, depth)
+        if op is LoopOp.PRELUDE and hidden.ndim == 1:
+            hidden = self.embed_input_ids(hidden)
         ctx = get_forward_context() if is_forward_context_available() else None
         previous = ctx.moe_layer_index if ctx is not None else 0
         try:
@@ -201,11 +217,11 @@ class LoopGlmModel(Glm54Model):
             pos = positions[0] if positions.ndim == 2 else positions
             # Native decoder layers can mutate the residual stream. Preserve
             # the original inputs for DampGate, which computes its own beta.
-            core = step.op is LoopOp.CORE
+            core = op is LoopOp.CORE
             output, residual = self._run_layers(
                 pos, hidden.clone() if core else hidden, None, start, end
             )
-            if step.op is LoopOp.CODA:
+            if op is LoopOp.CODA:
                 output = self.norm(output) if residual is None else self.norm(output, residual)[0]
                 residual = None
             output = self._finish_region(output, residual, pos.shape[0])
@@ -234,10 +250,10 @@ class LoopGlmModel(Glm54Model):
         assert runtime is not None
         spans = step.ordered_spans
         if not spans or step.is_dp_dummy:
-            raise ValueError("GLM-5.4 Ascend Eager requires live ordered spans")
+            raise ValueError("GLM-5.4 Ascend requires live ordered spans")
         depth = spans[0].depth if step.op is LoopOp.CORE else 0
         if step.op is LoopOp.CORE and (
-            depth >= runtime.stages.cycles or any(s.depth != depth for s in spans)
+            not 0 <= depth < runtime.stages.cycles or any(s.depth != depth for s in spans)
         ):
             raise ValueError("GLM-5.4 CORE requires a valid uniform depth")
         if len(spans) > 1 and len({(s.request_id, s.token_start) for s in spans}) != len(spans):
@@ -249,18 +265,36 @@ class LoopGlmModel(Glm54Model):
         ):
             raise ValueError("GLM-5.4 stage row count exceeds input or Top-K capacity")
         if step.op is LoopOp.PRELUDE:
-            hidden = self.embed_input_ids(input_ids) if inputs_embeds is None else inputs_embeds
+            hidden = input_ids if inputs_embeds is None else inputs_embeds
+            if hidden is None:
+                raise ValueError("GLM-5.4 Prelude needs token IDs or embeddings")
         elif step.op in (LoopOp.CORE, LoopOp.CODA):
             hidden = _restore(step, depth, rows, runtime)
         else:
             raise ValueError(f"Unsupported GLM-5.4 stage {step.op}")
-        output = self._run_region(step, depth, positions, hidden, runtime)
+        replay = step.cudagraph_mode_override is CUDAGraphMode.FULL
+        if replay:
+            manager = step.cudagraph_manager
+            if not isinstance(manager, LoopAscendGraphManager) or not step.is_uniform_decode:
+                raise RuntimeError("Invalid GLM Ascend FULL decode dispatch")
+            output = manager.replay_stage(
+                step.op, depth, positions, hidden, get_forward_context().attn_metadata
+            )
+        else:
+            output = self._run_region(step.op, depth, positions, hidden)
         if step.op is not LoopOp.CODA:
-            _save(step, depth, output, runtime)
+            _save(step, depth, output, runtime, from_graph=replay)
         return output
 
 
-def _save(step: LoopExecution, depth: int, hidden: torch.Tensor, runtime: _Runtime) -> None:
+def _save(
+    step: LoopExecution,
+    depth: int,
+    hidden: torch.Tensor,
+    runtime: _Runtime,
+    *,
+    from_graph: bool = False,
+) -> None:
     anchors = runtime.topk.anchors_for_next_stage(step.op, depth, runtime.stages.cycles)
     source = (step.op.value, depth)
     prepared = step.prepared_batch
@@ -273,6 +307,7 @@ def _save(step: LoopExecution, depth: int, hidden: torch.Tensor, runtime: _Runti
             runtime.buffers,
             (),
             source_stage=source,
+            from_graph=from_graph,
         )
         return
     # Always snapshot live Top-K rows before returning from Core[0], even
@@ -284,7 +319,7 @@ def _save(step: LoopExecution, depth: int, hidden: torch.Tensor, runtime: _Runti
         None,
         runtime.buffers,
         anchors,
-        clone=False,
+        clone=from_graph,
         source_stage=source,
     )
 

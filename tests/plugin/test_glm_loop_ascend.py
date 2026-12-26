@@ -512,3 +512,217 @@ def test_lifecycle_probe_drives_real_scheduler_and_span_cleanup(
         check_lifecycle(llm, info)
         assert info["preemptions"] == 1 and info["cancel_after_core0"] == "PASS"
         assert not live and not store
+
+
+@pytest.fixture
+def stage_graphs(adapter, monkeypatch):
+    """Record the stage tensor programs with CPU FX in place of the ACL driver."""
+    from contextlib import nullcontext
+
+    from torch.fx.experimental.proxy_tensor import make_fx
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+
+    from vllm_rlt.core.loop_types import LoopLayout
+    from vllm_rlt.worker import npu_graph as graph
+
+    class SFA:
+        pass
+
+    class Indexer:
+        pass
+
+    monkeypatch.setitem(sys.modules, "vllm_ascend.attention.sfa_v1", NS(AscendSFABackend=SFA))
+    monkeypatch.setitem(
+        sys.modules, "vllm_ascend.attention.indexer", NS(AscendSFAIndexerBackend=Indexer)
+    )
+    model = toy.build(adapter)
+    config = model.vllm_config
+    config.model_config.enforce_eager = False
+    config.model_config.dtype = torch.float32
+    config.parallel_config.tensor_parallel_size = 1
+    config.scheduler_config.max_num_seqs = 4
+    config.compilation_config = NS(
+        cudagraph_mode=CUDAGraphMode.FULL_DECODE_ONLY,
+        decode_cudagraph_capture_request_sizes=[1, 4],
+        max_decode_cudagraph_capture_tokens=4,
+        max_cudagraph_capture_size=4,
+    )
+    state = adapter.LoopGlmAscendModelState()
+    state.prepare_dummy_inputs = lambda n, t: {"positions": torch.zeros(3, t, dtype=torch.long)}
+    runner = NS(
+        device="cpu",
+        model_config=config.model_config,
+        parallel_config=config.parallel_config,
+        uses_inputs_embeds=False,
+        pcp_manager=None,
+        dcp_size=1,
+        ubatch_runner=None,
+        get_model=lambda: NS(language_model=NS(model=model)),
+        model_state=state,
+        input_buffers=None,
+        attn_groups=[[NS(backend=SFA)], [NS(backend=Indexer)]],
+        kv_cache_config=None,
+        prepare_dummy_attn=lambda batch: ((), None),
+    )
+
+    def dummy(*, num_tokens, **kwargs):
+        ids = torch.zeros(num_tokens, dtype=torch.long)
+        return NS(input_ids=ids, positions=ids.clone(), is_padding=ids.bool())
+
+    def context(metadata, *args, **kwargs):
+        return override_forward_context(
+            NS(attn_metadata=metadata, all_moe_layers=None, moe_layer_index=0)
+        )
+
+    npu = Mock()
+    npu.graph.return_value = nullcontext()
+    monkeypatch.setattr(graph, "_torch_npu", lambda: npu)
+    monkeypatch.setattr(graph, "AscendInputBatch", NS(make_dummy=dummy))
+    monkeypatch.setattr(graph, "build_slot_mappings_by_layer", lambda *args: {})
+    monkeypatch.setattr(graph, "_EXTRA_CTX", NS(capturing=False))
+    monkeypatch.setattr(graph, "communicator_switch", nullcontext)
+    monkeypatch.setattr(graph, "graph_capture", nullcontext)
+    monkeypatch.setattr(graph, "set_current_vllm_config", nullcontext)
+    monkeypatch.setattr(graph, "set_forward_context", context)
+    monkeypatch.setattr(graph, "UpdatableGraph", Mock)
+    monkeypatch.setattr(graph, "ContextSource", lambda metadata: metadata)
+    manager = graph.LoopAscendGraphManager(config, config.compilation_config.cudagraph_mode, Mock())
+    capture = manager._capture_graph
+
+    def record(forward, *args, **kwargs):
+        def trace():
+            nonlocal program
+            if not graph._EXTRA_CTX.capturing:
+                return forward()
+            program = make_fx(forward)()
+            return program()
+
+        program = None
+        acl, output = capture(trace, *args, **kwargs)
+        acl.replay.side_effect = lambda: output.copy_(program())
+        return acl, output
+
+    monkeypatch.setattr(manager, "_capture_graph", record)
+    runner._loop_cudagraph_manager = manager
+    return model, runner, manager, LoopLayout(2, True, True, False)
+
+
+@pytest.mark.parametrize("embeds", [False, True])
+def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    model, runner, manager, layout = stage_graphs
+    runner.uses_inputs_embeds = embeds
+    manager.warmup(runner, layout)
+    assert len(manager.stage_graphs) == 8
+    assert len(manager.capture_inventory(layout)) == 2
+    runner.parallel_config.tensor_parallel_size = 8
+    builder = LoopInputBuilder()
+    builder.tp_graph_padding = True
+    ctx = NS(attn_metadata={}, all_moe_layers=None, moe_layer_index=0)
+    # Change positions, padded width and IDs. One prefill must bypass every graph.
+    for start, live, padded, prefill in [
+        (1, 1, 1, False),
+        (12, 3, 4, False),
+        (15, 1, 1, True),
+        (20, 1, 1, False),
+    ]:
+        ids = torch.arange(start, start + padded)
+        positions = torch.stack([ids + 1, ids + 2, ids + 3])
+        store = {}
+        prepared = PreparedBatch((), NS(), NS())
+        with override_forward_context(ctx):
+            expected = model(ids, positions)
+            model.ranges.clear()
+            for op, depth in toy.STAGES:
+                spans = tuple(
+                    LoopSpan(str(i), start, 1, depth, prefill=prefill) for i in range(live)
+                )
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                step.prepared_batch = prepared
+                desc = builder._pad_graph_inputs(
+                    runner,
+                    step,
+                    NS(num_tokens=live, has_prefill=prefill),
+                    BatchExecutionDescriptor(CUDAGraphMode.NONE, live, live),
+                    spans,
+                )
+                assert desc.num_tokens == padded
+                assert (desc.cg_mode is CUDAGraphMode.FULL) == (not prefill)
+                token = loop_execution.set(step)
+                try:
+                    out = (
+                        model(None, positions, inputs_embeds=model.embed_input_ids(ids))
+                        if embeds
+                        else model(ids, positions)
+                    )
+                finally:
+                    loop_execution.reset(token)
+                if op is LoopOp.PRELUDE and not prefill:
+                    prepared.unpack_state()
+                    out.fill_(toy.POISON)
+                if op is LoopOp.CORE and depth == 0:
+                    for buf in model._rlt.buffers.values():
+                        buf.fill_(toy.POISON)
+                    if not prefill:
+                        out.fill_(toy.POISON)
+                if op is LoopOp.CORE and depth == 1:
+                    for anchor, buf in model._rlt.buffers.items():
+                        wanted = positions[0, :live, None].int() * 100 + model.columns + anchor
+                        torch.testing.assert_close(buf[:live], wanted)
+                        assert (buf[live:padded, 1:] == -1).all()
+            assert not store and prepared.packed_state is None
+            assert len(model.ranges) == (4 if prefill else 0)
+            torch.testing.assert_close(out[:live], expected[:live], rtol=0, atol=0)
+    assert all(
+        e.replays == (2 if size == 1 else 1) for (_, _, size), e in manager.stage_graphs.items()
+    )
+
+
+def test_stage_profile_disposal_and_partial_capture(stage_graphs):
+    model, runner, manager, layout = stage_graphs
+    manager.warmup(runner, layout, profile_only=True)
+    assert manager.stage_graphs and not manager.capture_inventory(layout)
+    manager.discard_profile_captures()
+    assert not manager.stage_graphs and manager.graph_pool is None
+    model.fail_at = model.loop_layout.first_loop_end
+    with pytest.raises(RuntimeError, match="synthetic layer failure"):
+        manager.warmup(runner, layout)
+    assert not manager.stage_graphs and not manager.warming_up and not manager.warmed_up
+    assert manager.get_padded_num_reqs(1) is None
+
+
+def test_stage_tp_collective_order_and_inventory(monkeypatch, stage_graphs):
+    from vllm_rlt.worker import npu_graph, parallel_graph
+
+    model, runner, manager, layout = stage_graphs
+    runner.parallel_config.tensor_parallel_size = 8
+    for module in (npu_graph, parallel_graph):
+        monkeypatch.setattr(module, "get_tp_group", lambda: NS(cpu_group="tp"))
+
+    def gather(peers, local, *, group):
+        assert group == "tp" and len(peers) == 8
+        peers[:] = [local] * 7 + [None]
+
+    monkeypatch.setattr(torch.distributed, "all_gather_object", gather)
+    with pytest.raises(RuntimeError, match="capture plans"):
+        manager.warmup(runner, layout)
+    assert not model.ranges
+    runner.attn_groups.append([NS(backend=object)])
+    with pytest.raises(ValueError, match="SFA"):
+        manager.warmup(runner, layout)
+    runner.attn_groups.pop()
+    runner.parallel_config.tensor_parallel_size = 1
+    manager.warmup(runner, layout)
+    del manager.stage_graphs[LoopOp.CORE, 1, 4]
+    assert len(manager.capture_inventory(layout)) == 1
+    runner.parallel_config.tensor_parallel_size = 8
+    monkeypatch.setattr(parallel_graph, "_supports_tp_graphs", lambda runner: True)
+    assert parallel_graph.coordinate_tp_graphs(runner, manager, layout)
+    assert not manager.full_decode_sizes

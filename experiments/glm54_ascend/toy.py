@@ -58,6 +58,7 @@ def build(
             # The installed DeepseekV2Model.__call__ reads this even in Eager.
             self.do_not_compile = True
             self.device = device
+            self.hidden_size = 4
             self.config = NS(
                 loop_prelude_layers=prelude,
                 loop_layers=core,
@@ -131,7 +132,7 @@ def build(
             self.fail_at = None
 
         def embed_input_ids(self, ids):
-            return ids.float().unsqueeze(-1).repeat(1, 4)
+            return ids.float().unsqueeze(-1).repeat(1, self.hidden_size)
 
         def _run_layers(self, positions, hidden, residual, first, last):
             from vllm.forward_context import get_forward_context
