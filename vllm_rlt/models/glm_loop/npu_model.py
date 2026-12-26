@@ -275,10 +275,15 @@ class LoopGlmModel(Glm54Model):
         replay = step.cudagraph_mode_override is CUDAGraphMode.FULL
         if replay:
             manager = step.cudagraph_manager
-            if not isinstance(manager, LoopAscendGraphManager) or not step.is_uniform_decode:
-                raise RuntimeError("Invalid GLM Ascend FULL decode dispatch")
+            if not isinstance(manager, LoopAscendGraphManager) or step.is_uniform_decode is None:
+                raise RuntimeError("Invalid GLM Ascend FULL stage dispatch")
             output = manager.replay_stage(
-                step.op, depth, positions, hidden, get_forward_context().attn_metadata
+                step.op,
+                depth,
+                positions,
+                hidden,
+                get_forward_context().attn_metadata,
+                prefill=not step.is_uniform_decode,
             )
         else:
             output = self._run_region(step.op, depth, positions, hidden)

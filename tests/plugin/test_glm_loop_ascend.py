@@ -536,10 +536,11 @@ def stage_graphs(adapter, monkeypatch):
     monkeypatch.setitem(
         sys.modules, "vllm_ascend.attention.indexer", NS(AscendSFAIndexerBackend=Indexer)
     )
-    model = toy.build(adapter)
+    model = toy.build(adapter, capacity=129)
     config = model.vllm_config
     config.model_config.enforce_eager = False
     config.model_config.dtype = torch.float32
+    config.model_config.max_model_len = 4096
     config.parallel_config.tensor_parallel_size = 1
     config.scheduler_config.max_num_seqs = 4
     config.compilation_config = NS(
@@ -566,9 +567,19 @@ def stage_graphs(adapter, monkeypatch):
         prepare_dummy_attn=lambda batch: ((), None),
     )
 
-    def dummy(*, num_tokens, **kwargs):
+    def dummy(*, num_tokens, num_reqs, max_query_len, **kwargs):
+        import numpy as np
+
         ids = torch.zeros(num_tokens, dtype=torch.long)
-        return NS(input_ids=ids, positions=ids.clone(), is_padding=ids.bool())
+        return NS(
+            input_ids=ids,
+            positions=ids.clone(),
+            is_padding=ids.bool(),
+            num_reqs=num_reqs,
+            max_query_len=max_query_len,
+            prefill_len_np=np.zeros(num_reqs, dtype=np.int32),
+            is_prefilling_np=np.zeros(num_reqs, dtype=bool),
+        )
 
     def context(metadata, *args, **kwargs):
         return override_forward_context(
@@ -726,3 +737,156 @@ def test_stage_tp_collective_order_and_inventory(monkeypatch, stage_graphs):
     monkeypatch.setattr(parallel_graph, "_supports_tp_graphs", lambda runner: True)
     assert parallel_graph.coordinate_tp_graphs(runner, manager, layout)
     assert not manager.full_decode_sizes
+
+
+@pytest.fixture
+def prefill_graphs(stage_graphs, monkeypatch):
+    from vllm.forward_context import get_forward_context
+
+    model, runner, manager, layout = stage_graphs
+    model.vllm_config.additional_config = {"rlt_ascend_prefill_tokens": 128}
+    monkeypatch.setitem(
+        sys.modules,
+        "vllm_ascend.attention.attention_v1",
+        NS(AscendAttentionState=NS(PrefillNoCache="fresh")),
+    )
+    monkeypatch.setitem(sys.modules, "vllm_ascend.ops.rotary_embedding", NS(update_cos_sin=Mock()))
+    sfa = NS(
+        num_actual_tokens=128,
+        num_decode_tokens=0,
+        block_table=torch.zeros(1, 1),
+        slot_mapping=torch.arange(128),
+    )
+    metadata = {"sfa": sfa, "alias": sfa}
+
+    def prepare(batch, *args, **kwargs):
+        if batch.max_query_len > 1:
+            assert batch.attn_state == "fresh" and batch.is_prefilling_np.tolist() == [True]
+            assert batch.has_prefill and not batch.decode_graph_eligible
+            assert batch.prefill_len_np.tolist() == [batch.max_query_len]
+            assert not batch.is_padding.any()
+            assert batch.num_reqs == 1
+            torch.testing.assert_close(batch.positions, torch.arange(batch.max_query_len))
+            runner.model_state.attn_metadata = metadata
+        else:
+            runner.model_state.attn_metadata = {}
+        return runner.model_state.attn_metadata
+
+    # Make the CPU recording consume a mutable KV page index, not just token IDs.
+    native_embed = model.embed_input_ids
+
+    def embed(ids):
+        item = get_forward_context().attn_metadata.get("sfa")
+        hidden = native_embed(ids)
+        return hidden if item is None else hidden + item.block_table[0, 0]
+
+    monkeypatch.setattr(model, "embed_input_ids", embed)
+    monkeypatch.setattr(runner.model_state, "prepare_attn", prepare)
+    return model, runner, manager, layout, metadata
+
+
+def test_exact_prefill_static_replay_and_page_rebinding(prefill_graphs):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    model, runner, manager, layout, metadata = prefill_graphs
+    manager.warmup(runner, layout)
+    assert manager.exact_prefill_sizes == (128,) and len(manager.prefill_graphs) == 4
+    assert len(manager.stage_graphs) == 8
+    runner.parallel_config.tensor_parallel_size = 8
+    builder = LoopInputBuilder()
+    builder.tp_graph_padding = True
+    ctx = NS(attn_metadata=metadata, all_moe_layers=None, moe_layer_index=0)
+    for page, length in enumerate((128, 127, 129, 128)):
+        ids = torch.arange(length) + page
+        positions = torch.arange(length).expand(3, -1)
+        metadata["sfa"].block_table.fill_(page)
+        metadata["sfa"].num_actual_tokens = length
+        store = {}
+        prepared = PreparedBatch((), NS(), NS())
+        with override_forward_context(ctx):
+            expected = model(ids, positions)
+            model.ranges.clear()
+            for op, depth in toy.STAGES:
+                spans = (LoopSpan(str(page), 0, length, depth, prefill=True),)
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                step.prepared_batch = prepared
+                desc = builder._pad_graph_inputs(
+                    runner,
+                    step,
+                    NS(num_tokens=length, has_prefill=True),
+                    BatchExecutionDescriptor(CUDAGraphMode.NONE, length, 1),
+                    spans,
+                )
+                assert (desc.cg_mode is CUDAGraphMode.FULL) == (length == 128)
+                if length == 128:
+                    assert (desc.num_reqs, desc.uniform_token_count, desc.num_tokens) == (
+                        1,
+                        128,
+                        128,
+                    )
+                tok = loop_execution.set(step)
+                try:
+                    out = model(ids, positions)
+                finally:
+                    loop_execution.reset(tok)
+                if op is LoopOp.CORE and depth == 0:
+                    for buf in model._rlt.buffers.values():
+                        buf.fill_(toy.POISON)
+            torch.testing.assert_close(out, expected, rtol=0, atol=0)
+            assert len(model.ranges) == (0 if length == 128 else 4)
+            assert not store
+    assert {e.replays for e in manager.prefill_graphs.values()} == {2}
+    assert not any(e.replays for e in manager.stage_graphs.values())
+    metadata["sfa"].block_table = metadata["sfa"].block_table.clone()
+    with pytest.raises(RuntimeError, match="block_table"):
+        manager.replay_stage(LoopOp.PRELUDE, 0, positions, ids, metadata, prefill=True)
+
+
+def test_prefill_inventory_does_not_alias_decode(prefill_graphs):
+    from vllm.config import CUDAGraphMode
+
+    from vllm_rlt.worker.parallel_graph import _intersect_inventories
+
+    model, runner, manager, layout, metadata = prefill_graphs
+    model.vllm_config.additional_config["rlt_ascend_prefill_tokens"] = 4
+    metadata["sfa"].num_actual_tokens = 4
+    manager.warmup(runner, layout)
+    local = (manager.mode, manager.capture_inventory(layout))
+    assert ("prefill", 4) in local[1] and (CUDAGraphMode.FULL, 4) in local[1]
+    peer = dict(local[1])
+    del peer["prefill", 4]
+    _intersect_inventories(manager, local, [local] * 7 + [(manager.mode, peer)])
+    assert not manager.exact_prefill_sizes and manager.full_decode_sizes == (1, 4)
+    manager.discard_profile_captures()
+    assert not manager.prefill_graphs
+
+
+def test_prefill_rejects_cached_mixed_and_multirow_batches():
+    from vllm.config import CUDAGraphMode
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    builder = LoopInputBuilder()
+    builder.tp_graph_padding = True
+    graphs = NS(mode=CUDAGraphMode.FULL_DECODE_ONLY, exact_prefill_sizes=(128,))
+    runner = NS(parallel_config=NS(tensor_parallel_size=8), _loop_cudagraph_manager=graphs)
+    for spans in (
+        (LoopSpan("a", 128, 128, 0, prefill=True),),
+        (LoopSpan("a", 0, 64, 0, prefill=True), LoopSpan("b", 0, 64, 0, prefill=True)),
+        (LoopSpan("a", 0, 127, 0, prefill=True), LoopSpan("b", 75, 1, 0)),
+    ):
+        step = LoopExecution(LoopOp.PRELUDE, spans, {}, {}, graphs)
+        desc = BatchExecutionDescriptor(CUDAGraphMode.NONE, 128, len(spans))
+        assert (
+            builder._pad_graph_inputs(
+                runner, step, NS(num_tokens=128, has_prefill=True), desc, spans
+            )
+            is desc
+        )
+        assert step.cudagraph_mode_override is CUDAGraphMode.NONE

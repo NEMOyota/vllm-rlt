@@ -797,7 +797,20 @@ class LoopInputBuilder:
             uniform_decode = verify_requests is not None
         step.is_uniform_decode = uniform_decode
         mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
-        if verify_requests is not None:
+        # A single fresh query with N tokens is distinct from N decode rows.
+        # Never pad a shorter query into this graph or admit a cached suffix.
+        exact_prefill = (
+            not uniform_decode
+            and len(step.spans) == 1
+            and step.spans[0].prefill
+            and step.spans[0].token_start == 0
+            and width in getattr(graphs, "exact_prefill_sizes", ())
+            and _direct_group(step)
+        )
+        if exact_prefill:
+            tokens = width
+            mode = CUDAGraphMode.FULL
+        elif verify_requests is not None:
             tokens = verify_requests * width
         elif mode is CUDAGraphMode.FULL and uniform_decode:
             if not tp and batch_req_state.has_prefill:
@@ -828,9 +841,10 @@ class LoopInputBuilder:
                 or len(rows) != len(step.spans)
                 or batch_req_state.num_tokens != real_tokens
                 or (uniform_decode and batch_req_state.has_prefill)
+                or (exact_prefill and not batch_req_state.has_prefill)
             ):
                 check_graph_fallback(runner.vllm_config, step, "incompatible local rows")
-            query_width = width if verify_requests is not None else 1
+            query_width = width if exact_prefill or verify_requests is not None else 1
             batch_desc = replace(
                 batch_desc,
                 cg_mode=mode,
