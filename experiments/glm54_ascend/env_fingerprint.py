@@ -285,7 +285,9 @@ def fingerprint(run: Path, model: Path | None) -> dict[str, Any]:
     config_id = os.getenv("IMAGE_CONFIG_ID", "")
     data: dict[str, Any] = {
         "git_sha": git("rev-parse", "HEAD"),
-        "branch": branch if branch == "wip/glm54-npu-m1" else "other/detached",
+        "branch": branch
+        if branch in ("wip/glm54-npu-m1", "wip/glm54-npu-m2")
+        else "other/detached",
         "dirty": bool(status) if status is not None else None,
         "machine": platform.machine(),
         "python": platform.python_version(),

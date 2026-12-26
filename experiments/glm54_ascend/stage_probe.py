@@ -1,4 +1,4 @@
-"""Worker-local, opt-in Eager checks. Store tensors only inside this run's private directory."""
+"""Opt-in offline checks. Store tensors only inside this run's private directory."""
 
 from __future__ import annotations
 
@@ -199,6 +199,26 @@ class WorkerProbe:
             "packed": prepared is not None and prepared.packed_state is not None,
             "live": len(runner.req_states.req_id_to_index),
         }
+
+    def glm54_graph_snapshot(self: Any, *, switch_to_eager: bool = False):
+        """Only on a drained, disposable TP engine. Keep the same weights and KV pool."""
+        runner = self.model_runner
+        manager = runner._loop_cudagraph_manager
+        builder = runner._loop_input_builder
+        if switch_to_eager:
+            builder.clear_prepared_batch()
+            builder.tp_graph_padding = False
+        counts: dict[int, dict[str, int]] = {}
+        for (op, depth, size), entry in manager.stage_graphs.items():
+            name = f"core{depth}" if op.value == "core" else op.value
+            counts.setdefault(size, {})[name] = entry.replays
+        return dict(
+            rank=self.rank,
+            mode=manager.mode.name,
+            enabled=builder.tp_graph_padding,
+            sizes=list(manager.full_decode_sizes),
+            counts=counts,
+        )
 
     def glm54_start(self: Any, poison: bool, length: int):
         self._glm54_probe = StageProbe(self.model_runner.get_model(), poison, length)

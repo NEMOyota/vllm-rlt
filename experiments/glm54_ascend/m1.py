@@ -25,7 +25,7 @@ from .depth_evidence import evidence
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
-from .m1_job import DEPTH_JOBS, DEPTHS, MODULE, options
+from .m1_job import DEPTHS, MODULE, MONITORED_JOBS, RLT_JOBS, options
 from .native_smoke import CheckFailed
 from .one_pass_progress import HEARTBEAT_S
 
@@ -35,6 +35,8 @@ RLT_PLUGINS = ",".join([p for p in PLUGINS.split(",") if p != "ascend_model"] + 
 EXPLORE = "one-pass-explore"
 DIAGNOSE = "one-pass-diagnose"
 DIRECT = "one-pass-direct"
+GRAPH = "decode-graph"
+EXPLORATORY_ROUNDS = {EXPLORE, DIAGNOSE, DIRECT, GRAPH}
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
@@ -44,6 +46,7 @@ ROUNDS = {
     "one-pass": DEPTHS,
     EXPLORE: DEPTHS,
     DIRECT: ("paired",),
+    GRAPH: ("graph",),
     DIAGNOSE: ("two_pass",),
 }
 UNPINNED = {"image_digest", "model_revision"}
@@ -82,7 +85,7 @@ def plugin_directory(run: Path) -> Path:
 
 
 def environment(run: Path, job: str) -> dict[str, str]:
-    rlt = job in ("L0", "L1", "rlt", "lifecycle")
+    rlt = job in ("L0", "L1", *RLT_JOBS)
     paths = [str(Path.cwd())]
     if rlt:
         paths.append(str(run / "plugins"))
@@ -240,7 +243,7 @@ def offline(run: Path, job: str, timeout: int, row: dict) -> None:
     row["command"] = f'python3 -m {MODULE}.m1_job "$RUN_DIR" {job}'
     cmd = [sys.executable, "-m", f"{MODULE}.m1_job", str(run), job]
     path = run / f"{job}.log"
-    if job in DEPTH_JOBS:
+    if job in MONITORED_JOBS:
         env["PYTHONUNBUFFERED"] = "1"
         # Also inherited by spawned workers. Fatal Python thread stacks go to
         # the private job log. The periodic sampler alone cannot do this.
@@ -253,14 +256,14 @@ def offline(run: Path, job: str, timeout: int, row: dict) -> None:
         try:
             row["exit"] = (
                 wait_for_depth(proc, run, job, timeout, row)
-                if job in DEPTH_JOBS
+                if job in MONITORED_JOBS
                 else proc.wait(timeout=timeout)
             )
         except subprocess.TimeoutExpired as exc:
             raise CheckFailed(f"timeout_{job}") from exc
         finally:
             prior_exit = proc.poll()
-            if job in DEPTH_JOBS:
+            if job in MONITORED_JOBS:
                 row["wait_s"] = round(time.monotonic() - started, 3)
                 row["wait_end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                 if prior_exit is not None and prior_exit < 0:
@@ -271,14 +274,14 @@ def offline(run: Path, job: str, timeout: int, row: dict) -> None:
             if prior_exit != 0:
                 cleanup = time.monotonic()
                 round0.stop_server(proc, row)
-                if job in DEPTH_JOBS:
+                if job in MONITORED_JOBS:
                     row["cleanup_s"] = round(time.monotonic() - cleanup, 3)
             result = run / f"{job}.json"
             if result.exists():
                 row.update(json.loads(result.read_bytes()))
             if "exit" not in row:
                 row.update(status="FAIL", exit=proc.returncode, diagnostic=diagnostic(path))
-            if job in DEPTH_JOBS and prior_exit != 0:
+            if job in MONITORED_JOBS and prior_exit != 0:
                 try:
                     row["local_evidence"] = evidence(run, job)
                 except (OSError, ValueError, OverflowError) as exc:
@@ -318,8 +321,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         allow_unpinned=args.allow_unpinned,
         expected_fingerprint=args.expect_fingerprint,
     )
-    if args.round in (EXPLORE, DIAGNOSE, DIRECT):
-        # The native two-pass engine in this run supplies the comparison.
+    if args.round in EXPLORATORY_ROUNDS:
         # Never load a failed baseline, or present this result as qualification.
         if args.baseline or args.one_pass_base_sha or not args.expect_fingerprint:
             raise CheckFailed("exploration_requires_fingerprint_without_baseline")
@@ -327,7 +329,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         summary.update(
             scope="diagnostic" if args.round == DIAGNOSE else "exploratory",
             baseline_0B="NOT_USED",
-            reference="two_pass",
+            reference="rlt_eager_dispatch" if args.round == GRAPH else "two_pass",
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
         )
     if args.round in (DIAGNOSE, DIRECT):
@@ -408,7 +410,7 @@ def feedback(summary: dict) -> str:
     header = (
         f"# GLM-5.4 Ascend · {summary['round']} · {summary['status']}\n\n"
         f"Phase {summary['phase']} · exit {summary['exit']} · {summary['elapsed_s']} s\n\n"
-        "Scope is this round only. Performance and all unlisted checks are N/A.\n\n"
+        "Scope is this round only. All unlisted checks are N/A.\n\n"
     )
     limit = TOTAL_LIMIT - len(header.encode()) - 32
     body = json.dumps(summary, indent=2, allow_nan=False)
@@ -429,7 +431,7 @@ def feedback(summary: dict) -> str:
         progress = {
             k: v.get("timeout_snapshot", v.get("progress"))
             for k, v in summary["jobs"].items()
-            if k in DEPTH_JOBS and ("timeout_snapshot" in v or "progress" in v)
+            if k in MONITORED_JOBS and ("timeout_snapshot" in v or "progress" in v)
         }
         body = json.dumps(dict(brief, progress=progress)) if progress else json.dumps(brief)
         if len(body) > limit:
@@ -466,7 +468,7 @@ def main() -> int:
         parser.error(
             "--one-pass-base-sha requires one-pass, --baseline, --expect-fingerprint and a full SHA"
         )
-    if args.round in (EXPLORE, DIAGNOSE, DIRECT) and (args.baseline or not args.expect_fingerprint):
+    if args.round in EXPLORATORY_ROUNDS and (args.baseline or not args.expect_fingerprint):
         parser.error(f"{args.round} requires --expect-fingerprint and no --baseline")
     if args.round in (DIAGNOSE, DIRECT):
         if not re.fullmatch("[0-9a-f]{64}", args.expect_inputs or ""):

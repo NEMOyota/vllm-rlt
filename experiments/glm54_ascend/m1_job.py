@@ -20,6 +20,8 @@ RLT_MODULE = "vllm_rlt.models.glm_loop.npu_model"
 MODULE = "experiments.glm54_ascend"
 DEPTHS = ("two_pass", "one_pass")
 DEPTH_JOBS = (*DEPTHS, "paired")
+RLT_JOBS = ("rlt", "lifecycle", "graph")
+MONITORED_JOBS = (*DEPTH_JOBS, "graph")
 
 
 def options(job: str, budget: int) -> dict:
@@ -33,26 +35,30 @@ def options(job: str, budget: int) -> dict:
         block_size=128,
         gpu_memory_utilization=0.96,
         # Reserve the same number of logical blocks on A and B, including
-        # headroom for the second group. These are correctness runs only.
+        # headroom for the second group. This is not a production KV budget.
         num_gpu_blocks_override=128,
         max_model_len=4096,
         max_num_batched_tokens=budget,
         max_num_seqs=4,
-        enforce_eager=True,
+        enforce_eager=job != "graph",
         enable_prefix_caching=False,
         enable_chunked_prefill=True,
         language_model_only=True,
-        async_scheduling=job != "lifecycle",
+        async_scheduling=job not in ("lifecycle", "graph"),
         generation_config="vllm",
         seed=0,
         worker_extension_cls=f"{MODULE}.stage_probe.WorkerProbe",
     )
-    if job in ("rlt", "lifecycle"):
+    if job in RLT_JOBS:
         kwargs["worker_cls"] = "vllm_rlt.worker.npu_worker.LoopNPUWorker"
         kwargs["scheduler_cls"] = (
             "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
             if job == "rlt"
             else "vllm_rlt.core.scheduler.LoopScheduler"
+        )
+    if job == "graph":
+        kwargs["compilation_config"] = dict(
+            cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=[1, 2, 4]
         )
     return kwargs
 
@@ -103,19 +109,19 @@ def inventory(llm, run: Path, job: str, budget: int):
     (run / f"{job}-ranks.json").write_text(json.dumps(records))
     if sorted(r["rank"] for r in records) != RANKS:
         raise CheckFailed("missing_worker_inventory")
-    rlt = job in ("rlt", "lifecycle")
+    rlt = job in RLT_JOBS
     for row in records:
         if (
             not valid_banks(row)
             or row["tp_ep_dp"] != [8, 8, 1]
             or row["kv_blocks"] != 128
             or row["batch_budget"] != budget
-            or row["async_scheduling"] != (job != "lifecycle")
+            or row["async_scheduling"] != (job not in ("lifecycle", "graph"))
             or not row["expert_parallel"]
             or row["disable_hma"] is not False
             or row["prefix_caching"]
             or not row["chunked_prefill"]
-            or not row["eager"]
+            or row["eager"] != (job != "graph")
             or row["quantization"] != "ascend"
             or row["dtype"] != "torch.bfloat16"
             or row["anchor_tensors"] != [f"({budget}, 2048) torch.int32 npu"]
@@ -240,7 +246,7 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
     llm = LLM(model=os.environ["MODEL_DIR"], **config)
     try:
         info["phase"] = "inventory"
-        if job in DEPTH_JOBS:
+        if job in MONITORED_JOBS:
             report(run, job, info)
         info["verified_8_ranks"] = inventory(llm, run, job, budget)
         info["phase"] = "execute"
@@ -251,7 +257,11 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .check_glm54_lifecycle import check_lifecycle
 
             check_lifecycle(llm, info)
-        if job == "paired":
+        if job == "graph":
+            from .decode_graph import measure_graph
+
+            measure_graph(llm, run, info)
+        elif job == "paired":
             from .probe_glm54_one_pass import measure_pair
 
             measure_pair(llm, run, info, settings)
@@ -263,7 +273,7 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .probe_glm54_one_pass import measure
 
             measure(llm, run, job, info, settings)
-        if job in DEPTH_JOBS:
+        if job in MONITORED_JOBS:
             info["phase"] = "shutdown"
             report(run, job, info)
     finally:
@@ -285,7 +295,7 @@ def main():
             os.environ["ASCEND_PROCESS_LOG_PATH"] = str(plog)
             info.update(fatal_handler=faulthandler.is_enabled(), periodic_stacks=False)
         with driver_stacks(run, job) if periodic else nullcontext():
-            if job in DEPTH_JOBS:
+            if job in MONITORED_JOBS:
                 info["status"] = "RUNNING"
                 report(run, job, info)
             run_job(run, job, settings, info)

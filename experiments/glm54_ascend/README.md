@@ -1,8 +1,33 @@
-# GLM-5.4 Ascend · Round 0B 与 M1 Eager
+# GLM-5.4 Ascend · Round 0B、M1 Eager 与 M2 Decode ACLGraph
 
 **实验状态**　CPU 检查覆盖接口、阶段状态和验证工具。八卡 W4A8 对齐与性能需由内网实测。
 建议首轮在已分配的空闲节点运行 `run_m1.sh --round 0B`，交回报告后再决定下一轮。
 如只需原生验证，可单独使用下文的 `run_native.sh`。
+
+## M2 四阶段 Decode ACLGraph
+
+在下文所述的独占容器内设置好 `MODEL_DIR`，从仓库根目录执行。将 `FP` 设为本机已核实的 Round 0A 指纹，`OUT` 设为仓库外的私有输出目录。
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round decode-graph --exclusive \
+  --expect-fingerprint "$FP" --output-root "$OUT" --timeout 3600
+```
+
+本轮只加载一次双轮 RLT 引擎，使用 TP8、EP8、DP1、同步调度和 `FULL_DECODE_ONLY`。
+仅当每条请求都处于单 token decode，且所有 TP rank 都具备同一批次的四张图时才回放。
+Prefill、混合批次和超出捕获范围的请求走 Eager。图中包含各阶段的层计算、两次 DampGate 和末尾归一化。请求状态、七个 Top-K 锚点的保存与恢复、LM head 及采样留在图外。
+
+| 检查 | 每卡每阶段应增加的回放次数 |
+|---|---|
+| 单请求只生成首 token | 0 |
+| 同一 `arithmetic_en` 提示词生成 64 token，重复三轮 | 每轮 63 次，批次大小为 1 |
+| 三请求各生成 8 token | 7 次，补齐为 4 行 |
+| 排空请求后统一关闭 RLT 图调度，再次生成 64 token | 0 |
+
+检查 `jobs.graph.comparison`。逐 rank 的计数保存在 `graph-*-ranks.json`。所有卡计数一致且符合预期后才记为采集完成。
+`wall_speedup` 取三次图模式端到端吞吐中位数除以同引擎 Eager 吞吐。耗时包含首 token 和主机观测，排除加载、捕获、预热、排空与统计 RPC。单看生成速度时优先看 `mean_decode_ms`。
+`vs_graph0` 记录重复生成及 Eager 与首轮图输出的差异，首个分歧从 0 计。输出差异需要单独复核。
+此轮未使用已验收的 0B，完整采集仍会返回 `INCOMPLETE`（退出码 2）。宿主机入口 `one_pass_host.py --decode-graph` 另行检查资源回收和采集结果。正式精度、原生框架性能对照、DP8 和矩阵压测需另测。
 
 ## 原生基线
 

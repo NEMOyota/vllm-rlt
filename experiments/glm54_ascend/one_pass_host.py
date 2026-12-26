@@ -1,4 +1,4 @@
-"""Launch one offline depth comparison or a two-pass diagnostic in a private checkout."""
+"""Launch one offline comparison or diagnostic in a private checkout."""
 
 from __future__ import annotations
 
@@ -79,7 +79,9 @@ def command(args, cid):
     direct = getattr(args, "direct_inputs_sha256", None)
     expected = direct if direct is not None else getattr(args, "diagnose_inputs_sha256", None)
     mode = ["one-pass-explore", "--gsm-sample"]
-    if expected is not None:
+    if getattr(args, "decode_graph", False):
+        mode = ["decode-graph"]
+    elif expected is not None:
         require(re.fullmatch("[0-9a-f]{64}", expected), "input_digest")
         mode = [
             "one-pass-direct" if direct is not None else "one-pass-diagnose",
@@ -182,6 +184,17 @@ def run(args):
         and summary.get("baseline_0B") == "NOT_USED"
     )
     direct = getattr(args, "direct_inputs_sha256", None)
+    if getattr(args, "decode_graph", False):
+        job = summary.get("jobs", {}).get("graph", {})
+        if (
+            validated
+            and summary.get("round") == "decode-graph"
+            and job.get("status") == "PASS"
+            and job.get("comparison", {}).get("complete")
+        ):
+            print("DECODE_GRAPH=COLLECTED", flush=True)
+            return 0
+        return 1
     if direct is not None:
         job = summary.get("jobs", {}).get("paired", {})
         depths = job.get("depths", {})
@@ -241,6 +254,9 @@ def main():
     parser.add_argument("--image-config-id", required=True)
     parser.add_argument("--expect-fingerprint", required=True)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--decode-graph", action="store_true", help="compare RLT stage graphs and Eager"
+    )
     mode.add_argument("--diagnose-inputs-sha256", help="run only the two-pass diagnostic")
     mode.add_argument("--direct-inputs-sha256", help="run a resident direct-answer pair")
     parser.add_argument("--commit", required=True)
