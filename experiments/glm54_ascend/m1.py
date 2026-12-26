@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from . import round0
+from .depth_evidence import evidence
 from .device_guard import check_idle, check_visible
 from .env_fingerprint import PLUGINS, digest, fingerprint, git, npu_snapshot
 from .export_feedback import TOTAL_LIMIT, diagnostic, evidence_gaps
@@ -32,6 +33,7 @@ from .one_pass_progress import HEARTBEAT_S
 # Ascend entry points, including global config patches, on both sides.
 RLT_PLUGINS = ",".join([p for p in PLUGINS.split(",") if p != "ascend_model"] + ["rlt"])
 EXPLORE = "one-pass-explore"
+DIAGNOSE = "one-pass-diagnose"
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
@@ -40,6 +42,7 @@ ROUNDS = {
     "lifecycle": ("lifecycle",),
     "one-pass": DEPTH_JOBS,
     EXPLORE: DEPTH_JOBS,
+    DIAGNOSE: ("two_pass",),
 }
 UNPINNED = {"image_digest", "model_revision"}
 # Match the host's post-shutdown observation window. These waits never
@@ -237,10 +240,14 @@ def offline(run: Path, job: str, timeout: int, row: dict) -> None:
     path = run / f"{job}.log"
     if job in DEPTH_JOBS:
         env["PYTHONUNBUFFERED"] = "1"
+        # Also inherited by spawned workers. Fatal Python thread stacks go to
+        # the private job log. The periodic sampler alone cannot do this.
+        env["PYTHONFAULTHANDLER"] = "1"
     with path.open("wb") as log:
         proc = subprocess.Popen(
             cmd, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True
         )
+        started = time.monotonic()
         try:
             row["exit"] = (
                 wait_for_depth(proc, run, job, timeout, row)
@@ -250,13 +257,30 @@ def offline(run: Path, job: str, timeout: int, row: dict) -> None:
         except subprocess.TimeoutExpired as exc:
             raise CheckFailed(f"timeout_{job}") from exc
         finally:
-            if proc.poll() != 0:
+            prior_exit = proc.poll()
+            if job in DEPTH_JOBS:
+                row["wait_s"] = round(time.monotonic() - started, 3)
+                row["wait_end_utc"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                if prior_exit is not None and prior_exit < 0:
+                    row["child_signal"] = next(
+                        (sig.name for sig in signal.Signals if sig == -prior_exit),
+                        f"signal_{-prior_exit}",
+                    )
+            if prior_exit != 0:
+                cleanup = time.monotonic()
                 round0.stop_server(proc, row)
+                if job in DEPTH_JOBS:
+                    row["cleanup_s"] = round(time.monotonic() - cleanup, 3)
             result = run / f"{job}.json"
             if result.exists():
                 row.update(json.loads(result.read_bytes()))
             if "exit" not in row:
                 row.update(status="FAIL", exit=proc.returncode, diagnostic=diagnostic(path))
+            if job in DEPTH_JOBS and prior_exit != 0:
+                try:
+                    row["local_evidence"] = evidence(run, job)
+                except (OSError, ValueError, OverflowError) as exc:
+                    row["evidence_error"] = type(exc).__name__
     if row["exit"] or row.get("status") != "PASS":
         row.update(status="FAIL", diagnostic=diagnostic(path))
         raise CheckFailed(f"failed_{job}")
@@ -292,19 +316,26 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
         allow_unpinned=args.allow_unpinned,
         expected_fingerprint=args.expect_fingerprint,
     )
-    if args.round == EXPLORE:
+    if args.round in (EXPLORE, DIAGNOSE):
         # The native two-pass engine in this run supplies the comparison.
         # Never load a failed baseline, or present this result as qualification.
         if args.baseline or args.one_pass_base_sha or not args.expect_fingerprint:
             raise CheckFailed("exploration_requires_fingerprint_without_baseline")
         settings["exploratory"] = True
         summary.update(
-            scope="exploratory",
+            scope="diagnostic" if args.round == DIAGNOSE else "exploratory",
             baseline_0B="NOT_USED",
             reference="two_pass",
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],
         )
-    if args.round in ("one-pass", EXPLORE) and args.gsm_sample:
+    if args.round == DIAGNOSE:
+        # Reproduce the full tokenizer fingerprint. Only arithmetic_en goes to
+        # the engine. The bundled math rows are never generated or scored.
+        if not re.fullmatch("[0-9a-f]{64}", args.expect_inputs or ""):
+            raise CheckFailed("diagnostic_requires_input_digest")
+        settings.update(diagnostic=True, expected_inputs=args.expect_inputs)
+        summary["jobs"]["one_pass"] = {"status": "NOT_RUN"}
+    if args.round == DIAGNOSE or (args.round in ("one-pass", EXPLORE) and args.gsm_sample):
         from .probe_glm54_one_pass import GSM_SAMPLE_SIZE
 
         settings.update(gsm_sample=True, gsm_limit=GSM_SAMPLE_SIZE)
@@ -338,7 +369,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
     if settings["gsm_limit"]:
         from .probe_glm54_one_pass import GSM_SAMPLE, gsm_cases
 
-        path = GSM_SAMPLE if args.gsm_sample else Path(os.environ.get("GSM8K_JSONL", ""))
+        path = GSM_SAMPLE if settings.get("gsm_sample") else Path(os.environ.get("GSM8K_JSONL", ""))
         if not path.is_file():
             raise CheckFailed("missing_local_gsm8k_test_jsonl")
         settings["gsm_sha256"] = digest(path)
@@ -406,6 +437,7 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--exclusive", action="store_true", help="confirm eight dedicated NPUs")
     parser.add_argument("--expect-fingerprint", help="approved interface/descriptor hash")
+    parser.add_argument("--expect-inputs", help="previous depth tokenizer inputs_sha256")
     parser.add_argument("--baseline", type=Path, help="reviewed 0B directory containing state.json")
     parser.add_argument(
         "--one-pass-base-sha", help="reviewed 0B parent commit for a probe-only change"
@@ -427,8 +459,13 @@ def main() -> int:
         parser.error(
             "--one-pass-base-sha requires one-pass, --baseline, --expect-fingerprint and a full SHA"
         )
-    if args.round == EXPLORE and (args.baseline or not args.expect_fingerprint):
-        parser.error("one-pass-explore requires --expect-fingerprint and no --baseline")
+    if args.round in (EXPLORE, DIAGNOSE) and (args.baseline or not args.expect_fingerprint):
+        parser.error(f"{args.round} requires --expect-fingerprint and no --baseline")
+    if args.round == DIAGNOSE:
+        if not re.fullmatch("[0-9a-f]{64}", args.expect_inputs or ""):
+            parser.error("one-pass-diagnose requires --expect-inputs with a SHA-256 digest")
+    elif args.expect_inputs is not None:
+        parser.error("--expect-inputs applies only to one-pass-diagnose")
     if not 0 <= args.gsm_limit <= 256 or (
         (args.gsm_limit or args.gsm_sample) and args.round not in ("one-pass", EXPLORE)
     ):

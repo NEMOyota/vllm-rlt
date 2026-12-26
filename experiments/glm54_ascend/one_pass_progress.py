@@ -52,6 +52,9 @@ class DepthProgress:
         self.stage_start = time.monotonic()
         self.fields = dict(stage=stage, **fields)
         self.steps = self.tokens = self.reported_tokens = 0
+        self.get_output_s = self.observer_s = 0.0
+        self.first_token: float | None = None
+        self.last_token: float | None = None
         self.record("start")
 
     def record(self, event: str, **fields) -> None:
@@ -87,17 +90,24 @@ class DepthProgress:
         ):
 
             def observed(*args, **kwargs):
+                before = time.monotonic()
                 batch = get_output(*args, **kwargs)
+                returned = time.monotonic()
                 if "case" not in self.fields:
                     return batch
+                self.get_output_s += returned - before
                 ids = [i for output in batch.outputs for i in output.new_token_ids]
                 self.steps += 1
                 self.tokens += len(ids)
                 if ids:
+                    if self.first_token is None:
+                        self.first_token = returned
+                    self.last_token = returned
                     # The probe has exactly one request in flight. Never export
                     # these IDs or treat unfinished output as a scored answer.
                     row = dict(
                         utc=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                        stage_s=round(returned - self.stage_start, 6),
                         stage=self.fields["stage"],
                         case=self.fields["case"],
                         offset=self.tokens - len(ids),
@@ -112,6 +122,7 @@ class DepthProgress:
                     or time.monotonic() - self.updated >= PROGRESS_INTERVAL_S
                 ):
                     self.record("engine")
+                self.observer_s += time.monotonic() - returned
                 return batch
 
             try:

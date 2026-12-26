@@ -292,6 +292,61 @@ done
   任务超时看控制器的 `timeout_two_pass` 或 `timeout_one_pass`。对比最后两次采样与相邻心跳，
   区分等待首个 token、持续解码和逐前缀回放。调用栈、题面、答案和原始 ID 只留内网。
 
+### 双轮原生 Eager 小样诊断
+
+若双轮在第一题崩溃，先在宿主机用[只读脚本](depth_evidence.py)核对旧目录。指定旧运行实际
+提交号。默认只读实验文件。可选 `--host-logs` 只查询退出附近已有的系统记录。
+
+```bash
+python3 -I -B experiments/glm54_ascend/depth_evidence.py "$WORK" --commit "$OLD_SHA" --host-logs
+```
+
+`tokens.lines` 是行数，`tokens.tokens` 累加非空 `token_ids` 的长度。`last.end` 是最后一条有效
+记录的 `offset + count`。先查 `malformed / empty / discontinuities`，不要用行数代替生成数。
+`periodic.last_scheduled_utc` 仅是按采样周期推算的时刻。`child_signal` 是离线子进程在控制器
+清理前的信号，`forced_kill` 只描述进程组清理。`verified_8_ranks` 是加载后的配置检查。
+只有 `execution` 才包含八卡对实际路径、调用计数及探针恢复的回执。
+
+**单独选择 `one-pass-diagnose`**。宿主机入口使用 `--diagnose-inputs-sha256 "$INPUTS_SHA256"`，
+值取自旧运行的 `jobs.two_pass.tokenizer.inputs_sha256`。仍需核对镜像、接口指纹和独占窗口。
+以下为容器内等价参数，使用宿主机入口后不要再执行一次。
+
+```bash
+bash experiments/glm54_ascend/run_m1.sh --round one-pass-diagnose --exclusive \
+  --expect-fingerprint "$FINGERPRINT" --expect-inputs "$INPUTS_SHA256" \
+  --output-root "$HOME/glm54-m1-runs"
+```
+
+在加载前和初始化后核对原探索轮六题及八道样本的完整分词摘要。权重只加载一次。
+先用两步 smoke 预热。随后固定同一道 `arithmetic_en`、相同输入 ID、贪心采样、忽略 EOS。
+每次请求返回后，清理异步队列中的剩余批次和结束通知，检查无在途请求和 KV 占用回落。
+
+| 顺序 | 请求 | 主进程 token 观测 | 八卡深度探针 | 用途 |
+| --- | --- | --- | --- | --- |
+| 1 | `native` 64 token | 关 | 关 | 原生 Eager 对照 |
+| 2 | `logged` 64 token | 开 | 关 | 估计日志与观测开销 |
+| 3 | `traced` 64 token | 开 | 双轮 | 估计工作进程探针开销 |
+| 4 | `replay` 1 token | 开 | 双轮 | 使用第 3 步的真实前 63 个 token，重新预测最后一个位置 |
+| 5 | `restored` 64 token | 关 | 关 | 再测原生对照，观察顺序影响 |
+
+看 `jobs.two_pass.diagnosis.legs`。`wall_s` 含本次请求的 prefill、decode 及开启的观测，
+不含请求返回后的文件快照及队列清理。`first_token_ms` 是第一次从引擎观察到 token 的延迟，
+`get_output_s` 包含引擎执行和等待，`observer_ms` 为返回后观测代码的累计时间。
+单次对照只供定位。不同输出前缀、预热和顺序均可能影响结果。图模式、其他输入长度的在线
+吞吐不可用作探针开销分母。最后一个位置的匹配也不能代替全序列 Top-1。
+
+该诊断保留控制器心跳，禁用周期栈采样。`PYTHONFAULTHANDLER=1` 让驱动和子进程在可捕获的
+致命信号发生时向本地日志写 Python 栈。`two_pass-ascend` 供 CANN 写进程日志。主机取证
+按 `wait_end_utc` 前 60 秒、后 30 秒查已有记录，旧版以整轮结束时间估算。内核日志优先
+`dmesg`，其次 `journalctl -k`。设备侧只统计 `/var/log/npu/slog` 中含主机本地时刻的文本行。
+每类日志最多读取最近 32 个文件各 1 MiB 尾部。`coredumpctl info` 只有在能唯一匹配本次
+作业时才摘录最多五帧。无记录或权限不足时标为不可用。工具不会开启或导出 core 文件。
+
+只有 `DIAGNOSTIC=COLLECTED ONE_PASS=NOT_RUN` 表示该诊断采集结束。内层仍为 `INCOMPLETE`，
+没有 0B 验收、单轮、GSM8K 推理或正式质量结论。短请求通过也不能排除长序列故障。
+
+### 深度比较的质量指标
+
 **阅读 `jobs.*.quality`**　`PASS` 表示执行和采集检查通过。生成质量单独解读。
 
 | 证据 | 口径 |
@@ -315,7 +370,8 @@ done
 ```bash
 python -m pytest -q tests/plugin/test_glm_loop_ascend.py \
   tests/test_glm54_ascend_round0.py tests/test_glm54_ascend_m1.py \
-  tests/test_glm54_ascend_one_pass.py
+  tests/test_glm54_ascend_one_pass.py tests/test_glm54_depth_diagnostic.py \
+  tests/test_glm54_depth_evidence.py tests/test_glm54_one_pass_host.py
 python -m mypy --explicit-package-bases experiments/glm54_ascend
 ```
 

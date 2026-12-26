@@ -1,4 +1,4 @@
-"""Launch one offline depth comparison from a fresh, private bind-mounted checkout."""
+"""Launch one offline depth comparison or a two-pass diagnostic in a private checkout."""
 
 from __future__ import annotations
 
@@ -76,6 +76,11 @@ def idle(cid, before=None):
 def command(args, cid):
     host, mount = args.mount
     repo = mount / REPO.relative_to(host)
+    expected = getattr(args, "diagnose_inputs_sha256", None)
+    mode = ["one-pass-explore", "--gsm-sample"]
+    if expected is not None:
+        require(re.fullmatch("[0-9a-f]{64}", expected), "input_digest")
+        mode = ["one-pass-diagnose", "--expect-inputs", expected]
     require(REPO.name == "repo" and WORK.stat().st_mode & 0o077 == 0, "private_workdir")
     require(not (WORK / "runs").exists() and not (WORK / "run.started").exists(), "already_run")
     require(read("git", "-C", REPO, "rev-parse", "HEAD") == args.commit, "commit")
@@ -121,8 +126,7 @@ def command(args, cid):
         "bash",
         RUNNER,
         "--round",
-        "one-pass-explore",
-        "--gsm-sample",
+        *mode,
         "--exclusive",
         "--expect-fingerprint",
         args.expect_fingerprint,
@@ -163,17 +167,34 @@ def run(args):
         summary.get("jobs", {}).get(job, {}).get("status") for job in ("two_pass", "one_pass")
     ]
     print("JOBS two_pass={} one_pass={}".format(*statuses))
-    if (
+    validated = (
         ok
         and code == summary["exit"] == 2
         and summary["status"] == "INCOMPLETE"
         and summary["phase"] == "done"
-        and summary.get("round") == "one-pass-explore"
         and summary.get("fingerprint") == args.expect_fingerprint
         and "no_reviewed_0B" in summary.get("gaps", [])
-        and summary.get("scope") == "exploratory"
         and summary["environment"]["git_sha"] == args.commit
         and summary.get("baseline_0B") == "NOT_USED"
+    )
+    expected = getattr(args, "diagnose_inputs_sha256", None)
+    if expected is not None:
+        job = summary.get("jobs", {}).get("two_pass", {})
+        if (
+            validated
+            and summary.get("round") == "one-pass-diagnose"
+            and summary.get("scope") == "diagnostic"
+            and statuses == ["PASS", "NOT_RUN"]
+            and job.get("tokenizer", {}).get("inputs_sha256") == expected
+            and job.get("diagnosis", {}).get("complete") is True
+        ):
+            print("DIAGNOSTIC=COLLECTED ONE_PASS=NOT_RUN")
+            return 0
+        return 1
+    if (
+        validated
+        and summary.get("round") == "one-pass-explore"
+        and summary.get("scope") == "exploratory"
         and statuses == ["PASS", "PASS"]
     ):
         print("EXPLORATION=COLLECTED BASELINE_0B=NOT_USED")
@@ -189,6 +210,7 @@ def main():
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--image-config-id", required=True)
     parser.add_argument("--expect-fingerprint", required=True)
+    parser.add_argument("--diagnose-inputs-sha256", help="run only the two-pass diagnostic")
     parser.add_argument("--commit", required=True)
     args = parser.parse_args()
     os.umask(0o077)

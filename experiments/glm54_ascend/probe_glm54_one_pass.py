@@ -6,7 +6,7 @@ import json
 import os
 import unicodedata
 from collections import Counter
-from contextlib import suppress
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -228,6 +228,8 @@ def preflight(run: Path, job: str, settings: dict, max_length: int) -> dict:
 
     tokenizer = get_tokenizer(os.environ["MODEL_DIR"], local_files_only=True)
     evidence = prepare_inputs(tokenizer, settings, max_length).evidence
+    if settings.get("diagnostic") and evidence["inputs_sha256"] != settings["expected_inputs"]:
+        raise CheckFailed("diagnostic_inputs_changed")
     if job == "one_pass":
         reference = json.loads((run / "two_pass.json").read_bytes())
         if reference.get("tokenizer") != evidence:
@@ -366,25 +368,27 @@ def collect(
     summary["sampled_tokens"] = len(smoke) + positions + sum(len(r["token_ids"]) for r in results)
 
 
-def measure(llm, run: Path, job: str, info: dict, settings: dict):
-    passes = {"two_pass": 2, "one_pass": 1}[job]
-    progress = DepthProgress(run, job, info)
+def engine_inputs(llm, info: dict, settings: dict, progress: DepthProgress) -> Inputs:
     progress.start("engine_tokenizer")
     inputs = prepare_inputs(
         llm.get_tokenizer(), settings, llm.llm_engine.model_config.max_model_len
     )
     if info.setdefault("tokenizer", inputs.evidence) != inputs.evidence:
         raise CheckFailed("engine_tokenizer_mismatch")
-    summary: dict[str, Any] = {"complete": False}
-    info["quality"] = summary
     progress.record("done")
+    return inputs
+
+
+@contextmanager
+def traced_depth(llm, passes: int, progress: DepthProgress, summary: dict):
+    """Install a single worker trace and validate it against the enclosed samples."""
     progress.start("depth_begin")
     ranks = llm.collective_rpc("glm54_depth_begin", args=(passes,), timeout=INVENTORY_TIMEOUT_S)
     try:
         check_ranks(ranks)
         progress.record("done")
-        with progress.observe(llm):
-            collect(llm, run, job, summary, inputs, progress)
+        yield
+        progress.start("depth_end")
     except Exception as exc:
         # Preserve the generation failure even when the trace is incomplete.
         # m1_job also shuts the entire engine down in its finally block.
@@ -393,9 +397,18 @@ def measure(llm, run: Path, job: str, info: dict, settings: dict):
         with suppress(Exception):
             llm.collective_rpc("glm54_depth_end", timeout=INVENTORY_TIMEOUT_S)
         raise
-    progress.start("depth_end")
     traces = llm.collective_rpc("glm54_depth_end", timeout=INVENTORY_TIMEOUT_S)
     progress.record("received")
     summary["execution"] = execution(traces, passes, sampled_tokens=summary["sampled_tokens"])
+
+
+def measure(llm, run: Path, job: str, info: dict, settings: dict):
+    passes = {"two_pass": 2, "one_pass": 1}[job]
+    progress = DepthProgress(run, job, info)
+    inputs = engine_inputs(llm, info, settings, progress)
+    summary: dict[str, Any] = {"complete": False}
+    info["quality"] = summary
+    with traced_depth(llm, passes, progress, summary), progress.observe(llm):
+        collect(llm, run, job, summary, inputs, progress)
     summary["complete"] = True
     progress.record("done")

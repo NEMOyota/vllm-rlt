@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import faulthandler
 import json
 import os
 import sys
@@ -249,10 +250,15 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .check_glm54_lifecycle import check_lifecycle
 
             check_lifecycle(llm, info)
-        if job in DEPTH_JOBS:
+        if settings.get("diagnostic"):
+            from .depth_diagnostic import diagnose
+
+            diagnose(llm, run, info, settings)
+        elif job in DEPTH_JOBS:
             from .probe_glm54_one_pass import measure
 
             measure(llm, run, job, info, settings)
+        if job in DEPTH_JOBS:
             info["phase"] = "shutdown"
             report(run, job, info)
     finally:
@@ -262,9 +268,17 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
 def main():
     run, job = Path(sys.argv[1]), sys.argv[2]
     settings = json.loads((run / "settings.json").read_text())
-    info = {"phase": "plugins", "status": "FAIL"}
+    info: dict = {"phase": "plugins", "status": "FAIL"}
     try:
-        with driver_stacks(run, job) if job in DEPTH_JOBS else nullcontext():
+        periodic = job in DEPTH_JOBS and not settings.get("diagnostic")
+        if settings.get("diagnostic"):
+            if job != "two_pass" or not settings.get("exploratory"):
+                raise CheckFailed("unexpected_diagnostic_job")
+            plog = run / f"{job}-ascend"
+            plog.mkdir(mode=0o700)
+            os.environ["ASCEND_PROCESS_LOG_PATH"] = str(plog)
+            info.update(fatal_handler=faulthandler.is_enabled(), periodic_stacks=False)
+        with driver_stacks(run, job) if periodic else nullcontext():
             if job in DEPTH_JOBS:
                 info["status"] = "RUNNING"
                 report(run, job, info)

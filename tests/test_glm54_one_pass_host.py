@@ -10,7 +10,21 @@ from experiments.glm54_ascend.export_feedback import TOTAL_LIMIT
 from experiments.glm54_ascend.npu_inventory import IDLE_HIGH_WATER_MIB
 
 
-@pytest.mark.parametrize("case", ["ok", "busy", "listener", "failed", "changed", "leak"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "ok",
+        "busy",
+        "listener",
+        "failed",
+        "changed",
+        "leak",
+        "diagnose",
+        "diagnose_partial",
+        "diagnose_digest",
+        "diagnose_extra",
+    ],
+)
 def test_exploration_host(tmp_path, monkeypatch, capsys, case):
     work = tmp_path / "run"
     work.mkdir(mode=0o700)
@@ -25,6 +39,7 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
         image_config_id="sha256:" + "a" * 64,
         model="/mnt/model",
         expect_fingerprint="c" * 64,
+        diagnose_inputs_sha256="d" * 64 if case.startswith("diagnose") else None,
     )
     launched = []
 
@@ -62,8 +77,14 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
 
     def launch(cmd, **kwargs):
         launched.append(cmd)
-        assert cmd[cmd.index("--round") + 1] == "one-pass-explore"
-        assert "--baseline" not in cmd and "--gsm-sample" in cmd
+        assert "--baseline" not in cmd
+        if args.diagnose_inputs_sha256:
+            assert cmd[cmd.index("--round") + 1] == "one-pass-diagnose"
+            assert cmd[cmd.index("--expect-inputs") + 1] == args.diagnose_inputs_sha256
+            assert "--gsm-sample" not in cmd
+        else:
+            assert cmd[cmd.index("--round") + 1] == "one-pass-explore"
+            assert "--gsm-sample" in cmd
         path = work / "runs" / "m1-test"
         path.mkdir(parents=True)
         data = dict(
@@ -81,6 +102,13 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
                 one_pass=dict(status="FAIL" if case == "failed" else "PASS"),
             ),
         )
+        if args.diagnose_inputs_sha256:
+            data.update(scope="diagnostic", round="one-pass-diagnose")
+            data["jobs"]["two_pass"].update(
+                tokenizer=dict(inputs_sha256="bad" if case == "diagnose_digest" else "d" * 64),
+                diagnosis=dict(complete=case != "diagnose_partial"),
+            )
+            data["jobs"]["one_pass"]["status"] = "PASS" if case == "diagnose_extra" else "NOT_RUN"
         (path / "summary.json").write_text(json.dumps(data))
         (path / "feedback.md").write_text("test")
         return 2
@@ -92,8 +120,10 @@ def test_exploration_host(tmp_path, monkeypatch, capsys, case):
             host.run(args)
         assert not launched and not (work / "run.started").exists()
         return
-    assert host.run(args) == (0 if case == "ok" else 1)
-    assert ("EXPLORATION=COLLECTED" in capsys.readouterr().out) == (case == "ok")
+    assert host.run(args) == (0 if case in ("ok", "diagnose") else 1)
+    output = capsys.readouterr().out
+    assert ("EXPLORATION=COLLECTED" in output) == (case == "ok")
+    assert ("DIAGNOSTIC=COLLECTED" in output) == (case == "diagnose")
     with pytest.raises(SystemExit, match="already_run"):
         host.run(args)
     assert len(launched) == 1
