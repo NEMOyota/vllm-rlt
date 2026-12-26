@@ -10,8 +10,15 @@ import torch
 
 from vllm_rlt.core.loop_types import LoopOp
 
-_LOOP_OPS: tuple[LoopOp, LoopOp, LoopOp] = (LoopOp.PRELUDE, LoopOp.CORE, LoopOp.CODA)
-_OP_INDEX: dict[LoopOp, int] = {op: idx for idx, op in enumerate(_LOOP_OPS)}
+
+def uses_ascend_ep(config: Any) -> bool:
+    """The Ascend stage runner can synchronize a TP replica as one DP voter."""
+    parallel = getattr(config, "parallel_config", None)
+    return (
+        getattr(getattr(config, "device_config", None), "device_type", None) == "npu"
+        and getattr(parallel, "enable_expert_parallel", False)
+        and getattr(parallel, "data_parallel_size", 1) > 1
+    )
 
 
 def validate_dp_parallel_config(parallel: Any) -> None:
@@ -81,9 +88,10 @@ def _default_dp_cpu_all_reduce(tensor: torch.Tensor) -> None:
 class DPStageCoordinator:
     """Coordinate a single global `LoopOp` across DP ranks via a CPU collective.
 
-    Each active DP step runs one 6-element int32 CPU all-reduce:
-      - slots `[0..2]`: aged work weights for `(PRELUDE, CORE, CODA)` (anti-starvation)
-      - slots `[3..5]`: normal preferred work weights for `(PRELUDE, CORE, CODA)`
+    Each engine (one TP replica) votes once. The two halves of the
+    buffer hold aged and preferred work. A model that cannot mix Core
+    passes uses a separate slot per depth in each half. The default
+    retains the six integers and cross-depth behavior of the CUDA path.
 
     An active rank enters `negotiate_op()` from `LoopScheduler.schedule()`.
     If the agreed `chosen_op` leaves this rank with zero runnable spans, the
@@ -100,6 +108,7 @@ class DPStageCoordinator:
         dp_size: int,
         *,
         all_reduce_fn: Callable[[torch.Tensor], None] | None = None,
+        core_depths: int = 1,
     ) -> None:
         if dp_size < 2:
             raise ValueError(f"DPStageCoordinator requires dp_size >= 2, got {dp_size}")
@@ -108,7 +117,17 @@ class DPStageCoordinator:
         self.dp_rank = dp_rank
         self.dp_size = dp_size
         self._all_reduce = all_reduce_fn or _default_dp_cpu_all_reduce
-        self._vote_buf = torch.zeros(6, dtype=torch.int32, device="cpu")
+        if core_depths < 1:
+            raise ValueError("DP lockstep requires at least one Core depth")
+        self.core_depths = core_depths
+        self.chosen_depth = 0
+        self._stages = (
+            (LoopOp.PRELUDE, 0),
+            *((LoopOp.CORE, i) for i in range(core_depths)),
+            (LoopOp.CODA, 0),
+        )
+        self._index = {stage: i for i, stage in enumerate(self._stages)}
+        self._vote_buf = torch.zeros(2 * len(self._stages), dtype=torch.int32, device="cpu")
         self._pending_dummy_op: LoopOp | None = None
 
     @property
@@ -126,21 +145,28 @@ class DPStageCoordinator:
         *,
         aged_op: LoopOp | None = None,
         aged_weight: int = 0,
+        core_depth: int = 0,
     ) -> LoopOp | None:
         if weight < 0 or aged_weight < 0:
             raise ValueError("DP stage proposal weights must be non-negative")
         buf = self._vote_buf
         buf.zero_()
-        if aged_op is not None and aged_weight > 0:
-            buf[_OP_INDEX[aged_op]] = aged_weight
-        if preferred_op is not None and weight > 0:
-            buf[3 + _OP_INDEX[preferred_op]] = weight
+        width = len(self._stages)
+        for offset, op, rows in ((0, aged_op, aged_weight), (width, preferred_op, weight)):
+            if op is not None and rows:
+                depth = core_depth if op is LoopOp.CORE else 0
+                buf[offset + self._index[op, depth]] = rows
         self._all_reduce(buf)
-        aged_votes = buf[:3].tolist()
-        if any(aged_votes):
-            return choose_op(zip(_LOOP_OPS, aged_votes, strict=True))
-        pref_votes = buf[3:].tolist()
-        return choose_op(zip(_LOOP_OPS, pref_votes, strict=True))
+        counts = buf.tolist()
+        votes = counts[:width] if any(counts[:width]) else counts[width:]
+        winner = max(range(width), key=votes.__getitem__)
+        chosen, self.chosen_depth = self._stages[winner]
+        return chosen if votes[winner] else None
+
+    def accepts(self, chosen: LoopOp, op: LoopOp, depth: int) -> bool:
+        return op is chosen and (
+            op is not LoopOp.CORE or self.core_depths == 1 or depth == self.chosen_depth
+        )
 
     def set_pending_dummy_op(self, op: LoopOp) -> None:
         if self._pending_dummy_op is not None:

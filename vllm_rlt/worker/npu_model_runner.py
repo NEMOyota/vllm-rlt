@@ -14,6 +14,9 @@ from vllm_rlt.worker.model_runner import LoopModelRunner
 from vllm_rlt.worker.npu_graph import LoopAscendGraphManager, _torch_npu
 
 if TYPE_CHECKING:
+    from vllm.v1.core.sched.output import SchedulerOutput
+    from vllm.v1.worker.gpu.model_runner import BatchReqState
+
     from vllm_rlt.config import LoopRuntimeConfig
 
 
@@ -28,6 +31,16 @@ class LoopNPUModelRunner(LoopModelRunner, NPUModelRunner):
 
     def _make_device_event(self) -> Any:
         return _torch_npu().Event(blocking=True)
+
+    def _base_gather_batch_req_state(
+        self, scheduler_output: SchedulerOutput, dummy_run: bool
+    ) -> tuple[BatchReqState | None, int | None]:
+        batch, uniform = super()._base_gather_batch_req_state(scheduler_output, dummy_run)
+        # MRv2 can classify a one-token prefill tail as decode. Veto it
+        # before the DP vote so the entire EP group stays on eager prefill.
+        if self.dp_size > 1 and batch is not None and batch.has_prefill:
+            return batch._replace(decode_graph_eligible=False), None
+        return batch, uniform
 
     def _empty_device_cache(self) -> None:
         _torch_npu().empty_cache()

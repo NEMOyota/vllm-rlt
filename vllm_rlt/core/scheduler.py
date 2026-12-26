@@ -58,7 +58,7 @@ from vllm_rlt.core.state import (
     _SpeculativeBlock,
     _Submission,
 )
-from vllm_rlt.parallel import DPStageCoordinator, validate_dp_parallel_config
+from vllm_rlt.parallel import DPStageCoordinator, uses_ascend_ep, validate_dp_parallel_config
 
 if TYPE_CHECKING:
     from vllm.config import VllmConfig
@@ -253,11 +253,18 @@ class LoopScheduler(SchedulerInterface):
         if dp_size > 1:
             tp_size = getattr(parallel, "tensor_parallel_size", 1)
             pp_size = getattr(parallel, "pipeline_parallel_size", 1)
-            if not self.layout.supports_dp_stage_lockstep or tp_size != 1 or pp_size != 1:
+            staged_ep = uses_ascend_ep(vllm_config)
+            if (
+                not self.layout.supports_dp_stage_lockstep
+                or (tp_size != 1 and not staged_ep)
+                or pp_size != 1
+            ):
                 raise ValueError("rlt loop execution currently requires DP=1 and PP=1")
             validate_dp_parallel_config(parallel)
             dp_rank = getattr(parallel, "data_parallel_rank", 0)
-            self._dp_coordinator: DPStageCoordinator | None = DPStageCoordinator(dp_rank, dp_size)
+            self._dp_coordinator: DPStageCoordinator | None = DPStageCoordinator(
+                dp_rank, dp_size, core_depths=self.layout.num_loops if staged_ep else 1
+            )
         else:
             self._dp_coordinator = None
 
@@ -388,16 +395,11 @@ class LoopScheduler(SchedulerInterface):
                     # requests), peers may be asleep in _process_input_queue().
                     self._dp_stalled_aged_op = None
                     return self._finalize_schedule_output([], None, set())
-                pref_op, pref_weight, aged_op, aged_weight = self._dp_stage_proposal(
-                    ready, capacity
-                )
-                chosen_op = self._dp_coordinator.negotiate_op(
-                    pref_op, pref_weight, aged_op=aged_op, aged_weight=aged_weight
-                )
+                chosen_op = self._negotiate_dp_stage(ready, capacity)
                 if chosen_op is None:
                     self._dp_stalled_aged_op = None
                     return self._finalize_schedule_output([], None, set())
-                filtered = [item for item in ready if item.op is chosen_op]
+                filtered = self._agreed_work(ready, chosen_op)
                 if filtered:
                     selected, selected_op, admitted_ids = self._select_and_reserve_batch(
                         filtered, capacity, throttle_prefills, allowed_op=chosen_op
@@ -537,6 +539,31 @@ class LoopScheduler(SchedulerInterface):
             )
         return output
 
+    def _negotiate_dp_stage(self, ready: list[ReadyWork], capacity: int) -> LoopOp | None:
+        coordinator = self._dp_coordinator
+        assert coordinator is not None
+        depth = 0
+        if coordinator.core_depths > 1:
+            # A replica proposes only its oldest ready Core pass. Compute
+            # priorities and weights on just the work that can run together.
+            oldest = min(
+                (w for w in ready if w.op is LoopOp.CORE),
+                key=lambda w: (w.ready_since_dispatch, w.priority_key, w.request_sort_key()),
+                default=None,
+            )
+            if oldest is not None:
+                depth = oldest.depth
+                ready = [w for w in ready if w.op is not LoopOp.CORE or w.depth == depth]
+        op, weight, aged_op, aged_weight = self._dp_stage_proposal(ready, capacity)
+        return coordinator.negotiate_op(
+            op, weight, aged_op=aged_op, aged_weight=aged_weight, core_depth=depth
+        )
+
+    def _agreed_work(self, work: list[ReadyWork], op: LoopOp) -> list[ReadyWork]:
+        coordinator = self._dp_coordinator
+        assert coordinator is not None
+        return [w for w in work if coordinator.accepts(op, w.op, w.depth)]
+
     def _select_and_reserve_batch(
         self,
         ready: list[ReadyWork],
@@ -585,7 +612,7 @@ class LoopScheduler(SchedulerInterface):
             # waiting entries and reclaiming pages after all ordinary choices.
             ready = self._collect_ready_work(throttle_prefills, capacity, failed)
             if allowed_op is not None:
-                ready = [item for item in ready if item.op is allowed_op]
+                ready = self._agreed_work(ready, allowed_op)
             ops = (fast_op,)
         builder = LoopBatchBuilder(self, ReadyQueueView(self, ready), capacity)
         fallback = None
@@ -613,7 +640,7 @@ class LoopScheduler(SchedulerInterface):
                 # for the next waiter, even if the first view had only one slot.
                 available = self._collect_ready_work(throttle_prefills, capacity, failed)
                 if allowed_op is not None:
-                    available = [item for item in available if item.op is allowed_op]
+                    available = self._agreed_work(available, allowed_op)
                 builder = LoopBatchBuilder(self, ReadyQueueView(self, available), capacity)
                 # A basic submission can still run another entry from the same
                 # queue. An optimization that lost its witness yields priority.

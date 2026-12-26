@@ -69,8 +69,13 @@ def patch_dp_engine_core() -> None:
             return None
 
         executor = self.model_executor
+        args = (
+            (chosen_op.value, coordinator.chosen_depth)
+            if coordinator.core_depths > 1
+            else (chosen_op.value,)
+        )
         rpc_kwargs: dict[str, Any] = {
-            "args": (chosen_op.value,),
+            "args": args,
             "timeout": envs.VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS,
         }
         if hasattr(executor, "output_rank"):

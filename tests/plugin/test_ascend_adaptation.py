@@ -151,7 +151,8 @@ def test_device_hooks_and_shared_worker_runner_creation(monkeypatch):
     v2_runner_mod = ModuleType("vllm_ascend.worker.v2.model_runner")
 
     class FakeNPUModelRunner(GPUModelRunner):
-        pass
+        def gather_batch_req_state(self, batch, dummy_run):
+            return batch, 1
 
     v2_runner_mod.NPUModelRunner = FakeNPUModelRunner
     monkeypatch.setitem(sys.modules, "vllm_ascend", ModuleType("vllm_ascend"))
@@ -170,6 +171,14 @@ def test_device_hooks_and_shared_worker_runner_creation(monkeypatch):
 
     npu_runner = object.__new__(LoopNPUModelRunner)
     npu_runner.device = SimpleNamespace(type="npu")
+    from collections import namedtuple
+
+    state = namedtuple("State", ["has_prefill", "decode_graph_eligible"])(True, True)
+    npu_runner.parallel_config = SimpleNamespace(data_parallel_size=4)
+    assert npu_runner._base_gather_batch_req_state(state, False) == ((True, False), None)
+    assert npu_runner._base_gather_batch_req_state(None, True) == (None, 1)
+    npu_runner.parallel_config.data_parallel_size = 1
+    assert npu_runner._base_gather_batch_req_state(state, False) == (state, 1)
     npu_runner.update_stream = None
     assert npu_runner._use_early_uva_release(None, None) is False
     assert npu_runner._make_device_event() == "npu_ev"

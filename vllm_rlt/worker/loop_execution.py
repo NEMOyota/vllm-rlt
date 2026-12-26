@@ -126,6 +126,7 @@ class LoopExecution:
     async_adaptive_gate: bool = field(init=False, default=False)
     terminal_mask_gpu: torch.Tensor | None = field(init=False, default=None)
     is_dp_dummy: bool = field(init=False, default=False)
+    dp_dummy_depth: int = field(init=False, default=0)
     dp_full_attn: tuple[Any, Any, Any] | None = field(init=False, default=None)
     dp_full_extra_inputs: dict[str, Any] | None = field(init=False, default=None)
 

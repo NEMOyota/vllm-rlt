@@ -42,7 +42,7 @@ from vllm_rlt.config import (
 )
 from vllm_rlt.core.loop_types import LoopLayout, LoopOp, LoopSpan
 from vllm_rlt.core.output import LoopModelRunnerOutput, LoopSchedulerOutput
-from vllm_rlt.parallel import validate_dp_parallel_config
+from vllm_rlt.parallel import uses_ascend_ep, validate_dp_parallel_config
 from vllm_rlt.worker.cuda_graph import LoopCudaGraphManager
 from vllm_rlt.worker.input_batch import LoopInputBuilder
 from vllm_rlt.worker.loop_execution import LoopExecution, LoopStateStore, loop_execution
@@ -139,7 +139,11 @@ def create_loop_model_runner(
         raise ValueError("rlt loop execution currently requires DP=1 and PP=1")
     if parallel.data_parallel_size > 1:
         tp_size = getattr(parallel, "tensor_parallel_size", 1)
-        if not allow_dp or tp_size != 1 or not _supports_dp_loop_runner(worker):
+        if (
+            not allow_dp
+            or not _supports_dp_loop_runner(worker)
+            or (tp_size != 1 and not uses_ascend_ep(worker.vllm_config))
+        ):
             raise ValueError("rlt loop execution currently requires DP=1 and PP=1")
         validate_dp_parallel_config(parallel)
 
@@ -753,7 +757,9 @@ class LoopModelRunner(GPUModelRunner):
             )
         return None
 
-    def execute_dp_dummy_batch(self, op: LoopOp, *, run_dummy: Callable[[], Any]) -> Any:
+    def execute_dp_dummy_batch(
+        self, op: LoopOp, *, run_dummy: Callable[[], Any], depth: int = 0
+    ) -> Any:
         """Execute a stage-aligned dummy forward on an idle or stage-mismatched DP rank."""
         self._loop_input_builder.clear_prepared_batch()
         step = LoopExecution(
@@ -764,6 +770,7 @@ class LoopModelRunner(GPUModelRunner):
             self._loop_cudagraph_manager,
         )
         step.is_dp_dummy = True
+        step.dp_dummy_depth = depth
         step.max_model_len = getattr(self, "max_model_len", None)
         context = loop_execution.set(step)
         try:

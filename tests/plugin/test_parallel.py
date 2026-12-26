@@ -102,17 +102,17 @@ def test_dp_stage_coordinator_agreement_aging_and_pending_dummy(dp_size: int):
     assert results == [None] * dp_size
 
 
-@pytest.mark.parametrize("dp_size", [4, 8])
+@pytest.mark.parametrize(("dp_size", "depths"), [(4, 1), (8, 1), (4, 2)])
 @pytest.mark.parametrize("async_sched", [False, True])
 def test_dp_glm54_scheduler_lockstep_cross_depth_idle_and_cancel(
-    scheduler_factory, dp_size: int, async_sched: bool
+    scheduler_factory, dp_size: int, depths: int, async_sched: bool
 ):
     """Simulate a DP=4/8 DPEngineCoreProc loop with LoopScheduler/LoopAsyncScheduler.
 
     Verifies:
       - Every active step agrees on exactly ONE global LoopOp across all DP ranks
         (including idle 0-request ranks and stage-mismatched ranks running dummies).
-      - Cross-rank CORE[0] + CORE[1] coexistence occurs in the same lockstep step.
+      - Core passes can coexist on CUDA and must be depth-aligned for Ascend.
       - Mid-flight request cancellation on one rank never deadlocks peer ranks.
       - All non-cancelled requests complete exact max_tokens with zero starvation.
     """
@@ -129,7 +129,10 @@ def test_dp_glm54_scheduler_lockstep_cross_depth_idle_and_cancel(
         index_topk=2048,
     )
     fns = _make_barrier_all_reduce(dp_size)
-    coords = [DPStageCoordinator(r, dp_size, all_reduce_fn=fns[r]) for r in range(dp_size)]
+    coords = [
+        DPStageCoordinator(r, dp_size, all_reduce_fn=fns[r], core_depths=depths)
+        for r in range(dp_size)
+    ]
 
     schedulers = []
     for r in range(dp_size):
@@ -196,6 +199,9 @@ def test_dp_glm54_scheduler_lockstep_cross_depth_idle_and_cancel(
             continue
 
         core_depths = {res[2] for res in step_results if res[0] == "real" and res[1] is LoopOp.CORE}
+        if depths > 1 and agreed_op is LoopOp.CORE:
+            assert len(core_depths) == 1
+            assert {coord.chosen_depth for coord in coords} == core_depths
         if core_depths == {0, 1}:
             saw_cross_rank_core0_core1 = True
         if any(res[0] == "idle_dummy" for res in step_results):
@@ -737,3 +743,59 @@ def test_dp_stage_lockstep_waiting_only_rank_progresses_and_stalled_aged_op_clea
     assert aged_op is not stalled_op
     if aged_op is None:
         assert aged_w == 0
+
+
+def test_hybrid_scheduler_requires_backend_and_ep(scheduler_config_factory):
+    from vllm_rlt.core.scheduler import LoopScheduler
+
+    cfg, cache = scheduler_config_factory(
+        text_config=SimpleNamespace(
+            model_type="glm_loop_text",
+            loop_prelude_layers=26,
+            loop_layers=28,
+            loop_cycles=2,
+            loop_coda_layers=24,
+            loop_swa_window=128,
+            index_topk=2048,
+        ),
+        sliding_window=128,
+    )
+    parallel = cfg.parallel_config
+    parallel.tensor_parallel_size = 2
+    parallel.data_parallel_size = 4
+    parallel.enable_expert_parallel = True
+    cfg.device_config = SimpleNamespace(device_type="cuda")
+    with pytest.raises(ValueError, match="DP=1"):
+        LoopScheduler(cfg, cache, None, 4, 4)
+    cfg.device_config.device_type = "npu"
+    parallel.enable_expert_parallel = False
+    with pytest.raises(ValueError):
+        LoopScheduler(cfg, cache, None, 4, 4)
+    parallel.enable_expert_parallel = True
+    sched = LoopScheduler(cfg, cache, None, 4, 4)
+    assert sched._dp_coordinator.core_depths == 2
+
+
+def test_depth_lockstep_with_idle_replica_and_pending_dummy():
+    fns = _make_barrier_all_reduce(4)
+    coords = [DPStageCoordinator(r, 4, all_reduce_fn=fns[r], core_depths=2) for r in range(4)]
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        futures = [
+            pool.submit(coords[0].negotiate_op, LoopOp.CORE, 7, core_depth=0),
+            pool.submit(
+                coords[1].negotiate_op,
+                LoopOp.CORE,
+                1,
+                aged_op=LoopOp.CORE,
+                aged_weight=1,
+                core_depth=1,
+            ),
+            pool.submit(coords[2].negotiate_op, LoopOp.PRELUDE, 128),
+            pool.submit(coords[3].take_or_negotiate_dummy_op),
+        ]
+        assert [f.result() for f in futures] == [LoopOp.CORE] * 4
+    assert {c.chosen_depth for c in coords} == {1}
+    assert not coords[0].accepts(LoopOp.CORE, LoopOp.CORE, 0)
+    coords[0].set_pending_dummy_op(LoopOp.CORE)
+    assert coords[0].take_or_negotiate_dummy_op() == LoopOp.CORE
+    assert coords[0].chosen_depth == 1

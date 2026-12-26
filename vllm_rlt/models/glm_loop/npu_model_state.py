@@ -6,6 +6,7 @@ from copy import copy
 from typing import TYPE_CHECKING, Any
 
 import torch
+from vllm.config import CUDAGraphMode
 from vllm.v1.attention.backends.utils import PAD_SLOT_ID
 from vllm_ascend.worker.v2.model_states.default import AscendModelState
 
@@ -14,7 +15,6 @@ from vllm_rlt.worker.loop_execution import loop_execution, prepare_cached_attn_m
 from vllm_rlt.worker.npu_graph import AscendStagePlan
 
 if TYPE_CHECKING:
-    from vllm.config import CUDAGraphMode
     from vllm.v1.kv_cache_interface import KVCacheConfig
     from vllm.v1.worker.gpu.model_states.interface import ModelSpecificAttnMetadata
     from vllm.v1.worker.gpu.states import RequestState
@@ -53,6 +53,19 @@ class LoopGlmAscendModelState(AscendModelState):
         return view
 
     def supports_tp_graph_padding(self, runner: Any) -> bool:
+        return runner.parallel_config.data_parallel_size == 1 and self._supports_sfa(runner)
+
+    def supports_dp_graph_padding(self, runner: Any) -> bool:
+        parallel = runner.parallel_config
+        return (
+            parallel.data_parallel_size > 1
+            and parallel.enable_expert_parallel
+            and parallel.world_size == parallel.tensor_parallel_size
+            and self._supports_sfa(runner)
+        )
+
+    @staticmethod
+    def _supports_sfa(runner: Any) -> bool:
         # SFA consumes persistent device tensors. Unlike Ouro's FIA backend,
         # it has no per-launch host length task to rebind.
         from vllm_ascend.attention.indexer import AscendSFAIndexerBackend
@@ -63,7 +76,6 @@ class LoopGlmAscendModelState(AscendModelState):
             runner.pcp_manager is None
             and runner.dcp_size == 1
             and runner.ubatch_runner is None
-            and runner.parallel_config.data_parallel_size == 1
             and bool(backends)
             and all(issubclass(b, (AscendSFABackend, AscendSFAIndexerBackend)) for b in backends)
         )
@@ -71,10 +83,28 @@ class LoopGlmAscendModelState(AscendModelState):
     def create_loop_graph_capture(
         self, runner: Any, *, has_prefill_shapes: bool
     ) -> AscendStagePlan:
-        if has_prefill_shapes or not self.supports_tp_graph_padding(runner):
+        if has_prefill_shapes or not (
+            self.supports_tp_graph_padding(runner) or self.supports_dp_graph_padding(runner)
+        ):
             raise ValueError("GLM Ascend stage graphs require decode-only SFA attention")
         outer = runner.get_model()
         return getattr(outer, "language_model", outer).model.decode_graph_plan()
+
+    def dummy_inputs_embeds(
+        self, num_tokens: int, input_ids: torch.Tensor | None = None
+    ) -> torch.Tensor:
+        # MRv2 bypasses prepare_inputs_embeds on idle replicas. Prelude
+        # must replay with the same embedding layout as its live peers.
+        embeds = super().dummy_inputs_embeds(num_tokens, input_ids)
+        step = loop_execution.get()
+        if step is not None and step.is_dp_dummy:
+            # The native scratch buffer may still contain the previous
+            # request's embeddings. Idle Prelude has no live input rows.
+            if step.op is LoopOp.PRELUDE:
+                embeds.zero_()
+            if step.dp_full_attn is not None:
+                step.dp_full_extra_inputs = {"inputs_embeds": embeds}
+        return embeds
 
     def prepare_inputs_embeds(
         self,
@@ -85,7 +115,20 @@ class LoopGlmAscendModelState(AscendModelState):
         step = loop_execution.get()
         if step is not None and step.op is not LoopOp.PRELUDE:
             return self.dummy_inputs_embeds(input_batch.num_tokens_after_padding)
-        return super().prepare_inputs_embeds(scheduled_encoder_inputs, input_batch, req_states)
+        embeds = super().prepare_inputs_embeds(scheduled_encoder_inputs, input_batch, req_states)
+        if step is not None and step.dp_full_attn is not None:
+            step.dp_full_extra_inputs = {"inputs_embeds": embeds}
+        return embeds
+
+    def prepare_inputs(
+        self, input_batch: AscendInputBatch, req_states: RequestState
+    ) -> dict[str, Any]:
+        inputs = super().prepare_inputs(input_batch, req_states)
+        step = loop_execution.get()
+        if step is not None and step.dp_full_attn is not None:
+            # Preserve MRv2's MRoPE axes through the FULL dispatch proxy.
+            step.dp_full_extra_inputs = {**(step.dp_full_extra_inputs or {}), **inputs}
+        return inputs
 
     def prepare_attn(
         self,
@@ -101,6 +144,11 @@ class LoopGlmAscendModelState(AscendModelState):
     ) -> dict[str, Any]:
         native = super().prepare_attn
         step = loop_execution.get()
+        if step is not None and step.is_dp_dummy:
+            # Dummy requests bypass LoopInputBuilder in MRv2.
+            step.cudagraph_mode_override = cudagraph_mode
+            step.is_uniform_decode = cudagraph_mode is CUDAGraphMode.FULL
+            step.num_tokens_after_padding = input_batch.num_tokens_after_padding
 
         def build(mode: CUDAGraphMode) -> dict[str, Any]:
             batch = input_batch
@@ -131,4 +179,10 @@ class LoopGlmAscendModelState(AscendModelState):
             model_specific_attn_metadata=model_specific_attn_metadata,
             build=build,
         )
+        if (
+            step is not None
+            and cudagraph_mode is CUDAGraphMode.FULL
+            and self.vllm_config.parallel_config.data_parallel_size > 1
+        ):
+            step.dp_full_attn = (input_batch, self.attn_metadata, slot_mappings)
         return self.attn_metadata

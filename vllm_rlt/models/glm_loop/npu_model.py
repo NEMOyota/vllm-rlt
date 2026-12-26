@@ -25,9 +25,11 @@ from vllm_rlt.models.glm_loop.config import (
 from vllm_rlt.models.glm_loop.npu_model_state import LoopGlmAscendModelState
 from vllm_rlt.models.glm_loop.state import (
     GlmLoopBatchState,
+    fill_empty_topk,
     pop_and_pack_stage_states,
     store_stage_states,
 )
+from vllm_rlt.parallel import uses_ascend_ep, validate_dp_parallel_config
 from vllm_rlt.worker.loop_execution import LoopExecution, loop_execution
 from vllm_rlt.worker.npu_graph import AscendStagePlan, LoopAscendGraphManager
 
@@ -45,8 +47,19 @@ def _check_config(config: Any) -> None:
     if not config.model_config.enforce_eager and mode is not CUDAGraphMode.FULL_DECODE_ONLY:
         raise ValueError("GLM-5.4 on RLT Ascend requires --enforce-eager or FULL_DECODE_ONLY")
     parallel = config.parallel_config
+    if parallel.data_parallel_size > 1:
+        if not uses_ascend_ep(config):
+            raise ValueError("GLM-5.4 Ascend data_parallel_size > 1 requires expert parallelism")
+        validate_dp_parallel_config(parallel)
+        options = getattr(config, "additional_config", None) or {}
+        if "rlt_ascend_prefill_buckets" in options or "rlt_ascend_prefill_tokens" in options:
+            raise ValueError("Ascend prefill graphs currently require DP=1")
+        # Native idle batches join a fine-grained LM head on every forward.
+        # Staged execution samples only on Coda.
+        fine_tp = getattr(get_ascend_config(), "finegrained_tp_config", None)
+        if getattr(fine_tp, "lmhead_tensor_parallel_size", 1) > 1:
+            raise ValueError("Ascend staged DP does not support fine-grained LM head TP")
     for name in (
-        "data_parallel_size",
         "pipeline_parallel_size",
         "prefill_context_parallel_size",
         "decode_context_parallel_size",
@@ -249,9 +262,16 @@ class LoopGlmModel(Glm54Model):
         runtime = self._rlt
         assert runtime is not None
         spans = step.ordered_spans
-        if not spans or step.is_dp_dummy:
+        if step.is_dp_dummy:
+            if spans or step.spans or self.vllm_config.parallel_config.data_parallel_size <= 1:
+                raise ValueError("Expected an empty Ascend DP dummy")
+            # Only Core has depth-specific graph keys. Coda consumes the
+            # last Core state but has just one capture, like Prelude.
+            depth = step.dp_dummy_depth if step.op is LoopOp.CORE else 0
+        elif spans:
+            depth = spans[0].depth if step.op is LoopOp.CORE else 0
+        else:
             raise ValueError("GLM-5.4 Ascend requires live ordered spans")
-        depth = spans[0].depth if step.op is LoopOp.CORE else 0
         if step.op is LoopOp.CORE and (
             not 0 <= depth < runtime.stages.cycles or any(s.depth != depth for s in spans)
         ):
@@ -268,6 +288,16 @@ class LoopGlmModel(Glm54Model):
             hidden = input_ids if inputs_embeds is None else inputs_embeds
             if hidden is None:
                 raise ValueError("GLM-5.4 Prelude needs token IDs or embeddings")
+        elif step.is_dp_dummy:
+            # Participate in the same TP/EP collectives on MRv2's all-PAD
+            # slots. No request state or live Top-K history belongs to this step.
+            for anchor in runtime.topk.anchors_consumed_by_stage(step.op, depth):
+                fill_empty_topk(runtime.buffers[anchor], 0, rows)
+            hidden = torch.zeros(
+                (rows, self.hidden_size),
+                device=positions.device,
+                dtype=self.vllm_config.model_config.dtype,
+            )
         elif step.op in (LoopOp.CORE, LoopOp.CODA):
             hidden = _restore(step, depth, rows, runtime)
         else:
@@ -284,10 +314,11 @@ class LoopGlmModel(Glm54Model):
                 hidden,
                 get_forward_context().attn_metadata,
                 prefill=not step.is_uniform_decode,
+                dummy=step.is_dp_dummy,
             )
         else:
             output = self._run_region(step.op, depth, positions, hidden)
-        if step.op is not LoopOp.CODA:
+        if step.op is not LoopOp.CODA and not step.is_dp_dummy:
             _save(step, depth, output, runtime, from_graph=replay)
         return output
 

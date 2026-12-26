@@ -7,13 +7,14 @@ from typing import TYPE_CHECKING, Any, cast
 
 import torch
 from vllm.config.compilation import CUDAGraphMode
-from vllm.distributed import get_dp_group, get_tp_group
+from vllm.distributed import get_dp_group, get_ep_group, get_tp_group
 from vllm.forward_context import BatchDescriptor, set_forward_context
 from vllm.logger import init_logger
 from vllm.v1.worker.gpu.attn_utils import build_slot_mappings_by_layer
 from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
 
 from vllm_rlt.config import LoopRuntimeConfig
+from vllm_rlt.parallel import uses_ascend_ep
 from vllm_rlt.worker.loop_execution import loop_execution
 
 if TYPE_CHECKING:
@@ -64,7 +65,7 @@ def _supports_dp_graphs(runner: LoopModelRunner) -> bool:
     return (
         supports is not None
         and parallel.data_parallel_size > 1
-        and parallel.tensor_parallel_size == 1
+        and (parallel.tensor_parallel_size == 1 or uses_ascend_ep(config))
         and parallel.pipeline_parallel_size == 1
         and config.kv_transfer_config is None
         and config.lora_config is None
@@ -137,8 +138,12 @@ def coordinate_dp_graphs(
     if dp <= 1:
         return False
     local = (graphs.mode, graphs.capture_inventory(layout)) if _supports_dp_graphs(runner) else None
-    inventories: list[tuple[CUDAGraphMode, dict] | None] = [None] * dp
-    torch.distributed.all_gather_object(inventories, local, group=get_dp_group().cpu_group)
+    tp = getattr(runner.parallel_config, "tensor_parallel_size", 1)
+    # A DP group covers only the same TP lane of each replica. All lanes
+    # must see a veto before native dispatch starts issuing collectives.
+    group = get_ep_group() if tp > 1 else get_dp_group()
+    inventories: list[tuple[CUDAGraphMode, dict] | None] = [None] * (tp * dp)
+    torch.distributed.all_gather_object(inventories, local, group=group.cpu_group)
     if all(inventory is None for inventory in inventories):
         # Suppress any rank-local stage graph hits when DP graphs are unsupported.
         graphs.full_decode_sizes = ()

@@ -53,7 +53,7 @@ class NativeState:
     def prepare_inputs_embeds(self, *args):
         return args
 
-    def dummy_inputs_embeds(self, rows):
+    def dummy_inputs_embeds(self, rows, input_ids=None):
         return rows
 
     def prepare_attn(self, batch, mode, tables, mappings, groups, config, **kwargs):
@@ -167,6 +167,25 @@ def test_closed_runtime_modes(adapter, field):
     with pytest.raises(ValueError):
         model.validate_rlt_runtime()
     assert model._rlt is None
+
+
+def test_ascend_hybrid_runtime_options(adapter):
+    model = toy.build(adapter)
+    config = model.vllm_config
+    config.device_config = NS(device_type="npu")
+    config.parallel_config.data_parallel_size = 4
+    config.parallel_config.tensor_parallel_size = 2
+    config.parallel_config.enable_expert_parallel = False
+    with pytest.raises(ValueError, match="expert parallelism"):
+        model.validate_rlt_runtime()
+    config.parallel_config.enable_expert_parallel = True
+    for key in ("rlt_ascend_prefill_tokens", "rlt_ascend_prefill_buckets"):
+        config.additional_config = {key: 128 if key.endswith("tokens") else [128]}
+        with pytest.raises(ValueError, match="prefill graphs"):
+            model.validate_rlt_runtime()
+    config.additional_config = {}
+    model.validate_rlt_runtime()
+    assert model._rlt is not None
 
 
 @pytest.mark.parametrize(
@@ -1015,3 +1034,108 @@ def test_incompatible_prefill_settings(prefill_graphs):
     del model.vllm_config.additional_config["rlt_ascend_prefill_tokens"]
     with pytest.raises(ValueError, match="limit"):
         manager.warmup(runner, layout)
+
+
+@pytest.mark.parametrize(("tp", "dp"), [(2, 4), (4, 2), (1, 8)])
+def test_ep_graph_inventory_across_replicas_and_idle_forward(stage_graphs, monkeypatch, tp, dp):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+
+    from vllm_rlt.worker import npu_graph, parallel_graph
+
+    model, runner, manager, layout = stage_graphs
+    model.vllm_config.device_config = NS(device_type="npu")
+    runner.vllm_config = model.vllm_config
+    runner.fast_prefill = None
+    runner._supports_input_layout = lambda spans: True
+    runner.vllm_config.additional_config = {}
+    runner.vllm_config.lora_config = runner.vllm_config.kv_transfer_config = None
+    runner.vllm_config.speculative_config = None
+    pc = runner.parallel_config
+    pc.tensor_parallel_size = pc.world_size = tp
+    pc.data_parallel_size = dp
+    pc.enable_expert_parallel = True
+    ep = NS(world_size=tp * dp, cpu_group="ep")
+    for module in (parallel_graph, npu_graph):
+        monkeypatch.setattr(module, "get_ep_group", lambda: ep)
+    monkeypatch.setattr(parallel_graph, "get_dp_group", lambda: NS(cpu_group="dp"))
+
+    def gather(plans, local, group):
+        assert len(plans) == tp * dp
+        plans[:] = [local] * len(plans)
+        if len(local) == 2:
+            assert group == ("ep" if tp > 1 else "dp")
+            mode, entries = local
+            other = dict(entries)
+            del other[CUDAGraphMode.FULL, 4]
+            plans[-1] = mode, other
+        else:
+            assert group == "ep"
+
+    monkeypatch.setattr(torch.distributed, "all_gather_object", gather)
+    manager.warmup(runner, layout)
+    assert parallel_graph.coordinate_dp_graphs(runner, manager, layout)
+    assert manager.full_decode_sizes == (1,)
+    assert manager.get_padded_num_reqs(3) is None
+    store = {"live": {5: object()}}
+    ctx = NS(attn_metadata={}, all_moe_layers=None, moe_layer_index=0)
+    with override_forward_context(ctx):
+        for replay in (False, True):
+            for op, depth in toy.STAGES:
+                step = LoopExecution(op, (), store, {}, manager)
+                step.is_dp_dummy = True
+                step.dp_dummy_depth = depth
+                step.is_uniform_decode = replay
+                step.cudagraph_mode_override = CUDAGraphMode.FULL if replay else CUDAGraphMode.NONE
+                live = store["live"][5]
+                token = loop_execution.set(step)
+                try:
+                    out = model(
+                        torch.zeros(1, dtype=torch.long), torch.zeros(3, 1, dtype=torch.long)
+                    )
+                finally:
+                    loop_execution.reset(token)
+                assert out.shape == (1, model.hidden_size) and store == {"live": {5: live}}
+    assert all(
+        e.replays == e.dummy_replays == int(size == 1)
+        for (_, _, size), e in manager.stage_graphs.items()
+    )
+
+
+def test_dp_full_inputs_and_metadata_are_scoped_to_one_step(adapter, monkeypatch):
+    from vllm.config import CUDAGraphMode
+
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    state = adapter.LoopGlmAscendModelState()
+    state.vllm_config = NS(parallel_config=NS(data_parallel_size=4))
+    pos = torch.zeros(3, 4)
+    monkeypatch.setattr(NativeState, "prepare_inputs", lambda *_: {"positions": pos}, raising=False)
+    embeds = torch.ones(4, 8)
+    monkeypatch.setattr(NativeState, "dummy_inputs_embeds", lambda *_: embeds)
+    batch = NS(num_tokens_after_padding=4, has_prefill=False)
+    runner = NS(
+        _loop_input_builder=Mock(),
+        _loop_states={},
+        _draft_states={},
+        _loop_cudagraph_manager=Mock(),
+    )
+    seen = []
+
+    def dummy():
+        step = loop_execution.get()
+        seen.append(step)
+        assert step.is_dp_dummy and step.op is LoopOp.PRELUDE
+        meta = state.prepare_attn(batch, CUDAGraphMode.FULL, (), None, [], None, for_capture=True)
+        state.dummy_inputs_embeds(4)
+        state.prepare_inputs(batch, NS())
+        assert step.dp_full_attn[1] is meta and step.dp_full_extra_inputs["positions"] is pos
+        assert step.dp_full_extra_inputs["inputs_embeds"] is embeds
+        assert torch.count_nonzero(embeds) == 0
+        assert step.is_uniform_decode
+        raise RuntimeError("dummy stop")
+
+    with pytest.raises(RuntimeError, match="dummy stop"):
+        LoopModelRunner.execute_dp_dummy_batch(runner, LoopOp.PRELUDE, run_dummy=dummy)
+    assert loop_execution.get() is None
+    assert seen[0].dp_full_attn is None and seen[0].dp_full_extra_inputs is None

@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import torch
 from vllm.config import CUDAGraphMode, VllmConfig, set_current_vllm_config
-from vllm.distributed import get_tp_group
+from vllm.distributed import get_ep_group, get_tp_group
 from vllm.distributed.parallel_state import graph_capture
 from vllm.forward_context import set_forward_context
 from vllm.logger import init_logger
@@ -161,6 +161,7 @@ class _StageEntry:
     data: torch.Tensor
     positions: torch.Tensor
     replays: int = 0
+    dummy_replays: int = 0
     kv_bindings: tuple[tuple[str, str, torch.Tensor], ...] = ()
 
 
@@ -336,12 +337,18 @@ class LoopAscendGraphManager:
         # A post-capture inventory alone is too late to prevent mismatched
         # collective order during warmup. Never put this on the decode path.
         tp = runner.parallel_config.tensor_parallel_size
-        if tp > 1:
-            local = (self.mode, shapes, stages, self._stage_signature)
-            plans: list[Any] = [None] * tp
-            torch.distributed.all_gather_object(plans, local, group=get_tp_group().cpu_group)
+        dp = runner.parallel_config.data_parallel_size
+        if tp * dp > 1:
+            group = get_ep_group() if dp > 1 else get_tp_group()
+            if dp > 1 and group.world_size != tp * dp:
+                raise ValueError("Expected one expert group spanning every TP and DP rank")
+            local = (self.mode, shapes, stages, self._stage_signature, tp, dp)
+            plans: list[Any] = [None] * (tp * dp)
+            torch.distributed.all_gather_object(plans, local, group=group.cpu_group)
             if any(peer != local for peer in plans):
-                raise RuntimeError("Inconsistent Ascend stage capture plans across TP ranks")
+                raise RuntimeError(
+                    "Inconsistent Ascend stage capture plans across TP ranks or replicas"
+                )
         self.graph_pool = _torch_npu().graph_pool_handle()
         hidden = torch.zeros(
             (shapes[0][0], plan.hidden_size), device=runner.device, dtype=runner.model_config.dtype
@@ -420,6 +427,7 @@ class LoopAscendGraphManager:
         attn_metadata: dict[str, Any],
         *,
         prefill: bool = False,
+        dummy: bool = False,
     ) -> torch.Tensor:
         size = positions.shape[-1]
         sizes = self.exact_prefill_sizes if prefill else self.full_decode_sizes
@@ -447,6 +455,8 @@ class LoopAscendGraphManager:
                 dst.copy_(src)
         self._replay_updatable(entry, attn_metadata)
         entry.replays += 1
+        if dummy:
+            entry.dummy_replays += 1
         return entry.output
 
     def _allocate_static_buffers(
@@ -569,12 +579,17 @@ class LoopAscendGraphManager:
         is_padding: torch.Tensor | None = None,
         stream: Any = None,
     ) -> tuple[Any, torch.Tensor]:
+        dp = getattr(getattr(self.config, "parallel_config", None), "data_parallel_size", 1)
+        # Supply the identical per-replica widths used by FULL dispatch.
+        # A CPU coordination collective cannot run inside graph capture.
+        widths = torch.full((dp,), batch_size, dtype=torch.int32, device="cpu") if dp > 1 else None
         with (
             set_current_vllm_config(self.config),
             set_forward_context(
                 attn_metadata,
                 self.config,
                 num_tokens=batch_size,
+                num_tokens_across_dp=widths,
                 cudagraph_runtime_mode=CUDAGraphMode.NONE,
                 slot_mapping=slot_mappings_by_layer,
                 is_padding=is_padding,
@@ -594,6 +609,7 @@ class LoopAscendGraphManager:
                 attn_metadata,
                 self.config,
                 num_tokens=batch_size,
+                num_tokens_across_dp=widths,
                 cudagraph_runtime_mode=CUDAGraphMode.FULL,
                 slot_mapping=slot_mappings_by_layer,
                 is_padding=is_padding,
