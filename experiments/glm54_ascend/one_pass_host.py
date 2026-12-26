@@ -22,6 +22,7 @@ PREFLIGHT_TIMEOUT_S = 120
 FEEDBACK_LIMIT_BYTES = 28_000
 GRAPH_ROUNDS = {
     "decode-graph": ("graph", ("comparison",)),
+    "prefill-buckets": ("buckets", ("buckets",)),
     "prefill-graph": ("prefill", ("comparison",)),
     "aclgraph": ("aclgraph", ("decode", "prefill")),
 }

@@ -458,3 +458,20 @@ GSM8K 样本（16，只答数字）。六道短题按双轮生成的每个前缀
 `teacher_forced_top1` 和单轮 `replay_top1`。运行中看 `paired-progress.jsonl` 的
 `depth` 与 `stage`。两侧共用一次超时预算。宿主机 `DIRECT=COLLECTED` 表示完成采集，
 内层 `INCOMPLETE` / 退出码 2 仍保留未验收 0B 的事实。
+
+### Ascend Prefill 容量分桶（实验）
+
+在纯文本 TP+EP、DP=1、FULL_DECODE_ONLY 下，可选
+`--additional-config '{"rlt_ascend_prefill_buckets":[64,128,256]}'`。
+旧的 `rlt_ascend_prefill_tokens: 128` 仍只匹配 128，两个开关互斥。未配置时关闭。
+仅单条首段、长度大于 1 的纯 Prefill 可使用容量桶，按最小可用容量补齐，
+不得跨越最后一个 KV 页。缓存续写、混合批、跨页和超限请求走原有路径。
+MRv2 保留真实 slot、采样位置和请求长度。仅注意力看到固定的因果后缀，
+后缀写入使用 PAD_SLOT_ID，七锚点只保存真实行。
+
+使用宿主机 `one_pass_host.py --prefill-buckets`，沿用 `--aclgraph` 的其余参数。
+一次加载，同引擎比较开关 Prefill 图前后，Decode 图保持开启。查看
+`jobs.buckets.buckets.rows` 的实际长度、命中桶、首字耗时和两个输出 token 对照，
+以及 `repeat` 中跨桶复跑的结果。每次核对八卡的逐阶段回放增量。
+`PREFILL_BUCKETS=COLLECTED` 仅表示采集和回放计数通过。耗时含首次执行，
+输出不符必须单独报告。两 token 检查不替代数值回归或正式性能对照。

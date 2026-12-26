@@ -102,3 +102,72 @@ def measure_prefill(llm, run: Path, info: dict, *, progress: DepthProgress | Non
     summary["complete"] = True
     progress.start(prefix + "comparison_complete")
     progress.record("done")
+
+
+def measure_buckets(llm, run: Path, info: dict) -> None:
+    """One load. Pair every padded or exact shape with the same unpadded prompt."""
+    from .m1_job import PREFILL_BUCKETS
+
+    # Include page transitions, overflow, and a repeated short query after a
+    # larger bucket. Keep expectations independent of the runtime selector.
+    cases = (
+        (25, 64),
+        (64, 64),
+        (65, 128),
+        (127, 128),
+        (128, 128),
+        (129, 256),
+        (255, 256),
+        (256, 256),
+        (257, None),
+        (25, 64),
+    )
+    engine = llm.llm_engine
+    usage = engine.engine_core.engine_core.scheduler.get_kv_cache_usage()
+    progress = DepthProgress(run, "buckets", info)
+    rows: list[dict] = []
+    summary = info["buckets"] = dict(complete=False, sizes=list(PREFILL_BUCKETS), rows=rows)
+    counters = graph_counters(llm, run, "initial")
+    if tuple(counters["prefill_sizes"]) != PREFILL_BUCKETS or set(
+        counters["prefill_counts"]
+    ) != set(PREFILL_BUCKETS):
+        raise CheckFailed("missing_prefill_buckets")
+    prompts = [fixed_prompt(llm.get_tokenizer(), n) for n, _ in cases]
+    outputs: dict[str, list[int]] = {}
+    for mode in ("graph", "eager"):
+        if mode == "eager":
+            counters = graph_counters(llm, run, "switch", disable_prefill=True)
+            if counters["prefill_sizes"]:
+                raise CheckFailed("prefill_dispatch_still_enabled")
+        for i, ((n, bucket), prompt) in enumerate(zip(cases, prompts, strict=True)):
+            label = f"{mode}{i}"
+            progress.start(label, case=f"prefill_{n}", limit=2)
+            with progress.observe(llm):
+                start = time.monotonic()
+                tokens, _ = generate(llm, prompt, 2, ignore_eos=True)
+                ttft = observed_timing(progress, start, len(tokens))["first_token_ms"]
+            outputs[label] = tokens
+            atomic_json(run / "bucket-outputs.json", outputs)
+            drain(engine, usage)
+            after = graph_counters(llm, run, label)
+            target = bucket if mode == "graph" else None
+            replay_delta(
+                counters["prefill_counts"],
+                after["prefill_counts"],
+                target or PREFILL_BUCKETS[0],
+                int(target is not None),
+            )
+            replay_delta(counters["counts"], after["counts"], 1, 1)
+            counters = after
+            if mode == "graph":
+                rows.append(dict(tokens=n, bucket=bucket, graph_ttft_ms=ttft))
+            else:
+                rows[i].update(
+                    eager_ttft_ms=ttft, agreement=agreement(outputs[f"graph{i}"], tokens)
+                )
+            progress.record("done")
+    summary["repeat"] = {
+        mode: agreement(outputs[mode + "0"], outputs[f"{mode}{len(cases) - 1}"])
+        for mode in ("graph", "eager")
+    }
+    summary["complete"] = True

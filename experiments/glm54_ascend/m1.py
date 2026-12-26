@@ -37,8 +37,9 @@ DIAGNOSE = "one-pass-diagnose"
 DIRECT = "one-pass-direct"
 GRAPH = "decode-graph"
 PREFILL = "prefill-graph"
+BUCKETS = "prefill-buckets"
 ACLGRAPH = "aclgraph"
-EXPLORATORY_ROUNDS = {EXPLORE, DIAGNOSE, DIRECT, GRAPH, PREFILL, ACLGRAPH}
+EXPLORATORY_ROUNDS = {EXPLORE, DIAGNOSE, DIRECT, GRAPH, PREFILL, BUCKETS, ACLGRAPH}
 REVIEWED_ROUNDS = {"stages", "lifecycle", "one-pass"}
 ROUNDS = {
     "quick": ("L0", "L1"),
@@ -50,6 +51,7 @@ ROUNDS = {
     DIRECT: ("paired",),
     GRAPH: ("graph",),
     PREFILL: ("prefill",),
+    BUCKETS: ("buckets",),
     ACLGRAPH: ("aclgraph",),
     DIAGNOSE: ("two_pass",),
 }
@@ -336,6 +338,7 @@ def run_plan(run: Path, args: argparse.Namespace, summary: dict) -> None:
             reference={
                 GRAPH: "rlt_eager_dispatch",
                 PREFILL: "rlt_eager_prefill",
+                BUCKETS: "rlt_eager_prefill",
                 ACLGRAPH: {"decode": "rlt_eager_dispatch", "prefill": "rlt_eager_prefill"},
             }.get(args.round, "two_pass"),
             gaps=["no_reviewed_0B", *sorted(key for key in UNPINNED if not data.get(key))],

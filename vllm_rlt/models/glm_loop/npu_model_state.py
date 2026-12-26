@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from copy import copy
 from typing import TYPE_CHECKING, Any
 
 import torch
+from vllm.v1.attention.backends.utils import PAD_SLOT_ID
 from vllm_ascend.worker.v2.model_states.default import AscendModelState
 
 from vllm_rlt.core.loop_types import LoopOp
@@ -24,6 +26,31 @@ class LoopGlmAscendModelState(AscendModelState):
     """Leave MRoPE and both attention banks under the native runner's ownership."""
 
     supports_tp_ep_graph_padding = True
+
+    def _prefill_view(self, batch: AscendInputBatch, slots: torch.Tensor) -> AscendInputBatch:
+        """Give SFA a fixed causal suffix without advancing the live request.
+
+        TND requires the last query offset to equal the physical token count.
+        Keep offsets private to the bucket. Never change the offsets MRv2 uses
+        for writing slots, computing positions, or sampling the last live row.
+        """
+        capacity = batch.num_tokens_after_padding
+        if batch.num_reqs_after_padding != 1 or slots.shape[1] != capacity:
+            raise ValueError("Expected one fresh Ascend prefill with bucket-sized slots")
+        if not hasattr(self, "_bucket_lengths"):
+            self._bucket_lengths: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
+        if capacity not in self._bucket_lengths:
+            offsets = torch.tensor([0, capacity], dtype=torch.int32)
+            self._bucket_lengths[capacity] = offsets, offsets.to(batch.query_start_loc.device)
+        cpu, device = self._bucket_lengths[capacity]
+        view = copy(batch)
+        view.num_tokens = view.max_query_len = capacity
+        view.query_start_loc, view.query_start_loc_np = device, cpu.numpy()
+        view.seq_lens, view.seq_lens_cpu_upper_bound = device[1:], cpu[1:]
+        view.seq_lens_np = view.num_scheduled_tokens = view.prefill_len_np = cpu[1:].numpy()
+        if capacity > batch.num_tokens:
+            slots[:, batch.num_tokens :].fill_(PAD_SLOT_ID)
+        return view
 
     def supports_tp_graph_padding(self, runner: Any) -> bool:
         # SFA consumes persistent device tensors. Unlike Ouro's FIA backend,
@@ -73,17 +100,16 @@ class LoopGlmAscendModelState(AscendModelState):
         model_specific_attn_metadata: ModelSpecificAttnMetadata | None = None,
     ) -> dict[str, Any]:
         native = super().prepare_attn
-        self.attn_metadata = prepare_cached_attn_metadata(
-            loop_execution.get(),
-            input_batch,
-            cudagraph_mode,
-            block_tables,
-            slot_mappings,
-            for_capture=for_capture,
-            ubatch_idx=ubatch_idx,
-            model_specific_attn_metadata=model_specific_attn_metadata,
-            build=lambda mode: native(
-                input_batch,
+        step = loop_execution.get()
+
+        def build(mode: CUDAGraphMode) -> dict[str, Any]:
+            batch = input_batch
+            if (for_capture and input_batch.has_prefill) or (
+                step is not None and step.prefill_bucket is not None
+            ):
+                batch = self._prefill_view(input_batch, slot_mappings)
+            return native(
+                batch,
                 mode,
                 block_tables,
                 slot_mappings,
@@ -92,6 +118,17 @@ class LoopGlmAscendModelState(AscendModelState):
                 for_capture=for_capture,
                 ubatch_idx=ubatch_idx,
                 model_specific_attn_metadata=model_specific_attn_metadata,
-            ),
+            )
+
+        self.attn_metadata = prepare_cached_attn_metadata(
+            step,
+            input_batch,
+            cudagraph_mode,
+            block_tables,
+            slot_mappings,
+            for_capture=for_capture,
+            ubatch_idx=ubatch_idx,
+            model_specific_attn_metadata=model_specific_attn_metadata,
+            build=build,
         )
         return self.attn_metadata

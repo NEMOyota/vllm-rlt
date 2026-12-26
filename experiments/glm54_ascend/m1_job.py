@@ -21,7 +21,8 @@ MODULE = "experiments.glm54_ascend"
 DEPTHS = ("two_pass", "one_pass")
 DEPTH_JOBS = (*DEPTHS, "paired")
 PREFILL_TOKENS = 128  # One KV page on the GLM W4A8 reference configuration.
-GRAPH_JOBS = ("graph", "prefill", "aclgraph")
+PREFILL_BUCKETS = (64, 128, 256)
+GRAPH_JOBS = ("graph", "prefill", "buckets", "aclgraph")
 RLT_JOBS = ("rlt", "lifecycle", *GRAPH_JOBS)
 MONITORED_JOBS = (*DEPTH_JOBS, *GRAPH_JOBS)
 
@@ -64,6 +65,8 @@ def options(job: str, budget: int) -> dict:
         )
     if job in ("prefill", "aclgraph"):
         kwargs["additional_config"] = {"rlt_ascend_prefill_tokens": PREFILL_TOKENS}
+    if job == "buckets":
+        kwargs["additional_config"] = {"rlt_ascend_prefill_buckets": list(PREFILL_BUCKETS)}
     return kwargs
 
 
@@ -265,6 +268,10 @@ def run_job(run: Path, job: str, settings: dict, info: dict) -> None:
             from .decode_graph import measure_graph
 
             measure_graph(llm, run, info, include_prefill=job == "aclgraph")
+        elif job == "buckets":
+            from .prefill_graph import measure_buckets
+
+            measure_buckets(llm, run, info)
         elif job == "prefill":
             from .prefill_graph import measure_prefill
 

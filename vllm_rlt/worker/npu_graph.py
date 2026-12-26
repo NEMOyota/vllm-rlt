@@ -199,6 +199,7 @@ class LoopAscendGraphManager:
         self.stage_graphs: dict[tuple[LoopOp, int, int], _StageEntry] = {}
         self.prefill_graphs: dict[tuple[LoopOp, int, int], _StageEntry] = {}
         self.exact_prefill_sizes: tuple[int, ...] = ()
+        self.prefill_page_sizes: tuple[int, ...] = ()
         self._stage_signature: tuple[Any, ...] = ()
         self.graphs: dict[tuple[int, int], _AscendGraphEntry] = {}
         self.backfill_graphs: dict[tuple[int, int], Any] = {}
@@ -219,6 +220,19 @@ class LoopAscendGraphManager:
 
     def padded_piecewise_size(self, tokens: int) -> int | None:
         del tokens
+        return None
+
+    def prefill_capacity(self, tokens: int) -> int | None:
+        """Round a fresh causal query up without reading beyond its last KV page."""
+        if tokens <= 1:
+            return None
+        size = get_padded_size(self.exact_prefill_sizes, tokens)
+        if size is None or size == tokens:
+            return size
+        if self.prefill_page_sizes and all(
+            (tokens - 1) // page == (size - 1) // page for page in self.prefill_page_sizes
+        ):
+            return size
         return None
 
     def has_graph(self, depth: int, batch_size: int) -> bool:
@@ -296,21 +310,28 @@ class LoopAscendGraphManager:
         options = LoopRuntimeConfig.from_additional_config(
             getattr(self.config, "additional_config", None)
         )
-        prefill = options.ascend_prefill_tokens
-        if prefill is not None and prefill > min(
+        prefill = options.ascend_prefill_buckets
+        if options.ascend_prefill_tokens is not None:
+            prefill = (options.ascend_prefill_tokens,)
+        if prefill and prefill[-1] > min(
             runner.model_config.max_model_len, self.config.scheduler_config.max_num_batched_tokens
         ):
             raise ValueError("Requested Ascend prefill graph exceeds the model or batch limit")
         # Query width identifies the phase even when token counts coincide.
         shapes = [(size, 1) for size in sizes]
-        if prefill is not None:
-            shapes.append((prefill, prefill))
+        shapes.extend((n, n) for n in prefill)
+        self.prefill_page_sizes = (
+            tuple(sorted(set(runner.block_tables.block_sizes)))
+            if options.ascend_prefill_buckets
+            else ()
+        )
         shapes.sort(reverse=True)
         self._stage_signature = (
             plan.hidden_size,
             runner.model_config.dtype,
             runner.uses_inputs_embeds,
             plan.signature,
+            self.prefill_page_sizes,
         )
         # A post-capture inventory alone is too late to prevent mismatched
         # collective order during warmup. Never put this on the decode path.
@@ -342,10 +363,10 @@ class LoopAscendGraphManager:
             self.warming_up = False
         if not profile_only:
             self.full_decode_sizes = tuple(sorted(sizes))
-            self.exact_prefill_sizes = (prefill,) if prefill is not None else ()
+            self.exact_prefill_sizes = prefill
             self.warmed_up = True
             logger.info(
-                "RLT Ascend captured %d stage ACLGraphs, decode sizes=%s, exact prefill=%s",
+                "RLT Ascend captured %d stage ACLGraphs, decode sizes=%s, prefill sizes=%s",
                 len(self.stage_graphs) + len(self.prefill_graphs),
                 self.full_decode_sizes,
                 self.exact_prefill_sizes,
@@ -694,6 +715,7 @@ class LoopAscendGraphManager:
         self.stage_graphs.clear()
         self.prefill_graphs.clear()
         self.exact_prefill_sizes = ()
+        self.prefill_page_sizes = ()
         self._stage_signature = ()
         self.full_decode_sizes = ()
         self.warmed_up = False

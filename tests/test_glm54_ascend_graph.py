@@ -124,12 +124,17 @@ def prefill_engine(monkeypatch):
     def generate(prompt, params, **kwargs):
         for worker in engine.workers:
             manager = worker.model_runner._loop_cudagraph_manager
-            if (
-                not isinstance(prompt, list)
-                and len(prompt["prompt_token_ids"]) in manager.exact_prefill_sizes
-            ):
-                for entry in manager.prefill_graphs.values():
-                    entry.replays += 1
+            if not isinstance(prompt, list):
+                n = len(prompt["prompt_token_ids"])
+                sizes = manager.exact_prefill_sizes
+                bucket = (
+                    next((s for s in sizes if n <= s), None)
+                    if len(sizes) > 1
+                    else (n if n in sizes else None)
+                )
+                for (_, _, width), entry in manager.prefill_graphs.items():
+                    if width == bucket:
+                        entry.replays += 1
         for _ in range(params.max_tokens):
             core.get_output()
         return original(prompt, params, **kwargs)
@@ -207,3 +212,32 @@ def test_aclgraph_prefill_failure_keeps_decode_evidence(tmp_path, prefill_engine
     assert info["decode"]["legs"]["graph2"]["replays_per_rank"]["coda"] == 63
     assert not info["decode"]["complete"] and not info["prefill"]["complete"]
     assert info["progress"]["stage"] == "prefill_inventory"
+
+
+def test_multiple_prefill_buckets_and_eager_pairs(tmp_path, prefill_engine):
+    assert m1.ROUNDS["prefill-buckets"] == ("buckets",)
+    for worker in prefill_engine.workers:
+        manager = worker.model_runner._loop_cudagraph_manager
+        manager.exact_prefill_sizes = m1_job.PREFILL_BUCKETS
+        manager.prefill_graphs = {
+            (op, d, width): NS(replays=0)
+            for op, d, _ in manager.prefill_graphs
+            for width in m1_job.PREFILL_BUCKETS
+        }
+    info = {}
+    prefill_graph.measure_buckets(prefill_engine, tmp_path, info)
+    summary = info["buckets"]
+    assert summary["complete"]
+    assert all(row["agreement"]["matches"] == 2 for row in summary["rows"])
+    assert [row["bucket"] for row in summary["rows"]] == [
+        64,
+        64,
+        128,
+        128,
+        128,
+        256,
+        256,
+        256,
+        None,
+        64,
+    ]

@@ -319,7 +319,11 @@ def test_stage_failure_cleans_rope_and_restores_moe_cursor(adapter, which):
 
 def test_mrv2_metadata_and_dummy_embeddings(adapter):
     state = adapter.LoopGlmAscendModelState()
-    batch, tables, slots = NS(num_tokens_after_padding=6), (object(), object()), object()
+    batch, tables, slots = (
+        NS(num_tokens_after_padding=6, has_prefill=False),
+        (object(), object()),
+        object(),
+    )
 
     def metadata(tables=tables, slots=slots, **kw):
         return state.prepare_attn(batch, "eager", tables, slots, [], None, **kw)
@@ -577,6 +581,7 @@ def stage_graphs(adapter, monkeypatch):
             is_padding=ids.bool(),
             num_reqs=num_reqs,
             max_query_len=max_query_len,
+            has_prefill=False,
             prefill_len_np=np.zeros(num_reqs, dtype=np.int32),
             is_prefilling_np=np.zeros(num_reqs, dtype=bool),
         )
@@ -767,6 +772,7 @@ def prefill_graphs(stage_graphs, monkeypatch):
             assert not batch.is_padding.any()
             assert batch.num_reqs == 1
             torch.testing.assert_close(batch.positions, torch.arange(batch.max_query_len))
+            sfa.num_actual_tokens = batch.max_query_len
             runner.model_state.attn_metadata = metadata
         else:
             runner.model_state.attn_metadata = {}
@@ -890,3 +896,122 @@ def test_prefill_rejects_cached_mixed_and_multirow_batches():
             is desc
         )
         assert step.cudagraph_mode_override is CUDAGraphMode.NONE
+
+
+def test_prefill_capacity_selection_and_live_state(prefill_graphs):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    model, runner, manager, layout, metadata = prefill_graphs
+    config = model.vllm_config
+    runner.block_tables = NS(block_sizes=[128, 64])
+    config.additional_config = {"rlt_ascend_prefill_buckets": [128, 64, 64]}
+    manager.warmup(runner, layout)
+    assert manager.exact_prefill_sizes == (64, 128)
+    assert [manager.prefill_capacity(n) for n in (1, 25, 64, 65, 128, 129)] == [
+        None,
+        64,
+        64,
+        128,
+        128,
+        None,
+    ]
+    runner.parallel_config.tensor_parallel_size = 8
+    builder = LoopInputBuilder()
+    builder.tp_graph_padding = True
+    ctx = NS(attn_metadata=metadata, all_moe_layers=None, moe_layer_index=0)
+    for page, (n, cap) in enumerate(((25, 64), (65, 128), (128, 128), (25, 64))):
+        pos = torch.arange(cap).expand(3, -1)
+        ids = torch.arange(cap) + page
+        metadata["sfa"].block_table.fill_(page)
+        metadata["sfa"].num_actual_tokens = cap
+        store = {}
+        with override_forward_context(ctx):
+            expected = model(ids[:n], pos[:, :n])
+            for op, depth in toy.STAGES:
+                spans = (LoopSpan("q", 0, n, depth, prefill=True),)
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                desc = builder._pad_graph_inputs(
+                    runner,
+                    step,
+                    NS(num_tokens=n, has_prefill=True),
+                    BatchExecutionDescriptor(CUDAGraphMode.NONE, n, 1),
+                    spans,
+                )
+                assert (desc.cg_mode, desc.num_tokens, desc.num_reqs, desc.max_query_len) == (
+                    CUDAGraphMode.FULL,
+                    cap,
+                    1,
+                    cap,
+                )
+                assert step.prefill_bucket == (cap if cap > n else None)
+                tok = loop_execution.set(step)
+                try:
+                    out = model(ids, pos)
+                finally:
+                    loop_execution.reset(tok)
+                if op is not LoopOp.CODA:
+                    assert store["q"][0].hidden.shape[0] == n
+                if op is LoopOp.CORE and depth == 0:
+                    for buf in model._rlt.buffers.values():
+                        buf.fill_(toy.POISON)
+            torch.testing.assert_close(out[:n], expected, rtol=0, atol=0)
+            assert not store
+    assert {e.replays for e in manager.prefill_graphs.values()} == {2}
+    manager.exact_prefill_sizes = (128,)
+    assert manager.prefill_capacity(64) is None  # Cannot touch a new page.
+    manager.discard_profile_captures()
+    assert manager.prefill_capacity(127) is None
+
+
+def test_padded_prefill_separates_sampling_and_cache_from_attention(adapter):
+    from vllm.v1.attention.backends.utils import PAD_SLOT_ID
+
+    state = adapter.LoopGlmAscendModelState()
+
+    def check(n, capacity):
+        offsets = torch.tensor([0, n], dtype=torch.int32)
+        slots = torch.arange(capacity).expand(3, -1).clone()
+        batch = NS(
+            num_tokens=n,
+            num_reqs_after_padding=1,
+            num_tokens_after_padding=capacity,
+            query_start_loc=offsets,
+            seq_lens=offsets[1:],
+            logits_indices=offsets[1:] - 1,
+        )
+        view = state._prefill_view(batch, slots)
+        assert view.query_start_loc.tolist() == [0, capacity]
+        assert view.seq_lens.tolist() == [capacity]
+        assert view.num_tokens == view.max_query_len == capacity
+        assert batch.query_start_loc.tolist() == [0, n] and batch.seq_lens.item() == n
+        assert batch.logits_indices.item() == n - 1 and batch.num_tokens == n
+        assert torch.all(slots[:, :n] == torch.arange(n))
+        assert torch.all(slots[:, n:] == PAD_SLOT_ID)
+        return view.query_start_loc
+
+    first = check(128, 128)
+    assert check(25, 128).data_ptr() == first.data_ptr()
+    assert check(129, 256).data_ptr() != first.data_ptr()
+
+
+@pytest.mark.parametrize("buckets", [[], [128, True], [0], [1], [2.0], 128, "128"])
+def test_invalid_prefill_buckets(buckets):
+    from vllm_rlt.config import LoopRuntimeConfig
+
+    with pytest.raises(ValueError, match="prefill_buckets"):
+        LoopRuntimeConfig.from_additional_config({"rlt_ascend_prefill_buckets": buckets})
+
+
+def test_incompatible_prefill_settings(prefill_graphs):
+    model, runner, manager, layout, _ = prefill_graphs
+    model.vllm_config.additional_config["rlt_ascend_prefill_buckets"] = [256]
+    with pytest.raises(ValueError, match="either"):
+        manager.warmup(runner, layout)
+    del model.vllm_config.additional_config["rlt_ascend_prefill_tokens"]
+    with pytest.raises(ValueError, match="limit"):
+        manager.warmup(runner, layout)

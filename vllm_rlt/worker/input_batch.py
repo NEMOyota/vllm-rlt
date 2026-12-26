@@ -604,8 +604,14 @@ class LoopInputBuilder:
                 ),
             )
         else:
+            # Ascend FULL would append a second dummy request for a padded
+            # prefill. Keep the live query boundaries for slots and sampling.
+            # Only the SFA metadata builder sees a bucket-sized causal query.
+            native_desc = batch_desc
+            if step is not None and step.prefill_bucket is not None:
+                native_desc = replace(batch_desc, cg_mode=CUDAGraphMode.NONE)
             batch = _prepare_base_inputs(
-                runner, scheduler_output, batch_req_state, batch_desc, num_active_loras
+                runner, scheduler_output, batch_req_state, native_desc, num_active_loras
             )
             if step is not None and step.num_tokens_after_padding is not None:
                 batch.input_ids[batch.num_tokens :].zero_()
@@ -798,17 +804,21 @@ class LoopInputBuilder:
         step.is_uniform_decode = uniform_decode
         mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
         # A single fresh query with N tokens is distinct from N decode rows.
-        # Never pad a shorter query into this graph or admit a cached suffix.
-        exact_prefill = (
+        # Only an uncached first chunk may acquire a causal padding suffix.
+        prefill_size = None
+        if (
             not uniform_decode
             and len(step.spans) == 1
             and step.spans[0].prefill
             and step.spans[0].token_start == 0
-            and width in getattr(graphs, "exact_prefill_sizes", ())
             and _direct_group(step)
-        )
-        if exact_prefill:
-            tokens = width
+            and (capacity := getattr(graphs, "prefill_capacity", None)) is not None
+        ):
+            prefill_size = capacity(width)
+        if prefill_size is not None:
+            if prefill_size > real_tokens:
+                step.prefill_bucket = prefill_size
+            tokens = prefill_size
             mode = CUDAGraphMode.FULL
         elif verify_requests is not None:
             tokens = verify_requests * width
@@ -841,10 +851,10 @@ class LoopInputBuilder:
                 or len(rows) != len(step.spans)
                 or batch_req_state.num_tokens != real_tokens
                 or (uniform_decode and batch_req_state.has_prefill)
-                or (exact_prefill and not batch_req_state.has_prefill)
+                or (prefill_size is not None and not batch_req_state.has_prefill)
             ):
                 check_graph_fallback(runner.vllm_config, step, "incompatible local rows")
-            query_width = width if exact_prefill or verify_requests is not None else 1
+            query_width = prefill_size or (width if verify_requests is not None else 1)
             batch_desc = replace(
                 batch_desc,
                 cg_mode=mode,
