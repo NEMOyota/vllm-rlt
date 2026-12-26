@@ -67,11 +67,20 @@ def resolve_rlt_glm_loop_layout(text_config: object) -> GlmLoopLayout:
             "vllm.models.glm_loop.common.layout",
         ):
             raise
-        fields = ("loop_prelude_layers", "loop_layers", "loop_cycles", "loop_coda_layers")
-        sizes = [getattr(text_config, name, None) for name in fields]
-        if not all(type(n) is int and n > 0 for n in sizes) or sizes[2] < 2:
-            raise ValueError("Invalid GLM-5.4 stage dimensions")
-        return cast("GlmLoopLayout", _AscendLayout(*sizes))
+
+        def dimension(name: str, minimum: int = 1) -> int:
+            value = getattr(text_config, name, None)
+            if type(value) is not int or value < minimum:
+                raise ValueError(f"Invalid GLM-5.4 {name}={value!r}")
+            return value
+
+        geometry = _AscendLayout(
+            dimension("loop_prelude_layers"),
+            dimension("loop_layers"),
+            dimension("loop_cycles", 2),
+            dimension("loop_coda_layers"),
+        )
+        return cast("GlmLoopLayout", geometry)
 
     return validate_rlt_glm_loop_layout(resolve_glm_loop_layout(text_config))
 

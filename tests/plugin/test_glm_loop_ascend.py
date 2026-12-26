@@ -577,3 +577,54 @@ def test_stage_tp_collective_order_and_inventory(monkeypatch, stage_graphs):
     monkeypatch.setattr(parallel_graph, "_tp_graph_ineligibility_reason", lambda runner: None)
     assert parallel_graph.coordinate_tp_graphs(runner, manager, layout)
     assert not manager.full_decode_sizes
+
+
+@pytest.mark.parametrize("restart", [False, True])
+def test_release_before_reuse_or_new_prelude(adapter, restart):
+    """Do not strand a retained Prelude when the next step changes ownership."""
+    from vllm_rlt.models.glm_loop.state import prepared_for_stage
+
+    model = toy.build(adapter)
+    store = {}
+    spans = (LoopSpan("first", 0, 1, 0), LoopSpan("second", 0, 1, 0))
+    batch = PreparedBatch((), NS(), NS())
+    pos = torch.arange(2)
+    first = toy.stage(model, LoopOp.PRELUDE, spans, store, pos, pos, prepared=batch)
+    assert not store and batch.packed_state is not None
+    batch.keep_model_state = restart
+    if restart:
+        step = LoopExecution(LoopOp.PRELUDE, spans, store, {})
+        step.prepared_batch = batch
+        assert prepared_for_stage(step) is batch
+        assert batch.packed_state is None
+        assert torch.equal(store["second"][0].hidden, first[1:2])
+        assert store["first"][0].source_stage == ("prelude", 0)
+    else:
+        toy.stage(model, LoopOp.CORE, spans, store, None, pos, prepared=batch)
+        assert batch.packed_state is None
+        for req in ("first", "second"):
+            assert store[req][0].source_stage == ("core", 0)
+            assert len(store[req][0].topk) == 7
+
+
+def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
+    from vllm_rlt.models.glm_loop import config
+    from vllm_rlt.worker.graph_utils import graph_stages
+
+    calls = Mock(wraps=config._find_anchor)
+    monkeypatch.setattr(config, "_find_anchor", calls)
+    model = toy.build(adapter, prelude=26, sharing=4, coda=24)
+    model.validate_rlt_runtime()
+    model.validate_rlt_runtime()
+    assert calls.call_count == 1
+    writers = (26, 30, 34, 38, 42, 46, 50)
+    assert model._rlt.topk.cycle0_anchors == writers
+    assert model._rlt.topk.cycle0_slot_anchors == tuple(a for a in writers for _ in range(4))
+    layout = NS(has_prelude=True, has_coda=True, num_loops=2)
+    assert graph_stages(layout) == (
+        (LoopOp.PRELUDE, 0),
+        (LoopOp.CORE, 0),
+        (LoopOp.CORE, 1),
+        (LoopOp.CODA, 0),
+    )
+    assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))

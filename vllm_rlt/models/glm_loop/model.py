@@ -31,7 +31,7 @@ from vllm_rlt.models.glm_loop.layers import (
     run_stage_slots,
 )
 from vllm_rlt.models.glm_loop.model_state import LoopGlmModelState
-from vllm_rlt.models.glm_loop.state import restore_stage, save_stage
+from vllm_rlt.models.glm_loop.state import prepared_for_stage, restore_stage, save_stage
 from vllm_rlt.worker.loop_execution import LoopExecution, PreparedBatch, loop_execution
 
 
@@ -283,8 +283,6 @@ class LoopGlmModel(GlmLoopModel):
         prepared: PreparedBatch | None,
     ) -> torch.Tensor:
         assert self._topk_plan is not None
-        if prepared is not None:
-            prepared.unpack_state()
         total_rows = int(positions.shape[-1])
         if inputs_embeds is not None:
             dtype = inputs_embeds.dtype
@@ -429,12 +427,7 @@ class LoopGlmModel(GlmLoopModel):
         if not getattr(self, "_next_norms_bound", False):
             self._bind_next_norms()
 
-        prepared = step.prepared_batch
-        if prepared is not None and not prepared.keep_model_state:
-            if prepared.packed_state is not None:
-                prepared.unpack_state()
-            prepared = None
-
+        prepared = prepared_for_stage(step)
         if step.op is LoopOp.PRELUDE:
             return self._forward_prelude(step, input_ids, positions, inputs_embeds, prepared)
         if step.op is LoopOp.CORE:

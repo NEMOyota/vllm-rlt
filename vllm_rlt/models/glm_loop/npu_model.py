@@ -24,6 +24,7 @@ from vllm_rlt.models.glm_loop.config import (
 )
 from vllm_rlt.models.glm_loop.npu_model_state import LoopGlmAscendModelState
 from vllm_rlt.models.glm_loop.state import (
+    prepared_for_stage,
     restore_stage,
     save_stage,
 )
@@ -259,9 +260,7 @@ class LoopGlmModel(Glm54Model):
             or sum(span.token_count for span in spans) > rows
         ):
             raise ValueError("GLM-5.4 stage row count exceeds input or Top-K capacity")
-        prepared = step.prepared_batch
-        if prepared is not None and not prepared.keep_model_state:
-            prepared = None
+        prepared = prepared_for_stage(step)
         if step.op is LoopOp.PRELUDE:
             hidden = input_ids if inputs_embeds is None else inputs_embeds
             if hidden is None:

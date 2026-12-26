@@ -60,6 +60,7 @@ def build(
             self.device = device
             self.hidden_size = 4
             self.config = NS(
+                model_type="glm_loop_text",
                 loop_prelude_layers=prelude,
                 loop_layers=core,
                 loop_cycles=2,

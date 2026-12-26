@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 import torch
 
-from vllm_rlt.core.loop_types import LoopSpan
+from vllm_rlt.core.loop_types import LoopOp, LoopSpan
 from vllm_rlt.worker.loop_execution import LoopExecution, LoopStateStore, PreparedBatch
 
 
@@ -266,6 +266,16 @@ class GlmLoopBatchState:
             clone=self.from_graph or bool(self.anchor_ids),
             source_stage=self.source_stage,
         )
+
+
+def prepared_for_stage(step: LoopExecution) -> PreparedBatch | None:
+    """Evacuate retained state before reusing its buffers or changing retention."""
+    prepared = step.prepared_batch
+    if prepared is None:
+        return None
+    if step.op is LoopOp.PRELUDE or not prepared.keep_model_state:
+        prepared.unpack_state()
+    return prepared if prepared.keep_model_state else None
 
 
 def save_stage(
