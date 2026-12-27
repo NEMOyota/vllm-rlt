@@ -20,6 +20,7 @@ class LoopRuntimeConfig:
     piggyback_draft_coda: bool = False
     ascend_prefill_tokens: int | None = None
     ascend_prefill_buckets: tuple[int, ...] = ()
+    ascend_prefill_chunks: tuple[tuple[int, int], ...] = ()
 
     # Internal execution choices. The public parser accepts only the settings above.
     # Above 8 active sequences H20e decode bandwidth saturates; cap piggyback overhead.
@@ -50,6 +51,7 @@ class LoopRuntimeConfig:
         speculative_tokens = 1
         ascend_prefill_tokens = None
         ascend_prefill_buckets: tuple[int, ...] = ()
+        chunks: set[tuple[int, int]] = set()
         for key, value in (config or {}).items():
             if not key.startswith("rlt_"):
                 continue
@@ -65,6 +67,19 @@ class LoopRuntimeConfig:
                 ):
                     raise ValueError(f"{key} requires a nonempty list of integers greater than one")
                 ascend_prefill_buckets = tuple(sorted(set(value)))
+            elif key == "rlt_ascend_prefill_chunks":
+                if not isinstance(value, (list, tuple)) or not value:
+                    raise ValueError(f"{key} requires [start, length] pairs")
+                for item in value:
+                    if (
+                        not isinstance(item, (list, tuple))
+                        or len(item) != 2
+                        or any(type(n) is not int for n in item)
+                        or item[0] <= 0
+                        or item[1] <= 1
+                    ):
+                        raise ValueError(f"{key} requires start > 0 and length > 1")
+                    chunks.add((item[0], item[1]))
             elif key == "rlt_speculative_tokens":
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{key} must be a positive integer")
@@ -97,6 +112,7 @@ class LoopRuntimeConfig:
             piggyback_draft_coda=piggyback_draft_coda,
             ascend_prefill_tokens=ascend_prefill_tokens,
             ascend_prefill_buckets=ascend_prefill_buckets,
+            ascend_prefill_chunks=tuple(sorted(chunks)),
             async_prefill_lookahead=not self_speculation or speculative_tokens > 1,
             scheduler_aging_steps=4 if self_speculation else 16,
         )

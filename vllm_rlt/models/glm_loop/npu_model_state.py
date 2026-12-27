@@ -31,17 +31,33 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
         capacity = batch.num_tokens_after_padding
         if batch.num_reqs_after_padding != 1 or slots.shape[1] != capacity:
             raise ValueError("Expected one Ascend prefill with bucket-sized slots")
+        # Query offsets count only this chunk. Sequence lengths include history.
+        # Both arrays have stable addresses for the exact captured position.
+        start = int(batch.seq_lens_np[0]) - batch.num_tokens
+        step = loop_execution.get()
+        if (
+            start < 0
+            or (start and batch.num_tokens != capacity)
+            or (
+                step is not None
+                and step.prefill_bucket is not None
+                and step.spans[0].token_start != start
+            )
+        ):
+            raise ValueError("Ascend prefill history disagrees with captured chunk")
+        key = start, capacity
         if not hasattr(self, "_bucket_lengths"):
-            self._bucket_lengths: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
-        if capacity not in self._bucket_lengths:
-            offsets = torch.tensor([0, capacity], dtype=torch.int32)
-            self._bucket_lengths[capacity] = offsets, offsets.to(batch.query_start_loc.device)
-        cpu, device = self._bucket_lengths[capacity]
+            self._bucket_lengths: dict[tuple[int, int], tuple[torch.Tensor, torch.Tensor]] = {}
+        if key not in self._bucket_lengths:
+            lengths = torch.tensor([0, capacity, start + capacity], dtype=torch.int32)
+            self._bucket_lengths[key] = lengths, lengths.to(batch.query_start_loc.device)
+        cpu, device = self._bucket_lengths[key]
         view = copy(batch)
         view.num_tokens = view.max_query_len = capacity
-        view.query_start_loc, view.query_start_loc_np = device, cpu.numpy()
-        view.seq_lens, view.seq_lens_cpu_upper_bound = device[1:], cpu[1:]
-        view.seq_lens_np = view.num_scheduled_tokens = view.prefill_len_np = cpu[1:].numpy()
+        view.query_start_loc, view.query_start_loc_np = device[:2], cpu[:2].numpy()
+        view.seq_lens, view.seq_lens_cpu_upper_bound = device[2:], cpu[2:]
+        view.num_scheduled_tokens = cpu[1:2].numpy()
+        view.seq_lens_np = view.prefill_len_np = cpu[2:].numpy()
         if capacity > batch.num_tokens:
             slots[:, batch.num_tokens :].fill_(PAD_SLOT_ID)
         return view

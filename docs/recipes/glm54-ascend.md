@@ -92,3 +92,18 @@ Compare live logits or token IDs against an independent eager-prefill run.
 Read `stage_replay_stats(prefill=True)` on each rank. Check that all four
 stages advanced once for each eligible request and never for length 257.
 The overhead of extra graphs and their effect on auto-sized KV are unmeasured.
+
+## Exact continuation graphs
+
+For an uncached 4096-token single prompt with a 2048-token chunk limit, use
+`--additional-config '{"rlt_ascend_prefill_tokens":2048,"rlt_ascend_prefill_chunks":[[2048,2048]]}'`.
+Each pair means [absolute start, query length]. Capture includes the history in
+the sequence length and absolute positions. No continuation padding, prefix
+hits, mixed batches or extrapolation to other start positions are enabled.
+Missing pairs run eagerly. The prefix still has to be computed.
+
+Run `python -m pytest -q tests/plugin/test_glm_loop_ascend.py -k 'prefill or chunk or continuation'`.
+Before benchmarking, compare independent 4095/4096/4097-token requests with a
+decode-only control and examine `stage_replay_stats(start=2048)` on all ranks.
+A scheduler splitting at a different offset can legitimately miss the capture.
+Check post-warmup KV capacity and device memory before increasing graph count.

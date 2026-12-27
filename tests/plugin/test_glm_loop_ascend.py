@@ -569,7 +569,7 @@ def stage_graphs(adapter, monkeypatch):
     monkeypatch.setitem(
         sys.modules, "vllm_ascend.attention.indexer", NS(AscendSFAIndexerBackend=Indexer)
     )
-    model = toy.build(adapter, capacity=257)
+    model = toy.build(adapter, capacity=2049)
     config = model.vllm_config
     config.model_config.max_model_len = 4096
     config.model_config.enforce_eager = False
@@ -614,6 +614,8 @@ def stage_graphs(adapter, monkeypatch):
             max_query_len=max_query_len,
             has_prefill=False,
             prefill_len_np=np.zeros(num_reqs, dtype=np.int32),
+            num_computed_prefill_tokens_np=np.zeros(num_reqs, dtype=np.int32),
+            seq_lens_np=np.zeros(num_reqs, dtype=np.int32),
             is_prefilling_np=np.zeros(num_reqs, dtype=bool),
         )
 
@@ -938,7 +940,7 @@ def prefill_graphs(stage_graphs, monkeypatch):
     monkeypatch.setitem(
         sys.modules,
         "vllm_ascend.attention.attention_v1",
-        NS(AscendAttentionState=NS(PrefillNoCache="fresh")),
+        NS(AscendAttentionState=NS(PrefillNoCache="fresh", ChunkedPrefill="continuation")),
     )
     monkeypatch.setitem(sys.modules, "vllm_ascend.ops.rotary_embedding", NS(update_cos_sin=Mock()))
     sfa = NS(
@@ -951,12 +953,20 @@ def prefill_graphs(stage_graphs, monkeypatch):
 
     def prepare(batch, *args, **kwargs):
         if batch.max_query_len > 1:
-            assert batch.attn_state == "fresh" and batch.is_prefilling_np.tolist() == [True]
+            start = int(batch.num_computed_prefill_tokens_np[0])
+            assert batch.attn_state == ("continuation" if start else "fresh")
+            assert batch.is_prefilling_np.tolist() == [True]
             assert batch.has_prefill and not batch.decode_graph_eligible
-            assert batch.prefill_len_np.tolist() == [batch.max_query_len]
+            assert (
+                batch.prefill_len_np.tolist()
+                == batch.seq_lens_np.tolist()
+                == [start + batch.max_query_len]
+            )
             assert not batch.is_padding.any()
             assert batch.num_reqs == 1
-            torch.testing.assert_close(batch.positions, torch.arange(batch.max_query_len))
+            torch.testing.assert_close(
+                batch.positions, torch.arange(start, start + batch.max_query_len)
+            )
             sfa.num_actual_tokens = batch.max_query_len
             runner.model_state.attn_metadata = metadata
         else:
@@ -1076,7 +1086,10 @@ def test_prefill_rejects_cached_mixed_and_multirow_batches():
 
     builder = LoopInputBuilder()
     builder.tp_graph_padding = True
-    graphs = NS(mode=CUDAGraphMode.FULL_DECODE_ONLY, prefill_capacity=lambda _: 128)
+    graphs = NS(
+        mode=CUDAGraphMode.FULL_DECODE_ONLY,
+        prefill_capacity=lambda _, start=0: None if start else 128,
+    )
     runner = NS(
         dp_size=1, parallel_config=NS(tensor_parallel_size=8), _loop_cudagraph_manager=graphs
     )
@@ -1188,6 +1201,7 @@ def test_padded_prefill_separates_sampling_and_cache_from_attention(adapter):
             num_tokens_after_padding=capacity,
             query_start_loc=offsets,
             seq_lens=offsets[1:],
+            seq_lens_np=offsets[1:].numpy(),
             logits_indices=offsets[1:] - 1,
         )
         view = state._prefill_view(batch, slots)
@@ -1219,6 +1233,111 @@ def test_incompatible_prefill_settings(prefill_graphs):
     with pytest.raises(ValueError, match="either"):
         manager.warmup(runner, layout)
     del model.vllm_config.additional_config["rlt_ascend_prefill_tokens"]
-    model.vllm_config.additional_config["rlt_ascend_prefill_buckets"] = [258]
+    model.vllm_config.additional_config["rlt_ascend_prefill_buckets"] = [2050]
     with pytest.raises(ValueError, match="limit"):
         manager.warmup(runner, layout)
+
+
+def test_continuation_preserves_history_and_refuses_padded_suffix(adapter):
+    state = adapter.LoopGlmAscendModelState()
+    batch = NS(
+        num_tokens=128,
+        num_tokens_after_padding=128,
+        num_reqs_after_padding=1,
+        query_start_loc=torch.tensor([0, 128]),
+        seq_lens_np=[256],
+    )
+    slots = torch.arange(128).view(1, -1)
+    first = state._prefill_view(batch, slots)
+    batch.seq_lens_np = [384]
+    second = state._prefill_view(batch, slots)
+    assert first.seq_lens.item() == 256 and second.seq_lens.item() == 384
+    assert first.query_start_loc.tolist() == second.query_start_loc.tolist() == [0, 128]
+    assert first.num_scheduled_tokens.tolist() == [128]
+    assert first.seq_lens.data_ptr() != second.seq_lens.data_ptr()
+    batch.num_tokens = 127
+    with pytest.raises(ValueError, match="history"):
+        state._prefill_view(batch, slots)
+
+
+def test_chunk_graph_separates_equal_widths_and_replays_absolute_positions(prefill_graphs):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    model, runner, manager, layout, metadata = prefill_graphs
+    model.vllm_config.scheduler_config.enable_chunked_prefill = True
+    model.vllm_config.additional_config["rlt_ascend_prefill_chunks"] = [[128, 128], [256, 128]]
+    manager.warmup(runner, layout)
+    inventory = manager.capture_inventory(layout)
+    assert all(("chunk", start, 128) in inventory for start in (128, 256))
+    assert manager.prefill_capacity(127, start=128) is None
+    assert manager.prefill_capacity(128, start=129) is None
+    assert manager.prefill_capacity(128, start=128) == 128
+    runner.parallel_config.tensor_parallel_size = 8
+    builder = LoopInputBuilder()
+    builder.tp_graph_padding = True
+    ctx = NS(attn_metadata=metadata, all_moe_layers=None, moe_layer_index=0)
+    for start in (0, 128, 256, 384, 128):
+        ids = torch.arange(128) + start
+        pos = torch.stack((ids, ids, ids))
+        metadata["sfa"].block_table.fill_(start // 128)
+        store = {}
+        with override_forward_context(ctx):
+            expected = model(ids, pos)
+            model.ranges.clear()
+            for op, depth in toy.STAGES:
+                spans = (LoopSpan("a", start, 128, depth, prefill=True),)
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                desc = builder._pad_graph_inputs(
+                    runner,
+                    step,
+                    NS(num_tokens=128, has_prefill=True),
+                    BatchExecutionDescriptor(CUDAGraphMode.NONE, 128, 1),
+                    spans,
+                )
+                assert (desc.cg_mode is CUDAGraphMode.FULL) == (start != 384)
+                t = loop_execution.set(step)
+                try:
+                    out = model(ids, pos)
+                finally:
+                    loop_execution.reset(t)
+            torch.testing.assert_close(out, expected, rtol=0, atol=0)
+            assert not store and len(model.ranges) == (4 if start == 384 else 0)
+    assert all(r["replays"] == 2 for r in manager.stage_replay_stats(start=128))
+    assert all(r["replays"] == 1 for r in manager.stage_replay_stats(start=256))
+    assert len(manager.stage_replay_stats(start=128)) == 4
+    manager.discard_profile_captures()
+    assert not manager.chunk_graphs and not manager.chunk_shapes
+
+
+@pytest.mark.parametrize("chunks", [[], [128], [[0, 128]], [[10, 1]], [[True, 128]], [[5, 6, 7]]])
+def test_invalid_continuation_config(chunks):
+    from vllm_rlt.config import LoopRuntimeConfig
+
+    with pytest.raises(ValueError, match="prefill_chunks"):
+        LoopRuntimeConfig.from_additional_config({"rlt_ascend_prefill_chunks": chunks})
+
+
+def test_long_prompt_chunk_shape_limits(prefill_graphs):
+    model, runner, manager, layout, _ = prefill_graphs
+    cfg = model.vllm_config
+    cfg.scheduler_config.enable_chunked_prefill = True
+    cfg.additional_config = {
+        "rlt_ascend_prefill_tokens": 2048,
+        "rlt_ascend_prefill_chunks": [[2048, 2048]],
+    }
+    manager.warmup(runner, layout)
+    assert manager.prefill_capacity(2048) == manager.prefill_capacity(2048, start=2048) == 2048
+    assert manager.prefill_capacity(2047, start=2048) is None
+    assert manager.prefill_capacity(2048, start=2047) is None
+    assert manager.prefill_capacity(2049, start=2048) is None
+    assert len(manager.chunk_graphs[2048]) == 4
+    manager.discard_profile_captures()
+    cfg.additional_config["rlt_ascend_prefill_chunks"] = [[2048, 2049]]
+    with pytest.raises(ValueError, match="limits"):
+        manager.warmup(runner, layout)
+    assert not manager.chunk_shapes

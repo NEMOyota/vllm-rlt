@@ -94,6 +94,8 @@ def coordinate_tp_graphs(
         graphs.sizes = frozenset()
         if hasattr(graphs, "exact_prefill_sizes"):
             graphs.exact_prefill_sizes = ()
+        if hasattr(graphs, "chunk_shapes"):
+            graphs.chunk_shapes = frozenset()
         log_tp_graph_fallback_once(
             seen,
             f"startup:{reason}",
@@ -123,8 +125,16 @@ def coordinate_tp_graphs(
         graphs.exact_prefill_sizes = tuple(
             n for n in graphs.exact_prefill_sizes if ("prefill", n) in common
         )
+    if hasattr(graphs, "chunk_shapes"):
+        graphs.chunk_shapes = frozenset(
+            (start, n) for start, n in graphs.chunk_shapes if ("chunk", start, n) in common
+        )
     graphs.sizes = frozenset((*graphs.full_decode_sizes, *graphs.piecewise_sizes))
-    if not graphs.sizes and not getattr(graphs, "exact_prefill_sizes", ()):
+    if (
+        not graphs.sizes
+        and not getattr(graphs, "exact_prefill_sizes", ())
+        and not getattr(graphs, "chunk_shapes", ())
+    ):
         if reason is not None:
             cause, detail = f"startup:local_veto:{reason}", f"local rank ineligible: {reason}"
         elif any(other is None for other in inventories):

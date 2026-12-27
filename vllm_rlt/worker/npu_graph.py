@@ -225,6 +225,8 @@ class LoopAscendGraphManager:
         self.piecewise_sizes: tuple[int, ...] = ()
         self.stage_graphs: dict[tuple[LoopOp, int, int], _StageEntry] = {}
         self.prefill_graphs: dict[tuple[LoopOp, int, int], _StageEntry] = {}
+        self.chunk_graphs: dict[int, dict[tuple[LoopOp, int, int], _StageEntry]] = {}
+        self.chunk_shapes: frozenset[tuple[int, int]] = frozenset()
         self.exact_prefill_sizes: tuple[int, ...] = ()
         self.prefill_page_sizes: tuple[int, ...] = ()
         self._stage_signature: tuple[Any, ...] = ()
@@ -249,8 +251,10 @@ class LoopAscendGraphManager:
         del tokens
         return None
 
-    def prefill_capacity(self, tokens: int) -> int | None:
-        """Round a fresh causal query up without reading beyond its last KV page."""
+    def prefill_capacity(self, tokens: int, *, start: int = 0) -> int | None:
+        """Round up only fresh queries. Continuations require the exact history."""
+        if start:
+            return tokens if (start, tokens) in self.chunk_shapes else None
         if tokens <= 1:
             return None
         size = get_padded_size(self.exact_prefill_sizes, tokens)
@@ -324,12 +328,18 @@ class LoopAscendGraphManager:
             (CUDAGraphMode.FULL, self.full_decode_sizes, self.stage_graphs),
             ("prefill", self.exact_prefill_sizes, self.prefill_graphs),
         )
-        return {
+        inventory: dict = {
             (kind, size): (stages, self._stage_signature)
             for kind, sizes, entries in buckets
             for size in sizes
             if all((op, depth, size) in entries for op, depth in stages)
         }
+
+        for start, width in self.chunk_shapes:
+            entries = self.chunk_graphs[start]
+            if all((op, depth, width) in entries for op, depth in stages):
+                inventory["chunk", start, width] = (stages, self._stage_signature)
+        return inventory
 
     def _warm_stages(
         self,
@@ -361,7 +371,21 @@ class LoopAscendGraphManager:
             )
             if pages and pages[0] < 1:
                 raise ValueError("Expected positive KV page sizes")
-            shapes = [(size, 1) for size in sizes] + [(n, n) for n in prefill]
+            chunks = options.ascend_prefill_chunks
+            scheduler = self.config.scheduler_config
+            if chunks and (
+                not scheduler.enable_chunked_prefill
+                or any(
+                    start + n > runner.model_config.max_model_len
+                    or n > scheduler.max_num_batched_tokens
+                    for start, n in chunks
+                )
+            ):
+                raise ValueError(
+                    "Continuation capture requires chunked prefill within model and batch limits"
+                )
+            shapes = [(size, 1, 0) for size in sizes] + [(n, n, 0) for n in prefill]
+            shapes.extend((n, n, start) for start, n in chunks)
             shapes.sort(reverse=True)
             dtype = runner.model_config.dtype
             signature = (plan.hidden_size, dtype, runner.uses_inputs_embeds, plan.signature, pages)
@@ -380,8 +404,10 @@ class LoopAscendGraphManager:
             # Match MRv2's collective capture context. Warmup and capture must
             # use the same stream, largest bucket first for graph pool reuse.
             with communicator_switch(), graph_capture(runner.device):
-                for size, query_len in shapes:
-                    self._capture_stages(runner, plan, stages, query_len, hidden[:size])
+                for size, query_len, start in shapes:
+                    self._capture_stages(
+                        runner, plan, stages, query_len, hidden[:size], start=start
+                    )
         except Exception as exc:
             self._reset_stage_captures()
             parallel = runner.parallel_config
@@ -395,14 +421,18 @@ class LoopAscendGraphManager:
             self.warming_up = False
         if not profile_only:
             self.full_decode_sizes = tuple(sorted(sizes))
+            self.chunk_shapes = frozenset(chunks)
             self.exact_prefill_sizes = prefill
             self.prefill_page_sizes = pages
             self.warmed_up = True
             logger.info(
-                "RLT Ascend captured %d stage ACLGraphs, decode sizes=%s, prefill sizes=%s",
-                len(self.stage_graphs) + len(self.prefill_graphs),
+                "RLT Ascend %d stage graphs, decode=%s, prefill=%s, chunks=%s",
+                len(self.stage_graphs)
+                + len(self.prefill_graphs)
+                + sum(map(len, self.chunk_graphs.values())),
                 self.full_decode_sizes,
                 self.exact_prefill_sizes,
+                chunks,
             )
 
     def _capture_stages(
@@ -412,11 +442,17 @@ class LoopAscendGraphManager:
         stages: tuple[tuple[LoopOp, int], ...],
         query_len: int,
         hidden: torch.Tensor,
+        *,
+        start: int,
     ) -> None:
         size = hidden.shape[0]
         prefill = query_len > 1
         entries = self.prefill_graphs if prefill else self.stage_graphs
-        batch, by_layer, prepare = self._prepare_capture_batch(runner, size, query_len=query_len)
+        if start:
+            entries = self.chunk_graphs.setdefault(start, {})
+        batch, by_layer, prepare = self._prepare_capture_batch(
+            runner, size, query_len=query_len, start=start
+        )
         # Borrow MRv2's persistent IDs, MRoPE axes and padded SFA cache tables.
         dummy = runner.model_state.prepare_dummy_inputs(size // query_len, size)
         positions = dummy.get("positions", batch.positions)
@@ -444,12 +480,17 @@ class LoopAscendGraphManager:
                 entry.kv_bindings = _prefill_kv_bindings(runner.model_state.attn_metadata, size)
             entries[op, depth, size] = entry
 
-    def stage_replay_stats(self, *, prefill: bool = False) -> list[dict[str, str | int]]:
+    def stage_replay_stats(
+        self, *, prefill: bool = False, start: int = 0
+    ) -> list[dict[str, str | int]]:
         """Snapshot per-rank stage counts since capture, without querying the device.
 
         Each stage counts its own rows. Use one stage when calculating decode
         bucket utilization across tokens, not the sum over all loop stages.
         """
+        entries = self.prefill_graphs if prefill else self.stage_graphs
+        if start:
+            entries = self.chunk_graphs.get(start, {})
         return [
             {
                 "op": op.value,
@@ -459,9 +500,7 @@ class LoopAscendGraphManager:
                 "live_rows": entry.live_rows,
                 "padding_rows": size * entry.replays - entry.live_rows,
             }
-            for (op, depth, size), entry in (
-                self.prefill_graphs if prefill else self.stage_graphs
-            ).items()
+            for (op, depth, size), entry in entries.items()
         ]
 
     def replay_stage(
@@ -474,12 +513,18 @@ class LoopAscendGraphManager:
         *,
         live_rows: int,
         prefill: bool = False,
+        start: int = 0,
     ) -> torch.Tensor:
         size = positions.shape[-1]
-        sizes = self.exact_prefill_sizes if prefill else self.full_decode_sizes
-        if size not in sizes:
-            raise RuntimeError(f"Uncoordinated Ascend stage bucket {size} (prefill={prefill})")
-        entries = self.prefill_graphs if prefill else self.stage_graphs
+        if start:
+            if not prefill or live_rows != size or (start, size) not in self.chunk_shapes:
+                raise RuntimeError(f"Uncoordinated Ascend continuation at {start} of size {size}")
+            entries = self.chunk_graphs[start]
+        else:
+            sizes = self.exact_prefill_sizes if prefill else self.full_decode_sizes
+            if size not in sizes:
+                raise RuntimeError(f"Uncoordinated Ascend stage bucket {size} (prefill={prefill})")
+            entries = self.prefill_graphs if prefill else self.stage_graphs
         entry = entries[op, depth, size]
         # Only the contents of persistent page/slot buffers may change. Never
         # replay against a stale address after a request or KV block change.
@@ -543,7 +588,13 @@ class LoopAscendGraphManager:
         return batch.input_ids, batch.positions, prepare(), by_layer
 
     def _prepare_capture_batch(
-        self, runner: Any, size: int, *, query_len: int = 1, backfill_capacity: int = 0
+        self,
+        runner: Any,
+        size: int,
+        *,
+        query_len: int = 1,
+        start: int = 0,
+        backfill_capacity: int = 0,
     ) -> tuple[AscendInputBatch, dict[str, torch.Tensor], Callable[[], dict[str, Any]]]:
         """Bind persistent MRv2 buffers once. The callback rebuilds mutable metadata."""
         batch = AscendInputBatch.make_dummy(
@@ -559,12 +610,18 @@ class LoopAscendGraphManager:
             from vllm_ascend.attention.attention_v1 import AscendAttentionState
             from vllm_ascend.ops.rotary_embedding import update_cos_sin
 
-            batch.attn_state = AscendAttentionState.PrefillNoCache
+            batch.attn_state = (
+                AscendAttentionState.ChunkedPrefill
+                if start
+                else AscendAttentionState.PrefillNoCache
+            )
             batch.has_prefill = True
             batch.decode_graph_eligible = False
-            batch.prefill_len_np.fill(query_len)
+            batch.prefill_len_np.fill(start + query_len)
+            batch.seq_lens_np.fill(start + query_len)
+            batch.num_computed_prefill_tokens_np.fill(start)
             batch.is_prefilling_np.fill(True)
-            batch.positions.copy_(torch.arange(size, device=batch.positions.device))
+            batch.positions.copy_(torch.arange(start, start + size, device=batch.positions.device))
             update_cos_sin(batch.positions)
         tables, slots = runner.prepare_dummy_attn(batch)
         by_layer = build_slot_mappings_by_layer(slots, runner.kv_cache_config)
@@ -783,6 +840,8 @@ class LoopAscendGraphManager:
     def _reset_stage_captures(self) -> None:
         self.stage_graphs.clear()
         self.prefill_graphs.clear()
+        self.chunk_shapes = frozenset()
+        self.chunk_graphs.clear()
         self.exact_prefill_sizes = self.prefill_page_sizes = ()
         self._stage_signature = ()
         self.full_decode_sizes = ()

@@ -909,12 +909,11 @@ class LoopInputBuilder:
             not uniform_decode
             and len(step.spans) == 1
             and step.spans[0].prefill
-            and step.spans[0].token_start == 0
             and not transfer
             and (shared or _direct_group_ineligibility_reason(step) is None)
             and (capacity := getattr(graphs, "prefill_capacity", None)) is not None
         ):
-            prefill_size = capacity(width)
+            prefill_size = capacity(width, start=step.spans[0].token_start)
         if prefill_size is not None:
             step.prefill_bucket = prefill_size
             tokens = prefill_size

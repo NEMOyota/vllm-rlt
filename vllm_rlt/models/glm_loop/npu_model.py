@@ -303,6 +303,7 @@ class LoopGlmModel(Glm54Model):
                 get_forward_context().attn_metadata,
                 live_rows=live_rows,
                 prefill=step.prefill_bucket is not None,
+                start=spans[0].token_start if step.prefill_bucket is not None else 0,
             )
         else:
             output = self._run_region(step.op, depth, positions, hidden)
