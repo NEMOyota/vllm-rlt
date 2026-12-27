@@ -1,5 +1,6 @@
 from dataclasses import dataclass, replace
 from types import SimpleNamespace
+from unittest.mock import Mock
 from weakref import ref
 
 import pytest
@@ -112,10 +113,15 @@ def test_full_graph_rejects_changed_positions_or_padding_address(monkeypatch):
     assert not entry.matches_borrowed_inputs(changed, padding)
 
 
-@pytest.mark.parametrize("explicit_positions", (False, True))
+@pytest.mark.parametrize(
+    ("explicit_positions", "promote"),
+    [(False, False), (True, False), (True, True)],
+    ids=["retained", "explicit", "lookahead-to-retained"],
+)
 def test_mixed_batch_reuses_mrv2_inputs_and_metadata_until_batch_changes(
     monkeypatch,
     explicit_positions,
+    promote,
 ):
     pytest.importorskip("vllm")
     from vllm.config.compilation import CUDAGraphMode
@@ -175,7 +181,7 @@ def test_mixed_batch_reuses_mrv2_inputs_and_metadata_until_batch_changes(
             state_store,
             {},
         )
-        step.explicit_positions = explicit_positions
+        step.explicit_positions = explicit_positions and not (promote and op is LoopOp.CORE)
         token = loop_execution.set(step)
         try:
             inputs = runner.prepare_inputs(None, batch, descriptor, 0)
@@ -198,6 +204,9 @@ def test_mixed_batch_reuses_mrv2_inputs_and_metadata_until_batch_changes(
         runner._loop_input_builder.prepared_batch.packed_state = packed
     next_inputs, next_metadata = prepare(LoopOp.CORE, 0, 7)
     assert next_inputs is first_inputs and next_metadata is first_metadata
+    assert runner._loop_input_builder.prepared_batch.keep_model_state is (
+        promote or not explicit_positions
+    )
     assert runner._loop_input_builder.prepared_batch.packed_state is (
         None if explicit_positions else packed
     )
@@ -233,7 +242,8 @@ def test_mixed_batch_reuses_mrv2_inputs_and_metadata_until_batch_changes(
     assert calls == ["inputs", "block tables", "builder"] * 3
 
 
-def test_prepared_hit_preserves_input_order_and_contiguous_prefill_chunks(monkeypatch):
+@pytest.mark.parametrize("change", ["none", "slot", "descriptor", "pending"])
+def test_prepared_hit_preserves_input_order_and_contiguous_prefill_chunks(monkeypatch, change):
     pytest.importorskip("vllm")
     from vllm.v1.worker.gpu.model_runner import GPUModelRunner
 
@@ -281,6 +291,23 @@ def test_prepared_hit_preserves_input_order_and_contiguous_prefill_chunks(monkey
     single = LoopSpan("prefill", 0, 7, 0, prefill=True)
     third, single_ordered = run(LoopOp.CORE, (single, decode), explicit=True)
     assert third is first and single_ordered == (decode, single)
+
+    # Lookahead may promote only the exact same physical batch with no pending owner.
+    cached = runner._loop_input_builder.prepared_batch
+    pending = Mock()
+    if change == "slot":
+        runner.req_states.num_computed_tokens_np.append(0)
+        batch.idx_mapping_np[1] = 2
+    elif change == "descriptor":
+        descriptor = object()
+    elif change == "pending":
+        cached.packed_state = pending
+    retained, ordered = run(LoopOp.CORE, (single, decode))
+    assert ordered == (decode, single)
+    assert (retained is first) == (change == "none")
+    assert cached.keep_model_state == (change == "none")
+    assert runner._loop_input_builder.prepared_batch.keep_model_state
+    assert pending.unpack.call_count == int(change == "pending")
 
 
 @pytest.mark.parametrize(("rows", "expected"), ((1, 1), (3, 4), (15, 16), (16, 16), (17, None)))
