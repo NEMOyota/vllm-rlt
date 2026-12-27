@@ -37,6 +37,7 @@ class LoopRuntimeConfig:
     scheduler_enable_cross_depth: bool = True
     scheduler_enable_decode_reservation: bool = True
     scheduler_aging_steps: int = 16
+    ascend_probe_depths: bool = False
 
     @property
     def block_speculation(self) -> bool:
@@ -44,12 +45,17 @@ class LoopRuntimeConfig:
 
     @classmethod
     def from_additional_config(cls, config: Mapping[str, object] | None) -> "LoopRuntimeConfig":
+        ascend_probe_depths = False
         trace_steps = self_speculation = piggyback_draft_coda = False
         speculative_tokens = 1
         for key, value in (config or {}).items():
             if not key.startswith("rlt_"):
                 continue
-            if key == "rlt_speculative_tokens":
+            if key == "rlt_ascend_probe_depths":
+                if type(value) is not bool:
+                    raise ValueError(f"{key} must be a boolean")
+                ascend_probe_depths = value
+            elif key == "rlt_speculative_tokens":
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{key} must be a positive integer")
                 speculative_tokens = value
@@ -72,6 +78,7 @@ class LoopRuntimeConfig:
             raise ValueError("rlt_piggyback_draft_coda currently requires rlt_speculative_tokens=1")
         return cls(
             trace_steps=trace_steps,
+            ascend_probe_depths=ascend_probe_depths,
             self_speculation=self_speculation,
             speculative_tokens=speculative_tokens,
             piggyback_draft_coda=piggyback_draft_coda,

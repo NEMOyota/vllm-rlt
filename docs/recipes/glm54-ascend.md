@@ -67,3 +67,25 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Offline Core 0 self-draft probe
+
+Use a dedicated text-only async engine with prefix caching and KV transfer
+disabled. Set `--scheduler-cls vllm_rlt.models.glm_loop.probe_scheduler.GlmProbeScheduler`
+and `--additional-config '{"rlt_ascend_probe_depths":true}'`. Leave native
+speculative decoding and `rlt_self_speculation` off. The new scheduler accepts
+`SamplingParams(extra_args={"rlt_target_loops":1})` for an entire private
+history. Each shallow token uses the gated first Core, existing Coda and LM
+head. Full-depth requests retain both Core passes. Mixing depths in one
+Coda execution is disallowed.
+
+Run `python -m benchmarks.glm_depth_probe` for a CPU oracle. With a resident
+AsyncLLM use `await measure_draft(AsyncProbe(engine).generate, tuple(prompt_ids),
+count=8, width=2)` from that module. Keep the input plus count within the
+context length. The reference verifies each position against the **same
+committed prefix** with batched two-pass requests. On rejection it discards
+all later candidates and commits the target correction. Each target row has
+independent KV. An all-accepted block may emit a target bonus token.
+The probe uses greedy fixed-length sampling, reports accepted / proposed and
+repeat controls and intentionally recomputes prefixes. It does not establish
+speedup or implement in-place speculative KV rollback.

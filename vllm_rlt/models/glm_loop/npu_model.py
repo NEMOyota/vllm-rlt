@@ -15,6 +15,7 @@ from vllm_ascend.models.glm54.loop import interleaved_rope
 from vllm_ascend.models.glm54.model import Glm54ForCausalLM, Glm54Model
 from vllm_ascend.models.glm54.multimodal import Glm54ForConditionalGeneration
 
+from vllm_rlt.config import LoopRuntimeConfig
 from vllm_rlt.core.loop_types import LoopOp
 from vllm_rlt.models.glm_loop.config import (
     GlmLoopTopkPlan,
@@ -41,6 +42,7 @@ class _Runtime:
     topk: GlmLoopTopkPlan
     buffers: dict[int, torch.Tensor]
     moe_offsets: tuple[int, ...]
+    probe_depths: bool = False
 
 
 def _check_config(config: Any) -> None:
@@ -192,6 +194,9 @@ class LoopGlmModel(Glm54Model):
             plan,
             _bind_anchors(self, cfg, plan),
             _moe_offsets(layout, self.compilation_config.static_all_moe_layers),
+            LoopRuntimeConfig.from_additional_config(
+                getattr(self.vllm_config, "additional_config", None)
+            ).ascend_probe_depths,
         )
 
     def decode_graph_plan(self) -> AscendStagePlan:
@@ -305,6 +310,10 @@ class LoopGlmModel(Glm54Model):
             output = self._run_region(step.op, depth, positions, hidden)
         if step.op is not LoopOp.CODA:
             anchors = runtime.topk.anchors_for_next_stage(step.op, depth, runtime.stages.cycles)
+            if runtime.probe_depths and step.op is LoopOp.CORE and all(s.last_core for s in spans):
+                # A shallow request goes directly to Coda and will never read
+                # the seven Core 1 anchors. Keep only a possible Coda dependency.
+                anchors = runtime.topk.anchors_consumed_by_stage(LoopOp.CODA, 0)
             # SFA may overwrite live Top-K rows even within a retained batch.
             save_stage(
                 step,
@@ -324,6 +333,13 @@ def _restore(
     step: LoopExecution, prepared: PreparedBatch | None, depth: int, rows: int, runtime: _Runtime
 ) -> torch.Tensor:
     previous = runtime.stages.cycles if step.op is LoopOp.CODA else depth
+    if runtime.probe_depths and step.op is LoopOp.CODA:
+        producer = step.ordered_spans[0].depth
+        if not 0 <= producer < runtime.stages.cycles or any(
+            span.depth != producer for span in step.ordered_spans
+        ):
+            raise ValueError("GLM probe Coda requires a uniform producer depth")
+        previous = producer + 1
     source = (LoopOp.CORE.value, previous - 1) if previous else (LoopOp.PRELUDE.value, 0)
     anchors = runtime.topk.anchors_consumed_by_stage(step.op, depth)
     stack, _ = restore_stage(

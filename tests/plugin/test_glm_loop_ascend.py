@@ -915,3 +915,36 @@ def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
         (LoopOp.CODA, 0),
     )
     assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))
+
+
+@pytest.mark.parametrize("retained", [True, False])
+def test_shallow_request_coda_reads_gated_first_core(adapter, retained):
+    from vllm.forward_context import override_forward_context
+
+    model = toy.build(adapter, groups=7)
+    model.vllm_config.additional_config = {"rlt_ascend_probe_depths": True}
+    ids = torch.tensor([1, 3, 8])
+    store = {}
+    prepared = PreparedBatch((("draft", 0, 0, 3, True),), NS(), NS()) if retained else None
+    row = LoopSpan("draft", 0, 3, 0, prefill=True)
+    toy.stage(model, LoopOp.PRELUDE, (row,), store, ids, ids, prepared=prepared)
+    gated = toy.stage(
+        model, LoopOp.CORE, (replace(row, last_core=True),), store, None, ids, prepared=prepared
+    )
+    assert len(model.gates) == 1
+    assert len(model.ranges) == 2
+    from_gate = gated.clone()
+    out = toy.stage(model, LoopOp.CODA, (row,), store, None, ids, prepared=prepared)
+    assert not store and len(model.gates) == 1
+    assert model.ranges[-1] == (model.loop_layout.coda_start, model.end_layer)
+    with override_forward_context(NS(attn_metadata={}, all_moe_layers=None, moe_layer_index=0)):
+        expected = model._run_region(LoopOp.CODA, 0, ids, from_gate)
+    torch.testing.assert_close(out, expected, rtol=0, atol=0)
+
+
+def test_probe_refuses_mixed_producers_before_consuming_rows(adapter):
+    model = toy.build(adapter)
+    model.vllm_config.additional_config = {"rlt_ascend_probe_depths": True}
+    spans = (LoopSpan("a", 1, 1, 0), LoopSpan("b", 2, 1, 1))
+    with pytest.raises(ValueError, match="uniform producer"):
+        toy.stage(model, LoopOp.CODA, spans, {}, None, torch.arange(2))
