@@ -22,7 +22,7 @@ from experiments.glm54_w.plan import ARMS, CORPUS_SIZE, DIGEST, PLANS
 ROOT = Path(__file__).resolve().parents[2]
 WORK = ROOT.parent
 RUN = WORK / "run"
-LIMITS = {"functional": 3600, "snapshot": 7200, "full": 43200, "full-sweep": 43200}
+FEEDBACK_LIMIT = 28_000
 COMMON = "ascend,ascend_kv_connector,ascend_model_loader,ascend_service_profiling"
 SAMPLE_S = 15
 RELEASE_S = 120
@@ -98,15 +98,10 @@ def command(args, cid, arm):
     cmd = ["docker", "exec", "-w", str(repo)]
     for key, value in env.items():
         cmd.extend(["-e", f"{key}={value}"])
-    return [
-        *cmd,
-        cid,
-        "timeout",
-        "--kill-after=30s",
-        str(LIMITS[args.plan]) + "s",
-        "python3",
-        "experiments/glm54_w/bootstrap.py",
-    ]
+    cmd.append(cid)
+    if args.plan == "functional":
+        cmd.extend(["timeout", "--kill-after=30s", "3600s"])
+    return [*cmd, "python3", "experiments/glm54_w/bootstrap.py"]
 
 
 def progress(folder):
@@ -145,10 +140,14 @@ def supervise(cmd, folder):
 
 def release(args, identity, before):
     end = time.monotonic() + RELEASE_S
+    final = None
     while True:
-        after, final = idle(identity[0])
-        if after and not (after - before) and container(args) == identity:
-            return "PASS", final
+        try:
+            after, final = idle(identity[0])
+            if after and not (after - before) and container(args) == identity:
+                return "PASS", final
+        except (OSError, sp.SubprocessError, ValueError) as exc:
+            print("RELEASE_SAMPLE_UNAVAILABLE", type(exc).__name__, flush=True)
         if time.monotonic() >= end:
             return "CHECK_LOCALLY", final
         time.sleep(5)
@@ -202,7 +201,20 @@ def save(summary):
         )
     else:
         text = report.render(summary)
-    check(len(text.encode()) < 28000, "report_size")
+    if len(text.encode()) >= FEEDBACK_LIMIT:
+        # Only the cross-network handoff is bounded. Keep the entire report locally.
+        (RUN / "feedback.full.md").write_text(text)
+        print("FEEDBACK_COMPACT", flush=True)
+        text = (
+            f"# {summary['plan']} / {summary['status']}\n"
+            f"product_sha={summary['product_sha']}\n"
+            "Full report retained locally in feedback.full.md and summary.json.\n"
+        )
+        for arm, job in summary["jobs"].items():
+            text += (
+                f"{arm} status={job['status']} release={job['release']} "
+                f"cases={len(job.get('cases', {}))}\n"
+            )
     (RUN / "feedback.md").write_text(text)
 
 
@@ -248,7 +260,7 @@ def execute(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("plan", choices=tuple(LIMITS))
+    parser.add_argument("plan", choices=("functional", *PLANS))
     parser.add_argument("--exclusive", action="store_true", required=True)
     parser.add_argument("--container", required=True)
     parser.add_argument("--image", required=True)

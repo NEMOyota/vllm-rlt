@@ -75,7 +75,14 @@ def compare(plan, jobs):
             x, y = left["median"][key], right["median"][key]
             ratios[key] = (y / x if key == "tok_s" else x / y) if x and y else None
         work = left["work_hashes"] == right["work_hashes"]
-        valid = matched and kv and repeats >= 3 and all(r is not None for r in ratios.values())
+        valid = (
+            matched
+            and kv
+            and repeats >= 3
+            and not left.get("warnings")
+            and not right.get("warnings")
+            and all(r is not None for r in ratios.values())
+        )
         floor = all(r >= FLOOR for r in ratios.values()) if valid else None
         candidate = None
         if valid and work and case.concurrency == 32:
@@ -128,6 +135,8 @@ def render(summary):
                 f"{sum(w['completed'] for w in rows)} {tokens} "
                 f"{'NA' if None in events else sum(events)} {item.get('replays', 'NA')}"
             )
+            if item.get("warnings"):
+                lines.append(f"DIAGNOSTIC {key} " + " ".join(item["warnings"]))
     match = summary.get("comparison")
     if match:
         hits = match["numeric_hits"]

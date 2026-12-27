@@ -33,8 +33,14 @@ Eight unmeasured warmup requests precede each case. W1–W5 use exact token coun
 
 `COLLECTED` means both arms completed and released. It does not establish accuracy or RFC qualification. A snapshot or unequal automatic KV capacities leave the numeric floor unset. The full comparison reports a five-metric screen at 0.95 and marks differences in per-request lengths and stop reasons. The optional C32 gain screen requires identical work and nonoverlapping throughput ranges.
 
+The performance plans run independently of the functional verdict. They do not compare generated token IDs. Different KV capacities, different amounts of work and slow results do not stop collection. A nonempty completion within budget that ends early on a fixed workload, a short length-capped completion, or inconsistent replay counters produce a `DIAGNOSTIC` entry. The affected point retains the actual measurements and has no numeric floor. A natural EOS on W6 or W7 is expected. Wave 0 is warmup.
+
+Missing ranks, incorrect runtime configuration, mismatched input IDs, empty generations, missing or failed final responses, and output beyond the requested cap still fail the run. Each performance wave has its own timeout of two hours for a snapshot or twelve hours for a full plan. There is no cumulative arm deadline. Engine, collective and worker RPC timeouts still apply.
+
 ## Results and stop requests
 
 Read `run/feedback.md` after completion. Keep the other files private. Each completed wave is appended to `run/<arm>/waves.jsonl`. To request an orderly stop, create an empty file called `STOP` in the private directory beside `repo`. A running wave or functional case may finish first. No following arm is started after the stop is observed.
+
+If the report reaches 28,000 bytes, the host keeps the detailed report in `run/feedback.full.md` and writes a short handoff to `run/feedback.md`. This does not block the next arm. Transient release probe errors are retried only within the existing release window. An unconfirmed release prevents the next arm from starting.
 
 Exit 0 means functional PASS or performance COLLECTED. Exit 2 marks functional output disagreement. Exit 3 marks a planned stop. Treat any other exit or unconfirmed release as incomplete.

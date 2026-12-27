@@ -16,6 +16,9 @@ from .check_sharegpt import read_sharegpt
 from .plan import CORPUS_SIZE, DIGEST, MAX_MODEL_LEN, PLANS, WARMUPS, Case, options
 from .report import aggregate, wave_metrics
 
+# Limit an individual wave, never the cumulative time of valid prior waves.
+WAVE_TIMEOUT_S = {"snapshot": 2 * 3600, "full": 12 * 3600, "full-sweep": 12 * 3600}
+
 
 class CheckFailed(RuntimeError):
     pass
@@ -103,8 +106,6 @@ async def request(engine, prompt: list[int], params, label: str, rank: int | Non
                 first is None
                 or count > params.max_tokens
                 or choice.finish_reason not in ("length", "stop")
-                or (params.ignore_eos and choice.finish_reason != "length")
-                or (choice.finish_reason == "length" and count != params.max_tokens)
             ):
                 raise CheckFailed("invalid_w_completion")
             result = dict(
@@ -115,7 +116,7 @@ async def request(engine, prompt: list[int], params, label: str, rank: int | Non
                 ttft_ms=(first - start) * 1000,
                 tpot_ms=(last - first) * 1000 / (count - 1) if count > 1 and last > first else None,
                 e2e_ms=(now - start) * 1000,
-                preemptions=getattr(output.metrics, "num_preemptions", None),
+                preemptions=getattr(getattr(output, "metrics", None), "num_preemptions", None),
             )
     if result is None:
         raise CheckFailed("missing_w_final")
@@ -164,10 +165,13 @@ async def wave(engine, case: Case, prompts: list[list[int]], number: int) -> dic
 STAGES = ("prelude", "core0", "core1", "coda")
 
 
-def validate(rows, arm, max_seqs=32):
+def validate(rows, arm, max_seqs=32, *, strict_replays=True):
     if sorted(r["rank"] for r in rows) != list(range(8)):
         raise CheckFailed("missing_or_duplicate_rank")
     rlt = arm == "rlt_tp8"
+    per_rank = {"rank", "peak_mib"}
+    if not strict_replays:
+        per_rank.add("replays")
     expected = "vllm_rlt.models.glm_loop.npu_model." if rlt else "vllm_ascend.models.glm54."
     for row in rows:
         rank = row["rank"]
@@ -192,10 +196,10 @@ def validate(rows, arm, max_seqs=32):
             or row["fixed_bytes"] is not None
             or row["utilization"] != 0.96
             or min(row["kv_blocks"], row["kv_tokens"]) <= 0
-            or (rlt and set(row["replays"] or {}) != set(STAGES))
+            or (rlt and strict_replays and set(row["replays"] or {}) != set(STAGES))
         ):
             raise CheckFailed(f"unexpected_runtime_rank_{rank}")
-        if any(row[k] != rows[0][k] for k in row if k not in {"rank", "peak_mib"}):
+        if any(row[k] != rows[0][k] for k in row if k not in per_rank):
             raise CheckFailed(f"inconsistent_tp_rank_{rank}")
     return rows[0]
 
@@ -206,7 +210,15 @@ async def inventory(engine, arm, folder, label):
     )
     rows = sorted([r for replica in replicas for r in replica], key=lambda r: r["rank"])
     write(folder / (label + "-ranks.json"), rows)
-    row = validate(rows, arm)
+    row = validate(rows, arm, strict_replays=False)
+    counts = row.get("replays")
+    if arm == "rlt_tp8" and (
+        not isinstance(counts, dict)
+        or any(type(counts.get(s)) is not int for s in STAGES)
+        or any(r.get("replays") != counts for r in rows)
+    ):
+        # The raw per-rank snapshots remain on disk. Never claim a common count.
+        row["replays"] = None
     return row, [r["peak_mib"] for r in rows]
 
 
@@ -245,12 +257,21 @@ async def collect(engine, folder, arm, plan, prompts, info, mark):
         for case in cases:
             metrics = []
             hashes = []
+            warnings = []
             for number in range(repeats + 1):
                 label = case.key + ("-warmup" if number == 0 else f"-wave{number}")
                 mark(label)
-                data = await wave(engine, case, prompts[case.width], number)
+                async with asyncio.timeout(WAVE_TIMEOUT_S[plan]):
+                    data = await wave(engine, case, prompts[case.width], number)
                 log.write(json.dumps(data, allow_nan=False) + "\n")
                 log.flush()
+                unexpected = sum(
+                    (case.ignore_eos and r["finish"] != "length")
+                    or (r["finish"] == "length" and r["output"] != case.cap)
+                    for r in data["requests"]
+                )
+                if unexpected:
+                    warnings.append(f"wave{number}_unexpected_length={unexpected}")
                 if number == 0:
                     before, _ = await inventory(engine, arm, folder, label)
                     continue
@@ -262,10 +283,16 @@ async def collect(engine, folder, arm, plan, prompts, info, mark):
             result = aggregate(metrics, repeats)
             result["work_hashes"] = hashes
             if arm == "rlt_tp8":
-                delta = [end["replays"][s] - before["replays"][s] for s in STAGES]
-                if min(delta) < 0 or (case.name == "W1" and min(delta) == 0):
-                    raise CheckFailed("invalid_rlt_decode_counters")
-                result["replays"] = "/".join(str(n) for n in delta)
+                if before["replays"] is None or end["replays"] is None:
+                    warnings.append("missing_or_inconsistent_replays")
+                else:
+                    delta = [end["replays"][s] - before["replays"][s] for s in STAGES]
+                    result["replays"] = "/".join(str(n) for n in delta)
+                    if min(delta) < 0 or (case.name == "W1" and min(delta) == 0):
+                        warnings.append("invalid_rlt_decode_counters")
+            if warnings:
+                result["warnings"] = warnings
+                print("DIAGNOSTIC", case.key, *warnings, flush=True)
             info["cases"][case.key] = result
             mark(case.key + "-complete")
 

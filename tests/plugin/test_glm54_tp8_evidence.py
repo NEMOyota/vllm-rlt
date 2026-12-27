@@ -288,10 +288,128 @@ def test_runtime_commands(tmp_path, monkeypatch):
     )
     for arm in plan.ARMS:
         cmd = host.command(args, "cid", arm)
+        assert "timeout" not in cmd
         assert "VLLM_ENABLE_V1_MULTIPROCESSING=1" in cmd
         assert any(s.endswith(",rlt" if arm == "rlt_tp8" else ",ascend_model") for s in cmd)
     args.plan = "functional"
-    assert "VLLM_ENABLE_V1_MULTIPROCESSING=0" in host.command(args, "cid", "rlt_tp8")
+    cmd = host.command(args, "cid", "rlt_tp8")
+    assert "timeout" in cmd and "VLLM_ENABLE_V1_MULTIPROCESSING=0" in cmd
+
+
+class DiagnosticLLM(FakeLLM):
+    async def rpc(self, *args):
+        (rows,) = await super().rpc(*args)
+        for row in rows:
+            if row["rlt"]:
+                row["kv_blocks"] += 1
+                row["replays"]["core0"] = 0
+        return [rows]
+
+    async def generate(self, prompt, params, **kwargs):
+        async for event in super().generate(prompt, params, **kwargs):
+            choice = event.outputs[0]
+            if self.ranks[0]["rlt"]:
+                choice.token_ids = [42] * len(choice.token_ids)
+                if kwargs["request_id"].startswith(("W2-", "W7-")):
+                    # Unexpected early stop on fixed W2, valid one-token EOS on W7.
+                    choice.finish_reason = "stop"
+                    event.finished = True
+                    yield event
+                    return
+            yield event
+
+
+@pytest.mark.parametrize("name", ["snapshot", "full"])
+def test_diagnostics_do_not_block_later_cases_or_arms(name, tmp_path, monkeypatch):
+    cases, repeats = plan.PLANS[name]
+    corpus = tmp_path / "data.json"
+    corpus.touch()
+    monkeypatch.setattr(host, "WORK", tmp_path)
+    monkeypatch.setattr(host, "ROOT", tmp_path / "repo")
+    monkeypatch.setattr(host, "RUN", tmp_path / "run")
+    monkeypatch.setattr(host, "container", lambda args: ("cid", "original"))
+    monkeypatch.setattr(host, "idle", lambda cid: ({"1"}, [3445] * 8))
+    monkeypatch.setattr(host, "read", lambda *args: "pin" if args[-1] == "HEAD" else "")
+    monkeypatch.setattr(host, "read_sharegpt", lambda *args: [{}] * 256)
+
+    async def execute(folder, arm, plan, info, mark):
+        info["corpus"] = {"inputs_sha256": "same"}
+        prompts = {case.width: [[1]] * 256 for case in cases}
+        await measure.collect(DiagnosticLLM(arm), folder, arm, plan, prompts, info, mark)
+
+    def supervise(cmd, folder):
+        monkeypatch.setenv("W_RUN", str(folder))
+        monkeypatch.setenv("W_ARM", folder.name)
+        monkeypatch.setenv("W_PLAN", name)
+        return measure.main(), [63000] * 8
+
+    monkeypatch.setattr(measure, "execute", execute)
+    monkeypatch.setattr(host, "supervise", supervise)
+    args = NS(plan=name, commit="pin", sharegpt=corpus, mount=(tmp_path, tmp_path), model=tmp_path)
+    assert host.execute(args) == 0
+    result = json.loads((host.RUN / "summary.json").read_text())
+    assert result["status"] == "COLLECTED" and not result["comparison"]["kv_matched"]
+    for arm in plan.ARMS:
+        assert result["jobs"][arm]["release"] == "PASS"
+        waves = (host.RUN / arm / "waves.jsonl").read_text().splitlines()
+        assert len(waves) == len(cases) * (repeats + 1)
+    rows = result["jobs"]["rlt_tp8"]["cases"]
+    assert "invalid_rlt_decode_counters" in rows["W1-C1-N8"]["warnings"]
+    assert "wave1_unexpected_length=64" in rows["W2-C32-N64"]["warnings"]
+    assert rows[cases[-1].key]["median"]["tpot50"] is None
+    assert "warnings" not in rows[cases[-1].key]
+    assert not result["comparison"]["pairs"][cases[-1].key]["same_work"]
+    assert "DIAGNOSTIC W1" in (host.RUN / "feedback.md").read_text()
+    # Even with equal KV, a diagnostic point cannot pass the numeric screen.
+    jobs = result["jobs"]
+    jobs["rlt_tp8"]["kv"] = jobs["native_tp8"]["kv"]
+    assert report.compare(name, jobs)["pairs"]["W1-C1-N8"]["numeric_floor"] is None
+
+
+def test_replay_disagreement_only_softens_performance_inventory(tmp_path):
+    engine = FakeLLM("rlt_tp8")
+    engine.ranks[3]["replays"]["core1"] += 1
+    row, _ = asyncio.run(measure.inventory(engine, "rlt_tp8", tmp_path, "example"))
+    assert row["replays"] is None
+    with pytest.raises(measure.CheckFailed, match="inconsistent_tp_rank"):
+        measure.validate(engine.ranks, "rlt_tp8")
+
+
+@pytest.mark.parametrize(
+    ("finished", "reason", "tokens", "error"),
+    [
+        (True, "abort", [1], "invalid_w_completion"),
+        (True, "stop", [], "invalid_w_completion"),
+        (True, "length", [1, 2, 3], "invalid_w_completion"),
+        (False, None, [1], "missing_w_final"),
+    ],
+)
+def test_broken_request_is_not_a_diagnostic(finished, reason, tokens, error):
+    async def generate(*args, **kwargs):
+        yield NS(finished=finished, outputs=[NS(token_ids=tokens, finish_reason=reason)])
+
+    with pytest.raises(measure.CheckFailed, match=error):
+        asyncio.run(measure.request(NS(generate=generate), [5], NS(max_tokens=2), "w", None))
+
+
+def test_oversized_handoff_preserves_report(tmp_path, monkeypatch):
+    monkeypatch.setattr(host, "RUN", tmp_path)
+    summary = dict(plan="full", status="RUNNING", product_sha="sha", harness="glm54_w", jobs={})
+    summary["error"] = "x" * host.FEEDBACK_LIMIT
+    host.save(summary)
+    assert (tmp_path / "feedback.md").stat().st_size < host.FEEDBACK_LIMIT
+    assert (tmp_path / "feedback.full.md").read_text() == report.render(summary)
+    assert json.loads((tmp_path / "summary.json").read_text()) == summary
+
+
+def test_transient_release_sample_is_not_a_failed_arm(monkeypatch):
+    from unittest.mock import Mock
+
+    sample = Mock(side_effect=[TimeoutError(), ({"1"}, [3445] * 8)])
+    monkeypatch.setattr(host, "idle", sample)
+    monkeypatch.setattr(host.time, "sleep", lambda _: None)
+    monkeypatch.setattr(host, "container", lambda args: ("cid", "original"))
+    assert host.release(NS(), ("cid", "original"), {"1"}) == ("PASS", [3445] * 8)
 
 
 @pytest.mark.parametrize(
