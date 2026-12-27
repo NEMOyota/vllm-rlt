@@ -67,3 +67,22 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+## Decode-aware chunk budget
+
+Select this policy explicitly with
+`--scheduler-cls vllm_rlt.models.glm_loop.chunk_scheduler.GlmChunkScheduler`
+and keep async scheduling and chunked prefill enabled. The standard RLT
+scheduler is unchanged. This subclass limits only new prompt admission.
+With active decodes, scale the prompt budget by the fraction of free
+sequence slots, round down by the scheduler block size and preserve a
+one-block floor. The existing admission window and per-request threshold
+still apply. Unloaded engines retain their normal prompt budget.
+
+Run `python -m pytest -q tests/plugin/test_glm_chunks.py` to exercise the
+hybrid cache manager and the real four-stage commit protocol on CPU.
+For a serving comparison start long-running decode requests first, then
+introduce 4096-token prompts. Record decode TPOT, prompt TTFT, throughput,
+queue length and preemptions. Compare against the default scheduler at the
+same load. `prefill_budget_counts` counts decisions and does not measure tokens
+actually scheduled.
