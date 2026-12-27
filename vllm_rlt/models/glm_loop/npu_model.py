@@ -218,19 +218,23 @@ class LoopGlmModel(Glm54Model):
             hidden = self.embed_input_ids(hidden)
         ctx = get_forward_context() if is_forward_context_available() else None
         previous = ctx.moe_layer_index if ctx is not None else 0
+        # Later Core slots delegate attention to their first-cycle owners.
+        # Bind both sides of that window, leaving unrelated stages untouched.
+        core = op is LoopOp.CORE
+        rope_start = runtime.stages.first_cycle_start if core else start
+        rope_impls = self.attention_impls[rope_start:end] if self.rope_frequency is not None else ()
         try:
             if ctx is not None and ctx.all_moe_layers is not None:
                 ctx.moe_layer_index = runtime.moe_offsets[start]
-            if self.rope_frequency is not None:
+            if rope_impls:
                 rope = interleaved_rope(
                     positions, self.rope_frequency, self.rope_axes, hidden.dtype
                 )
-                for impl in self.attention_impls:
+                for impl in rope_impls:
                     impl.position_rope = rope
             pos = positions[0] if positions.ndim == 2 else positions
             # Native decoder layers can mutate the residual stream. Preserve
             # the original inputs for DampGate, which computes its own beta.
-            core = op is LoopOp.CORE
             output, residual = self._run_layers(
                 pos, hidden.clone() if core else hidden, None, start, end
             )
@@ -242,7 +246,7 @@ class LoopGlmModel(Glm54Model):
         finally:
             if ctx is not None:
                 ctx.moe_layer_index = previous
-            for impl in self.attention_impls:
+            for impl in rope_impls:
                 impl.position_rope = None
 
     def forward(

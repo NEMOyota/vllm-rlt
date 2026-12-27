@@ -458,6 +458,30 @@ def test_reject_wrong_producer_or_missing_anchor_before_consumer(adapter):
         toy.stage(model, LoopOp.CORE, (a,), store, None, ids)
 
 
+def test_stage_rope_only_binds_active_slots_and_window_sources(adapter, monkeypatch):
+    model, store = toy.build(adapter, groups=3, sharing=3), {}
+    run_layers = model._run_layers
+    active = []
+
+    def observe(positions, hidden, residual, first, last):
+        bound = [
+            i for i, impl in enumerate(model.attention_impls) if impl.position_rope is not None
+        ]
+        active.append(bound)
+        return run_layers(positions, hidden, residual, first, last)
+
+    monkeypatch.setattr(model, "_run_layers", observe)
+    chunk(model, store, "a", 0, 2, stop=4)
+    layout = model.loop_layout
+    assert active == [
+        list(range(layout.start)),
+        list(range(layout.start, layout.first_loop_end)),
+        list(range(layout.start, layout.coda_start)),
+        list(range(layout.coda_start, layout.effective_layers)),
+    ]
+    assert all(impl.position_rope is None for impl in model.attention_impls)
+
+
 @pytest.mark.parametrize("which", range(4))
 def test_stage_failure_cleans_rope_and_restores_moe_cursor(adapter, which):
     model, store = toy.build(adapter), {}
