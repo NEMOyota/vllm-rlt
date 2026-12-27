@@ -67,3 +67,20 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Experimental reuse of full prefix pages
+
+Use `--enable-prefix-caching --prefix-caching-hash-algo sha256
+--enable-chunked-prefill --additional-config '{"rlt_ascend_prefix_caching":true}'`
+for text-only requests with the fixed two-cycle model. Keep the native hybrid KV
+manager. Both cache groups participate in a hit. The scheduler publishes pages
+after the terminal Coda receipt. A partial page and at least the final query
+token are recomputed, including current-query SFA anchors. The same cache salt
+must only be shared within a trust boundary. Changing the request salt isolates
+tenants. Disable prefix caching for any variable-depth experiment.
+
+Test with `pytest -q tests/plugin/test_glm_prefix.py`. On hardware, first send
+one prompt with at least two full pages, repeat it with only the last token
+changed, then send the same prompt with a different salt. Record cached tokens,
+TTFT and token agreement against independent cold runs. Require a positive
+page-aligned hit for the second request and zero for the isolated request.

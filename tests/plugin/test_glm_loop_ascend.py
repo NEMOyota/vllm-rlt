@@ -915,3 +915,37 @@ def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
         (LoopOp.CODA, 0),
     )
     assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))
+
+
+@pytest.mark.parametrize("algo", ["sha256", "sha256_cbor"])
+def test_prefix_cache_requires_explicit_opt_in(adapter, algo):
+    model = toy.build(adapter)
+    config = model.vllm_config
+    config.additional_config = {"rlt_ascend_prefix_caching": True}
+    config.cache_config.prefix_caching_hash_algo = algo
+    config.scheduler_config.enable_chunked_prefill = True
+    with pytest.raises(ValueError, match="together"):
+        model.validate_rlt_runtime()
+    config.cache_config.enable_prefix_caching = True
+    model.validate_rlt_runtime()
+    assert model._rlt is not None
+
+
+@pytest.mark.parametrize(
+    "field, value, reason",
+    [
+        ("cache_config.prefix_caching_hash_algo", "xxhash", "SHA-256"),
+        ("scheduler_config.enable_chunked_prefill", False, "chunked"),
+    ],
+)
+def test_prefix_cache_unverified_mode(adapter, field, value, reason):
+    model = toy.build(adapter)
+    config = model.vllm_config
+    config.additional_config = {"rlt_ascend_prefix_caching": True}
+    config.cache_config.enable_prefix_caching = True
+    config.cache_config.prefix_caching_hash_algo = "sha256"
+    config.scheduler_config.enable_chunked_prefill = True
+    parent, name = field.split(".")
+    setattr(getattr(config, parent), name, value)
+    with pytest.raises(ValueError, match=reason):
+        model.validate_rlt_runtime()

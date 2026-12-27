@@ -15,6 +15,7 @@ from vllm_ascend.models.glm54.loop import interleaved_rope
 from vllm_ascend.models.glm54.model import Glm54ForCausalLM, Glm54Model
 from vllm_ascend.models.glm54.multimodal import Glm54ForConditionalGeneration
 
+from vllm_rlt.config import LoopRuntimeConfig
 from vllm_rlt.core.loop_types import LoopOp
 from vllm_rlt.models.glm_loop.config import (
     GlmLoopTopkPlan,
@@ -64,8 +65,18 @@ def _check_config(config: Any) -> None:
             raise ValueError(f"GLM-5.4 on RLT Ascend does not support {name}")
     if config.scheduler_config.disable_hybrid_kv_cache_manager:
         raise ValueError("GLM-5.4 requires the hybrid KV cache manager")
-    if config.cache_config.enable_prefix_caching:
-        raise ValueError("GLM-5.4 on RLT Ascend requires --no-enable-prefix-caching")
+    options = LoopRuntimeConfig.from_additional_config(getattr(config, "additional_config", None))
+    cache = config.cache_config
+    if bool(cache.enable_prefix_caching) != options.ascend_prefix_caching:
+        raise ValueError(
+            "GLM-5.4 on Ascend requires --enable-prefix-caching and "
+            "rlt_ascend_prefix_caching together, or both disabled"
+        )
+    if options.ascend_prefix_caching:
+        if cache.prefix_caching_hash_algo not in ("sha256", "sha256_cbor"):
+            raise ValueError("Use a SHA-256 prefix cache key for GLM-5.4")
+        if not config.scheduler_config.enable_chunked_prefill:
+            raise ValueError("Cached GLM suffixes require chunked prefill")
     if getattr(config.attention_config, "hisparse_config", None) is not None:
         raise ValueError("GLM-5.4 on RLT Ascend does not support HiSparse")
     if get_ascend_config().sparse_kv_offload_config.enabled:
