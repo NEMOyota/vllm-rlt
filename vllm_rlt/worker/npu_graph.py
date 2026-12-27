@@ -195,6 +195,7 @@ class LoopAscendGraphManager:
         self.full_decode_sizes: tuple[int, ...] = ()
         self.piecewise_sizes: tuple[int, ...] = ()
         self.stage_graphs: dict[tuple[LoopOp, int, int], _StageEntry] = {}
+        self._decode_widths: dict[int, int] = {}
         self._stage_signature: tuple[Any, ...] = ()
         self.graphs: dict[tuple[int, int], _AscendGraphEntry] = {}
         self.backfill_graphs: dict[tuple[int, int], Any] = {}
@@ -360,6 +361,12 @@ class LoopAscendGraphManager:
             )
             self.stage_graphs[op, depth, size] = _StageEntry(graph, output, data, positions)
 
+    def decode_bucket_report(self) -> dict[str, object]:
+        """Recommend a plan for a subsequent launch from completed Prelude replays."""
+        from vllm_rlt.worker.decode_buckets import plan_decode_buckets
+
+        return plan_decode_buckets(self.full_decode_sizes, self._decode_widths)
+
     def stage_replay_stats(self) -> list[dict[str, str | int]]:
         """Snapshot per-rank stage counts since capture, without querying the device.
 
@@ -400,6 +407,9 @@ class LoopAscendGraphManager:
         self._replay_updatable(entry, attn_metadata)
         entry.replays += 1
         entry.live_rows += live_rows
+        if op is LoopOp.PRELUDE:
+            counts = self._decode_widths
+            counts[live_rows] = counts.get(live_rows, 0) + 1
         return entry.output
 
     def _allocate_static_buffers(
@@ -663,6 +673,7 @@ class LoopAscendGraphManager:
 
     def _reset_stage_captures(self) -> None:
         self.stage_graphs.clear()
+        self._decode_widths.clear()
         self._stage_signature = ()
         self.full_decode_sizes = ()
         self.warmed_up = False

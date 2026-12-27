@@ -67,3 +67,21 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+## Profile-guided decode buckets
+
+Keep the recipe's capture sizes for a calibration run. Each rank can read
+`model_runner._loop_cudagraph_manager.decode_bucket_report()` after the
+workload. It counts one completed Prelude replay per decode step. Use one
+rank after checking counts across ranks. The report includes the observed
+width histogram and a recommended `compilation_config` for the next engine.
+Pass the proposed `decode_cudagraph_capture_request_sizes` to both sides of
+a matched comparison. Keep the original count and endpoint sizes. Capture
+is never changed during serving. Ties keep the old layout.
+
+The objective measures wasted rows, not wall time or memory. Validate on
+a separate arrival trace and check actual throughput, TTFT, TPOT and HBM.
+Run `python -m pytest -q tests/plugin/test_decode_buckets.py` for comparison
+with exhaustive searches and
+`python -m pytest -q tests/plugin/test_glm_loop_ascend.py -k graph_stage_replay`
+for observed width counts.

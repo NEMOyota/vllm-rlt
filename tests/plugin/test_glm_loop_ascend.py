@@ -718,6 +718,8 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
             assert not store and prepared.packed_state is None
             assert len(model.ranges) == (4 if prefill else 0)
             torch.testing.assert_close(out[:live], expected[:live], rtol=0, atol=0)
+    assert manager.decode_bucket_report()["width_counts"] == {1: 2, 3: 1}
+    assert manager.decode_bucket_report()["padding_before"] == 1
     assert all(row["replays"] == 0 for row in before)
     stats = manager.stage_replay_stats()
     assert len(stats) == len(before) == 8
