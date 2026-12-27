@@ -67,3 +67,18 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Same-rank cross-depth batching experiment
+
+`run_core_pair` in `vllm_rlt/models/glm_loop/core_pair.py` operates on two
+**already ready** unpadded Core cohorts. The caller supplies two independent
+native attention contexts (including KV mappings), rotary inputs, saved
+second-cohort Top-K rows, and a context factory for the combined expert
+calls. Use only BF16/FP32 non-SP MLA. Every EP rank must enter the same
+collective sequence. No online queue policy or graph capture is installed.
+
+Run `python -m benchmarks.glm_core_pair --device cpu --rows 3 5` or use
+`--device npu:0` for a weight-free tensor check. This compares the outputs
+of 56 separate and 28 combined nonlinear layer calls and poisons all seven
+anchor groups. The toy expert is local. This check cannot measure W4A8
+throughput, HCCL overlap, or the fraction of requests ready to pair.
