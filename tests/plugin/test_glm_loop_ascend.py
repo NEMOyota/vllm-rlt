@@ -885,3 +885,13 @@ def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
         (LoopOp.CODA, 0),
     )
     assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))
+
+
+@pytest.mark.parametrize("rows", [1, 3, 32])
+def test_anchor_microbenchmark_compares_real_restore_paths(rows):
+    from benchmarks.glm_anchor_reuse import measure
+
+    result = measure("cpu", rows, 8, 1)
+    assert result["poison"] == "PASS"
+    assert result["snapshot_index_bytes"] == 7 * rows * 8 * 4
+    assert result["per_span_us"] > 0 and result["retained_us"] > 0

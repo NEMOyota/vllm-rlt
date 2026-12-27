@@ -67,3 +67,16 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+## Core index reuse experiment
+
+Run `OMP_NUM_THREADS=1 python -m benchmarks.glm_anchor_reuse` locally or
+`python -m benchmarks.glm_anchor_reuse --device npu:0 --rows 1 3 8 32` on
+an idle device. No model load is needed. This compares the per-span and
+retained paths using the same hidden tensor and seven int32 anchor groups.
+It reports bridge time, not whole-model throughput. Both paths must recover
+the original indices after a deliberate overwrite outside timing.
+Run `python -m pytest -q tests/plugin/test_glm_loop_ascend.py` for rebatching,
+partial failure, graph replay and cancellation. The packed path keeps a
+private snapshot. It saves the split and concatenation work, not the seven
+copies back into SFA.
