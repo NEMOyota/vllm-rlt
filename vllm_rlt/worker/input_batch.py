@@ -619,8 +619,14 @@ class LoopInputBuilder:
                 ),
             )
         else:
+            # Ascend FULL would append a second dummy request for a padded
+            # prefill. Keep the live query boundaries for slots and sampling.
+            # Only the SFA metadata builder sees a bucket-sized causal query.
+            native_desc = batch_desc
+            if step is not None and step.prefill_bucket is not None:
+                native_desc = replace(batch_desc, cg_mode=CUDAGraphMode.NONE)
             batch = _prepare_base_inputs(
-                runner, scheduler_output, batch_req_state, batch_desc, num_active_loras
+                runner, scheduler_output, batch_req_state, native_desc, num_active_loras
             )
             if step is not None and step.num_tokens_after_padding is not None:
                 batch.input_ids[batch.num_tokens :].zero_()
@@ -816,8 +822,8 @@ class LoopInputBuilder:
             compatible = state.decode_graph_eligible if transfer else not state.has_prefill
         else:
             tokens = sum(span.token_count for span in step.spans)
-            compatible = not transfer or (
-                rows is not None and all(prefill for _, _, _, _, prefill in rows)
+            compatible = (step.prefill_bucket is None or state.has_prefill) and (
+                not transfer or (rows is not None and all(prefill for _, _, _, _, prefill in rows))
             )
         if (
             rows is None
@@ -896,7 +902,24 @@ class LoopInputBuilder:
             uniform_decode = verify_requests is not None
         step.is_uniform_decode = uniform_decode
         mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
-        if verify_requests is not None:
+        # A single fresh query with N tokens is distinct from N decode rows.
+        # Only an uncached first chunk may acquire a causal padding suffix.
+        prefill_size = None
+        if (
+            not uniform_decode
+            and len(step.spans) == 1
+            and step.spans[0].prefill
+            and step.spans[0].token_start == 0
+            and not transfer
+            and (shared or _direct_group_ineligibility_reason(step) is None)
+            and (capacity := getattr(graphs, "prefill_capacity", None)) is not None
+        ):
+            prefill_size = capacity(width)
+        if prefill_size is not None:
+            step.prefill_bucket = prefill_size
+            tokens = prefill_size
+            mode = CUDAGraphMode.FULL
+        elif verify_requests is not None:
             tokens = verify_requests * width
         elif mode is CUDAGraphMode.FULL and uniform_decode:
             if not shared and batch_req_state.has_prefill:
@@ -945,7 +968,7 @@ class LoopInputBuilder:
             if tokens > real_tokens:
                 step.num_tokens_after_padding = tokens
             step.cudagraph_mode_override = mode
-            query_width = width if verify_requests is not None else 1
+            query_width = prefill_size or (width if verify_requests is not None else 1)
             batch_desc = replace(
                 batch_desc,
                 cg_mode=mode,

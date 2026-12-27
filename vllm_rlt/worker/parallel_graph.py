@@ -92,6 +92,8 @@ def coordinate_tp_graphs(
         graphs.full_decode_sizes = ()
         graphs.piecewise_sizes = ()
         graphs.sizes = frozenset()
+        if hasattr(graphs, "exact_prefill_sizes"):
+            graphs.exact_prefill_sizes = ()
         log_tp_graph_fallback_once(
             seen,
             f"startup:{reason}",
@@ -117,8 +119,12 @@ def coordinate_tp_graphs(
     graphs.piecewise_sizes = tuple(
         n for n in graphs.piecewise_sizes if (CUDAGraphMode.PIECEWISE, n) in common
     )
+    if hasattr(graphs, "exact_prefill_sizes"):
+        graphs.exact_prefill_sizes = tuple(
+            n for n in graphs.exact_prefill_sizes if ("prefill", n) in common
+        )
     graphs.sizes = frozenset((*graphs.full_decode_sizes, *graphs.piecewise_sizes))
-    if not graphs.full_decode_sizes and not graphs.piecewise_sizes:
+    if not graphs.sizes and not getattr(graphs, "exact_prefill_sizes", ()):
         if reason is not None:
             cause, detail = f"startup:local_veto:{reason}", f"local rank ineligible: {reason}"
         elif any(other is None for other in inventories):

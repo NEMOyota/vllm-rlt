@@ -18,6 +18,8 @@ class LoopRuntimeConfig:
     self_speculation: bool = False
     speculative_tokens: int = 1
     piggyback_draft_coda: bool = False
+    ascend_prefill_tokens: int | None = None
+    ascend_prefill_buckets: tuple[int, ...] = ()
 
     # Internal execution choices. The public parser accepts only the settings above.
     # Above 8 active sequences H20e decode bandwidth saturates; cap piggyback overhead.
@@ -46,10 +48,24 @@ class LoopRuntimeConfig:
     def from_additional_config(cls, config: Mapping[str, object] | None) -> "LoopRuntimeConfig":
         trace_steps = self_speculation = piggyback_draft_coda = False
         speculative_tokens = 1
+        ascend_prefill_tokens = None
+        ascend_prefill_buckets: tuple[int, ...] = ()
         for key, value in (config or {}).items():
             if not key.startswith("rlt_"):
                 continue
-            if key == "rlt_speculative_tokens":
+            if key == "rlt_ascend_prefill_tokens":
+                if type(value) is not int or value <= 1:
+                    raise ValueError(f"{key} must be an integer greater than one")
+                ascend_prefill_tokens = value
+            elif key == "rlt_ascend_prefill_buckets":
+                if (
+                    not isinstance(value, (list, tuple))
+                    or not value
+                    or any(type(n) is not int or n <= 1 for n in value)
+                ):
+                    raise ValueError(f"{key} requires a nonempty list of integers greater than one")
+                ascend_prefill_buckets = tuple(sorted(set(value)))
+            elif key == "rlt_speculative_tokens":
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{key} must be a positive integer")
                 speculative_tokens = value
@@ -64,6 +80,10 @@ class LoopRuntimeConfig:
                     piggyback_draft_coda = value
             else:
                 raise ValueError(f"Unknown RLT runtime option {key!r}")
+        if ascend_prefill_tokens is not None and ascend_prefill_buckets:
+            raise ValueError(
+                "Choose either rlt_ascend_prefill_tokens or rlt_ascend_prefill_buckets"
+            )
         if speculative_tokens > 1 and not self_speculation:
             raise ValueError("rlt_speculative_tokens > 1 requires self-speculation in block mode")
         if piggyback_draft_coda and not self_speculation:
@@ -75,6 +95,8 @@ class LoopRuntimeConfig:
             self_speculation=self_speculation,
             speculative_tokens=speculative_tokens,
             piggyback_draft_coda=piggyback_draft_coda,
+            ascend_prefill_tokens=ascend_prefill_tokens,
+            ascend_prefill_buckets=ascend_prefill_buckets,
             async_prefill_lookahead=not self_speculation or speculative_tokens > 1,
             scheduler_aging_steps=4 if self_speculation else 16,
         )
