@@ -289,6 +289,7 @@ class LoopGlmModel(Glm54Model):
         else:
             raise ValueError(f"Unsupported GLM-5.4 stage {step.op}")
         replay = step.cudagraph_mode_override is CUDAGraphMode.FULL
+        linked = False
         if replay:
             manager = step.cudagraph_manager
             if not isinstance(manager, LoopAscendGraphManager) or not step.is_uniform_decode:
@@ -301,6 +302,7 @@ class LoopGlmModel(Glm54Model):
                 get_forward_context().attn_metadata,
                 live_rows=live_rows,
             )
+            linked = manager.links_output(step.op, depth, rows)
         else:
             output = self._run_region(step.op, depth, positions, hidden)
         if step.op is not LoopOp.CODA:
@@ -316,6 +318,7 @@ class LoopGlmModel(Glm54Model):
                 source_stage=(step.op.value, depth),
                 from_graph=replay,
                 snapshot_anchors=True,
+                link_graph_output=linked,
             )
         return output
 

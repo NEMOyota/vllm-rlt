@@ -915,3 +915,68 @@ def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
         (LoopOp.CODA, 0),
     )
     assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))
+
+
+@pytest.mark.parametrize("evict", [False, True])
+@pytest.mark.parametrize("live", [3, 4])
+def test_linked_stage_outputs_survive_eviction(stage_graphs, evict, live):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+
+    model, runner, manager, layout = stage_graphs
+    model.vllm_config.additional_config = {"rlt_ascend_link_stages": True}
+    manager.warmup(runner, layout)
+    ctx = NS(attn_metadata={}, all_moe_layers=None, moe_layer_index=0)
+    for start in (1, 19, 7):
+        ids = torch.arange(start, start + 4)
+        positions = torch.stack([ids + 1, ids + 2, ids + 3])
+        store = {}
+        keys = tuple((str(i), i, start, 1, False) for i in range(live))
+        prepared = PreparedBatch(keys, NS(), NS())
+        with override_forward_context(ctx):
+            expected = model(ids, positions)
+            for op, depth in toy.STAGES:
+                spans = tuple(LoopSpan(str(i), start, 1, depth) for i in range(live))
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                step.prepared_batch = prepared
+                step.is_uniform_decode = True
+                step.cudagraph_mode_override = CUDAGraphMode.FULL
+                token = loop_execution.set(step)
+                try:
+                    out = model(ids, positions)
+                finally:
+                    loop_execution.reset(token)
+                if op is not LoopOp.CODA:
+                    assert prepared.packed_state.hidden.data_ptr() == out.data_ptr()
+                if op is LoopOp.CORE and depth == 0:
+                    for buf in model._rlt.buffers.values():
+                        buf.fill_(toy.POISON)
+                    if evict:
+                        prepared.unpack_state()
+                        out.fill_(toy.POISON)
+            torch.testing.assert_close(out[:live], expected[:live], rtol=0, atol=0)
+            assert not store and prepared.packed_state is None
+    rows = [r for r in manager.stage_replay_stats() if r["size"] == 4]
+    assert sum(r["feeds_next"] for r in rows) == 3
+    for r in rows:
+        assert r["replays"] == 3
+        if r["op"] == "prelude":
+            continue
+        restored = evict and r["op"] == "core" and r["depth"] == 1
+        assert r["input_copies"] == (3 if restored else 0)
+
+
+def test_link_guard_rejects_aliases_and_incompatible_outputs(stage_graphs):
+    from vllm_rlt.config import LoopRuntimeConfig
+    from vllm_rlt.worker.npu_graph import _StageEntry
+
+    buf = torch.ones(3, 4)
+    target = torch.zeros_like(buf)
+    entry = _StageEntry(Mock(), buf.clone(), buf, torch.zeros(3))
+    assert entry.can_feed(target)
+    for alias in (buf.view_as(buf), target, buf.double(), buf.T.contiguous().T, buf[:2]):
+        entry.output = alias
+        assert not entry.can_feed(target)
+    with pytest.raises(ValueError, match="boolean"):
+        LoopRuntimeConfig.from_additional_config({"rlt_ascend_link_stages": 1})

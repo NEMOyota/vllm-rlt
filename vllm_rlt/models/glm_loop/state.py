@@ -285,6 +285,7 @@ class GlmLoopBatchState:
     from_graph: bool = False
     # Only owned snapshots carry their originating physical row layout.
     snapshot_keys: tuple[InputRowKey, ...] | None = None
+    borrowed_hidden: bool = False
 
     @property
     def hidden(self) -> torch.Tensor:
@@ -300,10 +301,13 @@ class GlmLoopBatchState:
     def unpack(self) -> None:
         if self.snapshot_keys is not None:
             live_rows = sum(span.token_count for span in self.spans)
+            # The runner clears the prepared batch before another forward can
+            # reuse this graph. Evict a borrowed output before publishing views.
+            hidden = self.hidden[:live_rows]
             _publish_rows(
                 self.states_by_request,
                 self.spans,
-                self.hidden[:live_rows],
+                hidden.clone() if self.borrowed_hidden else hidden,
                 self.beta[:live_rows] if self.beta is not None else None,
                 self.anchor_buffers,
                 self.source_stage,
@@ -342,6 +346,7 @@ def save_stage(
     source_stage: tuple[str, int],
     from_graph: bool = False,
     snapshot_anchors: bool = False,
+    link_graph_output: bool = False,
 ) -> None:
     """Retain the batch when possible, otherwise publish isolated per-span rows."""
     own_rows = snapshot_anchors and bool(anchor_ids)
@@ -358,11 +363,12 @@ def save_stage(
         )
         return
 
+    borrow = own_rows and from_graph and link_graph_output
     if own_rows:
-        # A graph output and SFA indices can both be overwritten in place,
-        # even for an unchanged batch. Keep the snapshot packed until eviction.
+        # SFA indices are volatile even when the graph owns its hidden output.
         live_rows = sum(span.token_count for span in step.ordered_spans)
-        stack = stack.clone()
+        if not borrow:
+            stack = stack.clone()
         if beta is not None:
             beta = beta.clone()
         anchor_buffers = _snapshot_topk(anchor_buffers, anchor_ids, live_rows)
@@ -376,6 +382,7 @@ def save_stage(
         source_stage=source_stage,
         from_graph=from_graph,
         snapshot_keys=prepared.row_keys if own_rows else None,
+        borrowed_hidden=borrow,
     )
 
 

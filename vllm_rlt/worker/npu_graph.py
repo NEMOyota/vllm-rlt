@@ -16,6 +16,7 @@ from vllm.forward_context import set_forward_context
 from vllm.logger import init_logger
 from vllm.v1.worker.gpu.cudagraph_utils import build_slot_mappings_by_layer
 
+from vllm_rlt.config import LoopRuntimeConfig
 from vllm_rlt.core.loop_types import LoopLayout, LoopOp
 from vllm_rlt.worker.graph_utils import get_full_decode_sizes, get_padded_size, graph_stages
 from vllm_rlt.worker.loop_execution import loop_execution, prepare_cached_attn_metadata
@@ -179,6 +180,21 @@ class _StageEntry:
     positions: torch.Tensor
     replays: int = 0
     live_rows: int = 0
+    feeds_next: bool = False
+    input_copies: int = 0
+
+    def can_feed(self, target: torch.Tensor) -> bool:
+        """Only hand off a private, dense result, never a view of the input arena."""
+        out = self.output
+        return (
+            out.shape == target.shape
+            and out.stride() == target.stride()
+            and out.device == target.device
+            and out.dtype == target.dtype
+            and out.is_contiguous()
+            and out.untyped_storage().data_ptr()
+            not in {buf.untyped_storage().data_ptr() for buf in (target, self.data, self.positions)}
+        )
 
 
 class LoopAscendGraphManager:
@@ -294,7 +310,10 @@ class LoopAscendGraphManager:
         try:
             stages = graph_stages(layout)
             dtype = runner.model_config.dtype
-            signature = (plan.hidden_size, dtype, runner.uses_inputs_embeds, plan.signature)
+            link = LoopRuntimeConfig.from_additional_config(
+                getattr(self.config, "additional_config", None)
+            ).ascend_link_stages
+            signature = (plan.hidden_size, dtype, runner.uses_inputs_embeds, plan.signature, link)
             pool = _torch_npu().graph_pool_handle()
             hidden = torch.zeros((max(sizes), plan.hidden_size), device=runner.device, dtype=dtype)
         except Exception:
@@ -309,7 +328,7 @@ class LoopAscendGraphManager:
             # use the same stream, largest bucket first for graph pool reuse.
             with communicator_switch(), graph_capture(runner.device):
                 for size in sorted(sizes, reverse=True):
-                    self._capture_stages(runner, plan, stages, size, hidden[:size])
+                    self._capture_stages(runner, plan, stages, size, hidden[:size], link=link)
         except Exception as exc:
             self._reset_stage_captures()
             parallel = runner.parallel_config
@@ -337,6 +356,8 @@ class LoopAscendGraphManager:
         stages: tuple[tuple[LoopOp, int], ...],
         size: int,
         hidden: torch.Tensor,
+        *,
+        link: bool,
     ) -> None:
         batch, by_layer, prepare = self._prepare_capture_batch(runner, size)
         # Borrow MRv2's persistent IDs, MRoPE axes and padded SFA cache tables.
@@ -344,9 +365,13 @@ class LoopAscendGraphManager:
         positions = dummy.get("positions", batch.positions)
         positions.zero_()
         batch.is_padding.fill_(True)
+        previous: _StageEntry | None = None
         for op, depth in stages:
             use_ids = op is LoopOp.PRELUDE and not runner.uses_inputs_embeds
             data = batch.input_ids if use_ids else hidden
+            if link and previous is not None and previous.can_feed(data):
+                data = previous.output
+                previous.feeds_next = True
             data.zero_()
             forward = partial(plan.forward, op, depth, positions, data)
             graph, output = self._capture_graph(
@@ -358,7 +383,11 @@ class LoopAscendGraphManager:
                 is_padding=batch.is_padding,
                 collective_stream=_torch_npu().current_stream(),
             )
-            self.stage_graphs[op, depth, size] = _StageEntry(graph, output, data, positions)
+            previous = _StageEntry(graph, output, data, positions)
+            self.stage_graphs[op, depth, size] = previous
+
+    def links_output(self, op: LoopOp, depth: int, size: int) -> bool:
+        return self.stage_graphs[op, depth, size].feeds_next
 
     def stage_replay_stats(self) -> list[dict[str, str | int]]:
         """Snapshot per-rank stage counts since capture, without querying the device.
@@ -373,6 +402,8 @@ class LoopAscendGraphManager:
                 "size": size,
                 "replays": entry.replays,
                 "live_rows": entry.live_rows,
+                "feeds_next": entry.feeds_next,
+                "input_copies": entry.input_copies,
                 "padding_rows": size * entry.replays - entry.live_rows,
             }
             for (op, depth, size), entry in self.stage_graphs.items()
@@ -392,12 +423,15 @@ class LoopAscendGraphManager:
         if size not in self.full_decode_sizes:
             raise RuntimeError(f"Uncoordinated Ascend decode bucket {size}")
         entry = self.stage_graphs[op, depth, size]
+        copied = False
         for dst, src in ((entry.data, data), (entry.positions, positions)):
             if dst.shape != src.shape or dst.dtype != src.dtype:
                 raise RuntimeError(f"Ascend graph input changed for {op.value} depth {depth}")
             if dst.data_ptr() != src.data_ptr() or dst.stride() != src.stride():
                 dst.copy_(src)
+                copied |= dst is entry.data
         self._replay_updatable(entry, attn_metadata)
+        entry.input_copies += int(copied)
         entry.replays += 1
         entry.live_rows += live_rows
         return entry.output

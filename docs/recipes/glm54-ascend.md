@@ -67,3 +67,16 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Experimental decode stage linking
+
+Set `--additional-config '{"rlt_ascend_link_stages":true}'` before capture.
+On a stable prepared batch the next region reads the preceding region's dense
+graph output directly. The seven SFA snapshots stay private. An eviction
+publishes independent live rows before the producer can replay. An incompatible
+layout or a changed batch uses the regular copy path. Keep sleep mode disabled.
+
+Compare `stage_replay_stats()` per rank with the option off and on. For a
+stable decode batch the three consumers should record zero `input_copies` in
+a linked bucket. Check forced eviction and padding separately. A link covers
+only hidden states and makes no promise about positions, Top-K or other copies.
