@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import torch
 
 from vllm_rlt.core.loop_types import LoopOp, LoopSpan
-from vllm_rlt.worker.loop_execution import LoopExecution, LoopStateStore, PreparedBatch
+from vllm_rlt.worker.loop_execution import InputRowKey, LoopExecution, LoopStateStore, PreparedBatch
 
 
 @dataclass(slots=True)
@@ -41,6 +41,12 @@ def fill_empty_topk(buf: torch.Tensor, start_row: int, end_row: int) -> None:
     tail[:, 0] = 0
 
 
+def _snapshot_topk(
+    buffers: Mapping[int, torch.Tensor], anchors: Sequence[int], live_rows: int
+) -> dict[int, torch.Tensor]:
+    return {anchor: buffers[anchor][:live_rows].clone() for anchor in anchors}
+
+
 def store_stage_states(
     states_by_request: LoopStateStore,
     spans: tuple[LoopSpan, ...],
@@ -56,40 +62,42 @@ def store_stage_states(
     if not spans:
         return
 
+    live_rows = sum(span.token_count for span in spans)
+    single_exact = len(spans) == 1 and not clone and hidden.shape[0] == live_rows
+    if not single_exact:
+        hidden = hidden[:live_rows].clone()
+    if beta is not None and not (single_exact and beta.shape[0] == live_rows):
+        beta = beta[:live_rows].clone()
+    _publish_rows(
+        states_by_request,
+        spans,
+        hidden,
+        beta,
+        _snapshot_topk(anchor_buffers, anchor_ids, live_rows),
+        source_stage,
+    )
+
+
+def _publish_rows(
+    states_by_request: LoopStateStore,
+    spans: tuple[LoopSpan, ...],
+    hidden: torch.Tensor,
+    beta: torch.Tensor | None,
+    topk: Mapping[int, torch.Tensor],
+    source_stage: tuple[str, int] | None,
+) -> None:
+    """Publish views of already owned rows, never views of live SFA or graph buffers."""
     if len(spans) == 1:
         span = spans[0]
-        live_rows = span.token_count
-        single_exact = not clone and hidden.shape[0] == live_rows
-        part_hidden = hidden if single_exact else hidden[:live_rows].clone()
-        part_beta: torch.Tensor | None = None
-        if beta is not None:
-            part_beta = (
-                beta if (single_exact and beta.shape[0] == live_rows) else beta[:live_rows].clone()
-            )
-        part_topk: dict[int, torch.Tensor] | None = (
-            {anchor: anchor_buffers[anchor][:live_rows].clone() for anchor in anchor_ids}
-            if anchor_ids
-            else None
-        )
         states_by_request.setdefault(span.request_id, {})[span.token_start] = GlmLoopSpanState(
-            hidden=part_hidden,
-            source_stage=source_stage,
-            beta=part_beta,
-            topk=part_topk,
+            hidden=hidden, beta=beta, topk=dict(topk) if topk else None, source_stage=source_stage
         )
         return
 
     lengths = [span.token_count for span in spans]
-    live_rows = sum(lengths)
-    # Clone each live slice once into an owned snapshot so multi-span unpacking
-    # issues O(1 + len(anchor_ids)) copies instead of O(len(spans) * anchors),
-    # and no stored view points into a reusable graph or anchor buffer.
-    hidden_parts = hidden[:live_rows].clone().split(lengths, dim=0)
-    beta_parts = beta[:live_rows].clone().split(lengths, dim=0) if beta is not None else None
-    topk_by_anchor = {
-        anchor: anchor_buffers[anchor][:live_rows].clone().split(lengths, dim=0)
-        for anchor in anchor_ids
-    }
+    hidden_parts = hidden.split(lengths, dim=0)
+    beta_parts = beta.split(lengths, dim=0) if beta is not None else None
+    topk_by_anchor = {anchor: rows.split(lengths, dim=0) for anchor, rows in topk.items()}
     for idx, span in enumerate(spans):
         part_topk = (
             {anchor: parts[idx] for anchor, parts in topk_by_anchor.items()}
@@ -185,6 +193,38 @@ def pop_and_pack_stage_states(
             if live_rows < total_rows:
                 beta[live_rows:].zero_()
 
+    if restore_anchor_ids:
+        _restore_topk(
+            anchor_buffers,
+            restore_anchor_ids,
+            total_rows,
+            live_rows,
+            [(span, state.topk) for span, state in zip(spans, saved_states, strict=True)],
+        )
+
+    # Consume only after validating and packing the entire batch.
+    for span in spans:
+        req_states = states_by_request[span.request_id]
+        del req_states[span.token_start]
+        if not req_states:
+            del states_by_request[span.request_id]
+    return hidden, beta
+
+
+def _source_label(span: LoopSpan | None) -> str:
+    if span is None:
+        return "retained batch"
+    return f"request={span.request_id!r} token_start={span.token_start}"
+
+
+def _restore_topk(
+    anchor_buffers: Mapping[int, torch.Tensor],
+    restore_anchor_ids: Sequence[int],
+    total_rows: int,
+    live_rows: int,
+    sources: Sequence[tuple[LoopSpan | None, Mapping[int, torch.Tensor] | None]],
+) -> None:
+    """Validate and restore per-span views or one packed snapshot (span=None)."""
     # A malformed later anchor must not overwrite earlier live or padded rows.
     # Retain only references to the saved slices until all anchors validate.
     topk_writes: list[tuple[torch.Tensor, list[torch.Tensor]]] = []
@@ -198,23 +238,20 @@ def pop_and_pack_stage_states(
         row_shape = buf.shape[1:]
         dtype, device = buf.dtype, buf.device
         topk_parts: list[torch.Tensor] = []
-        for span, s in zip(spans, saved_states, strict=True):
-            if s.topk is None or anchor not in s.topk:
-                raise KeyError(
-                    f"Missing saved Top-K for anchor {anchor} on request={span.request_id!r} "
-                    f"token_start={span.token_start}"
-                )
-            topk_part = s.topk[anchor]
-            if topk_part.shape != (span.token_count, *row_shape):
+        for span, source in sources:
+            if source is None or anchor not in source:
+                raise KeyError(f"Missing saved Top-K for anchor {anchor} on {_source_label(span)}")
+            topk_part = source[anchor]
+            rows = live_rows if span is None else span.token_count
+            if topk_part.shape != (rows, *row_shape):
                 raise ValueError(
-                    f"GLM-5.4 Top-K shape mismatch for anchor {anchor} on "
-                    f"request={span.request_id!r}: expected {(span.token_count, *row_shape)}, "
-                    f"got {tuple(topk_part.shape)}"
+                    f"GLM-5.4 Top-K shape mismatch for anchor {anchor} on {_source_label(span)}: "
+                    f"expected {(rows, *row_shape)}, got {tuple(topk_part.shape)}"
                 )
             if topk_part.dtype != dtype or topk_part.device != device:
                 raise ValueError(
                     f"GLM-5.4 Top-K type or device mismatch for anchor {anchor} on "
-                    f"request={span.request_id!r}: expected {dtype} on {device}, "
+                    f"{_source_label(span)}: expected {dtype} on {device}, "
                     f"got {topk_part.dtype} on {topk_part.device}"
                 )
             topk_parts.append(topk_part)
@@ -228,25 +265,14 @@ def pop_and_pack_stage_states(
         if live_rows < total_rows:
             fill_empty_topk(buf, live_rows, total_rows)
 
-    # Consume only after validating and packing the entire batch.
-    for span in spans:
-        req_states = states_by_request[span.request_id]
-        del req_states[span.token_start]
-        if not req_states:
-            del states_by_request[span.request_id]
-    return hidden, beta
-
 
 @dataclass(slots=True)
 class GlmLoopBatchState:
-    """Zero-copy batch-resident state kept across stages while `PreparedBatch` stays live.
+    """Retained stage state with stack shape (1, total_rows, hidden).
 
-    Stores `stack` with shape `(1, total_rows, hidden)` directly so graph replays
-    can pass `step.graph_stack` (`entry.inputs[0]`) verbatim across stages with
-    zero hidden copy. When `LoopInputBuilder.clear_prepared_batch()` triggers
-    `unpack()` before any other batch executes, hidden, beta, and any live anchor
-    Top-K slices are cloned into `states_by_request` before subsequent forwards
-    can overwrite shared graph or anchor buffers.
+    By default buffers are borrowed until the next batch. Backends with mutable
+    indices can instead own a packed snapshot. Its rows only need splitting if
+    the batch changes before the consumer runs.
     """
 
     stack: torch.Tensor
@@ -257,6 +283,8 @@ class GlmLoopBatchState:
     anchor_ids: tuple[int, ...]
     source_stage: tuple[str, int] = ("", -1)
     from_graph: bool = False
+    # Only owned snapshots carry their originating physical row layout.
+    snapshot_keys: tuple[InputRowKey, ...] | None = None
 
     @property
     def hidden(self) -> torch.Tensor:
@@ -264,12 +292,23 @@ class GlmLoopBatchState:
 
     def matches_spans(self, spans: tuple[LoopSpan, ...]) -> bool:
         return len(self.spans) == len(spans) and all(
-            (a.request_id, a.token_start, a.token_count)
-            == (b.request_id, b.token_start, b.token_count)
+            (a.request_id, a.token_start, a.token_count, a.prefill)
+            == (b.request_id, b.token_start, b.token_count, b.prefill)
             for a, b in zip(self.spans, spans, strict=True)
         )
 
     def unpack(self) -> None:
+        if self.snapshot_keys is not None:
+            live_rows = sum(span.token_count for span in self.spans)
+            _publish_rows(
+                self.states_by_request,
+                self.spans,
+                self.hidden[:live_rows],
+                self.beta[:live_rows] if self.beta is not None else None,
+                self.anchor_buffers,
+                self.source_stage,
+            )
+            return
         store_stage_states(
             self.states_by_request,
             self.spans,
@@ -302,19 +341,11 @@ def save_stage(
     *,
     source_stage: tuple[str, int],
     from_graph: bool = False,
+    snapshot_anchors: bool = False,
 ) -> None:
-    if prepared is not None:
-        prepared.packed_state = GlmLoopBatchState(
-            stack=stack,
-            beta=beta,
-            spans=step.ordered_spans,
-            states_by_request=step.states_by_request,
-            anchor_buffers=anchor_buffers,
-            anchor_ids=anchor_ids,
-            source_stage=source_stage,
-            from_graph=from_graph,
-        )
-    else:
+    """Retain the batch when possible, otherwise publish isolated per-span rows."""
+    own_rows = snapshot_anchors and bool(anchor_ids)
+    if prepared is None or (own_rows and not prepared.row_keys):
         store_stage_states(
             step.states_by_request,
             step.ordered_spans,
@@ -325,6 +356,27 @@ def save_stage(
             clone=from_graph or bool(anchor_ids),
             source_stage=source_stage,
         )
+        return
+
+    if own_rows:
+        # A graph output and SFA indices can both be overwritten in place,
+        # even for an unchanged batch. Keep the snapshot packed until eviction.
+        live_rows = sum(span.token_count for span in step.ordered_spans)
+        stack = stack.clone()
+        if beta is not None:
+            beta = beta.clone()
+        anchor_buffers = _snapshot_topk(anchor_buffers, anchor_ids, live_rows)
+    prepared.packed_state = GlmLoopBatchState(
+        stack=stack,
+        beta=beta,
+        spans=step.ordered_spans,
+        states_by_request=step.states_by_request,
+        anchor_buffers=anchor_buffers,
+        anchor_ids=anchor_ids,
+        source_stage=source_stage,
+        from_graph=from_graph,
+        snapshot_keys=prepared.row_keys if own_rows else None,
+    )
 
 
 def restore_stage(
@@ -345,7 +397,9 @@ def restore_stage(
             raise TypeError(f"Expected GlmLoopBatchState, got {type(pending).__name__}")
         assert prepared is not None
         if (
-            pending.matches_spans(step.ordered_spans)
+            pending.states_by_request is step.states_by_request
+            and pending.matches_spans(step.ordered_spans)
+            and (pending.snapshot_keys is None or pending.snapshot_keys == prepared.row_keys)
             and pending.source_stage == expected_source_stage
             and pending.stack.shape[1] == total_rows
             and (
@@ -354,10 +408,22 @@ def restore_stage(
             )
             and all(anchor in pending.anchor_ids for anchor in restore_anchor_ids)
         ):
-            prepared.packed_state = None
-            if live_rows < total_rows:
+            if pending.snapshot_keys is not None:
+                _restore_topk(
+                    anchor_buffers,
+                    restore_anchor_ids,
+                    total_rows,
+                    live_rows,
+                    [(None, pending.anchor_buffers)],
+                )
+                if live_rows < total_rows:
+                    pending.hidden[live_rows:].zero_()
+                    if pending.beta is not None:
+                        pending.beta[live_rows:].zero_()
+            elif live_rows < total_rows:
                 for anchor in restore_anchor_ids:
                     fill_empty_topk(anchor_buffers[anchor], live_rows, total_rows)
+            prepared.packed_state = None
             return pending.stack, pending.beta
         prepared.unpack_state()
 

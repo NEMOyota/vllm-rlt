@@ -6,7 +6,7 @@ import importlib
 import sys
 from dataclasses import replace
 from types import SimpleNamespace as NS
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 import torch
@@ -263,6 +263,127 @@ def chunk(model, store, key, offset, n, stop=2):
     for op, depth in toy.STAGES[:stop]:
         toy.stage(model, op, (replace(span, depth=depth),), store, ids, ids)
     return replace(span, depth=1)
+
+
+def _retained_core(model, spans, positions):
+    store = {}
+    keys = tuple(
+        (s.request_id, slot, s.token_start, s.token_count, s.prefill)
+        for slot, s in enumerate(spans)
+    )
+    batch = PreparedBatch(keys, NS(), NS())
+    for op in (LoopOp.PRELUDE, LoopOp.CORE):
+        out = toy.stage(model, op, spans, store, positions, positions, prepared=batch)
+    pending = batch.packed_state
+    assert not store and pending.snapshot_keys == keys
+    assert set(pending.anchor_buffers) == set(model._rlt.buffers)
+    assert pending.stack.data_ptr() != out.data_ptr()
+    for buf in model._rlt.buffers.values():
+        buf.fill_(toy.POISON)
+    return batch, store, tuple(replace(span, depth=1) for span in spans)
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("groups", [1, 3, 7])
+def test_retained_indices_skip_split_and_cat_and_survive_poison(adapter, groups):
+    model = toy.build(adapter, groups=groups)
+    spans = (LoopSpan("a", 4, 2, 0, prefill=True), LoopSpan("b", 17, 1, 0))
+    positions = torch.tensor([4, 5, 17, 0])
+    translation = NS(slots=object())
+    ctx = NS(
+        moe_layer_index=0,
+        all_moe_layers=None,
+        attn_metadata={"bank": NS(catlass_qsfa_translation=translation)},
+    )
+    with (
+        patch("torch.Tensor.split", side_effect=AssertionError("split retained rows")),
+        patch("torch.cat", side_effect=AssertionError("repacked retained rows")),
+    ):
+        batch, store, spans = _retained_core(model, spans, positions)
+        pending = batch.packed_state
+        assert len(pending.anchor_ids) == groups
+        assert all(buf.shape[0] == 3 for buf in pending.anchor_buffers.values())
+        toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch, context=ctx)
+    assert translation.slots is None
+    assert torch.equal(model.gates[-1][:3], pending.hidden[:3])
+    assert not model.gates[-1][3].any()
+    for anchor, buf in model._rlt.buffers.items():
+        expected = positions[:3, None].int() * 100 + model.columns + anchor
+        assert torch.equal(buf[:3], expected)
+        assert buf[3, 0] == 0 and (buf[3, 1:] == -1).all()
+    toy.stage(model, LoopOp.CODA, spans, store, None, positions, prepared=batch)
+    assert not store and batch.packed_state is None
+
+
+def test_retained_late_anchor_error_is_atomic_and_retryable(adapter):
+    model = toy.build(adapter)
+    positions = torch.tensor([1, 9, 0])
+    spans = (LoopSpan("a", 1, 1, 0), LoopSpan("b", 9, 1, 0))
+    batch, store, spans = _retained_core(model, spans, positions)
+    pending = batch.packed_state
+    last = pending.anchor_ids[-1]
+    original = pending.anchor_buffers[last]
+    pending.anchor_buffers[last] = original.float()
+    with pytest.raises(ValueError, match=f"anchor {last}"):
+        toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch)
+    assert all((buf == toy.POISON).all() for buf in model._rlt.buffers.values())
+    assert batch.packed_state is pending and not store
+    pending.anchor_buffers[last] = original
+    toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch)
+    assert torch.equal(model._rlt.buffers[last][:2], original)
+
+
+@pytest.mark.parametrize("change", ["order", "slot", "padding", "store"])
+def test_changed_layout_cannot_borrow_retained_indices(adapter, change):
+    model = toy.build(adapter)
+    spans = (LoopSpan("a", 1, 1, 0), LoopSpan("b", 9, 1, 0))
+    positions = torch.tensor([1, 9])
+    batch, store, spans = _retained_core(model, spans, positions)
+    if change == "store":
+        with pytest.raises(KeyError, match="Missing GLM-5.4 stage state"):
+            toy.stage(model, LoopOp.CORE, spans, {}, None, positions, prepared=batch)
+        assert set(store) == {"a", "b"} and batch.packed_state is None
+        return
+    if change == "order":
+        spans, positions = spans[::-1], positions.flip(0)
+    elif change == "slot":
+        batch.row_keys = (("a", 2, 1, 1, False), batch.row_keys[1])
+    else:
+        positions = torch.tensor([1, 9, 0, 0])
+    with patch("torch.cat", wraps=torch.cat) as cat:
+        toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch)
+    assert cat.called and not store
+    for anchor, buf in model._rlt.buffers.items():
+        assert torch.equal(buf[:2, 0], positions[:2] * 100 + anchor)
+
+
+def test_retained_anchor_eviction_splits_once_and_drops_cancelled_rows(adapter):
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    model = toy.build(adapter)
+    spans = tuple(LoopSpan(k, i, 1, 0) for i, k in enumerate(("a", "b", "cancel", "evict")))
+    batch, store, spans = _retained_core(model, spans, torch.arange(4))
+    pending = batch.packed_state
+    builder = LoopInputBuilder()
+    builder.prepared_batch = batch
+    runner = NS(_loop_states=store, _draft_states={}, _loop_input_builder=builder)
+    LoopModelRunner._update_loop_requests(
+        runner, NS(finished_req_ids={"cancel"}, preempted_req_ids={"evict"}, discarded_states={})
+    )
+    assert builder.prepared_batch is None and batch.packed_state is None
+    assert set(store) == {"a", "b"}
+    for key, start in (("a", 0), ("b", 1)):
+        state = store[key][start]
+        assert state.hidden.data_ptr() == pending.hidden[start].data_ptr()
+        for anchor, rows in pending.anchor_buffers.items():
+            assert state.topk[anchor].data_ptr() == rows[start].data_ptr()
+    positions = torch.tensor([1, 0])
+    toy.stage(model, LoopOp.CORE, (spans[1], spans[0]), store, None, positions)
+    for anchor, buf in model._rlt.buffers.items():
+        assert torch.equal(buf[:2, 0], positions * 100 + anchor)
+    toy.stage(model, LoopOp.CODA, (spans[1], spans[0]), store, None, positions)
+    assert not store
 
 
 @pytest.mark.parametrize("rows", [127, 128, 129, 2047, 2048, 2049])
@@ -525,7 +646,8 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
         ids = torch.arange(start, start + padded)
         positions = torch.stack([ids + 1, ids + 2, ids + 3])
         store = {}
-        prepared = PreparedBatch((), NS(), NS())
+        keys = tuple((str(i), i, start, 1, prefill) for i in range(live))
+        prepared = PreparedBatch(keys, NS(), NS())
         with override_forward_context(ctx):
             expected = model(ids, positions)
             model.ranges.clear()
@@ -558,6 +680,7 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
                     prepared.unpack_state()
                     out.fill_(toy.POISON)
                 if op is LoopOp.CORE and depth == 0:
+                    assert not store and prepared.packed_state.snapshot_keys == keys
                     for buf in model._rlt.buffers.values():
                         buf.fill_(toy.POISON)
                     if not prefill:

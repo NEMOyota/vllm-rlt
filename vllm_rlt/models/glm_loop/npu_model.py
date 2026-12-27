@@ -301,13 +301,14 @@ class LoopGlmModel(Glm54Model):
             # SFA may overwrite live Top-K rows even within a retained batch.
             save_stage(
                 step,
-                None if anchors else prepared,
+                prepared,
                 output.unsqueeze(0),
                 None,
                 runtime.buffers,
                 anchors,
                 source_stage=(step.op.value, depth),
                 from_graph=replay,
+                snapshot_anchors=True,
             )
         return output
 
