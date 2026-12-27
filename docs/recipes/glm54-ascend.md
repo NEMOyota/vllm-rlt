@@ -67,3 +67,19 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+## Lookahead input reuse experiment
+
+This branch isolates the PreparedBatch promotion from #310 on top of #315.
+Keep the launch configuration above. For a single long prompt and a batch
+mixing prefill with decode, sample each worker's
+`model_runner._loop_input_builder` before and after the wave. Subtract
+`prepared_builds`, `prepared_hits` and `prepared_promotions` separately.
+They count cacheable builds, input hits and hits promoted from explicit
+positions to retained state. A promotion is also a hit. A zero promotion
+count means the run did not exercise this change.
+
+Run the CPU regression with
+`python -m pytest -q tests/plugin/test_cuda_graph_metadata.py -k 'mixed_batch or prepared_hit'`.
+It covers reused attention metadata and invalidation by slot, shape, pending
+owner and offset. No new scheduling policy is enabled.

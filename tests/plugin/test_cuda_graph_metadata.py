@@ -204,6 +204,12 @@ def test_mixed_batch_reuses_mrv2_inputs_and_metadata_until_batch_changes(
         runner._loop_input_builder.prepared_batch.packed_state = packed
     next_inputs, next_metadata = prepare(LoopOp.CORE, 0, 7)
     assert next_inputs is first_inputs and next_metadata is first_metadata
+    counts = runner._loop_input_builder
+    assert (counts.prepared_builds, counts.prepared_hits, counts.prepared_promotions) == (
+        1,
+        1,
+        int(promote),
+    )
     assert runner._loop_input_builder.prepared_batch.keep_model_state is (
         promote or not explicit_positions
     )
@@ -215,6 +221,7 @@ def test_mixed_batch_reuses_mrv2_inputs_and_metadata_until_batch_changes(
 
     changed_inputs, changed_metadata = prepare(LoopOp.CORE, 0, 6)
     assert changed_inputs is not first_inputs and changed_metadata is not first_metadata
+    assert (counts.prepared_builds, counts.prepared_hits) == (2, 1)
     assert runner._loop_input_builder.prepared_batch.packed_state is None
     if not explicit_positions:
         stack.fill_(-1)
