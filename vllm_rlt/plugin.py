@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 from vllm_rlt.core.loop_types import LoopLayoutBuilder, register_loop_layout
 from vllm_rlt.models.arloop.layout import arloop_layout
 from vllm_rlt.models.dory.layout import dory_layout
@@ -12,6 +14,11 @@ from vllm_rlt.models.looped_qwen4.layout import looped_qwen4_layout
 from vllm_rlt.models.looped_qwen35.config import LOOPED_QWEN_ARCH
 from vllm_rlt.models.looped_qwen35.layout import looped_qwen35_layout
 from vllm_rlt.models.ouro.layout import ouro_layout
+
+_GLM_CLASSES = {
+    "GlmLoopForCausalLM": "LoopGlmForCausalLM",
+    "GlmLoopForConditionalGeneration": "LoopGlmForConditionalGeneration",
+}
 
 LOOP_MODELS: dict[str, tuple[str, LoopLayoutBuilder]] = {
     "Inkling2LoopForConditionalGeneration": (
@@ -26,11 +33,10 @@ LOOP_MODELS: dict[str, tuple[str, LoopLayoutBuilder]] = {
     ),
     **{arch: (path, looped_qwen4_layout) for arch, path in LOOPED_QWEN4_MODELS.items()},
     "ARLoopForCausalLM": ("vllm_rlt.models.arloop.model:LoopARLoopForCausalLM", arloop_layout),
-    "GlmLoopForCausalLM": ("vllm_rlt.models.glm_loop.model:LoopGlmForCausalLM", glm_loop_layout),
-    "GlmLoopForConditionalGeneration": (
-        "vllm_rlt.models.glm_loop.model:LoopGlmForConditionalGeneration",
-        glm_loop_layout,
-    ),
+    **{
+        arch: (f"vllm_rlt.models.glm_loop.model:{name}", glm_loop_layout)
+        for arch, name in _GLM_CLASSES.items()
+    },
 }
 
 
@@ -40,9 +46,26 @@ def register_loop_layouts() -> None:
         register_loop_layout(architecture, layout_builder)
 
 
+def _register_models(architectures: Iterable[str]) -> None:
+    """Resolve lazy model paths at registration time, after platform discovery."""
+    from vllm.model_executor.models import ModelRegistry
+    from vllm.platforms import current_platform
+
+    is_npu = getattr(current_platform, "device_type", None) == "npu"
+    for architecture in architectures:
+        path, _ = LOOP_MODELS[architecture]
+        if is_npu and architecture in _GLM_CLASSES:
+            path = f"vllm_rlt.models.glm_loop.npu_model:{_GLM_CLASSES[architecture]}"
+        ModelRegistry.register_model(architecture, path)
+
+
+def register_glm_models() -> None:
+    """Restore only the GLM targets if the native Ascend plugin registered last."""
+    _register_models(_GLM_CLASSES)
+
+
 def register() -> None:
     from transformers import AutoConfig
-    from vllm.model_executor.models import ModelRegistry
 
     from vllm_rlt.compat.ascend_patch import patch_ascend_additional_config
     from vllm_rlt.compat.request_patch import replace_request_class
@@ -55,6 +78,5 @@ def register() -> None:
     replace_request_class()
     AutoConfig.register("arloop", ARLoopConfig, exist_ok=True)
     AutoConfig.register("ouro", OuroConfig, exist_ok=True)
-    for architecture, (model_import_path, _) in LOOP_MODELS.items():
-        ModelRegistry.register_model(architecture, model_import_path)
+    _register_models(LOOP_MODELS)
     register_looped_qwen4()
