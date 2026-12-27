@@ -67,3 +67,41 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Experimental paired KV transport
+
+This branch implements a **transport test** with a synthetic full bank, indexer,
+sliding window and several cache tensors per owner. It uses matching tensor
+parallel ranks, independent block tables and native RLT layout and handoff
+identities. The only wire inputs are tensors. No model service is started.
+
+Run locally with CPU Gloo:
+
+```bash
+torchrun --standalone --nproc-per-node=2 --module benchmarks.glm_pd_transfer
+```
+
+On two independently approved idle NPU hosts, set the same reachable
+`MASTER_ADDR` and free `MASTER_PORT` in a trusted private network. Set
+`NODE_RANK=0` on P and `NODE_RANK=1` on D. Use the same checkout and run
+this command concurrently on both hosts with the site's HCCL settings:
+
+```bash
+torchrun --nnodes=2 --node-rank="$NODE_RANK" --nproc-per-node=8 \
+  --master-addr="$MASTER_ADDR" --master-port="$MASTER_PORT" \
+  --module benchmarks.glm_pd_transfer --backend hccl
+```
+
+Every point tests early and late cancellation, a mismatched layout, valid
+commit, identical retry and stale lease. Verify the six JSON rows from rank 0.
+Payload bytes count only live rows per pair. Timings include control traffic
+and local packing, so they are specific to the synthetic shapes.
+
+For integration the caller must pass a committed Coda history, pinned source
+blocks, continuous block-major views of all transferable layers, and private
+destination leases. Renew the lease generation on page reuse. All ranks must
+successfully prepare their plans before entering exchange. Keep destination
+pages invisible until all ranks commit. A transport error invalidates the
+entire group and staged destination. The caller owns release and recovery.
+Serving orchestration, native hybrid storage views and first-token decode
+parity remain separate integration work.
