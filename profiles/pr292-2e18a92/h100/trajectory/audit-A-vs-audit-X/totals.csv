@@ -1,0 +1,11 @@
+scope,field,checks,diff
+other,attn,24,0
+other,conv,24,0
+other,hidden,4,0
+other,logits,212,212
+other,positions,4,0
+same,attn,4800,0
+same,conv,4800,0
+same,hidden,500,0
+same,logits,2140,0
+same,positions,500,0

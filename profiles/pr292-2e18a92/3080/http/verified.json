@@ -1,0 +1,11 @@
+{
+  "windows": 744,
+  "requests": 6120,
+  "disagreements": 0,
+  "finish_counts": {
+    "length": 6120
+  },
+  "tokens": 203904,
+  "itl": 197784,
+  "merged": 0
+}

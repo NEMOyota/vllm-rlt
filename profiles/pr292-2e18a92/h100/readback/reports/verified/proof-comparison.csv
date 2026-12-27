@@ -1,0 +1,11 @@
+before,after,rank,probed_steps,slot_diffs,pos_diffs,hidden_diffs,states,state_diffs
+c1-A,c1-C,0,20,0,0,0,384,0
+c1-A,c1-C,1,20,0,0,0,384,0
+c1-B,c1-C,0,20,0,0,0,384,0
+c1-B,c1-C,1,20,0,0,0,384,0
+c1-C,c1-X,0,20,0,0,0,384,0
+c1-C,c1-X,1,20,0,0,0,384,0
+c1-A,c1-X,0,20,0,0,0,384,0
+c1-A,c1-X,1,20,0,0,0,384,0
+long-C,long-X,0,5,0,0,0,96,0
+long-C,long-X,1,5,0,0,0,96,0

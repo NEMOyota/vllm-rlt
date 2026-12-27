@@ -1,0 +1,237 @@
+{
+  "cpu_pass": true,
+  "correct_3080": true,
+  "nemo_ablation_complete": true,
+  "arm": "X",
+  "archive_sha": "3c267efe7f6367d598c0cbd8363d25efc47986e45ef3b096c41fabfc7cc8cc2c",
+  "selection": "Largest verified reuse coverage, including chunk boundaries. Follower TTFT fell on both pairs at 512 and 2048 with one active decode. No general end-to-end win on PCIe. Mixed tails and natural variable-length forks retained. Validate the smaller C and extended X separately on H100. J only in the separate small FULL inventory control.",
+  "evidence": {
+    "main": {
+      "stats": {
+        "windows": 624,
+        "services": 16,
+        "success": 5232,
+        "failed": 0,
+        "tokens": 162048,
+        "merged_requests": 0,
+        "finite_window_metrics": 624,
+        "preemptions": 0,
+        "jit_windows": 7,
+        "jit_work": {
+          "Mixed-C8": 7
+        },
+        "corrupt": 0,
+        "zero_after_all": true,
+        "graph_entries": [
+          105
+        ],
+        "peak_kv_sample": 2612
+      },
+      "sequence_differences": [
+        {
+          "base": "A",
+          "after": "B",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "A",
+          "after": "C",
+          "paired": "654",
+          "different": "2",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "B",
+          "after": "C",
+          "paired": "654",
+          "different": "1",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "C",
+          "after": "P",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "C",
+          "after": "M",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "C",
+          "after": "D",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "C",
+          "after": "K",
+          "paired": "654",
+          "different": "2",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "C",
+          "after": "X",
+          "paired": "654",
+          "different": "5",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "P",
+          "after": "K",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "M",
+          "after": "K",
+          "paired": "654",
+          "different": "5",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "D",
+          "after": "K",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "K",
+          "after": "X",
+          "paired": "654",
+          "different": "3",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "D",
+          "after": "X",
+          "paired": "654",
+          "different": "2",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        },
+        {
+          "base": "A",
+          "after": "X",
+          "paired": "654",
+          "different": "4",
+          "variable_inputs": "1",
+          "stable_forks": "0",
+          "disjoint": "0"
+        }
+      ]
+    },
+    "missnew": {
+      "stats": {
+        "windows": 60,
+        "services": 4,
+        "success": 444,
+        "failed": 0,
+        "tokens": 20928,
+        "merged_requests": 0,
+        "finite_window_metrics": 60,
+        "preemptions": 0,
+        "jit_windows": 3,
+        "jit_work": {
+          "Mixed-C8": 3
+        },
+        "corrupt": 0,
+        "zero_after_all": true,
+        "graph_entries": [
+          90
+        ],
+        "peak_kv_sample": 2606
+      },
+      "sequence_differences": [
+        {
+          "base": "C",
+          "after": "J",
+          "paired": "222",
+          "different": "0",
+          "variable_inputs": "0",
+          "stable_forks": "0",
+          "disjoint": "0"
+        }
+      ]
+    },
+    "shape": {
+      "matched": 550,
+      "logits": 1712,
+      "attn": 5280,
+      "conv": 5280,
+      "preps_A": 1100,
+      "preps_B": 440,
+      "positions": 550,
+      "hidden": 550,
+      "binds": 330
+    },
+    "ax": {
+      "matched": 510,
+      "logits": 1152,
+      "attn": 4896,
+      "conv": 4896,
+      "preps_A": 1020,
+      "preps_B": 408,
+      "positions": 510,
+      "hidden": 510,
+      "binds": 306
+    },
+    "logits": {
+      "left": "L-logbase-C",
+      "right": "L-mirror-X",
+      "records": 72,
+      "pairs": 36,
+      "aligned_and_matching_history": 28,
+      "unequal_logits": 0,
+      "unequal_tokens": 0,
+      "nonfinite": 0,
+      "non_top_choices": 0
+    },
+    "logits-R": {
+      "left": "R-mirror-C",
+      "right": "R-logits-X",
+      "records": 72,
+      "pairs": 36,
+      "aligned_and_matching_history": 28,
+      "unequal_logits": 0,
+      "unequal_tokens": 0,
+      "nonfinite": 0,
+      "non_top_choices": 0
+    }
+  }
+}

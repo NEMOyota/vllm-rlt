@@ -1,0 +1,11 @@
+{
+  "left": "logit-A",
+  "right": "logit-X",
+  "records": 72,
+  "pairs": 36,
+  "aligned_and_matching_history": 28,
+  "unequal_logits": 0,
+  "unequal_tokens": 0,
+  "nonfinite": 0,
+  "non_top_choices": 0
+}

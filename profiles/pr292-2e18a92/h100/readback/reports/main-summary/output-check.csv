@@ -1,0 +1,7 @@
+base,after,paired,different,variable_inputs,stable_forks,disjoint
+A,B,1344,59,22,0,0
+A,C,1344,57,20,0,0
+B,C,1344,51,21,0,0
+C,X,1344,40,18,0,0
+A,X,1344,65,20,0,0
+B,X,1344,58,19,0,0

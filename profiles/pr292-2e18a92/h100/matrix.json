@@ -1,0 +1,527 @@
+{
+  "orders": [
+    {
+      "name": "A1",
+      "arm": "A",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "B1",
+      "arm": "B",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "C1",
+      "arm": "C",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "X1",
+      "arm": "X",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "X2",
+      "arm": "X",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "C2",
+      "arm": "C",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "B2",
+      "arm": "B",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "A2",
+      "arm": "A",
+      "test": "formal",
+      "grid": "main",
+      "nruns": 3,
+      "work": [
+        "C1",
+        "d8",
+        "p128",
+        "p512",
+        "p2048",
+        "m1-511",
+        "m1-512",
+        "m7-512",
+        "m1-2048",
+        "Mixed-C8",
+        "Variable-C8",
+        "Dynamic-C128"
+      ],
+      "audit": false
+    },
+    {
+      "name": "audit-A",
+      "arm": "A",
+      "test": "route",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "p128",
+        "p512",
+        "edge",
+        "chunk",
+        "m1-511",
+        "m1-512",
+        "m1-513",
+        "m1-2048",
+        "m7-512",
+        "aligned-7",
+        "aligned-15",
+        "aligned-31"
+      ],
+      "audit": true
+    },
+    {
+      "name": "audit-C",
+      "arm": "C",
+      "test": "route",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "p128",
+        "p512",
+        "edge",
+        "chunk",
+        "m1-511",
+        "m1-512",
+        "m1-513",
+        "m1-2048",
+        "m7-512",
+        "aligned-7",
+        "aligned-15",
+        "aligned-31"
+      ],
+      "audit": true
+    },
+    {
+      "name": "audit-X",
+      "arm": "X",
+      "test": "route",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "p128",
+        "p512",
+        "edge",
+        "chunk",
+        "m1-511",
+        "m1-512",
+        "m1-513",
+        "m1-2048",
+        "m7-512",
+        "aligned-7",
+        "aligned-15",
+        "aligned-31"
+      ],
+      "audit": true
+    },
+    {
+      "name": "c1-A",
+      "arm": "A",
+      "test": "profile",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "C1"
+      ],
+      "audit": false
+    },
+    {
+      "name": "c1-B",
+      "arm": "B",
+      "test": "profile",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "C1"
+      ],
+      "audit": false
+    },
+    {
+      "name": "c1-C",
+      "arm": "C",
+      "test": "profile",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "C1"
+      ],
+      "audit": false
+    },
+    {
+      "name": "c1-X",
+      "arm": "X",
+      "test": "profile",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "C1"
+      ],
+      "audit": false
+    },
+    {
+      "name": "long-C",
+      "arm": "C",
+      "test": "profile",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "p2048"
+      ],
+      "audit": false
+    },
+    {
+      "name": "long-X",
+      "arm": "X",
+      "test": "profile",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "p2048"
+      ],
+      "audit": false
+    },
+    {
+      "name": "logit-A",
+      "arm": "A",
+      "test": "logits",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "Variable-C8",
+        "Mixed-C8",
+        "d8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "logit-C",
+      "arm": "C",
+      "test": "logits",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "Variable-C8",
+        "Mixed-C8",
+        "d8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "logit-X",
+      "arm": "X",
+      "test": "logits",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "Variable-C8",
+        "Mixed-C8",
+        "d8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "fault-X",
+      "arm": "X",
+      "test": "fail",
+      "grid": "main",
+      "nruns": 1,
+      "work": [
+        "C1"
+      ],
+      "audit": false
+    },
+    {
+      "name": "gap-C1",
+      "arm": "C",
+      "test": "formal",
+      "grid": "miss",
+      "nruns": 3,
+      "work": [
+        "slice",
+        "d5",
+        "d8",
+        "d12",
+        "Mixed-C8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "gap-J1",
+      "arm": "J",
+      "test": "formal",
+      "grid": "miss",
+      "nruns": 3,
+      "work": [
+        "slice",
+        "d5",
+        "d8",
+        "d12",
+        "Mixed-C8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "gap-J2",
+      "arm": "J",
+      "test": "formal",
+      "grid": "miss",
+      "nruns": 3,
+      "work": [
+        "slice",
+        "d5",
+        "d8",
+        "d12",
+        "Mixed-C8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "gap-C2",
+      "arm": "C",
+      "test": "formal",
+      "grid": "miss",
+      "nruns": 3,
+      "work": [
+        "slice",
+        "d5",
+        "d8",
+        "d12",
+        "Mixed-C8"
+      ],
+      "audit": false
+    },
+    {
+      "name": "gap-check-C",
+      "arm": "C",
+      "test": "route",
+      "grid": "miss",
+      "nruns": 1,
+      "work": [
+        "d5",
+        "d8",
+        "d12"
+      ],
+      "audit": false
+    },
+    {
+      "name": "gap-check-J",
+      "arm": "J",
+      "test": "route",
+      "grid": "miss",
+      "nruns": 1,
+      "work": [
+        "d5",
+        "d8",
+        "d12"
+      ],
+      "audit": false
+    }
+  ],
+  "source": {
+    "A": {
+      "arm": "A",
+      "commit": "1cc7895e93209f6e7c0c0e9e94a7f8cf99e5df70",
+      "tree": "8d0c581ca8bee51a37ad6d3aa20808772cc314f6",
+      "change": null,
+      "digest": "59af6a48bd9cb4d9bc2317f84fd6752526efbe3d33c731d61261a6d677247688"
+    },
+    "B": {
+      "arm": "B",
+      "commit": "02265f108d535c1a1678701334507a7c6f5170cf",
+      "tree": "113bad760aad6fad8bb98d705d7b5a307952d524",
+      "change": null,
+      "digest": "b9ef96da0eea7c14893e8912a42134be3142c9f9efe23fe169b3660cb2303a0a"
+    },
+    "C": {
+      "arm": "C",
+      "commit": "16616e5922795b721130b4065f07d89a5e2cf125",
+      "tree": "8158624f6ced52a430a5412320bc45d2a759271b",
+      "change": null,
+      "digest": "ecff250ba0beb82265df648ce183812bd222bc1e14a11c3e5a9df7c1f2b75bf0"
+    },
+    "J": {
+      "arm": "J",
+      "commit": "92fe795b3da55f2e5fa480559b2e54d8271e7ee5",
+      "tree": "7151f5e58e26fa13290fea570930a3aa30419772",
+      "change": null,
+      "digest": "57e80747b54305d7693bc4a9673a49abdbd3b3271564c2a1f0923f3f7f4fb571"
+    },
+    "X": {
+      "arm": "X",
+      "commit": "4cb05ecfa615759f2c2f8a75f1e553efc09fbcb3",
+      "tree": "a1f335e678d579f61ab1fd781334cbefd5e03126",
+      "change": null,
+      "digest": "6d882b55f0985c5ebb8954d8bc40ab0dc37de2dcdd6d253c1720e4c57d4fe046"
+    }
+  },
+  "primary": {
+    "C vs A": "C1 output tok/s, rebased changes after review",
+    "C vs B": "incremental dispatch and replay cost after review",
+    "winner vs C": "p128/p512/p2048 TTFT, m1/m7 follower TTFT, throughput in Mixed C8",
+    "J vs C": "deliberate FULL miss d5/d8/d12, separate grid only"
+  },
+  "controls": "C1 throughput, C8 and C128 throughput, TTFT, TPOT, ITL and E2E, sequence drift and cleanup across pairs",
+  "reporting": "Within-service median of three windows. Both mirrored pairs reported separately. Report ranges and tail penalties. Mark any JIT overlap. No selective restarts.",
+  "workloads": {
+    "C1": "c04529e4442761fe36bfc9709708dc4f1edc45c9e6dab1889764038ef2dbd8b5",
+    "Mixed-C8": "d59beaf0d3c6951cf6534bf75d7767fae9e3c77296d56e5ce7fa5e2d817e9482",
+    "Variable-C8": "f9144ca7ceea206e30e48e2c08e225de7d15ba41e1d876a65626b3e6741d2bcd",
+    "Dynamic-C128": "7501bf920a4699908397f7b079916d898a0ba0a8cc9cea22f99f3f74c2ca4bf1",
+    "p128": "96bad2c5964a01bc06314446d7adf8bd5a585d25d1c65680c39168afcbc4e05d",
+    "p512": "1f9a0be7a6500f686e2c83808127abbad92bdca3c75a1f30d4b1036eb6f2a628",
+    "p2048": "cdc58cbab0e78f1a405f940d9daecdb23a79ea1e06cf5a1e806e9974f61b5934",
+    "d5": "ef297b5ebe76e9a9af70ca0459b787409dc9512f5c48bf252303ee84c752703c",
+    "d8": "6af114ba2dee9d3eb68bdf5782e412470f52bc053b14d5b4e083105703ed51c0",
+    "d12": "06283865ced588e89de32c962633a30d3c588949b4cf27bcc5ce110a9cd29129",
+    "slice": "37413a4ed273c206112b163d1eabced0d1796a4461443e9e79603cdc2ad71756",
+    "edge": "ea9c61a2859e31a0b77f4347ea10f7e1e2413a364f5695fd42c5e1c4fed5c0c4",
+    "chunk": "5d969151262bd8720ee01dcc92004f59c11afb057853e50ae9ccf3bcc4eb6553",
+    "multi": "fdf45b10b334a3f31c633a4d96f20f3878c97a9e8a8053e2d8d15313e34f8f3b",
+    "m1-511": "a264e94ee11082aaebbf0d29de88167b940d043c671e00b4bb613ff8a786db17",
+    "m1-512": "8586c054697e39760d18a5fc1bc3b4efc58a4d512c5a81531ca7da8b11121f18",
+    "m1-513": "08d089f00552d86db5ac39e9dd9bc807a2966d06bb456fe30e791a9e5b74b3ee",
+    "m1-2048": "d72c5ee2578ac81af0cd53f493f0bb7c9bb328e4c2dc9bae7930317cb93a6c91",
+    "m7-512": "c6eef1ec4fc6742c06c6f3ca0b0c27fb76d134ec9395bbd0e14ea419de23cee6",
+    "m7-2048": "30b34d41f7866577681e88a311759da98effafc58238782bd112c9f6800944a7",
+    "lead1": "ad6758f26d03f4c94fd2817efdfc2ee9e5fd6d3590c79204834396dc1c40374b",
+    "lead2": "f865f91828a8a7fa2bb628b8496f14e309063e6f7004225f5de45a79ac40b930",
+    "lead3": "b34d6213053ac5f218d67ba96c8eb6c119aadddd2e3ede8d2fe3787a43c13e20",
+    "lead4": "e3b5d65198c4fc3f3a8a6e116bcd6b6ab353e32afadd3adfbcee758ba141220c",
+    "lead5": "5aba7486701b40850264b766dd689a3e5a5f6d304ed050962b5227546b748396",
+    "lead6": "de267b79e759dbea7420df889e03eb2c5eb028d91885ec5907220ee46feb2a66",
+    "lead7": "7b968f17dbb1b018cbdb6ac3806b1d4592e0f30ac40a7934cfa4d590dd6b0afc",
+    "lead8": "7e10d3a14ad96e4e0e2727a6d9bc9dbc93b4f12b9a954ad94e9e360bcb1ac3c3",
+    "aligned-7": "9096ac8ae2119c2dfae64b23c05e133c8aaa3a2a77e381fbd5f8b106024e0f0b",
+    "aligned-15": "9fd3a975bc8d05925c7b780b85e11e2416e5884cf1abd68b899172ee31c5d7b7",
+    "aligned-31": "0b088e29c40c16c0cea95ee12398185b03da269f55e8eeb9c7a598704d1fb9d9"
+  },
+  "hardware": "2 x H100 SXM, TP2, one host"
+}

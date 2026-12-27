@@ -1,0 +1,35 @@
+job,line,category,example
+A,1,optional_mooncake_ep,Module mooncake.ep was found but failed to import
+A,27,libibverbs_missing,ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+A,136,fabric_denied,  rank 0: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+A,135,posix_fallback,WARNING:flashinfer.comm.mnnvl:[MNNVL] FABRIC handles failed on this host; using POSIX file descriptors instead:
+A,128,tp_backend_order,"2026-12-26 23:33:35,134 pid=80770 INFO vllm.distributed.device_communicators.cuda_communicator Using ['FLASHINFER', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL']."
+A,131,missing_flashinfer_prebuilt,"2026-12-26 23:33:35,533 pid=80770 WARNING vllm.utils.flashinfer FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.6 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them."
+A,332,shm_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown
+A,330,semaphore_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 2 leaked semaphore objects to clean up at shutdown
+B,1,optional_mooncake_ep,Module mooncake.ep was found but failed to import
+B,27,libibverbs_missing,ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+B,137,fabric_denied,  rank 0: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+B,136,posix_fallback,WARNING:flashinfer.comm.mnnvl:[MNNVL] FABRIC handles failed on this host; using POSIX file descriptors instead:
+B,129,tp_backend_order,"2026-12-26 23:27:56,225 pid=70614 INFO vllm.distributed.device_communicators.cuda_communicator Using ['FLASHINFER', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL']."
+B,132,missing_flashinfer_prebuilt,"2026-12-26 23:27:56,617 pid=70614 WARNING vllm.utils.flashinfer FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.6 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them."
+B,347,shm_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown
+B,345,semaphore_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 2 leaked semaphore objects to clean up at shutdown
+B,36,implicit_loop_executor,"2026-12-26 23:27:23,660 pid=69989 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)"
+C,1,optional_mooncake_ep,Module mooncake.ep was found but failed to import
+C,27,libibverbs_missing,ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+C,137,fabric_denied,  rank 0: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+C,136,posix_fallback,WARNING:flashinfer.comm.mnnvl:[MNNVL] FABRIC handles failed on this host; using POSIX file descriptors instead:
+C,129,tp_backend_order,"2026-12-26 23:29:48,372 pid=73991 INFO vllm.distributed.device_communicators.cuda_communicator Using ['FLASHINFER', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL']."
+C,132,missing_flashinfer_prebuilt,"2026-12-26 23:29:48,818 pid=73991 WARNING vllm.utils.flashinfer FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.6 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them."
+C,338,shm_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 1 leaked shared_memory objects to clean up at shutdown
+C,36,implicit_loop_executor,"2026-12-26 23:29:15,558 pid=73439 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)"
+X,1,optional_mooncake_ep,Module mooncake.ep was found but failed to import
+X,27,libibverbs_missing,ImportError: libibverbs.so.1: cannot open shared object file: No such file or directory
+X,137,fabric_denied,  rank 0: creating or exporting the allocation failed: CUDA error code=800(b'CUDA_ERROR_NOT_PERMITTED')
+X,136,posix_fallback,WARNING:flashinfer.comm.mnnvl:[MNNVL] FABRIC handles failed on this host; using POSIX file descriptors instead:
+X,129,tp_backend_order,"2026-12-26 23:31:43,279 pid=77369 INFO vllm.distributed.device_communicators.cuda_communicator Using ['FLASHINFER', 'CUSTOM', 'SYMM_MEM', 'PYNCCL'] all-reduce backends (in dispatch order) for group 'tp:0' out of potential backends: ['FLASHINFER_PCIE_IPC', 'FLASHINFER', 'NCCL_SYMM_MEM', 'QUICK_REDUCE', 'AITER_CUSTOM', 'CUSTOM', 'SYMM_MEM', 'PYNCCL']."
+X,132,missing_flashinfer_prebuilt,"2026-12-26 23:31:43,691 pid=77369 WARNING vllm.utils.flashinfer FlashInfer's precompiled kernels are missing or do not match flashinfer-python 0.7.6 (flashinfer-cubin not installed, flashinfer-jit-cache not installed). FlashInfer then downloads and compiles kernels at startup, which can take several minutes, or fails to import mismatched ones. Run `vllm download-kernels` in this Python environment to install them."
+X,340,shm_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 4 leaked shared_memory objects to clean up at shutdown
+X,338,semaphore_cleanup,/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 2 leaked semaphore objects to clean up at shutdown
+X,36,implicit_loop_executor,"2026-12-26 23:31:11,160 pid=76817 INFO vllm_rlt.entrypoints.auto_executor Using LoopMultiprocExecutor for async TP (native output rank)"

@@ -1,0 +1,732 @@
+{
+ "long": true,
+ "label": "4cb05ec",
+ "wall": 160.326768,
+ "split": 104.377738,
+ "zoom": [
+  22.85757,
+  105.461238
+ ],
+ "meta": {
+  "0": {
+   "tid": 53028,
+   "streams": [
+    "stream17",
+    "stream21"
+   ]
+  },
+  "1": {
+   "tid": 53029,
+   "streams": [
+    "stream17",
+    "stream21"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "phase": "Prefill",
+   "ranks": "both",
+   "wall_ms": 104.377738,
+   "kernel_busy_ms": 93.8028346956175,
+   "idle_gap_ms": 10.252971717834583,
+   "inner_gaps_ms": 6.93000177807629,
+   "max_gap_ms": 3.390905363220213,
+   "kernels": 9290,
+   "cudaGraphLaunch": 424,
+   "cudaLaunchKernel": 1410,
+   "host_rpc": 20,
+   "host_rpc_ms": 1.3437099999999857,
+   "sync_calls": 22,
+   "sync_ms": 11.639017570495602,
+   "device_wait_events": 24,
+   "worker_union_ms": 94.77067856408692,
+   "prep_union_ms": 3.909903999999956,
+   "cpu_op_ms": 25.891523433593445,
+   "runtime_ms": 31.61368731585694,
+   "h2d_bytes": 4192,
+   "d2h_bytes": 128,
+   "d2d_bytes": 344457216
+  },
+  {
+   "phase": "Prefill",
+   "ranks": "0",
+   "wall_ms": 104.377738,
+   "kernel_busy_ms": 91.98530521734602,
+   "idle_gap_ms": 12.143311533874638,
+   "inner_gaps_ms": 8.818212993042128,
+   "max_gap_ms": 3.4007868077392587,
+   "kernels": 4645,
+   "cudaGraphLaunch": 212,
+   "cudaLaunchKernel": 705,
+   "host_rpc": 20,
+   "host_rpc_ms": 1.3437099999999857,
+   "sync_calls": 13,
+   "sync_ms": 11.586813570495611,
+   "device_wait_events": 12,
+   "worker_union_ms": 90.10787900000003,
+   "prep_union_ms": 2.2767169999999606,
+   "cpu_op_ms": 14.253965999999805,
+   "runtime_ms": 22.656513849243186,
+   "h2d_bytes": 2096,
+   "d2h_bytes": 64,
+   "d2d_bytes": 172228608
+  },
+  {
+   "phase": "Prefill",
+   "ranks": "1",
+   "wall_ms": 104.377738,
+   "kernel_busy_ms": 92.7458260653685,
+   "idle_gap_ms": 11.391463901794438,
+   "inner_gaps_ms": 8.065377250549332,
+   "max_gap_ms": 3.390905363220213,
+   "kernels": 4645,
+   "cudaGraphLaunch": 212,
+   "cudaLaunchKernel": 705,
+   "host_rpc": 20,
+   "host_rpc_ms": 1.3437099999999857,
+   "sync_calls": 9,
+   "sync_ms": 0.0522039999999917,
+   "device_wait_events": 12,
+   "worker_union_ms": 80.757808,
+   "prep_union_ms": 2.172382999999996,
+   "cpu_op_ms": 14.06634900000007,
+   "runtime_ms": 10.851788000000013,
+   "h2d_bytes": 2096,
+   "d2h_bytes": 64,
+   "d2d_bytes": 172228608
+  },
+  {
+   "phase": "Decode",
+   "ranks": "both",
+   "wall_ms": 55.94902999999999,
+   "kernel_busy_ms": 48.38335792822275,
+   "idle_gap_ms": 7.401933253662008,
+   "inner_gaps_ms": 5.266964766296297,
+   "max_gap_ms": 1.7473115910644594,
+   "kernels": 13512,
+   "cudaGraphLaunch": 70,
+   "cudaLaunchKernel": 394,
+   "host_rpc": 35,
+   "host_rpc_ms": 2.4605359999999763,
+   "sync_calls": 37,
+   "sync_ms": 5.7790421828613034,
+   "device_wait_events": 42,
+   "worker_union_ms": 44.325340217102095,
+   "prep_union_ms": 6.878827999999999,
+   "cpu_op_ms": 14.526290787781079,
+   "runtime_ms": 24.02771326013216,
+   "h2d_bytes": 7336,
+   "d2h_bytes": 224,
+   "d2d_bytes": 838656
+  },
+  {
+   "phase": "Decode",
+   "ranks": "0",
+   "wall_ms": 55.94902999999999,
+   "kernel_busy_ms": 37.46604866601501,
+   "idle_gap_ms": 18.34042273571839,
+   "inner_gaps_ms": 16.07844008819643,
+   "max_gap_ms": 1.8743257512207094,
+   "kernels": 6756,
+   "cudaGraphLaunch": 35,
+   "cudaLaunchKernel": 197,
+   "host_rpc": 35,
+   "host_rpc_ms": 2.4605359999999763,
+   "sync_calls": 22,
+   "sync_ms": 5.695110182861299,
+   "device_wait_events": 21,
+   "worker_union_ms": 39.73559900000005,
+   "prep_union_ms": 3.854085000000012,
+   "cpu_op_ms": 8.839009999999988,
+   "runtime_ms": 17.975942590332238,
+   "h2d_bytes": 3668,
+   "d2h_bytes": 112,
+   "d2d_bytes": 419328
+  },
+  {
+   "phase": "Decode",
+   "ranks": "1",
+   "wall_ms": 55.94902999999999,
+   "kernel_busy_ms": 47.513551942259355,
+   "idle_gap_ms": 8.292569241090348,
+   "inner_gaps_ms": 6.146593444764676,
+   "max_gap_ms": 1.7473115910644594,
+   "kernels": 6756,
+   "cudaGraphLaunch": 35,
+   "cudaLaunchKernel": 197,
+   "host_rpc": 35,
+   "host_rpc_ms": 2.4605359999999763,
+   "sync_calls": 15,
+   "sync_ms": 0.08393200000000434,
+   "device_wait_events": 21,
+   "worker_union_ms": 30.49832099999999,
+   "prep_union_ms": 3.721906999999959,
+   "cpu_op_ms": 7.234878000000293,
+   "runtime_ms": 11.600900000000152,
+   "h2d_bytes": 3668,
+   "d2h_bytes": 112,
+   "d2d_bytes": 419328
+  }
+ ],
+ "files": [
+  {
+   "rank": 0,
+   "name": "p292ops_dp0_pp0_tp0_pcp0_dcp0_ep0_rank0.1798326423411133209.pt.trace.json.gz",
+   "size": 788845,
+   "cats": {
+    "None": 62,
+    "user_annotation": 113,
+    "cpu_op": 15507,
+    "overhead": 2,
+    "cuda_runtime": 1015,
+    "ac2g": 13461,
+    "kernel": 11401,
+    "cuda_driver": 767,
+    "gpu_memcpy": 182,
+    "gpu_memset": 96,
+    "gpu_user_annotation": 55,
+    "Trace": 1
+   },
+   "markers": 55
+  },
+  {
+   "rank": 1,
+   "name": "p292ops_dp0_pp0_tp1_pcp0_dcp0_ep1_rank1.1798326423411927477.pt.trace.json.gz",
+   "size": 789541,
+   "cats": {
+    "None": 62,
+    "user_annotation": 113,
+    "cpu_op": 15507,
+    "overhead": 1,
+    "cuda_runtime": 1014,
+    "ac2g": 13460,
+    "kernel": 11401,
+    "cuda_driver": 767,
+    "gpu_memcpy": 182,
+    "gpu_memset": 96,
+    "gpu_user_annotation": 55,
+    "Trace": 1
+   },
+   "markers": 55
+  }
+ ],
+ "tops": {
+  "Prefill-both": {
+   "runtime_names": [
+    [
+     "cudaGraphLaunch",
+     14.009381208679262,
+     424
+    ],
+    [
+     "cudaEventSynchronize",
+     11.639017570495602,
+     22
+    ],
+    [
+     "cuLaunchKernelEx",
+     5.506647881957855,
+     1308
+    ],
+    [
+     "cudaMemcpyAsync",
+     1.243952634216349,
+     140
+    ],
+    [
+     "cudaLaunchKernel",
+     0.5590708565674043,
+     94
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.12825571417235482,
+     55
+    ],
+    [
+     "cudaEventQuery",
+     0.12085211834719045,
+     49
+    ],
+    [
+     "cudaStreamIsCapturing",
+     0.06891662469487159,
+     95
+    ]
+   ],
+   "knames": [
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, ",
+     24.962777876892133,
+     352
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, ",
+     17.795713437316927,
+     352
+    ],
+    [
+     "void flashinfer::trtllm_mnnvl_allreduce::twoshotAllreduceKernel<(unsigned char)2, __nv_bfloat16, true, float4>(flashinfer::trtllm_mnnvl_allreduce::AllReduceKernelParams<__nv_bfloat16>)",
+     14.50837080645747,
+     776
+    ],
+    [
+     "_rel_attention_kernel",
+     11.55291954949952,
+     384
+    ],
+    [
+     "_swiglu_kernel",
+     7.710763640441785,
+     384
+    ],
+    [
+     "_blend_rms_norm_kernel",
+     3.171690939575191,
+     384
+    ],
+    [
+     "_attn_prologue_kernel",
+     2.6896362642211376,
+     384
+    ],
+    [
+     "_k_group_kernel",
+     2.5770445501708865,
+     384
+    ]
+   ]
+  },
+  "Prefill-0": {
+   "runtime_names": [
+    [
+     "cudaEventSynchronize",
+     11.586813570495611,
+     13
+    ],
+    [
+     "cudaGraphLaunch",
+     7.631998000000035,
+     212
+    ],
+    [
+     "cuLaunchKernelEx",
+     2.944032999999911,
+     654
+    ],
+    [
+     "cudaMemcpyAsync",
+     0.643516000000012,
+     70
+    ],
+    [
+     "cudaLaunchKernel",
+     0.2969379999999986,
+     47
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.08017600000002112,
+     26
+    ],
+    [
+     "cudaEventQuery",
+     0.06379200000001406,
+     23
+    ],
+    [
+     "cudaStreamIsCapturing",
+     0.04614300000003935,
+     46
+    ]
+   ],
+   "knames": [
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, ",
+     23.482573000000045,
+     176
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, ",
+     12.906296000000005,
+     176
+    ],
+    [
+     "_rel_attention_kernel",
+     11.264034000000013,
+     192
+    ],
+    [
+     "void flashinfer::trtllm_mnnvl_allreduce::twoshotAllreduceKernel<(unsigned char)2, __nv_bfloat16, true, float4>(flashinfer::trtllm_mnnvl_allreduce::AllReduceKernelParams<__nv_bfloat16>)",
+     8.387502999999949,
+     388
+    ],
+    [
+     "_swiglu_kernel",
+     4.446725999999961,
+     192
+    ],
+    [
+     "_blend_rms_norm_kernel",
+     3.0633869999999757,
+     192
+    ],
+    [
+     "_k_group_kernel",
+     2.5049890000000268,
+     192
+    ],
+    [
+     "_attn_prologue_kernel",
+     2.494152999999976,
+     192
+    ]
+   ]
+  },
+  "Prefill-1": {
+   "runtime_names": [
+    [
+     "cudaGraphLaunch",
+     6.938050000000021,
+     212
+    ],
+    [
+     "cuLaunchKernelEx",
+     2.7107859999999606,
+     654
+    ],
+    [
+     "cudaMemcpyAsync",
+     0.6205560000000281,
+     70
+    ],
+    [
+     "cudaLaunchKernel",
+     0.27841100000002283,
+     47
+    ],
+    [
+     "cudaEventQuery",
+     0.06373300000000892,
+     26
+    ],
+    [
+     "cudaEventSynchronize",
+     0.0522039999999917,
+     9
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.05007899999997045,
+     29
+    ],
+    [
+     "cudaPointerGetAttributes",
+     0.026937999999999462,
+     10
+    ]
+   ],
+   "knames": [
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, ",
+     21.87796300000001,
+     176
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<40u, 256u, 64u>, Shape<40u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, ",
+     12.084254000000016,
+     176
+    ],
+    [
+     "void flashinfer::trtllm_mnnvl_allreduce::twoshotAllreduceKernel<(unsigned char)2, __nv_bfloat16, true, float4>(flashinfer::trtllm_mnnvl_allreduce::AllReduceKernelParams<__nv_bfloat16>)",
+     11.951556000000053,
+     388
+    ],
+    [
+     "_rel_attention_kernel",
+     11.105219999999948,
+     192
+    ],
+    [
+     "_swiglu_kernel",
+     4.445580999999877,
+     192
+    ],
+    [
+     "_blend_rms_norm_kernel",
+     3.0383070000000174,
+     192
+    ],
+    [
+     "_k_group_kernel",
+     2.4813209999999897,
+     192
+    ],
+    [
+     "_attn_prologue_kernel",
+     2.469748999999954,
+     192
+    ]
+   ]
+  },
+  "Decode-both": {
+   "runtime_names": [
+    [
+     "cudaGraphLaunch",
+     14.006953175292992,
+     70
+    ],
+    [
+     "cudaEventSynchronize",
+     5.7790421828613034,
+     37
+    ],
+    [
+     "cudaMemcpyAsync",
+     2.7361960464479154,
+     224
+    ],
+    [
+     "cuLaunchKernelEx",
+     1.1921811280518995,
+     226
+    ],
+    [
+     "cudaLaunchKernel",
+     0.9170920672606542,
+     154
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.247843999999958,
+     100
+    ],
+    [
+     "cudaEventQuery",
+     0.20400500000005195,
+     87
+    ],
+    [
+     "cudaLaunchKernelExC",
+     0.11974499999999466,
+     14
+    ]
+   ],
+   "knames": [
+    [
+     "void vllm::inkling2::allReduceConvMixKernel<2, 0, 1, 3, 288>(vllm::inkling2::Params)",
+     9.53740360119626,
+     672
+    ],
+    [
+     "nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT",
+     5.126864401977485,
+     1344
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 256u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, 8",
+     3.933517664855941,
+     616
+    ],
+    [
+     "nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN",
+     3.91703067547607,
+     1120
+    ],
+    [
+     "void flashinfer::trtllm_mnnvl_allreduce::oneshotAllreduceFusionKernel<(unsigned char)2, __nv_bfloat16, false, (flashinfer::trtllm_mnnvl_allreduce::QuantType)0, float4>(flashinfer::trtllm_mnnvl_allredu",
+     3.4737966437988064,
+     14
+    ],
+    [
+     "void vllm::inkling2::allReduceConvMixKernel<2, 1, 1, 3, 288>(vllm::inkling2::Params)",
+     3.214694141906847,
+     560
+    ],
+    [
+     "void vllm::moe::moe_align_block_size_small_batch_expert_kernel<int, 256>(int const*, int*, int*, int*, int*, int, int, unsigned long, int, int, bool, int*)",
+     3.062425052489246,
+     672
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, 8",
+     2.666716312499659,
+     616
+    ]
+   ]
+  },
+  "Decode-0": {
+   "runtime_names": [
+    [
+     "cudaGraphLaunch",
+     9.290124000000006,
+     35
+    ],
+    [
+     "cudaEventSynchronize",
+     5.695110182861299,
+     22
+    ],
+    [
+     "cudaMemcpyAsync",
+     1.7660370000000256,
+     112
+    ],
+    [
+     "cuLaunchKernelEx",
+     0.6313420000000889,
+     113
+    ],
+    [
+     "cudaLaunchKernel",
+     0.4853790000000089,
+     77
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.1668369999999726,
+     50
+    ],
+    [
+     "cudaEventQuery",
+     0.10215700000004801,
+     40
+    ],
+    [
+     "cudaStreamIsCapturing",
+     0.07642500000004304,
+     85
+    ]
+   ],
+   "knames": [
+    [
+     "nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT",
+     4.64460000000031,
+     672
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 256u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, 8",
+     3.7744119999998844,
+     308
+    ],
+    [
+     "nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN",
+     3.6785170000001273,
+     560
+    ],
+    [
+     "void vllm::moe::moe_align_block_size_small_batch_expert_kernel<int, 256>(int const*, int*, int*, int*, int*, int, int, unsigned long, int, int, bool, int*)",
+     2.9718299999994144,
+     336
+    ],
+    [
+     "void vllm::inkling2::allReduceConvMixKernel<2, 1, 1, 3, 288>(vllm::inkling2::Params)",
+     2.8575030000000083,
+     280
+    ],
+    [
+     "void vllm::inkling2::allReduceConvMixKernel<2, 0, 1, 3, 288>(vllm::inkling2::Params)",
+     2.749435999999875,
+     336
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, 8",
+     2.3529599999999675,
+     308
+    ],
+    [
+     "_rel_attention_kernel",
+     1.807080000000198,
+     336
+    ]
+   ]
+  },
+  "Decode-1": {
+   "runtime_names": [
+    [
+     "cudaGraphLaunch",
+     9.114674000000008,
+     35
+    ],
+    [
+     "cudaMemcpyAsync",
+     0.9913760000001162,
+     112
+    ],
+    [
+     "cuLaunchKernelEx",
+     0.5688990000000445,
+     113
+    ],
+    [
+     "cudaLaunchKernel",
+     0.43862599999991403,
+     77
+    ],
+    [
+     "cudaEventQuery",
+     0.10184800000000394,
+     47
+    ],
+    [
+     "cudaEventSynchronize",
+     0.08393200000000434,
+     15
+    ],
+    [
+     "cudaEventRecordWithFlags",
+     0.0810069999999854,
+     50
+    ],
+    [
+     "cudaLaunchKernelExC",
+     0.06211799999999812,
+     7
+    ]
+   ],
+   "knames": [
+    [
+     "void vllm::inkling2::allReduceConvMixKernel<2, 0, 1, 3, 288>(vllm::inkling2::Params)",
+     9.468465999999964,
+     336
+    ],
+    [
+     "nvjet_sm90_tst_64x8_64x16_4x1_v_bz_TNT",
+     4.639042999999916,
+     672
+    ],
+    [
+     "nvjet_sm90_tst_8x64_64x16_4x1_v_bz_TNN",
+     3.673986999999869,
+     560
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 2304u>, Shape<8u, 128u, 256u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, 8",
+     3.6595820000000288,
+     308
+    ],
+    [
+     "void flashinfer::trtllm_mnnvl_allreduce::oneshotAllreduceFusionKernel<(unsigned char)2, __nv_bfloat16, false, (flashinfer::trtllm_mnnvl_allreduce::QuantType)0, float4>(flashinfer::trtllm_mnnvl_allredu",
+     3.4521230000000003,
+     7
+    ],
+    [
+     "void vllm::inkling2::allReduceConvMixKernel<2, 1, 1, 3, 288>(vllm::inkling2::Params)",
+     2.992630000000034,
+     280
+    ],
+    [
+     "void vllm::moe::moe_align_block_size_small_batch_expert_kernel<int, 256>(int const*, int*, int*, int*, int*, int, int, unsigned long, int, int, bool, int*)",
+     2.975510999999017,
+     336
+    ],
+    [
+     "void humming<MmaOpClass, Shape<0u, 2304u, 1152u>, Shape<8u, 128u, 128u>, Shape<8u, 32u, 64u>, Shape<0u, 0u, 0u>, FloatingPointType<16u, 8u, 7u>, FloatingPointType<4u, 2u, 1u>, FloatingPointType<16u, 8",
+     2.296107999999876,
+     308
+    ]
+   ]
+  }
+ }
+}

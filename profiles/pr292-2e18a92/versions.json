@@ -1,0 +1,53 @@
+{
+  "base": "1cc7895e93209f6e7c0c0e9e94a7f8cf99e5df70",
+  "reviewed_head": "2e18a92f7989cdfe13f83c15d749164fe11d9593",
+  "commits": [
+    "bc2cbe65c579676a00f96e19b46214a4727284a0",
+    "159bbaf302babaf02d2cdc969091e552c794fc56",
+    "16616e5922795b721130b4065f07d89a5e2cf125",
+    "2e18a92f7989cdfe13f83c15d749164fe11d9593"
+  ],
+  "h100": {
+    "A": {
+      "arm": "A",
+      "commit": "1cc7895e93209f6e7c0c0e9e94a7f8cf99e5df70",
+      "tree": "8d0c581ca8bee51a37ad6d3aa20808772cc314f6",
+      "change": null,
+      "digest": "59af6a48bd9cb4d9bc2317f84fd6752526efbe3d33c731d61261a6d677247688"
+    },
+    "B": {
+      "arm": "B",
+      "commit": "02265f108d535c1a1678701334507a7c6f5170cf",
+      "tree": "113bad760aad6fad8bb98d705d7b5a307952d524",
+      "change": null,
+      "digest": "b9ef96da0eea7c14893e8912a42134be3142c9f9efe23fe169b3660cb2303a0a"
+    },
+    "C": {
+      "arm": "C",
+      "commit": "16616e5922795b721130b4065f07d89a5e2cf125",
+      "tree": "8158624f6ced52a430a5412320bc45d2a759271b",
+      "change": null,
+      "digest": "ecff250ba0beb82265df648ce183812bd222bc1e14a11c3e5a9df7c1f2b75bf0"
+    },
+    "J": {
+      "arm": "J",
+      "commit": "92fe795b3da55f2e5fa480559b2e54d8271e7ee5",
+      "tree": "7151f5e58e26fa13290fea570930a3aa30419772",
+      "change": null,
+      "digest": "57e80747b54305d7693bc4a9673a49abdbd3b3271564c2a1f0923f3f7f4fb571"
+    },
+    "X": {
+      "arm": "X",
+      "commit": "4cb05ecfa615759f2c2f8a75f1e553efc09fbcb3",
+      "tree": "a1f335e678d579f61ab1fd781334cbefd5e03126",
+      "change": null,
+      "digest": "6d882b55f0985c5ebb8954d8bc40ab0dc37de2dcdd6d253c1720e4c57d4fe046"
+    }
+  },
+  "changes_after_J": [
+    "docs/cuda-graphs.md",
+    "tests/plugin/test_cuda_graph_metadata.py"
+  ],
+  "shared_vllm_rlt_subtree": "6bf4cfa359e3478d36f96cfacdc12def794bd988",
+  "vllm": "6b013f57739fd3d7d3d009921b5391b27825cc49"
+}

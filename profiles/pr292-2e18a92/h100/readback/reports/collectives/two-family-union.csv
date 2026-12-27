@@ -1,0 +1,17 @@
+arm,phase,rank,count,pair_union_ms
+A,Prefill,0,0,0.0
+A,Decode,0,6223,51.98954099999523
+A,Prefill,1,0,0.0
+A,Decode,1,6223,533.6284160000013
+B,Prefill,0,0,0.0
+B,Decode,0,6223,56.49450499999816
+B,Prefill,1,0,0.0
+B,Decode,1,6223,262.0617330000002
+C,Prefill,0,0,0.0
+C,Decode,0,6223,56.3036990000018
+C,Prefill,1,0,0.0
+C,Decode,1,6223,236.6074860000001
+X,Prefill,0,0,0.0
+X,Decode,0,6223,59.6456490000028
+X,Prefill,1,0,0.0
+X,Decode,1,6223,291.08491699999723

@@ -1,0 +1,1 @@
+{"scheduled":55,"rpc":{"execute_loop_step":55},"workers":[{"rank":0,"decode_cores":21,"direct":21,"regular":0,"graph":55,"eager":0,"matches":21,"fused":55,"input_calls":68,"prep_ms":7.882516},{"rank":1,"decode_cores":21,"direct":21,"regular":0,"graph":55,"eager":0,"matches":21,"fused":55,"input_calls":68,"prep_ms":6.166374}]}

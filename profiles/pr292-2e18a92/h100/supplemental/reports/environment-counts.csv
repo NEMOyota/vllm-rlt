@@ -1,0 +1,5 @@
+job,optional_mooncake_ep,libibverbs_missing,fabric_denied,posix_fallback,tp_backend_order,missing_flashinfer_prebuilt,shm_cleanup,semaphore_cleanup,injection,implicit_loop_executor
+A,4,4,4,2,1,1,1,1,0,0
+B,4,4,4,2,1,1,1,1,0,1
+C,4,4,4,2,1,1,1,0,0,1
+X,4,4,4,2,1,1,1,1,0,1

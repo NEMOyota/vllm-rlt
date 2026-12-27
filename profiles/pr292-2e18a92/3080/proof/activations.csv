@@ -1,0 +1,11 @@
+job,arm,rank,schedules,rpc,fused_rpc,forward_graph,eager,prefill_cores,prefill_reuse,decode_cores,reuse,prep_calls,prep_ms,nvfp4,mxfp8,hidden_states,states,dtypes,dispatch_ok
+L-profile-A,A,0,640,1280,0,640,0,3,0,381,0,1280,79.639647,20,4,20,384,{'torch.bfloat16': 404},True
+L-profile-A,A,1,640,1280,0,640,0,3,0,381,0,1280,77.284018,20,4,20,384,{'torch.bfloat16': 404},True
+L-profile-X,X,0,640,640,640,640,0,3,3,381,381,512,63.74048,20,4,20,384,{'torch.bfloat16': 404},True
+L-profile-X,X,1,640,640,640,640,0,3,3,381,381,512,63.587537,20,4,20,384,{'torch.bfloat16': 404},True
+R-profile-C,C,0,640,640,640,640,0,3,0,381,381,518,63.641806,20,4,20,384,{'torch.bfloat16': 404},True
+R-profile-C,C,1,640,640,640,640,0,3,0,381,381,518,62.281672,20,4,20,384,{'torch.bfloat16': 404},True
+R-longctrl-C,C,0,55,55,55,55,0,12,0,21,21,68,7.58028,20,4,5,96,{'torch.bfloat16': 101},True
+R-longctrl-C,C,1,55,55,55,55,0,12,0,21,21,68,7.457796,20,4,5,96,{'torch.bfloat16': 101},True
+R-long-X,X,0,55,55,55,55,0,12,12,21,21,44,5.558542,20,4,5,96,{'torch.bfloat16': 101},True
+R-long-X,X,1,55,55,55,55,0,12,12,21,21,44,5.581506,20,4,5,96,{'torch.bfloat16': 101},True

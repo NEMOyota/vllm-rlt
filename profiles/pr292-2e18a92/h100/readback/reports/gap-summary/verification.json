@@ -1,0 +1,20 @@
+{
+  "windows": 60,
+  "services": 4,
+  "success": 444,
+  "failed": 0,
+  "tokens": 20928,
+  "merged_requests": 0,
+  "finite_window_metrics": 60,
+  "preemptions": 0,
+  "jit_windows": 1,
+  "jit_work": {
+    "Mixed-C8": 1
+  },
+  "corrupt": 0,
+  "zero_after_all": true,
+  "graph_entries": [
+    90
+  ],
+  "peak_kv_sample": 2414
+}

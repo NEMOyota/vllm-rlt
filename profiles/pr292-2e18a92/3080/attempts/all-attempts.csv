@@ -1,0 +1,56 @@
+name,test,arm,completion,issues,exit,gpu_remaining,warnings,error_lines,auto
+L-burst-A,logits,A,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,False
+L-burst-X,logits,X,True,[],0,,"[('1', 'shared_memory')]",0,True
+L-gate-D,route,D,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-gate-P,route,P,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-logbase-C,logits,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-logits-A,logits,A,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,False
+L-main-A,formal,A,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,False
+L-main-B,formal,B,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-main-C,formal,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-main-D,formal,D,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-main-K,formal,K,True,"[['out', 'Mixed-C8', 'review', 6, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-main-M,formal,M,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-main-P,formal,P,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-main-X,formal,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-mfC,route,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-mirror-X,logits,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-miss-C,formal,C,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('1', 'shared_memory')]",0,True
+L-miss-E,formal,E,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-missnew-C,formal,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-missnew-J,formal,J,True,"[['out', 'Mixed-C8', 'review', 8, 0, []]]",0,,"[('1', 'semaphore'), ('2', 'shared_memory')]",0,True
+L-missroute-J,route,J,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-profile-A,profile,A,True,[],0,,"[('1', 'shared_memory')]",0,False
+L-profile-X,profile,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-rC,route,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-shape-C,route,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-wide-X,route,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+L-wide2-A,route,A,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,False
+R-burst-A,logits,A,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,False
+R-burst-C,logits,C,True,[],0,,"[('1', 'shared_memory')]",0,True
+R-gate-B,route,B,True,[],0,,"[('1', 'semaphore'), ('3', 'shared_memory')]",0,True
+R-gate-M,route,M,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-logits-X,logits,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-long-X,profile,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-longctrl-C,profile,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-A,formal,A,True,"[['out', 'Mixed-C8', 'review', 6, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,False
+R-main-B,formal,B,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-C,formal,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-D,formal,D,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-K,formal,K,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-M,formal,M,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-P,formal,P,True,"[['out', 'Mixed-C8', 'review', 6, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-main-X,formal,X,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-mfE,route,E,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-mirror-C,logits,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-miss-C,formal,C,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('1', 'shared_memory')]",0,True
+R-miss-E,formal,E,True,"[['out', 'Mixed-C8', 'review', 2, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-missnew-C,formal,C,True,"[['out', 'Mixed-C8', 'review', 2, 0, []], ['out', 'Mixed-C8', 'review', 6, 0, []]]",0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-missnew-J,formal,J,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-missroute-C,route,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-profile-C,profile,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-rK,route,K,True,[],0,,"[('1', 'shared_memory')]",0,True
+R-shape-X,route,X,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-wide-C,route,C,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+R-wide2-K,route,K,True,[],0,,"[('2', 'semaphore'), ('4', 'shared_memory')]",0,True
+dry0,dry,C,False,,,,[],0,False
