@@ -1515,3 +1515,66 @@ def test_arloop_npu_kv_trace_counts_distinct_layers_once(monkeypatch, arloop_asc
     assert messages == [
         "rlt arloop npu kv physical_layers=2 logical_layers=5 pass0=2 pass1=1 pass2=2"
     ]
+
+
+@pytest.mark.parametrize("headroom,expected", [(0, 100), (15, 100), (20, 100), (25, 95), (109, 11)])
+def test_ascend_kv_headroom_after_profile(ascend_worker_classes, headroom, expected):
+    from types import SimpleNamespace as NS
+
+    worker_cls = ascend_worker_classes[0]
+
+    class Native:
+        def determine_available_memory(self):
+            self._profiled_non_kv_memory = 80
+            self.available_kv_cache_memory_bytes = 100
+            return 100
+
+    class Worker(worker_cls, Native):
+        pass
+
+    worker = Worker()
+    worker.vllm_config = NS(additional_config={"rlt_ascend_kv_headroom_bytes": headroom})
+    worker.init_snapshot = NS(free_memory=200)
+    worker.cache_config = NS(kv_cache_memory_bytes=None, num_gpu_blocks_override=None)
+    worker.model_runner = NS(kv_cache_config=NS(num_blocks=9))
+    assert worker.determine_available_memory() == expected
+    assert worker.kv_budget_report() == {
+        "profiled_kv_bytes": 100,
+        "budget_bytes": expected,
+        "num_blocks": 9,
+        "initial_free_bytes": 200,
+        "profiled_non_kv_bytes": 80,
+    }
+
+
+@pytest.mark.parametrize(
+    "floor, override, message",
+    [
+        (120, None, "No KV memory"),
+        (5, "kv_cache_memory_bytes", "automatic"),
+        (5, "num_gpu_blocks_override", "automatic"),
+        (True, None, "nonnegative integer"),
+        (-1, None, "nonnegative integer"),
+    ],
+)
+def test_ascend_kv_headroom_invalid(ascend_worker_classes, floor, override, message):
+    from types import SimpleNamespace as NS
+
+    worker_cls = ascend_worker_classes[0]
+
+    class Native:
+        def determine_available_memory(self):
+            self._profiled_non_kv_memory = 80
+            return 100
+
+    class Worker(worker_cls, Native):
+        pass
+
+    worker = Worker()
+    worker.vllm_config = NS(additional_config={"rlt_ascend_kv_headroom_bytes": floor})
+    worker.cache_config = NS(kv_cache_memory_bytes=None, num_gpu_blocks_override=None)
+    worker.init_snapshot = NS(free_memory=200)
+    if override is not None:
+        setattr(worker.cache_config, override, 42)
+    with pytest.raises(ValueError, match=message):
+        worker.determine_available_memory()

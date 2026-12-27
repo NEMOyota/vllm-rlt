@@ -67,3 +67,23 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Optional per-rank memory headroom and prompt admission
+
+Keep `num_gpu_blocks_override` and `kv_cache_memory_bytes` unset. Ascend
+profiles the current worker as usual. Set
+`--additional-config '{"rlt_ascend_kv_headroom_bytes":3221225472}'` to request
+an illustrative 3 GiB gap between profiled use and initially free HBM. Pick
+a value from observed post-profile graph and HCCL pressure. Zero leaves the
+native result unchanged. Each rank takes the smaller of its native budget and
+`initial free − profiled non-KV − requested gap`. This accounts for the
+utilization limit already in force. Runtime peaks can still exceed the profile.
+Read `kv_budget_report()` and sampled peak HBM per rank.
+
+Independently, use
+`--scheduler-cls vllm_rlt.models.glm_loop.kv_admission.GlmKvAdmissionScheduler
+--scheduler-reserve-full-isl --async-scheduling --enable-chunked-prefill`
+to apply vLLM's full-input fit check to both GLM banks on initial admission.
+Run W4 first with automatic capacity alone, then with admission enabled, and
+compare TTFT percentiles, throughput, waiting requests and preemptions.
+A capacity check cannot guarantee a latency benefit.
