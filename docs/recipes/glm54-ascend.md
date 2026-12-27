@@ -89,3 +89,20 @@ independent KV. An all-accepted block may emit a target bonus token.
 The probe uses greedy fixed-length sampling, reports accepted / proposed and
 repeat controls and intentionally recomputes prefixes. It does not establish
 speedup or implement in-place speculative KV rollback.
+
+### Token-level depth decisions
+
+The dynamic probe uses the same isolated engine as self-drafting. No trained
+early-exit classifier is required. It scores the shallow LM head's selected
+log probability minus its best competitor. Missing scores, ties, low margins
+or a proposed stop token trigger full-depth evaluation of the committed
+prefix. A maximum shallow streak forces an independent deep refresh. The
+controller discards unused shallow suffixes after every such decision.
+
+For a CPU check run `python -m benchmarks.glm_dynamic_depth`. With AsyncLLM
+run `await measure_route(RoutedProbe(engine), tuple(prompt_ids), RoutePolicy(1.0, 3), 8)`
+using `benchmarks.glm_dynamic_depth`. The example gap and streak are exploratory,
+not calibrated. Compare against two independent deep runs. Report the fraction
+routed to Core 0, the reason counts, exact-task quality and wall time separately.
+Confident shallow tokens are not verified. The method can change generated text
+and rebuilds prefixes to avoid missing Core 1 history. No in-place KV switches.
