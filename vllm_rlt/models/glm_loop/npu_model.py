@@ -194,6 +194,37 @@ class LoopGlmModel(Glm54Model):
             _moe_offsets(layout, self.compilation_config.static_all_moe_layers),
         )
 
+    def moe_overlap_report(self) -> dict[str, int | bool | None]:
+        """Inspect native multistream routing without installing a second stream."""
+        settings = getattr(self.vllm_config, "additional_config", None) or {}
+        requested = settings.get("multistream_overlap_shared_expert", False)
+        config = get_ascend_config()
+        effective = getattr(config, "multistream_overlap_shared_expert", None)
+        # GLM's later Core references the same physical MoE as Core 0.
+        runners = {
+            id(runner): runner
+            for layer in self.layers
+            if (runner := getattr(layer.mlp, "experts", None)) is not None
+        }
+        states = [
+            getattr(getattr(runner, "ascend_shared_experts", None), "multistream_overlap", None)
+            for runner in runners.values()
+        ]
+        known = sum(type(flag) is bool for flag in states)
+        enabled = sum(flag is True for flag in states)
+        return {
+            "requested": requested,
+            "effective": effective,
+            "fused_mc2": getattr(config, "enable_fused_mc2", None),
+            "physical_moe": len(runners),
+            "observable": known,
+            "enabled": enabled,
+            "confirmed": bool(runners)
+            and known == len(runners)
+            and effective is requested
+            and enabled == (len(runners) if requested else 0),
+        }
+
     def decode_graph_plan(self) -> AscendStagePlan:
         self.validate_rlt_runtime()
         assert self._rlt is not None

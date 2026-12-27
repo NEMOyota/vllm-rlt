@@ -915,3 +915,31 @@ def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
         (LoopOp.CODA, 0),
     )
     assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))
+
+
+@pytest.mark.parametrize(
+    "requested,effective,visible,confirmed",
+    [
+        (True, True, True, True),
+        (True, False, True, False),
+        (False, False, True, True),
+        (True, True, False, False),
+    ],
+)
+def test_native_overlap_attestation(adapter, monkeypatch, requested, effective, visible, confirmed):
+    monkeypatch.setattr(
+        adapter,
+        "get_ascend_config",
+        lambda: NS(multistream_overlap_shared_expert=effective, enable_fused_mc2=0),
+    )
+    model = toy.build(adapter)
+    model.vllm_config.additional_config = {"multistream_overlap_shared_expert": requested}
+    runner = NS()
+    if visible:
+        runner.ascend_shared_experts = NS(multistream_overlap=effective)
+    model.layers = [NS(mlp=NS()), NS(mlp=NS(experts=runner)), NS(mlp=NS(experts=runner))]
+    result = model.moe_overlap_report()
+    assert result["physical_moe"] == 1
+    assert result["observable"] == int(visible)
+    assert result["enabled"] == int(effective and visible)
+    assert result["confirmed"] is confirmed

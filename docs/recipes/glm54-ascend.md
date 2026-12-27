@@ -67,3 +67,26 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+### Native shared-expert overlap A/B
+
+Use native vLLM-Ascend scheduling on both runs. Keep TP, EP, graph sizes,
+KV policy, prompts and output lengths the same. Add only
+`--additional-config '{"multistream_overlap_shared_expert":true}'` for the
+second run. Preserve any existing additional settings in the same JSON object.
+The backend manages stream dependencies and HCCL order. Do not force a
+different MC2 implementation to make a conflicting configuration pass.
+
+Inspect `LoopGlmModel.moe_overlap_report()` on each rank. Compare requested,
+effective, observable and enabled physical runners. Core 1 shares its runners
+with Core 0. An unobservable or downgraded setting is inconclusive. A confirmed
+flag alone does not prove concurrent execution.
+
+For timing, export the same steady MoE window from each msprof capture as
+a task CSV with device, stream, task type/name, start and duration in us.
+Run `python -m benchmarks.glm_moe_overlap TASK.csv --start-us 100 --end-us 200`
+with the actual window or omit both bounds on an already clipped export.
+The result measures the union of communication intervals coinciding with
+compute on a different stream per device. A missing task category produces
+a null fraction. Check ignored/malformed counts. Whole-model windows include
+unrelated attention work. Report throughput and TPOT from unprofiled runs.
