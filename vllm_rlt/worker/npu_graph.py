@@ -178,6 +178,7 @@ class _StageEntry:
     data: torch.Tensor
     positions: torch.Tensor
     replays: int = 0
+    live_rows: int = 0
 
 
 class LoopAscendGraphManager:
@@ -359,6 +360,24 @@ class LoopAscendGraphManager:
             )
             self.stage_graphs[op, depth, size] = _StageEntry(graph, output, data, positions)
 
+    def stage_replay_stats(self) -> list[dict[str, str | int]]:
+        """Snapshot per-rank stage counts since capture, without querying the device.
+
+        Each stage counts its own rows. Use one stage when calculating decode
+        bucket utilization across tokens, not the sum over all loop stages.
+        """
+        return [
+            {
+                "op": op.value,
+                "depth": depth,
+                "size": size,
+                "replays": entry.replays,
+                "live_rows": entry.live_rows,
+                "padding_rows": size * entry.replays - entry.live_rows,
+            }
+            for (op, depth, size), entry in self.stage_graphs.items()
+        ]
+
     def replay_stage(
         self,
         op: LoopOp,
@@ -366,6 +385,8 @@ class LoopAscendGraphManager:
         positions: torch.Tensor,
         data: torch.Tensor,
         attn_metadata: dict[str, Any],
+        *,
+        live_rows: int,
     ) -> torch.Tensor:
         size = positions.shape[-1]
         if size not in self.full_decode_sizes:
@@ -378,6 +399,7 @@ class LoopAscendGraphManager:
                 dst.copy_(src)
         self._replay_updatable(entry, attn_metadata)
         entry.replays += 1
+        entry.live_rows += live_rows
         return entry.output
 
     def _allocate_static_buffers(

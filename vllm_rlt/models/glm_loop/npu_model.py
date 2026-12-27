@@ -276,10 +276,8 @@ class LoopGlmModel(Glm54Model):
         if len(spans) > 1 and len({(s.request_id, s.token_start) for s in spans}) != len(spans):
             raise ValueError("Duplicate GLM-5.4 stage span")
         rows = positions.shape[-1]
-        if (
-            rows > self.vllm_config.scheduler_config.max_num_batched_tokens
-            or sum(span.token_count for span in spans) > rows
-        ):
+        live_rows = sum(span.token_count for span in spans)
+        if rows > self.vllm_config.scheduler_config.max_num_batched_tokens or live_rows > rows:
             raise ValueError("GLM-5.4 stage row count exceeds input or Top-K capacity")
         prepared = prepared_for_stage(step)
         if step.op is LoopOp.PRELUDE:
@@ -296,7 +294,12 @@ class LoopGlmModel(Glm54Model):
             if not isinstance(manager, LoopAscendGraphManager) or not step.is_uniform_decode:
                 raise RuntimeError("Invalid GLM Ascend FULL decode dispatch")
             output = manager.replay_stage(
-                step.op, depth, positions, hidden, get_forward_context().attn_metadata
+                step.op,
+                depth,
+                positions,
+                hidden,
+                get_forward_context().attn_metadata,
+                live_rows=live_rows,
             )
         else:
             output = self._run_region(step.op, depth, positions, hidden)

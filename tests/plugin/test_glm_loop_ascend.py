@@ -655,6 +655,7 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
     runner.uses_inputs_embeds = embeds
     manager.warmup(runner, layout)
     assert len(manager.stage_graphs) == 8
+    before = manager.stage_replay_stats()
     assert len(manager.capture_inventory(layout)) == 2
     runner.parallel_config.tensor_parallel_size = 8
     builder = LoopInputBuilder()
@@ -717,9 +718,13 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
             assert not store and prepared.packed_state is None
             assert len(model.ranges) == (4 if prefill else 0)
             torch.testing.assert_close(out[:live], expected[:live], rtol=0, atol=0)
-    assert all(
-        e.replays == (2 if size == 1 else 1) for (_, _, size), e in manager.stage_graphs.items()
-    )
+    assert all(row["replays"] == 0 for row in before)
+    stats = manager.stage_replay_stats()
+    assert len(stats) == len(before) == 8
+    for row in stats:
+        counts = row["replays"], row["live_rows"], row["padding_rows"]
+        assert counts == ((2, 2, 0) if row["size"] == 1 else (1, 3, 1))
+    assert {row["depth"] for row in stats if row["op"] == "core"} == {0, 1}
 
 
 def test_sleep_mode_rejected_before_stage_capture(stage_graphs):
@@ -744,6 +749,7 @@ def test_stage_profile_disposal_and_partial_capture(monkeypatch, stage_graphs):
     assert manager.stage_graphs and not manager.capture_inventory(layout)
     manager.discard_profile_captures()
     assert not manager.stage_graphs and manager.graph_pool is None
+    assert manager.stage_replay_stats() == []
     model.fail_at = model.loop_layout.first_loop_end
     with pytest.raises(RuntimeError, match="synthetic layer failure"):
         manager.warmup(runner, layout)
