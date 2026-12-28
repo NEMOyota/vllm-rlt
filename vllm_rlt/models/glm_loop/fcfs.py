@@ -53,6 +53,7 @@ class GlmFcfsScheduler(LoopAsyncScheduler):
         self.mixed_prefill_limit = mixed_prefill_limit(
             self.max_num_scheduled_tokens, self.layout.num_loops, block_size
         )
+        self.mixed_budget_hits = 0
 
     def _prefill_capacity(self) -> int:
         available = super()._prefill_capacity()
@@ -67,5 +68,6 @@ class GlmFcfsScheduler(LoopAsyncScheduler):
                 and req.num_output_tokens
                 and req.num_computed_tokens >= req.num_prompt_tokens
             ):
+                self.mixed_budget_hits += 1
                 return self.mixed_prefill_limit
         return available

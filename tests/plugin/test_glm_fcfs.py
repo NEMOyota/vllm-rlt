@@ -54,6 +54,7 @@ def test_opt_in_preserves_shared_scheduler(make):
     assert scheduler.layout.prefer_running_core and scheduler._core_fcfs
     assert not before._core_fcfs and not make(LoopAsyncScheduler).layout.prefer_running_core
     assert scheduler._prefill_capacity() == before._prefill_capacity()
+    assert scheduler.mixed_budget_hits == 0
     assert scheduler.prefill_chunk_size == before.prefill_chunk_size == 16
 
 
@@ -64,10 +65,13 @@ def test_mixed_budget_keeps_decode_and_never_resizes_existing_spans(make):
     first = scheduler.schedule()
     assert [(s.request_id, s.token_count) for s in first.spans] == [("stream", 1), ("prompt", 8)]
     assert scheduler._prefill_capacity() == 8
+    assert scheduler.mixed_budget_hits > 0
     scheduler.finish_requests(["stream"], aborted())
     complete(scheduler, first)
     # The abort removes pressure but must not resize an admitted 8-token span.
+    hits = scheduler.mixed_budget_hits
     assert scheduler._prefill_capacity() > 8
+    assert scheduler.mixed_budget_hits == hits
     prompt = [(first.op, s.token_start, s.token_count) for s in first.spans if s.prefill]
     for _ in range(80):
         if not scheduler.has_requests():
