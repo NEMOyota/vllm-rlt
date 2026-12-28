@@ -78,7 +78,7 @@ def cohorts(records):
 
 async def recorded_wave(engine, case, prompts, number, folder, label):
     wrapped = ObservedEngine(engine)
-    wave = await measure.wave(wrapped, case, prompts, number)
+    wave = await measure.wave(wrapped, case, prompts, number, prefix=label + "-")
     for index, record in enumerate(wave["requests"]):
         record.update(wrapped.events.get(index, {}))
     measure.write(folder / (label + ".json"), wave)
@@ -130,7 +130,7 @@ async def run_suite(engine, folder, arm, prompts, info, mark):
     for case in SERIAL:
         batch = prompts[case.width]
         mark(case.name + "_warmup")
-        await measure.wave(engine, case, batch, 0)
+        await measure.wave(engine, case, batch, 0, prefix="profile-")
         # Both modes get the same complete, independent request at index 0.
         one = replace(case, requests=1)
         for mode in MODES:
@@ -151,6 +151,16 @@ async def run_suite(engine, folder, arm, prompts, info, mark):
                 "preemptions": row["preemptions"],
                 "replays": delta,
             }
+            if "layouts" in info:
+                from .phase3_worker import prefill_delta
+
+                counts = prefill_delta(before, after, info["layouts"])
+                info["captures"][label]["prefill"] = counts
+                expected = (
+                    {"prefill/128x1d0": [1] * len(measure.STAGES)} if case.name == "W1" else {}
+                )
+                if counts != expected:
+                    info["warnings"].append("prefill_" + label)
             if row["output"] != case.cap or row["finish"] != "length" or row["preemptions"]:
                 info["warnings"].append("request_" + label)
             if arm == "rlt_tp8" and delta != [case.cap - 1] * len(measure.STAGES):
@@ -159,7 +169,7 @@ async def run_suite(engine, folder, arm, prompts, info, mark):
     # No heavy profile during this separate diagnostic. Warm the complete refill path.
     mark("W3C16_warmup")
     batch = prompts[REFILL.width]
-    await measure.wave(engine, REFILL, batch, 1)
+    await measure.wave(engine, REFILL, batch, 1, prefix="profile-")
     mark("W3C16_refill")
     rows = await recorded_wave(engine, REFILL, batch, 2, folder, "W3C16_refill")
     info["groups_p50_p95_ms"] = cohorts(rows)
@@ -180,6 +190,46 @@ async def run_suite(engine, folder, arm, prompts, info, mark):
         info["warnings"].append("missing_or_preempted_engine_timestamps")
     if any(row["output"] != REFILL.cap or row["finish"] != "length" for row in rows):
         info["warnings"].append("unexpected_refill_length")
+
+
+async def after_benchmark(engine, folder, arm, prompts, corpus):
+    """Profile only the already-loaded arm. Keep its files out of the W snapshots."""
+    dest = folder / "profile"
+    dest.mkdir()
+    from .ablation_plan import phase3_layouts
+
+    info = dict(
+        arm=arm,
+        inputs_sha256=corpus["inputs_sha256"],
+        status="RUNNING",
+        captures={},
+        layouts=phase3_layouts(),
+        warnings=[],
+    )
+
+    def mark(phase):
+        info["phase"] = phase
+        measure.write(dest / "progress.json", info)
+        print("PROFILE_PHASE", phase, flush=True)
+        if (folder.parents[1] / "STOP").is_file():
+            raise measure.Stopped()
+
+    try:
+        mark("begin")
+        if shutil.disk_usage(dest).free < RESERVE_GIB * 2**30:
+            info["warnings"].append("low_space")
+            info["status"] = "SKIPPED"
+            return
+        await run_suite(engine, dest, arm, prompts, info, mark)
+        info.update(status="FINISHED", phase="done")
+    except measure.Stopped:
+        info["status"] = "STOPPED"
+        raise
+    except Exception as exc:
+        info.update(status="FAILED", error_type=type(exc).__name__)
+        raise
+    finally:
+        measure.write(dest / "progress.json", info)
 
 
 async def run(folder, arm, info, mark):

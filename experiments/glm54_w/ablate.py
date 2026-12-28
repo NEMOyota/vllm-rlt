@@ -30,9 +30,8 @@ def git(*args):
     return sp.check_output(["git", "-C", str(ROOT), *args], timeout=240, text=True).strip()
 
 
-def prepare(work, topics, waves, *, isolated=False):
+def fetch_products(pins):
     """Resolve all sources before the first weight load, including in a shallow clone."""
-    pins = sorted({ap.revision(t, a) for t in topics for a in ap.TOPICS[t].arms})
     missing = [
         p
         for p in pins
@@ -44,6 +43,25 @@ def prepare(work, topics, waves, *, isolated=False):
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
+
+
+def materialize(root, sha):
+    """Use a detached source archive so runtime files never dirty the harness."""
+    repo = root / "repo"
+    repo.mkdir(parents=True)
+    archive = root / "product.tar"
+    git("archive", "--format=tar", "-o", str(archive), sha)
+    sp.run(["tar", "-xf", archive, "-C", repo], check=True, timeout=240)
+    archive.unlink()
+    shutil.copytree(
+        ROOT / "experiments",
+        root / "tools/experiments",
+        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
+    )
+
+
+def prepare(work, topics, waves, *, isolated=False):
+    fetch_products(sorted({ap.revision(t, a) for t in topics for a in ap.TOPICS[t].arms}))
     manifest = dict(
         harness=git("rev-parse", "HEAD"),
         waves=waves,
@@ -53,18 +71,8 @@ def prepare(work, topics, waves, *, isolated=False):
     for topic in topics:
         for name, arms in ap.sessions(topic, isolated).items():
             root = work / topic / name
-            repo = root / "repo"
-            repo.mkdir(parents=True)
             sha = ap.revision(topic, arms[0])
-            archive = root / "product.tar"
-            git("archive", "--format=tar", "-o", str(archive), sha)
-            sp.run(["tar", "-xf", archive, "-C", repo], check=True, timeout=240)
-            archive.unlink()
-            shutil.copytree(
-                ROOT / "experiments",
-                root / "tools/experiments",
-                ignore=shutil.ignore_patterns("__pycache__", "*.pyc"),
-            )
+            materialize(root, sha)
             folder = root / "run/rlt_tp8"
             (folder / "ascend").mkdir(parents=True)
             measure.write(

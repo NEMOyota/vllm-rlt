@@ -16,19 +16,24 @@ from vllm_rlt.core.async_scheduler import LoopAsyncScheduler
 pytest_plugins = ("tests.plugin.conftest",)
 
 
-@pytest.mark.parametrize("topic", ap.V3)
+@pytest.mark.parametrize("topic", (*ap.V3, "phase3"))
 def test_options(topic):
-    opts = ap.engine_options(topic, "resident")
+    opts = ap.phase3_options() if topic == "phase3" else ap.engine_options(topic, "resident")
     args = AsyncEngineArgs(model="unused", **opts)
     assert args.async_scheduling and args.tensor_parallel_size == 8
     assert args.gpu_memory_utilization == 0.96
     assert args.num_gpu_blocks_override is None and args.kv_cache_memory_bytes is None
-    assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == "MemoryWorker"
+    worker = "Phase3Worker" if topic == "phase3" else "MemoryWorker"
+    assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == worker
     assert args.max_num_batched_tokens == 2048
     assert resolve_obj_by_qualname(opts["scheduler_cls"]) is LoopAsyncScheduler
 
 
-@pytest.mark.parametrize("topic,key", [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases])
+@pytest.mark.parametrize(
+    "topic,key",
+    [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases]
+    + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16],
+)
 def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     config, kv = scheduler_config_factory(
         architecture="GlmLoopForConditionalGeneration",
@@ -51,13 +56,17 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     config.scheduler_config.enable_chunked_prefill = True
     config.parallel_config.tensor_parallel_size = 8
     config.parallel_config.data_parallel_size = 1
-    config.additional_config = ap.engine_options(topic, "resident")["additional_config"]
+    opts = ap.phase3_options() if topic == "phase3" else ap.engine_options(topic, "resident")
+    config.additional_config = opts["additional_config"]
     monkeypatch.setattr(current_platform, "device_type", "npu")
     scheduler = LoopAsyncScheduler(config, kv, None, 128)
     assert scheduler._core_fcfs
     runner = NS(model_config=config.model_config, block_tables=NS(block_sizes=[128]))
     buckets, pages = capture_plan(config, runner)
     plan = PrefillPlan(buckets)
+    if topic == "phase3":
+        assert len(buckets) == 15
+        assert all(b.requests < 16 for b in buckets)
     case = ap.CASES[key]
     prompts = ap.batch(case, {n: [[j] * n for j in range(64)] for n in (128, 1024, 4096)})
     target = ap.TARGETS[key]

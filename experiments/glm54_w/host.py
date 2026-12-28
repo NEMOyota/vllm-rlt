@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-import argparse
-import fcntl
 import json
-import os
 import re
 import subprocess as sp
 import sys
@@ -122,12 +119,14 @@ def supervise(cmd, folder, *, sample_s=SAMPLE_S):
             except sp.TimeoutExpired:
                 try:
                     used, _ = devices()
-                    if len(used) == 8:
+                    profiling = (folder / "benchmark.json").is_file()
+                    if len(used) == 8 and not profiling:
                         peak = [max(x, y) for x, y in zip(peak or used, used)]
                     entry = dict(
                         arm=folder.name,
+                        profiling=profiling,
                         elapsed_s=round(time.monotonic() - start),
-                        phase=progress(folder)["phase"],
+                        phase=progress(folder / "profile" if profiling else folder)["phase"],
                         hbm_mib=used,
                     )
                     print("HEARTBEAT", entry, flush=True)
@@ -153,58 +152,60 @@ def release(args, identity, before):
         time.sleep(5)
 
 
-def run_arm(args, identity, arm):
+def check_corpus(path, mount):
+    path = path.resolve(strict=True)
+    check(mount in path.parents, "sharegpt_mount")
+    check(len(read_sharegpt(path, DIGEST)) == CORPUS_SIZE, "sharegpt_rows")
+    return path
+
+
+def run_arm(args, identity, arm, *, root=ROOT):
+    from .v3_memory import SAMPLE_S as memory_sample_s
+
     check(arm == "rlt_tp8" and args.plan == "full", "rlt_only")
     cid = identity[0]
-    folder = RUN / arm
+    folder = root.parent / "run" / arm
     before, hbm = idle(cid)
     check(before and container(args) == identity, "busy_or_changed")
     folder.mkdir(mode=0o700)
     (folder / "ascend").mkdir()
     print("ARM=" + arm, flush=True)
     try:
-        rc, peak = supervise(command(args, cid, arm), folder)
+        rc, peak = supervise(command(args, cid, arm, root=root), folder, sample_s=memory_sample_s)
     finally:
         status, final = release(args, identity, before)
         print("RELEASE=" + status, flush=True)
-    result = progress(folder)
+    checkpoint = folder / "benchmark.json"
+    result = json.loads(checkpoint.read_bytes()) if checkpoint.is_file() else progress(folder)
     result.update(
         exit=rc, release=status, before_mib=hbm, after_mib=final, sampled_peak_mib=peak or None
     )
-    valid = result.get("plan") == args.plan and result.get("arm") == arm and status == "PASS"
-    pair = (rc, result.get("status"))
-    if valid and pair == (3, "STOPPED"):
-        return result
-    valid = valid and result["phase"] == "done"
-    if args.plan == "functional":
-        valid = (
-            valid
-            and pair in ((0, "PASS"), (2, "REVIEW"))
-            and result.get("structure") == "PASS"
-            and result.get("consistency") == pair[1]
-        )
-    else:
-        valid = (
-            valid
-            and pair == (0, "PASS")
-            and set(result.get("cases", {})) == {c.key for c in PLANS[args.plan][0]}
-        )
-    if not valid:
+    if not checkpoint.is_file() and rc == 3 and status == "PASS":
+        result["status"] = "STOPPED"
+    elif not (
+        checkpoint.is_file()
+        and result.get("plan") == args.plan
+        and result.get("arm") == arm
+        and result.get("engine_loads") == 1
+        and result.get("status") == "PASS"
+        and result.get("phase") == "done"
+        and set(result.get("cases", {})) == {c.key for c in PLANS[args.plan][0]}
+        and status == "PASS"
+    ):
         result["status"] = "FAIL"
     return result
 
 
-def save(summary):
-    (RUN / "summary.json").write_text(json.dumps(summary, allow_nan=False))
-    if summary["plan"] == "functional":
-        text = (
-            "# TP8 functional validation\n\n```json\n" + json.dumps(summary, indent=2) + "\n```\n"
-        )
-    else:
+def save(summary, run=RUN):
+    (run / "summary.json").write_text(json.dumps(summary, allow_nan=False))
+    try:
         text = report.render(summary)
+    except (KeyError, ValueError, TypeError, IndexError, AttributeError) as exc:
+        print("FEEDBACK_REVIEW", type(exc).__name__, flush=True)
+        text = "Summary retained locally in summary.json. Review Markdown export.\n"
     if len(text.encode()) >= FEEDBACK_LIMIT:
         # Only the cross-network handoff is bounded. Keep the entire report locally.
-        (RUN / "feedback.full.md").write_text(text)
+        (run / "feedback.full.md").write_text(text)
         print("FEEDBACK_COMPACT", flush=True)
         text = (
             f"# {summary['plan']} / {summary['status']}\n"
@@ -216,55 +217,4 @@ def save(summary):
                 f"{arm} status={job['status']} release={job['release']} "
                 f"cases={len(job.get('cases', {}))}\n"
             )
-    (RUN / "feedback.md").write_text(text)
-
-
-def execute(args):
-    check(ROOT.name == "repo" and not WORK.stat().st_mode & 0o077, "private_workdir")
-    sha = read("git", "-C", str(ROOT), "rev-parse", "HEAD")
-    check(
-        sha == args.commit and not read("git", "-C", str(ROOT), "status", "--porcelain"), "checkout"
-    )
-    check(not RUN.exists(), "already_run")
-    functional = args.plan == "functional"
-    if not functional:
-        check(args.sharegpt is not None, "missing_sharegpt")
-        args.sharegpt = args.sharegpt.resolve(strict=True)
-        check(args.mount[0] in args.sharegpt.parents, "sharegpt_mount")
-        check(len(read_sharegpt(args.sharegpt, DIGEST)) == CORPUS_SIZE, "sharegpt_rows")
-    identity = container(args)
-    RUN.mkdir(mode=0o700)
-    print("HOST_SHA=" + sha, flush=True)
-    summary = dict(plan=args.plan, product_sha=sha, harness="glm54_w", status="RUNNING", jobs={})
-    check(args.plan == "full", "phase3_only")
-    summary["scope"] = "phase3_rlt_only"
-    if (WORK / "STOP").is_file():
-        summary["status"] = "STOPPED"
-    else:
-        result = run_arm(args, identity, "rlt_tp8")
-        summary["jobs"]["rlt_tp8"] = result
-        summary["status"] = "COLLECTED" if result["status"] == "PASS" else result["status"]
-    save(summary)
-    code = {"PASS": 0, "COLLECTED": 0, "REVIEW": 2, "STOPPED": 3}.get(summary["status"], 1)
-    print(f"PLAN={args.plan} RESULT={summary['status']} ROUND_EXIT={code}")
-    print("HOST_FEEDBACK=" + str(RUN / "feedback.md"))
-    return code
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("plan", choices=("full",))
-    parser.add_argument("--exclusive", action="store_true", required=True)
-    parser.add_argument("--container", required=True)
-    parser.add_argument("--image", required=True)
-    parser.add_argument("--mount", type=Path, nargs=2, required=True)
-    parser.add_argument("--model", type=Path, required=True)
-    parser.add_argument("--sharegpt", type=Path)
-    parser.add_argument("--commit", required=True)
-    os.umask(0o077)
-    fd = os.open(WORK.parent, os.O_RDONLY)
-    try:
-        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        sys.exit(execute(parser.parse_args()))
-    finally:
-        os.close(fd)
+    (run / "feedback.md").write_text(text)

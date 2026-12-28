@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from statistics import median
 
@@ -18,6 +19,12 @@ def percentile(values: list[float], p: float) -> float | None:
     index = (len(ordered) - 1) * p
     i = int(index)
     return ordered[i] + (ordered[min(i + 1, len(ordered) - 1)] - ordered[i]) * (index - i)
+
+
+def work_hash(wave):
+    """Ordered lengths and stop reasons, identical to the #315 archive."""
+    work = [(r["output"], r["finish"]) for r in wave["requests"]]
+    return hashlib.sha256(json.dumps(work).encode()).hexdigest()
 
 
 def wave_metrics(data: dict) -> dict:
@@ -54,8 +61,11 @@ def aggregate(waves: list[dict], repeats: int) -> dict:
 
 
 def compare(plan, jobs):
+    return compare_pair(plan, *(jobs.get(name, {}) for name in ARMS))
+
+
+def compare_pair(plan, a, b):
     cases, repeats = PLANS[plan]
-    a, b = (jobs.get(name, {}) for name in ARMS)
     if not all(j.get("status") == "PASS" and j.get("release") == "PASS" for j in (a, b)):
         return {}
     if not a.get("corpus") or a["corpus"] != b.get("corpus"):
@@ -106,7 +116,7 @@ def render(summary):
     lines = [
         "# GLM-5.4 TP8 EP8 DP1 — " + plan + " / " + summary["status"],
         f"product_sha={summary['product_sha']} harness={summary['harness']}",
-        "Offline AsyncLLM, async scheduling, eager prefill, FULL_DECODE_ONLY, automatic KV.",
+        "Offline AsyncLLM, async scheduling, Prefill ACLGraphs, FULL_DECODE_ONLY, automatic KV.",
         f"{len(cases)} cases, {WARMUPS} warmup requests before each, {repeats} measured wave(s).",
         "Times in ms. Native sizes indicate capture only. Sampled HBM may miss peaks.",
         "Collection and numeric thresholds do not confer RFC qualification.",

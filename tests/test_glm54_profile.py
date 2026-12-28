@@ -150,10 +150,10 @@ class Engine:
         self.calls.append((len(prompt["prompt_token_ids"]), self.active, request_id))
         await asyncio.sleep(0)
         m = NS(queued_ts=12, scheduled_ts=13, first_token_ts=17, num_preemptions=0)
-        self.replays += 127
+        self.replays += params.max_tokens - 1
         for finished in (False, True):
             choice = NS(
-                token_ids=[18] * (127 if finished else 1),
+                token_ids=[18] * (params.max_tokens - 1 if finished else 1),
                 finish_reason="length" if finished else None,
             )
             yield NS(outputs=[choice], finished=finished, metrics=m)

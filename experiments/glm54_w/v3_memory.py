@@ -24,6 +24,9 @@ def record(worker, phase, *, graph_bytes=None):
     import torch
 
     try:
+        folder = Path(os.environ["W_RUN"])
+        if phase == "replay" and (folder / "benchmark.json").exists():
+            return  # The timed benchmark ended. Exclude later profiler allocations.
         npu = torch.npu
         free, total = npu.mem_get_info(worker.device)
         row = dict(phase=phase, free=free, total=total, graph_bytes=graph_bytes)
@@ -39,7 +42,7 @@ def record(worker, phase, *, graph_bytes=None):
             )
         except (AttributeError, RuntimeError, TypeError):
             pass
-        path = Path(os.environ["W_RUN"]) / f"memory-rank{worker.rank}.jsonl"
+        path = folder / f"memory-rank{worker.rank}.jsonl"
         with path.open("a") as f:
             print(json.dumps(row), file=f)
     except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError):
@@ -47,7 +50,7 @@ def record(worker, phase, *, graph_bytes=None):
         return
 
 
-class MemoryWorker(AblationWorker):
+class CaptureMemory:
     def init_worker_extension(self):
         """Observe the final capture only. Exclude disposable KV profiling graphs."""
         runner = getattr(self, "model_runner", None)
@@ -73,6 +76,10 @@ class MemoryWorker(AblationWorker):
         return snapshot
 
 
+class MemoryWorker(CaptureMemory, AblationWorker):
+    """V3 switches capture masks between arms within one session."""
+
+
 def rank_records(path):
     rows = []
     if path.is_file():
@@ -85,13 +92,30 @@ def rank_records(path):
     return rows
 
 
-def summarize(folder, job):
+def profile_hbm(folder):
+    """Compute profiler board peaks from samples after the benchmark checkpoint."""
+    rows = [
+        row["hbm_mib"]
+        for row in rank_records(folder / "heartbeat.jsonl")
+        if row.get("profiling") and len(row.get("hbm_mib", ())) == npu_inventory.DEVICE_COUNT
+    ]
+    peak = [max(samples) for samples in zip(*rows)]
+    return dict(
+        samples=len(rows),
+        sampled_peak_mib=peak or None,
+        sampled_min_free_mib=npu_inventory.HBM_CAPACITY_MIB - max(peak) if peak else None,
+    )
+
+
+def summarize(folder, job, *, layouts=None):
     """Keep device free bytes separate from board HBM and allocator peaks."""
     ranks = range(npu_inventory.DEVICE_COUNT)
-    topic, arm = job["topic"], job["arm"]
-    start = ap.TOPICS[topic].resident_start if arm == "resident" else arm
+    if layouts is None:
+        topic, arm = job["topic"], job["arm"]
+        start = ap.TOPICS[topic].resident_start if arm == "resident" else arm
+        layouts = ap.layouts(topic, start)
     stages = len(measure.STAGES)
-    expected = [stages * len(plan.SIZES), stages * len(ap.layouts(topic, start))]
+    expected = [stages * len(plan.SIZES), stages * len(layouts)]
     rows = [rank_records(folder / f"memory-rank{i}.jsonl") for i in ranks]
     captured = [next((r for r in reversed(rs) if r["phase"] == "captured"), {}) for rs in rows]
     verified = sum([r.get("decode"), r.get("prefill")] == expected for r in captured)
@@ -108,14 +132,16 @@ def summarize(folder, job):
         tightest = dict(rank=rank, phase=phase, free_mib=free // MIB)
     all_rows = [r for rs in rows for r in rs]
     oom = any(r.get("ooms") for r in all_rows) or job.get("error_type") == "OutOfMemoryError"
-    if job.get("exit") and not oom and (folder / "engine.log").is_file():
+    # A later profiler error may set the process exit without invalidating the W run.
+    finished = job.get("exit") == 0 or (folder / "benchmark.json").is_file()
+    if not finished and not oom and (folder / "engine.log").is_file():
         with (folder / "engine.log").open(errors="replace") as f:
             oom = any(OOM.search(line) for line in f)
     retries = [i for i, rs in enumerate(rows) if any(r.get("retries") for r in rs)]
     complete = (
         verified == len(ranks)
         and board is not None
-        and job.get("exit") == 0
+        and finished
         and job.get("release") == "PASS"
         and all({"before", "captured", "replay"} <= {r["phase"] for r in rs} for rs in rows)
     )

@@ -13,8 +13,8 @@ from pathlib import Path
 from typing import Any
 
 from .check_sharegpt import read_sharegpt
-from .plan import CORPUS_SIZE, DIGEST, MAX_MODEL_LEN, PLANS, WARMUPS, Case, options
-from .report import aggregate, wave_metrics
+from .plan import CORPUS_SIZE, DIGEST, MAX_MODEL_LEN, PLANS, WARMUPS, Case
+from .report import aggregate, wave_metrics, work_hash
 
 # Limit an individual wave, never the cumulative time of valid prior waves.
 WAVE_TIMEOUT_S = {"snapshot": 2 * 3600, "full": 12 * 3600, "full-sweep": 12 * 3600}
@@ -231,6 +231,9 @@ async def inventory(engine, arm, folder, label, *, utilization=0.96):
     ):
         # The raw per-rank snapshots remain on disk. Never claim a common count.
         row["replays"] = None
+    prefill = [(r.get("backend_evidence") or {}).get("prefill") for r in rows]
+    if any(p is not None for p in prefill):
+        row["prefill"] = prefill[0] if all(p == prefill[0] for p in prefill) else None
     return row, [r["peak_mib"] for r in rows]
 
 
@@ -265,6 +268,13 @@ async def collect(engine, folder, arm, plan, prompts, info, mark):
         peak_allocated_mib=peaks,
         cases={},
     )
+    layouts = info.get("layouts")
+    if layouts:
+        from .phase3_worker import prefill_delta, verified
+
+        ranks = json.loads((folder / "initial-ranks.json").read_bytes())
+        info["verified_graph_ranks"] = [r["rank"] for r in ranks if verified(r, layouts)]
+        print("GRAPH_RANKS", info["verified_graph_ranks"], "AUTO_KV", info["kv"], flush=True)
     with (folder / "waves.jsonl").open("x") as log:
         for case in cases:
             metrics = []
@@ -288,8 +298,7 @@ async def collect(engine, folder, arm, plan, prompts, info, mark):
                     before, _ = await inventory(engine, arm, folder, label)
                     continue
                 metrics.append(wave_metrics(data))
-                work = [(r["output"], r["finish"]) for r in data["requests"]]
-                hashes.append(hashlib.sha256(json.dumps(work).encode()).hexdigest())
+                hashes.append(work_hash(data))
             end, peaks = await inventory(engine, arm, folder, case.key + "-end")
             info["peak_allocated_mib"] = peaks
             result = aggregate(metrics, repeats)
@@ -302,6 +311,10 @@ async def collect(engine, folder, arm, plan, prompts, info, mark):
                     result["replays"] = "/".join(str(n) for n in delta)
                     if min(delta) <= 0:
                         warnings.append("invalid_rlt_decode_counters")
+            if layouts:
+                result["prefill"] = prefill_delta(before, end, layouts)
+                if result["prefill"] is None:
+                    warnings.append("missing_or_inconsistent_prefill_counters")
             if warnings:
                 result["warnings"] = warnings
                 print("DIAGNOSTIC", case.key, *warnings, flush=True)
@@ -341,6 +354,15 @@ async def execute(folder, arm, plan, info, mark):
     from vllm.tokenizers import get_tokenizer
     from vllm.v1.engine.async_llm import AsyncLLM
 
+    from . import ablation_plan as ap
+    from . import profile_run
+
+    os.chdir(folder)
+    manifest = json.loads((folder.parents[1] / "manifest.json").read_bytes())
+    config = ap.phase3_options()
+    if manifest["options"] != config or manifest["product"] != ap.PREFILL_PIN:
+        raise CheckFailed("phase3_plan_changed")
+    info["layouts"] = ap.phase3_layouts()
     mark("tokenize")
     model = os.environ["MODEL_DIR"]
     data = read_sharegpt(Path(os.environ["RLT_SHAREGPT_PATH"]), DIGEST)
@@ -351,12 +373,18 @@ async def execute(folder, arm, plan, info, mark):
     if (arm, plan) != ("rlt_tp8", "full"):
         raise CheckFailed("phase3_rlt_only")
     write(reference, info["corpus"])
-    config = options(arm)
     write(folder / "options.json", config)
     mark("load")
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(model=model, **config))
     try:
+        info["engine_loads"] = 1
         await collect(engine, folder, arm, plan, prompts, info, mark)
+        # Persist every benchmark result before starting any profiler RPC. Even
+        # a native crash in the profiler must not force another W run.
+        write(folder / "benchmark.json", dict(info, status="PASS", phase="done"))
+        print("BENCHMARK_SAVED", flush=True)
+        mark("profile")
+        await profile_run.after_benchmark(engine, folder, arm, prompts, info["corpus"])
     finally:
         engine.shutdown()
 

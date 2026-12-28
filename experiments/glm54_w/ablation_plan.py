@@ -96,6 +96,34 @@ def layout_key(layout):
     return f"prefill/{tokens}x{requests}d{decodes}"
 
 
+def prefill_config(rows):
+    buckets = [row[0] for row in rows if row[1] == 1]
+    multi = [list(row) for row in rows if row[1] > 1]
+    extra = {}
+    if buckets:
+        extra["rlt_ascend_prefill_buckets"] = buckets
+    if multi:
+        extra["rlt_ascend_prefill_layouts"] = multi
+    return extra
+
+
+def phase3_layouts():
+    """Use V3 prompt.active and add only the mixed layouts from overlap.active.
+
+    This keeps the tested ragged four-request limit and excludes the 16-way
+    bucket that regressed W2. Do not capture both 512x4 variants.
+    """
+    mixed = [row for row in layouts("overlap", "active") if row[2] > 0]
+    return sorted([*layouts("prompt", "active"), *mixed])
+
+
+def phase3_options():
+    opts = plan.options("rlt_tp8")
+    opts["worker_extension_cls"] = "experiments.glm54_w.phase3_worker.Phase3Worker"
+    opts["additional_config"] = prefill_config(phase3_layouts())
+    return opts
+
+
 BOUNDS = {
     "prompt": (
         25,
@@ -239,12 +267,8 @@ def engine_options(topic, arm, sizes=None):
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
     if topic in V3:
-        # Use the full W plan's automatic KV budget, including the warmup captures.
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
-        rows = layouts(topic, arm)
-        if rows:
-            extra["rlt_ascend_prefill_buckets"] = [r[0] for r in rows if r[1] == 1]
-            extra["rlt_ascend_prefill_layouts"] = [list(r) for r in rows if r[1] > 1]
+        extra = prefill_config(layouts(topic, arm))
     elif topic in V2_GRAPH_TOPICS:
         opts["gpu_memory_utilization"] = V2_GRAPH_UTILIZATION
         if topic == "mixed":

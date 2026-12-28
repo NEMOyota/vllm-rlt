@@ -35,7 +35,7 @@ def helper(cid, folder, module, *args):
         "docker",
         "exec",
         "-w",
-        str(inside(WORK / "tools")),
+        str(inside(folder.parents[1] / "tools")),
         "-e",
         f"W_RUN={inside(folder)}",
         "-e",

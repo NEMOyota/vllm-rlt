@@ -1,174 +1,299 @@
-"""Compare a completed RLT arm with an earlier, independently completed Native arm."""
+"""Verify archived full W runs and compare them without launching an engine."""
+
+from __future__ import annotations
 
 import hashlib
 import json
 import os
-import sys
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
-work, pin, native, harness = sys.argv[1:]
-run = Path(work) / "run"
-sys.path.insert(0, str(run.parent / "tools"))
-
-from experiments.glm54_w import plan, report  # noqa: E402
+from . import ablation_plan as ap
+from . import measure, plan, report
 
 
-def read(p):
-    return json.loads(p.read_bytes())
+@dataclass(frozen=True)
+class Reference:
+    arm: str
+    revision: str
+    digest: str
+    pattern: str
+    variable: str
 
 
-def require(ok, why):
-    if not ok:
-        raise ValueError(why)
-
-
-s = read(run / "summary.json")
-require(
-    s["product_sha"] == pin
-    and s["plan"] == "full"
-    and s["status"] == "COLLECTED"
-    and set(s["jobs"]) == {"rlt_tp8"},
-    "unexpected_product_or_arm",
+# Full waves fingerprints from the original profiling preflight.
+REFERENCES = {
+    "native": Reference(
+        "native_tp8",
+        "8fe28694950a4752aad50a6176fb35b88664f9fe",
+        "c49f3c7ccd68d58ed89271a28ba8b09485185a41258a5546191cffc5e259c557",
+        "tp8-full.*",
+        "RLT_NATIVE_WORK",
+    ),
+    "pr315": Reference(
+        "rlt_tp8",
+        ap.BASE,
+        "2402bff253c5934d93a52501974e09eaba2145697b7c766e7689cfab3b5e976b",
+        "p3-315.*",
+        "RLT_315_WORK",
+    ),
+}
+PAIRS = (("native", "optimized"), ("pr315", "optimized"), ("native", "pr315"))
+DATA_ERRORS = (
+    OSError,
+    KeyError,
+    IndexError,
+    ValueError,
+    TypeError,
+    AttributeError,
+    ArithmeticError,
 )
-r = s["jobs"]["rlt_tp8"]
-keys = {c.key for c in plan.REQUIRED}
 
 
-def complete(j, arm):
-    return (
-        j["plan"] == "full"
-        and j["arm"] == arm
-        and j["status"] == "PASS"
-        and j["phase"] == "done"
-        and j["release"] == "PASS"
-        and j["exit"] == 0
-        and set(j["cases"]) == keys
-        and all(
-            len(c["waves"]) == len(c["work_hashes"]) == 3 and all(h for h in c["work_hashes"])
-            for c in j["cases"].values()
-        )
-    )
+def require(valid, message):
+    if not valid:
+        raise ValueError(message)
 
 
-require(complete(r, "rlt_tp8"), "incomplete_rlt")
-folder = run / "rlt_tp8"
-with (folder / "waves.jsonl").open() as f:
-    pairs = [(w["case"], w["wave"], len(w["requests"])) for w in map(json.loads, f)]
-require(
-    pairs == [(c.key, i, c.requests if i else 8) for c in plan.REQUIRED for i in range(4)],
-    "incomplete_waves",
-)
-print("RLT_ONLY=COLLECTED CASES=14 WARMUP_WAVES=14 TIMED_WAVES=42")
-try:
-    ranks = read(folder / "initial-ranks.json")
-    graph = sorted(x["rank"] for x in ranks) == list(range(8)) and all(
-        x["mode"] == "FULL_DECODE_ONLY"
-        and x["sizes"] == plan.SIZES
-        and x["backend_evidence"]["dispatch"] == ["NONE"] * 4
-        and x["backend_evidence"]["graph_config"]
-        == x["backend_evidence"]["model_mode"]
-        == x["mode"]
-        and x["backend_evidence"]["graphs"] == 4 * len(plan.SIZES)
-        for x in ranks
-    )
-    print("GRAPH_CONFIG=" + ("PASS" if graph else "REVIEW"))
-except Exception as exc:
-    graph = False
-    print("GRAPH_CONFIG=REVIEW", type(exc).__name__)
-try:
-    src = Path(native) / "run" / "summary.json"
-    raw = src.read_bytes()
-    old = json.loads(raw)
-    # Both verified W launchers use the same full workload, input IDs and metric definitions.
-    # The parent can be STOPPED after the Native arm completed successfully.
-    source_sha = old["product_sha"]
+def read_arm(work, arm, revision, digest=None):
+    """Validate the arm, not the parent launcher (one parent was stopped intentionally)."""
+    run = work / "run"
+    raw = (run / arm / "waves.jsonl").read_bytes()
+    sha = hashlib.sha256(raw).hexdigest()
+    require(not digest or digest == sha, "waves_digest")
+    summary = (run / "summary.json").read_bytes()
+    data = json.loads(summary)
+    require(data["plan"] == "full" and data["product_sha"] == revision, "plan_or_revision")
+    job = data["jobs"][arm]
+    if digest is None:
+        job["source_unchanged"] = data.get("source_unchanged") is True
     require(
-        old["plan"] == "full"
-        and source_sha in (harness, "8fe28694950a4752aad50a6176fb35b88664f9fe"),
-        "historical_plan_or_version",
+        job["plan"] == "full"
+        and job["arm"] == arm
+        and job["status"] == "PASS"
+        and job["phase"] == "done"
+        and job["release"] == "PASS"
+        and (job["exit"] == 0 or not digest),
+        "incomplete_arm",
     )
-    print("NATIVE_SOURCE_SHA=" + source_sha, "PARENT=" + old["status"])
-    n = old["jobs"]["native_tp8"]
-    require(complete(n, "native_tp8"), "incomplete_native")
-    require(r["corpus"]["inputs_sha256"] and n["corpus"] == r["corpus"], "different_inputs")
-    historical_waves = src.parent / "native_tp8" / "waves.jsonl"
-    verified = False
-    wave_digest = "unavailable"
-    try:
-        previous = historical_waves.read_bytes()
-        wave_digest = hashlib.sha256(previous).hexdigest()
-        waves = [json.loads(row) for row in previous.splitlines()]
-        verified = (
-            wave_digest.startswith(os.environ.get("RLT_NATIVE_WAVES_PREFIX", "").lower())
-            and [(w["case"], w["wave"], len(w["requests"])) for w in waves] == pairs
+    require(
+        job["corpus"]["inputs_sha256"]
+        and job["runtime"]
+        and {"kv_blocks", "kv_tokens", "utilization"} <= job["kv"].keys(),
+        "missing_inventory",
+    )
+    cases, repeats = plan.PLANS["full"]
+    require(set(job["cases"]) == {c.key for c in cases}, "case_set")
+    waves = [json.loads(line) for line in raw.splitlines()]
+    require(
+        [(w["case"], w["wave"], len(w["requests"])) for w in waves]
+        == [
+            (c.key, i, c.requests if i else plan.WARMUPS) for c in cases for i in range(repeats + 1)
+        ],
+        "wave_order_or_size",
+    )
+    for idx, case in enumerate(cases):
+        rows = waves[idx * (repeats + 1) + 1 : (idx + 1) * (repeats + 1)]
+        point = job["cases"][case.key]
+        metrics = [report.wave_metrics(w) for w in rows]
+        require(metrics == point["waves"], "wave_metrics_" + case.key)
+        require(
+            report.aggregate(metrics, repeats)["median"] == point["median"], "medians_" + case.key
         )
-        if verified:
-            for w in waves:
-                if not w["wave"]:
-                    continue
-                case = n["cases"][w["case"]]
-                i = w["wave"] - 1
-                work_rows = [(req["output"], req["finish"]) for req in w["requests"]]
-                work_hash = hashlib.sha256(json.dumps(work_rows).encode()).hexdigest()
-                if (
-                    work_hash != case["work_hashes"][i]
-                    or report.wave_metrics(w) != case["waves"][i]
-                ):
-                    verified = False
-                    break
-    except (ValueError, KeyError, IndexError, TypeError, OSError, ArithmeticError):
-        verified = False
-    print("NATIVE_WAVES_CHECK=" + ("MATCH" if verified else "REVIEW"), wave_digest)
-    cmp = report.compare("full", {"native_tp8": n, "rlt_tp8": r})
+        require([report.work_hash(w) for w in rows] == point["work_hashes"], "work_" + case.key)
+    return job, dict(
+        status="VERIFIED",
+        product=revision,
+        parent=data["status"],
+        harness=data.get("harness"),
+        waves_sha256=sha,
+        summary_sha256=hashlib.sha256(summary).hexdigest(),
+        inputs=job["corpus"]["inputs_sha256"],
+        kv=job["kv"],
+        runtime=job["runtime"],
+        process_exit=job["exit"],
+        peak_allocated_mib=job.get("peak_allocated_mib"),
+        sampled_peak_mib=job.get("sampled_peak_mib"),
+    )
+
+
+def load_references(base):
+    jobs, sources = {}, {}
+    for key, ref in REFERENCES.items():
+        explicit = os.environ.get(ref.variable)
+        candidates = [Path(explicit)] if explicit else sorted(base.glob(ref.pattern))
+        error = "not_found"
+        for work in candidates:
+            try:
+                job, meta = read_arm(work, ref.arm, ref.revision, ref.digest)
+            except DATA_ERRORS as exc:
+                error = str(exc) if type(exc) is ValueError else type(exc).__name__
+                continue
+            jobs[key], sources[key] = job, meta
+            print(
+                key.upper() + "_WAVES_CHECK=MATCH", meta["waves_sha256"], "parent", meta["parent"]
+            )
+            break
+        else:
+            sources[key] = dict(status="REVIEW", reason=error)
+            print(key.upper() + "_WAVES_CHECK=REVIEW", error, "override", ref.variable)
+    return jobs, sources
+
+
+def compare(jobs):
+    result = {}
+    for base, candidate in PAIRS:
+        if base not in jobs or candidate not in jobs:
+            continue
+        a, b = jobs[base], jobs[candidate]
+        key = candidate + "_vs_" + base
+        if a["corpus"] != b["corpus"]:
+            result[key] = dict(status="INPUT_MISMATCH")
+            continue
+        comparison = report.compare_pair("full", a, b)
+        counts = Counter()
+        for case, row in comparison["pairs"].items():
+            issues = []
+            if not comparison["runtime_matched"]:
+                issues.append("runtime")
+            if not comparison["kv_matched"]:
+                issues.append("kv")
+            if not row["same_work"]:
+                issues.append("work")
+            for name, job in ((base, a), (candidate, b)):
+                point = job["cases"][case]
+                if name != "native" and not point.get("replays"):
+                    issues.append(name + "_decode")
+                if name == "optimized" and job.get("verified_graph_ranks") != list(range(8)):
+                    issues.append("capture")
+                if name == "optimized" and not job.get("source_unchanged"):
+                    issues.append("source")
+                issues.extend(point.get("warnings", ()))
+            if any(r is None for r in row["ratios"].values()):
+                issues.append("metric")
+            if issues:
+                row["numeric_floor"] = row["c32_candidate"] = None
+            label = (
+                "DIAGNOSTIC"
+                if row["numeric_floor"] is None
+                else "AT_OR_ABOVE_0.95"
+                if row["numeric_floor"]
+                else "BELOW_0.95"
+            )
+            row.update(screen=label, gaps=issues)
+            counts[label] += 1
+        comparison.pop("numeric_hits")
+        result[key] = dict(status="COMPARED", counts=dict(counts), **comparison)
+    return result
+
+
+def render(data):
     lines = [
-        "# Historical Native vs fresh RLT | separate runs",
-        f"Native source {src.parent.parent.name}  commit {source_sha}  parent {old['status']}",
-        f"Native waves SHA256 {wave_digest}  wave metadata and metrics match={verified}",
-        f"W harness based on {harness}",
-        "Historical summary SHA256 " + hashlib.sha256(raw).hexdigest(),
-        f"RLT product {pin}  inputs {r['corpus']['inputs_sha256']}",
-        f"runtime_matched={cmp['runtime_matched']} kv_matched={cmp['kv_matched']} "
-        f"graph_config_ok={graph}",
-        "Native KV " + json.dumps(n["kv"]) + "  RLT KV " + json.dumps(r["kv"]),
-        "Medians of three waves. Latencies in ms. Throughput R/N, latency N/R.",
-        "case | Native tok/s TTFT50/95 TPOT50/95 | RLT same | ratios | same_work | screen",
+        "# GLM-5.4 TP8 + EP8 · full W",
+        "Separate runs. Median of three timed waves per case. Latencies in ms.",
+        "Ratios favor the candidate above 1. Throughput candidate/base, latency base/candidate.",
+        "Screen only. All five ratios must be at least 0.95. No release qualification.",
+        "Matching work checks ordered token counts and finish reasons only.",
+        "",
     ]
-    counts = Counter()
-    for key, v in cmp["pairs"].items():
-        label = (
-            "DIAGNOSTIC"
-            if not graph
-            or not verified
-            or not r["cases"][key].get("replays")
-            or not v["same_work"]
-            or v["numeric_floor"] is None
-            else "AT_OR_ABOVE_0.95"
-            if v["numeric_floor"]
-            else "BELOW_0.95"
-        )
-        counts[label] += 1
-
-        def row(m):
-            return " ".join(report.fmt(m[k]) for k in report.METRICS)
-
+    for name, meta in data["sources"].items():
+        if meta["status"] != "VERIFIED":
+            lines.append(f"- {name} REVIEW {meta['reason']}")
+            continue
+        kv = meta["kv"]
         lines.append(
-            " | ".join(
-                (
-                    key,
-                    row(n["cases"][key]["median"]),
-                    row(r["cases"][key]["median"]),
-                    row(v["ratios"]),
-                    str(v["same_work"]),
-                    label,
+            f"- {name} `{meta['product']}` · {kv['kv_blocks']} blocks / {kv['kv_tokens']} tokens "
+            f"at {kv['utilization']} · waves `{meta['waves_sha256']}`"
+        )
+        if name == "optimized":
+            hbm = meta["hbm"]
+            lines.append(
+                f"- FCFS + prefer_running_core · {len(meta['layouts'])} Prefill layouts · "
+                f"verified ranks {meta['verified_graph_ranks']} · "
+                f"source_unchanged={meta['source_unchanged']}"
+            )
+            lines.append(
+                f"- HBM {hbm.get('status', 'NA')} · sampled minimum free MiB "
+                f"{hbm.get('sampled_board_min')} · allocation retries {hbm.get('retry_ranks')}"
+            )
+    lines += [
+        "",
+        "## Absolute values",
+        "",
+        "Case | Arm | tok/s | TTFT50 | TTFT95 | TPOT50 | TPOT95",
+        "---|---|---:|---:|---:|---:|---:",
+    ]
+    for case in plan.REQUIRED:
+        for name, values in data["metrics"].items():
+            row = values[case.key]
+            lines.append(
+                " | ".join([case.key, name, *(report.fmt(row[k]) for k in report.METRICS)])
+            )
+    for pair, table in data["comparisons"].items():
+        lines += ["", "## " + pair, ""]
+        if table["status"] != "COMPARED":
+            lines.append(table["status"])
+            continue
+        lines += [
+            f"runtime_matched={table['runtime_matched']} kv_matched={table['kv_matched']} "
+            + str(table["counts"]),
+            "",
+            "Case | tok/s | TTFT50 | TTFT95 | TPOT50 | TPOT95 | Same work | Screen | Gaps",
+            "---|---:|---:|---:|---:|---:|---|---|---",
+        ]
+        for key, row in table["pairs"].items():
+            ratios = ["NA" if v is None else f"{v:.5f}" for v in row["ratios"].values()]
+            lines.append(
+                " | ".join(
+                    [key, *ratios, str(row["same_work"]), row["screen"], ", ".join(row["gaps"])]
                 )
             )
-        )
     lines += [
-        str(dict(counts)),
-        "Diagnostic screen only. Check runtime versions and weight provenance separately.",
+        "",
+        "## Optimized replay counts per rank",
+        "",
+        "Prelude / Core 0 / Core 1 / Coda. Warmups and profiling excluded.",
+        "Only nonzero Prefill buckets are shown. NA means missing evidence.",
+        "",
     ]
-    (run / "historical.md").write_text("\n".join(lines) + "\n")
-    print("HISTORICAL=COMPARED", dict(counts), run / "historical.md")
-except Exception as exc:
-    print("HISTORICAL=UNAVAILABLE", type(exc).__name__, str(exc)[:160], "RLT results retained")
+    for key, row in data["replays"].items():
+        counts = row["prefill"]
+        text = (
+            "NA"
+            if counts is None
+            else " ".join(f"{k.split('/')[-1]}={'/'.join(map(str, v))}" for k, v in counts.items())
+            or "none"
+        )
+        lines.append(f"- {key} Decode {row['decode']} Prefill {text}")
+    return "\n".join(lines) + "\n"
+
+
+def build(work):
+    jobs, sources = load_references(work.parent)
+    job, meta = read_arm(work, "rlt_tp8", ap.PREFILL_PIN)
+    jobs["optimized"], sources["optimized"] = job, meta
+    meta.update(
+        layouts=job["layouts"],
+        verified_graph_ranks=job.get("verified_graph_ranks", []),
+        source_unchanged=job["source_unchanged"],
+        hbm=job.get("hbm", {}),
+    )
+    comparisons = compare(jobs)
+    complete = len(comparisons) == len(PAIRS) and all(
+        c["status"] == "COMPARED" for c in comparisons.values()
+    )
+    data = dict(
+        status="COMPARED" if complete else "PARTIAL",
+        sources=sources,
+        metrics={n: {k: v["median"] for k, v in j["cases"].items()} for n, j in jobs.items()},
+        comparisons=comparisons,
+        replays={
+            k: dict(decode=v.get("replays", "NA"), prefill=v.get("prefill"))
+            for k, v in job["cases"].items()
+        },
+    )
+    measure.write(work / "run/three-way.json", data)
+    (work / "run/three-way.md").write_text(render(data))
+    print("THREE_WAY=" + data["status"], work / "run/three-way.md")
+    return complete
