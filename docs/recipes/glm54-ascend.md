@@ -67,3 +67,23 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+## Opt-in FCFS experiment
+
+Keep async scheduling, chunked prefill and DP1. To prioritize admitted streams
+and bound the new prompt work per dispatch, set
+`--scheduler-cls vllm_rlt.models.glm_loop.fcfs.GlmFcfsScheduler`. Returning to
+the default scheduler restores the original policy.
+
+The scheduler uses the ready queue's existing running-first order. After a
+request starts streaming, a dispatch admits at most one batch budget divided
+by the number of Core passes, rounded down to whole KV blocks (at least one
+block when it fits). The two Core passes therefore allow 1024 new prompt
+tokens at a 2048-token budget and 128-token blocks. Tighter window limits
+still apply. Already admitted spans run through Coda at their original size.
+A cold batch retains the original prefill capacity.
+
+Compare the stock scheduler, running-first alone and running-first with the
+mixed budget at W3-C16-N32 and W4-C32-N64. Record first-token time, actual
+inter-token gaps, throughput and preemptions. Extra prefill chunks can cost
+throughput. CPU scheduling tests do not predict that trade-off.
