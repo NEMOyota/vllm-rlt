@@ -31,10 +31,14 @@ def log_tp_graph_fallback_once(seen: set[str], cause: str, message: str, *args: 
     logger.info(message, *args)
 
 
-def _tp_graph_ineligibility_reason(runner: LoopModelRunner) -> str | None:
+def uses_multiproc_executor(config: VllmConfig) -> bool:
     from vllm.v1.executor.abstract import Executor
     from vllm.v1.executor.multiproc_executor import MultiprocExecutor
 
+    return issubclass(Executor.get_class(config), MultiprocExecutor)
+
+
+def _tp_graph_ineligibility_reason(runner: LoopModelRunner) -> str | None:
     from vllm_rlt.worker.kv_transfer import TransferOnlyKVConnector
 
     config = runner.vllm_config
@@ -62,7 +66,7 @@ def _tp_graph_ineligibility_reason(runner: LoopModelRunner) -> str | None:
         return "fast_prefill is enabled"
     if not runner._supports_input_layout(()):
         return "unsupported input layout"
-    if not issubclass(Executor.get_class(config), MultiprocExecutor):
+    if not uses_multiproc_executor(config):
         return "executor is not MultiprocExecutor"
     if not supports(runner):
         return "model state rejected graph padding"

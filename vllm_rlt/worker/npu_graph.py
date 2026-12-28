@@ -19,6 +19,7 @@ from vllm.v1.worker.gpu.cudagraph_utils import build_slot_mappings_by_layer
 from vllm_rlt.core.loop_types import LoopLayout, LoopOp
 from vllm_rlt.worker.graph_utils import get_full_decode_sizes, get_padded_size, graph_stages
 from vllm_rlt.worker.loop_execution import loop_execution, prepare_cached_attn_metadata
+from vllm_rlt.worker.parallel_graph import uses_multiproc_executor
 
 if TYPE_CHECKING:
     from vllm.v1.kv_cache_interface import KVCacheConfig
@@ -312,7 +313,7 @@ class LoopAscendGraphManager:
         except Exception as exc:
             self._reset_stage_captures()
             parallel = runner.parallel_config
-            if parallel.tensor_parallel_size > 1 and parallel.distributed_executor_backend == "mp":
+            if parallel.tensor_parallel_size > 1 and uses_multiproc_executor(self.config):
                 # Peers may already be inside HCCL. An RPC reply can sit behind
                 # a blocked rank. Notify the worker monitor without a new barrier.
                 logger.exception("Ascend TP stage capture failed after collective admission")

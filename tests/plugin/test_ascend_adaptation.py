@@ -1523,3 +1523,24 @@ def test_arloop_npu_kv_trace_counts_distinct_layers_once(monkeypatch, arloop_asc
     assert messages == [
         "rlt arloop npu kv physical_layers=2 logical_layers=5 pass0=2 pass1=1 pass2=2"
     ]
+
+
+@pytest.mark.parametrize("sample", [True, False])
+def test_ascend_fused_step_uses_native_hooks(ascend_worker_classes, sample):
+    from unittest.mock import Mock
+
+    worker_cls, _, _ = ascend_worker_classes
+    worker = Mock(rank=3)
+    result = object()
+    step = SimpleNamespace(op="core")
+    worker.execute_model.return_value = None if sample else result
+    worker.sample_tokens.return_value = result
+    assert worker_cls.execute_loop_step(worker, step) is result
+    worker.execute_model.assert_called_once_with(step)
+    if sample:
+        worker.sample_tokens.assert_called_once_with(None)
+    else:
+        worker.sample_tokens.assert_not_called()
+    worker.execute_model.side_effect = RuntimeError("rank failed")
+    with pytest.raises(SystemExit, match="rank failed"):
+        worker_cls.execute_loop_step(worker, step)

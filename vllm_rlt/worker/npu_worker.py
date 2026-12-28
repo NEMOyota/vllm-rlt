@@ -3,17 +3,24 @@
 from __future__ import annotations
 
 from vllm.config import VllmConfig
+from vllm.logger import init_logger
 from vllm_ascend.ascend_config import get_ascend_config
 from vllm_ascend.worker.worker import NPUWorker
 
-from vllm_rlt.worker.model_runner import create_loop_model_runner
+from vllm_rlt.core.output import LoopSchedulerOutput
+from vllm_rlt.worker.model_runner import create_loop_model_runner, execute_loop_step
 from vllm_rlt.worker.npu_model_runner import LoopNPUModelRunner
+
+logger = init_logger(__name__)
 
 
 class LoopNPUWorker(NPUWorker):
     """Ascend worker lifecycle paired with :class:`LoopNPUModelRunner`."""
 
     vllm_config: VllmConfig
+
+    def execute_loop_step(self, scheduler_output: LoopSchedulerOutput):
+        return execute_loop_step(self, scheduler_output, logger)
 
     def _make_model_runner(self):
         if (

@@ -9,6 +9,7 @@ from contextvars import ContextVar
 from copy import copy
 from dataclasses import replace
 from functools import wraps
+from logging import Logger
 from threading import RLock
 from typing import Any, ParamSpec, TypeAlias, cast
 
@@ -113,6 +114,27 @@ def _loop_uva_defaults(capacity: int) -> Iterator[None]:
         yield
     finally:
         _runner_uva_capacity.reset(token)
+
+
+def execute_loop_step(worker: Any, scheduler_output: LoopSchedulerOutput, logger: Logger):
+    """Run both native hooks in the same worker RPC, preserving the output rank."""
+    phase = "execute_model"
+    try:
+        result = worker.execute_model(scheduler_output)
+        if result is not None:
+            return result
+        phase = "sample_tokens"
+        return worker.sample_tokens(None)
+    except Exception as exc:
+        # WorkerProc only forwards Exceptions from the reply rank. A failure
+        # on any peer must reach the MP worker monitor, never retry a pass.
+        logger.exception(
+            "Fused loop step failed on rank %d (op=%s, phase=%s)",
+            worker.rank,
+            scheduler_output.op,
+            phase,
+        )
+        raise SystemExit(f"Fused loop step failed: {exc}") from exc
 
 
 def create_loop_model_runner(worker: Any, runner_cls: type[LoopModelRunner]) -> LoopModelRunner:

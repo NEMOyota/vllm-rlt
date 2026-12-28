@@ -50,24 +50,6 @@ for a native comparison. Keep other flags and the checkpoint fixed. Let
 each engine profile its KV capacity and record the resolved block count.
 Memory utilization of 0.96 is specific to the reference setup.
 
-## What to verify
-
-1. The outer and nested GLM models use the RLT Ascend adapter. Check for
-   `LoopNPUWorker`, `LoopNPUModelRunner` and `LoopGlmAscendModelState`.
-2. The stage order is Prelude, Core 0, Core 1 and Coda. Each Core applies
-   its native DampGate. Core 1 consumes the logical Top-K rows saved at
-   slots 26, 30, 34, 38, 42, 46 and 50. These rows must follow the request
-   when a batch changes order.
-3. All TP ranks must agree on the capture plan. Six decode sizes give 24
-   stage graphs per rank. Check actual replay counts separately from capture.
-   A single 16-token generation with a single prefill and 15 uniform decode
-   steps should replay each stage 15 times.
-
-Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
-inputs, prefix caching, DP or PP above one, context parallelism, speculative
-decoding, LoRA, KV transfer and variable depth. Numerical parity, full
-workload qualification and service-level recovery remain separate checks.
-
 ## Opt-in FCFS experiment
 
 Keep async scheduling, chunked prefill and DP1. To prioritize admitted streams
@@ -87,3 +69,36 @@ Compare the stock scheduler, running-first alone and running-first with the
 mixed budget at W3-C16-N32 and W4-C32-N64. Record first-token time, actual
 inter-token gaps, throughput and preemptions. Extra prefill chunks can cost
 throughput. CPU scheduling tests do not predict that trade-off.
+
+## Optional local TP dispatch
+
+To test combined execution and sampling independently, use
+`--distributed-executor-backend vllm_rlt.worker.multiproc_executor.GlmAscendMultiprocExecutor`.
+Use `--distributed-executor-backend mp` for the control. The CLI never enables
+the Ascend variant automatically.
+
+This reuses the combined-step RPC introduced in
+[#292](https://github.com/InferMatrixLab/vllm-rlt/pull/292). Each eligible
+stage still produces one scheduler receipt. RLT still prepares the two Core
+passes separately to preserve GLM's Top-K state and KV bank selection.
+The executor keeps native routing for blocking calls, empty batches, deferred
+sampling and connector aggregation. Its supported scope is an async local
+GLM TP group with the standard loop scheduler or the GLM FCFS scheduler.
+
+## What to verify
+
+1. The outer and nested GLM models use the RLT Ascend adapter. Check for
+   `LoopNPUWorker`, `LoopNPUModelRunner` and `LoopGlmAscendModelState`.
+2. The stage order is Prelude, Core 0, Core 1 and Coda. Each Core applies
+   its native DampGate. Core 1 consumes the logical Top-K rows saved at
+   slots 26, 30, 34, 38, 42, 46 and 50. These rows must follow the request
+   when a batch changes order.
+3. All TP ranks must agree on the capture plan. Six decode sizes give 24
+   stage graphs per rank. Check actual replay counts separately from capture.
+   A single 16-token generation with a single prefill and 15 uniform decode
+   steps should replay each stage 15 times.
+
+Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
+inputs, prefix caching, DP or PP above one, context parallelism, speculative
+decoding, LoRA, KV transfer and variable depth. Numerical parity, full
+workload qualification and service-level recovery remain separate checks.

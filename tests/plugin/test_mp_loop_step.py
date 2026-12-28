@@ -29,8 +29,8 @@ def cuda_platform(monkeypatch):
     )
 
 
-def executor():
-    mp = object.__new__(LoopMultiprocExecutor)
+def executor(cls=LoopMultiprocExecutor):
+    mp = object.__new__(cls)
     mp.scheduler_config = SimpleNamespace(
         async_scheduling=True, scheduler_cls="vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
     )
@@ -229,7 +229,9 @@ def test_native_engine_drains_fused_step_before_deferred_grammar(depth):
         is_mm_encoder_only=False,
         deferred_step=None,
     )
+    # Older MRv2 engine cores query has_requests() at the same scheduling boundary.
     engine.scheduler.should_schedule.side_effect = [True, True, False]
+    engine.scheduler.has_requests = engine.scheduler.should_schedule
     engine.scheduler.schedule.side_effect = [first, deferred]
     engine.scheduler.get_grammar_bitmask.side_effect = [None, grammar]
     engine._wait_for_new_request.return_value = False
@@ -317,3 +319,68 @@ def test_loop_scheduler_rejects_grammar_before_dispatch(batch_scheduler_factory)
     assert rejected.error.code == "validation_error"
     assert "structured output" in rejected.error.message
     assert scheduler.get_grammar_bitmask(step()) is None
+
+
+@pytest.fixture
+def ascend_mp(monkeypatch):
+    from vllm_rlt.models.glm_loop.fcfs import GlmFcfsScheduler
+
+    monkeypatch.setattr(
+        multiproc_executor,
+        "current_platform",
+        SimpleNamespace(device_type="npu", is_cuda=lambda: False),
+    )
+    mp = executor(multiproc_executor.GlmAscendMultiprocExecutor)
+    cfg = mp.vllm_config
+    cfg.parallel_config.worker_cls = "vllm_rlt.worker.npu_worker.LoopNPUWorker"
+    cfg.scheduler_config.get_scheduler_cls = lambda: GlmFcfsScheduler
+    cfg.model_config.hf_text_config = SimpleNamespace(model_type="glm_loop_text")
+    return mp
+
+
+def test_explicit_ascend_executor_combines_each_stage_once(ascend_mp):
+    mp = ascend_mp
+    assert not multiproc_executor.can_combine_loop_steps(mp.vllm_config)
+    for op in (LoopOp.PRELUDE, LoopOp.CORE, LoopOp.CORE, LoopOp.CODA):
+        future = mp.execute_model(step(op), non_block=True)
+        assert mp.sample_tokens(None, non_block=True) is future
+    assert [c.args[0] for c in mp.collective_rpc.call_args_list] == ["execute_loop_step"] * 4
+    assert mp._step_result is None
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("scheduler_config.get_scheduler_cls", lambda: object),
+        ("scheduler_config.async_scheduling", False),
+        ("parallel_config.enable_fault_tolerance", True),
+        ("model_config.hf_text_config.model_type", "arloop"),
+        ("parallel_config.worker_cls", "auto"),
+        ("kv_transfer_config", object()),
+        ("ec_transfer_config", object()),
+        ("speculative_config", object()),
+        ("additional_config", {"rlt_self_speculation": True}),
+        ("max_concurrent_batches", 1),
+    ],
+)
+def test_ascend_executor_falls_back_for_other_contracts(ascend_mp, field, value):
+    obj = ascend_mp.vllm_config
+    *path, last = field.split(".")
+    for part in path:
+        obj = getattr(obj, part)
+    setattr(obj, last, value)
+    assert_native_dispatch(ascend_mp, step())
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("pending_structured_output_tokens", True),
+        ("has_structured_output_requests", True),
+        ("scheduled_spec_decode_tokens", {"a": [5]}),
+    ],
+)
+def test_ascend_executor_keeps_deferred_steps_native(ascend_mp, field, value):
+    out = step()
+    setattr(out, field, value)
+    assert_native_dispatch(ascend_mp, out)

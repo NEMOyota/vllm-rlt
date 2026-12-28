@@ -17,15 +17,12 @@ from vllm_rlt.core.loop_types import has_draft_work
 from vllm_rlt.core.output import LoopSchedulerOutput
 
 
-def can_combine_loop_steps(config: VllmConfig) -> bool:
+def _supports_local_queue(config: VllmConfig) -> bool:
     """The async EngineCore queue pairs nonempty generation steps with sampling."""
     parallel = config.parallel_config
     scheduler = config.scheduler_config
     return (
-        current_platform.is_cuda()
-        and parallel.worker_cls == GPU_LOOP_WORKER
-        and scheduler.scheduler_cls == ASYNC_LOOP_SCHEDULER
-        and scheduler.async_scheduling is True
+        scheduler.async_scheduling is True
         and config.max_concurrent_batches > 1
         and config.model_config.runner_type == "generate"
         and not config.is_mm_encoder_only
@@ -34,6 +31,16 @@ def can_combine_loop_steps(config: VllmConfig) -> bool:
         and parallel.world_size_across_dp == parallel.tensor_parallel_size > 1
         # Fused workers fail stop. Leave fault recovery to native MP.
         and not parallel.enable_fault_tolerance
+    )
+
+
+def can_combine_loop_steps(config: VllmConfig) -> bool:
+    """Keep the CLI's automatic selection restricted to the original CUDA path."""
+    return (
+        current_platform.is_cuda()
+        and config.parallel_config.worker_cls == GPU_LOOP_WORKER
+        and config.scheduler_config.scheduler_cls == ASYNC_LOOP_SCHEDULER
+        and _supports_local_queue(config)
     )
 
 
@@ -86,3 +93,36 @@ class LoopMultiprocExecutor(MultiprocExecutor):
             return super().sample_tokens(grammar_output, non_block)
         self._step_result = None
         return result if non_block else result.result()
+
+
+class GlmAscendMultiprocExecutor(LoopMultiprocExecutor):
+    """Explicit GLM backend. Reuse the native MP queue and per-stage receipts."""
+
+    @cached_property
+    def _combine_steps(self) -> bool:
+        from vllm_rlt.core.async_scheduler import LoopAsyncScheduler
+        from vllm_rlt.models.glm_loop.config import is_glm_loop_text_config
+        from vllm_rlt.models.glm_loop.fcfs import GlmFcfsScheduler
+
+        config = self.vllm_config
+        if not (
+            current_platform.device_type == "npu"
+            and config.parallel_config.worker_cls == "vllm_rlt.worker.npu_worker.LoopNPUWorker"
+            and is_glm_loop_text_config(config.model_config.hf_text_config)
+            and _supports_local_queue(config)
+            and config.kv_transfer_config is None
+            and config.ec_transfer_config is None
+            and config.speculative_config is None
+            and not self._self_speculation
+        ):
+            return False
+        scheduler = config.scheduler_config.get_scheduler_cls()
+        return scheduler is LoopAsyncScheduler or issubclass(scheduler, GlmFcfsScheduler)
+
+    def can_fuse_step(self, step: SchedulerOutput, non_block: bool) -> bool:
+        return (
+            super().can_fuse_step(step, non_block)
+            and not step.has_structured_output_requests
+            and not step.pending_structured_output_tokens
+            and not step.scheduled_spec_decode_tokens
+        )
