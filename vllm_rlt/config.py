@@ -13,6 +13,60 @@ GPU_LOOP_WORKER = "vllm_rlt.worker.gpu_worker.LoopWorker"
 POLICY_ORDERS = ("policy_a", "policy_b", "policy_c", "policy_d")
 
 
+@dataclass(frozen=True, slots=True, order=True)
+class AscendPrefillBucket:
+    """One TND layout. Only the token dimension can be padded."""
+
+    tokens: int
+    requests: int = 1
+    decodes: int = 0
+    query_limit: int | None = None
+
+    @property
+    def max_query_len(self) -> int:
+        if self.query_limit is not None:
+            return self.query_limit
+        # One token per decode and at least two per fresh prompt.
+        return self.tokens - self.decodes - 2 * (self.requests - self.decodes - 1)
+
+    @property
+    def fixed_offsets(self) -> bool:
+        # If the prompts can only fill the bucket at their upper bound,
+        # every physical query length is known at capture (including pads).
+        return self.tokens == self.decodes + (self.requests - self.decodes) * self.max_query_len
+
+    @classmethod
+    def parse_layouts(cls, value: object) -> tuple["AscendPrefillBucket", ...]:
+        error = (
+            "rlt_ascend_prefill_layouts requires [tokens, requests, decodes] with an "
+            "optional fourth query limit, at least two requests and a multi-token prompt"
+        )
+        if not isinstance(value, (list, tuple)) or not value:
+            raise ValueError(error)
+        layouts: dict[tuple[int, int, int], AscendPrefillBucket] = {}
+        for row in value:
+            if (
+                not isinstance(row, (list, tuple))
+                or len(row) not in (3, 4)
+                or any(type(n) is not int for n in row)
+            ):
+                raise ValueError(error)
+            base = cls(*row[:3])
+            shape = cls(*row)
+            if (
+                shape.requests < 2
+                or not 0 <= shape.decodes < shape.requests
+                or not 2 <= shape.max_query_len <= base.max_query_len
+                or (shape.requests - shape.decodes) * shape.max_query_len
+                < shape.tokens - shape.decodes
+            ):
+                raise ValueError(error)
+            key = (shape.tokens, shape.requests, shape.decodes)
+            if layouts.setdefault(key, shape) != shape:
+                raise ValueError(f"Conflicting Ascend query limits for {key}")
+        return tuple(sorted(layouts.values()))
+
+
 @dataclass(frozen=True, slots=True)
 class LoopRuntimeConfig:
     """RLT runtime settings shared by the scheduler and worker."""
@@ -21,6 +75,9 @@ class LoopRuntimeConfig:
     self_speculation: bool = False
     speculative_tokens: int = 1
     piggyback_draft_coda: bool = False
+    ascend_prefill_tokens: int | None = None
+    ascend_prefill_buckets: tuple[int, ...] = ()
+    ascend_prefill_layouts: tuple[AscendPrefillBucket, ...] = ()
 
     # Internal execution choices. The public parser accepts only the settings above.
     # Above 8 active sequences H20e decode bandwidth saturates; cap piggyback overhead.
@@ -49,10 +106,27 @@ class LoopRuntimeConfig:
     def from_additional_config(cls, config: Mapping[str, object] | None) -> "LoopRuntimeConfig":
         trace_steps = self_speculation = piggyback_draft_coda = False
         speculative_tokens = 1
+        ascend_prefill_tokens = None
+        ascend_prefill_buckets: tuple[int, ...] = ()
+        ascend_prefill_layouts: tuple[AscendPrefillBucket, ...] = ()
         for key, value in (config or {}).items():
             if not key.startswith("rlt_"):
                 continue
-            if key == "rlt_speculative_tokens":
+            if key == "rlt_ascend_prefill_tokens":
+                if type(value) is not int or value <= 1:
+                    raise ValueError(f"{key} must be an integer greater than one")
+                ascend_prefill_tokens = value
+            elif key == "rlt_ascend_prefill_buckets":
+                if (
+                    not isinstance(value, (list, tuple))
+                    or not value
+                    or any(type(n) is not int or n <= 1 for n in value)
+                ):
+                    raise ValueError(f"{key} requires a nonempty list of integers greater than one")
+                ascend_prefill_buckets = tuple(sorted(set(value)))
+            elif key == "rlt_ascend_prefill_layouts":
+                ascend_prefill_layouts = AscendPrefillBucket.parse_layouts(value)
+            elif key == "rlt_speculative_tokens":
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{key} must be a positive integer")
                 speculative_tokens = value
@@ -67,6 +141,8 @@ class LoopRuntimeConfig:
                     piggyback_draft_coda = value
             else:
                 raise ValueError(f"Unknown RLT runtime option {key!r}")
+        if ascend_prefill_tokens is not None and (ascend_prefill_buckets or ascend_prefill_layouts):
+            raise ValueError("Choose either rlt_ascend_prefill_tokens or a bucket/layout plan")
         if speculative_tokens > 1 and not self_speculation:
             raise ValueError("rlt_speculative_tokens > 1 requires self-speculation in block mode")
         if piggyback_draft_coda and not self_speculation:
@@ -78,6 +154,9 @@ class LoopRuntimeConfig:
             self_speculation=self_speculation,
             speculative_tokens=speculative_tokens,
             piggyback_draft_coda=piggyback_draft_coda,
+            ascend_prefill_tokens=ascend_prefill_tokens,
+            ascend_prefill_buckets=ascend_prefill_buckets,
+            ascend_prefill_layouts=ascend_prefill_layouts,
             async_prefill_lookahead=not self_speculation or speculative_tokens > 1,
             scheduler_aging_steps=4 if self_speculation else 16,
         )
