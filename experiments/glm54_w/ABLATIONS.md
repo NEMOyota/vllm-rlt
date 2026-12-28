@@ -38,8 +38,17 @@ rank 同步调整可选图。每个测点预热后计时 1 波。两组均按 0.
 
 收尾检查 `V3_DONE ENGINE_LOADS=2`、两次 `RELEASE=PASS` 和 `LAUNCHER_EXIT=0`。
 只回传 `prompt/feedback.json` 和 `overlap/feedback.json`。原始序列、分数、逐卡数据和
-`summary.json` 留在实验节点。需要重建报告可在原脚本目录执行
-`python3 -I -B experiments/glm54_w/ablate.py report v3 --work "$WORK"`，无需加载模型。
+`summary.json` 留在实验节点。离线补报只需宿主机 Python 标准库，不启动容器或加载模型。
+以下命令把报告写到新目录，打印原始摘要的 SHA-256，保留原有文件。
+
+```bash
+OUT=$(mktemp -d)
+python3 -I -B experiments/glm54_w/ablate.py report v3 --work "$WORK" --output-dir "$OUT"
+```
+
+单项探针异常会标记该项的 `repeats.status=REVIEW`，独立保留计时指标。
+若某组仍无法配对，离线命令会尝试另一组，最后返回 2。此时 `unpaired` 只提供可读测点的中位数。
+不指定 `--output-dir` 时只会更新原目录中的 `feedback.json`。
 
 - `hits`、`target_hits` 和 `routes` 按 Prelude、Core 0、Core 1、Coda 排列。分别是各图累计次数、
   逐波命中和实际布局及分流原因。形如 `132x5d4` 表示总共 132 个 token、5 条请求、4 条 Decode。

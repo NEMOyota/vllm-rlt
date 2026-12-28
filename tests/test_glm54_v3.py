@@ -96,6 +96,44 @@ def test_repeat_labels_distinguish_unstable_controls_from_cross_drift():
     assert prefill_probe.compare(a, {}, key)["status"] == "MISSING"
 
 
+def test_host_zip_without_strict_still_rejects_truncation(monkeypatch):
+    def legacy_zip(*inputs):
+        return zip(*inputs)
+
+    monkeypatch.setattr(prefill_probe, "zip", legacy_zip, raising=False)
+    a, b = (prefill_probe.choice(token, None) for token in (1, 2))
+    assert prefill_probe.differences([[a]], [[b]])["changed"] == 1
+    with pytest.raises(ValueError, match="request counts"):
+        prefill_probe.differences([[a]], [[a], [a]])
+    with pytest.raises(ValueError, match="probe lengths"):
+        prefill_probe.differences([[a]], [[b, b]])
+
+
+def test_read_only_rebuild_retains_metrics_and_continues(tmp_path):
+    root = tmp_path / "source"
+    out = tmp_path / "rebuilt"
+    source = root / "prompt"
+    source.mkdir(parents=True)
+    job = dict(cases={ap.W1: dict(median=dict(tok_s=21.2, private="never export"))})
+    jobs = {"resident": {"results": {"active": job}, "status": "COLLECTED"}}
+    # A malformed optional field forces the diagnostic fallback.
+    job["boundaries"] = [None]
+    raw = json.dumps(jobs, indent=4)
+    (source / "summary.json").write_text(raw)
+    (source / "feedback.json").write_text("original")
+    (root / "overlap").mkdir()
+    (root / "overlap/summary.json").write_text('{"resident":{"status":"STOPPED"}}')
+    assert ablate.rebuild(root, ap.V3, out) == 2
+    assert (source / "summary.json").read_text() == raw
+    assert (source / "feedback.json").read_text() == "original"
+    result = json.loads((out / "prompt/feedback.json").read_bytes())
+    assert result["status"] == "REVIEW"
+    assert result["unpaired"] == {"active": {ap.W1: {"tok_s": 21.2}}}
+    assert (
+        json.loads((out / "overlap/feedback.json").read_bytes())["session"]["status"] == "STOPPED"
+    )
+
+
 def test_optional_probe_error_does_not_cancel_later_probes(monkeypatch, tmp_path):
     async def observe(*args):
         return {"counts": {}}
@@ -252,6 +290,13 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic, wave
     if topic == "prompt":
         assert len(result["pairs"][0]["boundary_output_matches"]) == len(ap.BOUNDS[topic])
         assert set(result["pairs"][1]["cases"]) == {ap.W2, "Packed-C16-N16"}
+        # One truncated optional probe cannot erase any performance result.
+        info["results"]["active"]["repeats"][ap.W1][0]["rows"][0].pop()
+        rebuilt = report.summarize(topic, {"resident": info})
+        row = rebuilt["pairs"][0]["cases"][ap.W1]
+        assert row["repeats"]["status"] == "REVIEW"
+        assert row["ratios"] == result["pairs"][0]["cases"][ap.W1]["ratios"]
+        assert rebuilt["pairs"][1] == result["pairs"][1]
         # Verify a partial target can still be reported without losing later points.
         active = info["results"]["active"]
         active["cases"][ap.W1]["counts"]["prefill/128x1d0/core0"] = 0

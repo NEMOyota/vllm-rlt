@@ -103,10 +103,16 @@ async def collect(engine, folder, job, prompts, info, mark, observe, delta):
 
 def differences(left, right):
     """Compare only at the first split, while both sides have the same prefix."""
+    # The offline report runs on the host, which may predate zip(strict=True).
+    # Check lengths before breaking at the first split, even for unequal tokens.
+    if len(left) != len(right):
+        raise ValueError("different request counts")
     splits, gaps = [], []
     both = scored = 0
-    for a, b in zip(left, right, strict=True):
-        for pos, (x, y) in enumerate(zip(a, b, strict=True)):
+    for a, b in zip(left, right):
+        if len(a) != len(b):
+            raise ValueError("different probe lengths")
+        for pos, (x, y) in enumerate(zip(a, b)):
             if x[0] == y[0]:
                 continue
             splits.append(pos)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import shutil
@@ -204,14 +205,39 @@ def feedback_text(result):
 
 def save(folder, jobs):
     measure.write(folder / "summary.json", jobs)
+    write_feedback(folder, jobs)
+
+
+def write_feedback(folder, jobs):
+    """Rebuild the small handoff without writing the source summary."""
     try:
         result = ablation_report.summarize(folder.name, jobs)
         text = feedback_text(result)
-    except (KeyError, TypeError, ValueError, IndexError, ArithmeticError) as err:
-        print("REPORT_REVIEW", folder.name, type(err).__name__)
-        text = json.dumps(dict(topic=folder.name, status="REVIEW", detail="see local summary.json"))
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as err:
+        print("REPORT_REVIEW", folder.name, type(err).__name__, file=sys.stderr)
+        result = dict(topic=folder.name, status="REVIEW", error=type(err).__name__)
+        if folder.name in ap.V3:
+            result["unpaired"] = ablation_report.unpaired_metrics(folder.name, jobs)
+        text = json.dumps(result, separators=(",", ":"))
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     (folder / "feedback.json").write_text(text + "\n")
     print("FEEDBACK=" + str(folder / "feedback.json"))
+    return result.get("status") != "REVIEW"
+
+
+def rebuild(work, topics, output):
+    """A partial archive should still yield reports for every readable topic."""
+    complete = True
+    for topic in topics:
+        try:
+            raw = (work / topic / "summary.json").read_bytes()
+            print("SUMMARY_SHA256", topic, hashlib.sha256(raw).hexdigest())
+            if not write_feedback(output / topic, json.loads(raw)):
+                complete = False
+        except (OSError, ValueError) as exc:
+            print("REPORT_REVIEW", topic, type(exc).__name__, file=sys.stderr)
+            complete = False
+    return 0 if complete else 2
 
 
 def execute(work, topics, *, isolated=False):
@@ -266,8 +292,11 @@ def main():
     parser.add_argument("target", nargs="?", choices=("p0", *ap.GROUPS, *ap.TOPICS))
     parser.add_argument("--isolated", action="store_true", help="Use a fresh engine per arm")
     parser.add_argument("--work", type=Path)
+    parser.add_argument("--output-dir", type=Path, help="Write offline reports outside WORK")
     parser.add_argument("--waves", type=int, choices=(1, 3), default=1)
     args = parser.parse_args()
+    if args.output_dir and args.action != "report":
+        parser.error("--output-dir requires report")
     if args.action == "list":
         for topic in ap.select(args.target) if args.target else ap.TOPICS:
             print(json.dumps(ap.describe(topic, args.isolated)))
@@ -277,11 +306,7 @@ def main():
     topics = ap.select(args.target)
     work = args.work.resolve()
     if args.action == "report":
-        for topic in topics:
-            path = work / topic / "summary.json"
-            if path.is_file():
-                save(path.parent, json.loads(path.read_bytes()))
-        return 0
+        return rebuild(work, topics, args.output_dir or work)
     work.mkdir(exist_ok=True, mode=0o700)
     if args.action == "prepare":
         prepare(work, topics, args.waves, isolated=args.isolated)

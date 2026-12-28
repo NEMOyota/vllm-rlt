@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from statistics import median
 
 from . import ablation_plan as ap
@@ -310,7 +311,11 @@ def compare(a, b, *, session=None):
             ]
         if topic in ap.V3:
             if key != ap.W2 and x["inputs"] == y["inputs"]:
-                result[key]["repeats"] = prefill_probe.compare(a, b, key)
+                # Optional correctness samples are independent of the timed waves.
+                try:
+                    result[key]["repeats"] = prefill_probe.compare(a, b, key)
+                except (KeyError, TypeError, IndexError, ValueError, ArithmeticError) as exc:
+                    result[key]["repeats"] = dict(status="REVIEW", error=type(exc).__name__)
             if topic == "overlap":
 
                 def arrivals(data):
@@ -319,6 +324,31 @@ def compare(a, b, *, session=None):
                 old, new = arrivals(x), arrivals(y)
                 result[key]["arrival_speedup"] = round(old / new, 4) if new else None
     return dict(a=a["arm"], b=b["arm"], cases=result)
+
+
+def unpaired_metrics(topic, jobs):
+    """Salvage only known case medians when pair evidence cannot be assembled."""
+
+    def mapping(obj, *path):
+        for name in path:
+            if not isinstance(obj, dict):
+                return {}
+            obj = obj.get(name)
+        return obj if isinstance(obj, dict) else {}
+
+    arms = mapping(jobs, "resident", "results") or jobs
+    out = {}
+    for arm in ap.TOPICS[topic].arms:
+        for key in ap.cases(topic, arm):
+            values = mapping(arms, arm, "cases", key, "median")
+            if not values:
+                continue
+            out.setdefault(arm, {})[key] = {
+                k: value
+                for k, value in values.items()
+                if k in report.METRICS and type(value) in (int, float) and math.isfinite(value)
+            }
+    return out
 
 
 def summarize(topic, jobs):
