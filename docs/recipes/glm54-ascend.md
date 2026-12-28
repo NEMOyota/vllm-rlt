@@ -67,3 +67,28 @@ Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
 inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
+
+## Optional single-request prefill replay
+
+The recipe above stays decode-only by default. To capture additional stages for
+a single fresh prefill pass, append one of the following options.
+
+```bash
+--additional-config '{"rlt_ascend_prefill_buckets":[64,128,256]}'
+```
+
+For exact-length capture, replace that option with
+`--additional-config '{"rlt_ascend_prefill_tokens":128}'`. These modes are
+mutually exclusive. All ranks must agree on the shapes and page geometry.
+Padding must remain inside the final allocated page of every KV group.
+The SFA view sees a causal suffix with disabled slot writes. Sampling still
+uses the last real row. Mixed batches, cached chunks, single-token prompts
+and overflows keep the ordinary eager prefill path.
+
+Use `python -m pytest -q tests/plugin/test_glm_loop_ascend.py -k prefill`
+for CPU capture/replay and invalidation tests. On the eight-device engine
+request 25/64/65/127/128/129/255/256/257/25 prompt tokens with two outputs each.
+Compare live logits or token IDs against an independent eager-prefill run.
+Read `stage_replay_stats(prefill=True)` on each rank. Check that all four
+stages advanced once for each eligible request and never for length 257.
+The overhead of extra graphs and their effect on auto-sized KV are unmeasured.

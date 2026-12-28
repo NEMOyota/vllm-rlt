@@ -105,8 +105,13 @@ def coordinate_tp_graphs(
     graphs.piecewise_sizes = tuple(
         n for n in graphs.piecewise_sizes if (CUDAGraphMode.PIECEWISE, n) in common
     )
+    if hasattr(graphs, "exact_prefill_sizes"):
+        graphs.exact_prefill_sizes = tuple(
+            n for n in graphs.exact_prefill_sizes if ("prefill", n) in common
+        )
     graphs.sizes = frozenset((*graphs.full_decode_sizes, *graphs.piecewise_sizes))
-    if not graphs.sizes:
+    enabled = bool(graphs.sizes) or bool(getattr(graphs, "exact_prefill_sizes", ()))
+    if not enabled:
         if all(inventory is None for inventory in inventories):
             cause, detail = f"startup:{reason}", str(reason)
         elif reason is not None:
@@ -133,7 +138,7 @@ def coordinate_tp_graphs(
             graphs.full_decode_sizes,
             graphs.piecewise_sizes,
         )
-    return bool(graphs.sizes)
+    return enabled
 
 
 def check_graph_fallback(config: VllmConfig, step: LoopExecution, reason: str) -> None:
