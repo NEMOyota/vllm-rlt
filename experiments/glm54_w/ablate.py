@@ -17,7 +17,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from experiments.glm54_w import ablation_plan as ap
-from experiments.glm54_w import ablation_report, host, measure, plan
+from experiments.glm54_w import ablation_report, host, measure, plan, v3_memory
 from experiments.glm54_w.profile_host import IMAGE, MOUNT
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -141,7 +141,8 @@ def run_session(args, identity, root, job):
     print("BEGIN", topic, arm)
     start = time.monotonic()
     try:
-        rc, peak = host.supervise(cmd, folder)
+        sampling = {"sample_s": v3_memory.SAMPLE_S} if topic in ap.V3 else {}
+        rc, peak = host.supervise(cmd, folder, **sampling)
     finally:
         release, after = host.release(args, identity, before)
         print("RELEASE=" + release, "HBM_MIB", after)
@@ -158,6 +159,12 @@ def run_session(args, identity, root, job):
         sampled_peak_mib=peak,
         elapsed_s=round(time.monotonic() - start, 2),
     )
+    if topic in ap.V3:
+        try:
+            job["hbm"] = v3_memory.summarize(folder, job)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as exc:
+            job["hbm"] = dict(status="REVIEW", error=type(exc).__name__)
+        print("V3_HBM", topic, json.dumps(job["hbm"]))
     print("END", topic, arm, job.get("status"), "EXIT", rc)
     return job
 

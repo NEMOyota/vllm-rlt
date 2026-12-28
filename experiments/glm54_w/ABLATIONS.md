@@ -17,12 +17,18 @@
 
 ## v3 GLM 昇腾 Prefill 图与原生 FCFS
 
-在空闲节点执行 `bash experiments/glm54_w/ablate.sh v3 "$TARGET_HOST" "$TARGET_IPV4" 3`。
+在空闲节点执行 `bash experiments/glm54_w/ablate.sh v3 "$TARGET_HOST" "$TARGET_IPV4" 1`。
 只跑两组定向对照。两组使用同一份产品代码，均走原有 `LoopAsyncScheduler`，GLM
 在昇腾 FCFS 下设置 `prefer_running_core=True`。没有额外的预算限制或 RPC 合并。
 每组只加载一次权重，启动时捕获组内所需图的并集。切换时先排空请求，再在八个
-rank 同步调整可选图。两组均按 0.93 自动分配 KV，保持 TP8、EP8、DP1 和 Decode 图不变。
-常驻对照测的是回放效果，不能据此推算少捕几张图能省多少显存。
+rank 同步调整可选图。每个测点预热后计时 1 波。两组均按 0.96 自动分配 KV，保持 TP8、EP8、DP1 和 Decode 图不变。
+单波供筛选使用，保留边界和独立重复输出检查。
+
+`session.hbm` 记录各卡捕图前后可用显存、引擎报告的整组图占用和分配器峰值，单位为 MiB。
+`sampled_board_min` 来自约每 2 秒一次的整卡采样，`sampled_device_min` 来自运行时快照。
+两个接口的容量口径不同，采样可能漏掉瞬时峰值。检查 `verified_ranks=8` 和实际 KV 容量。
+`OOM` 表示记录到内存耗尽，`ALLOC_RETRY` 表示发生分配重试，缺少证据时标记 `REVIEW`。
+`NO_OOM_OBSERVED` 仅覆盖本次加载的图集。切换回放不会释放图池，不能据此推算每张图的增量或两组合并后的余量。
 
 | 组 | 对照 | 如何判断 |
 | --- | --- | --- |

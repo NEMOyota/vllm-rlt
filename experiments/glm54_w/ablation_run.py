@@ -306,7 +306,7 @@ def recoverable(error):
 
 async def suite(engine, folder, job, prompts, info, mark):
     topic, arm = job["topic"], job["arm"]
-    options = {"utilization": ap.GRAPH_UTILIZATION} if topic in ap.GRAPH_TOPICS else {}
+    options = {"utilization": ap.V2_GRAPH_UTILIZATION} if topic in ap.V2_GRAPH_TOPICS else {}
     runtime, peaks = await measure.inventory(engine, "rlt_tp8", folder, "initial", **options)
     info["runtime"] = {
         k: v

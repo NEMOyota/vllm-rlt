@@ -21,6 +21,9 @@ def test_options(topic):
     opts = ap.engine_options(topic, "resident")
     args = AsyncEngineArgs(model="unused", **opts)
     assert args.async_scheduling and args.tensor_parallel_size == 8
+    assert args.gpu_memory_utilization == 0.96
+    assert args.num_gpu_blocks_override is None and args.kv_cache_memory_bytes is None
+    assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == "MemoryWorker"
     assert args.max_num_batched_tokens == 2048
     assert resolve_obj_by_qualname(opts["scheduler_cls"]) is LoopAsyncScheduler
 

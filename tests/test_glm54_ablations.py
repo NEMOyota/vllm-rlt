@@ -43,7 +43,7 @@ def test_groups_pins_and_limits():
             opt = ap.engine_options(name, arm, sizes)
             assert opt["async_scheduling"] and opt["enable_expert_parallel"]
             assert opt["tensor_parallel_size"] == 8 and opt["data_parallel_size"] == 1
-            expected = 0.93 if name in ap.GRAPH_TOPICS else 0.96
+            expected = 0.93 if name in ("batch", "mixed") else 0.96
             assert opt["gpu_memory_utilization"] == expected and not opt["enforce_eager"]
             assert "num_gpu_blocks_override" not in opt and "kv_cache_memory_bytes" not in opt
             assert opt["compilation_config"]["decode_cudagraph_capture_request_sizes"] == (

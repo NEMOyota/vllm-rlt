@@ -47,9 +47,10 @@ WIDER = plan.Case("Wider", 256, 32, 5, 5)
 PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
-GRAPH_UTILIZATION = 0.93
+V2_GRAPH_TOPICS = ("batch", "mixed")
+V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
-GRAPH_TOPICS = ("batch", "mixed", *V3)
+GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *V3)
 MIXED_BASE = (128, 1, 0)
 TARGETS = {
     **{c.key: (c.width, 1, 0) for c in SINGLE},
@@ -238,14 +239,14 @@ def engine_options(topic, arm, sizes=None):
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
     if topic in V3:
-        opts["gpu_memory_utilization"] = GRAPH_UTILIZATION
+        # Use the full W plan's automatic KV budget, including the warmup captures.
+        opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         rows = layouts(topic, arm)
         if rows:
             extra["rlt_ascend_prefill_buckets"] = [r[0] for r in rows if r[1] == 1]
             extra["rlt_ascend_prefill_layouts"] = [list(r) for r in rows if r[1] > 1]
-    elif topic in GRAPH_TOPICS:
-        # More captured layouts than P0. Keep a larger HBM reserve on both arms.
-        opts["gpu_memory_utilization"] = GRAPH_UTILIZATION
+    elif topic in V2_GRAPH_TOPICS:
+        opts["gpu_memory_utilization"] = V2_GRAPH_UTILIZATION
         if topic == "mixed":
             # A follower may enter Prelude alone and join existing streams
             # in Core. Keep the single-request graph identical on both arms.

@@ -26,7 +26,8 @@ def test_sessions_only_change_graph_visibility():
             opts = ap.engine_options(topic, arm)
             assert opts["scheduler_cls"] == plan.options("rlt_tp8")["scheduler_cls"]
             assert opts["distributed_executor_backend"] == "mp"
-            assert opts["gpu_memory_utilization"] == 0.93
+            assert opts["gpu_memory_utilization"] == 0.96
+            assert "num_gpu_blocks_override" not in opts and "kv_cache_memory_bytes" not in opts
             if arm != "resident":
                 assert set(ap.layouts(topic, arm)) <= set(inventory)
     base, wide = (set(ap.layouts("prompt", a)) for a in ("active", "wide"))
@@ -198,13 +199,15 @@ class GraphEngine(FakeEngine):
 
 
 @pytest.mark.parametrize("topic", ap.V3)
-def test_complete_session_and_private_results(monkeypatch, tmp_path, topic):
+@pytest.mark.parametrize("waves", [1, 3])
+def test_complete_session_and_private_results(monkeypatch, tmp_path, topic, waves):
     monkeypatch.setitem(sys.modules, "vllm", NS(SamplingParams=NS))
     monkeypatch.setitem(
         sys.modules, "vllm.sampling_params", NS(RequestOutputKind=NS(DELTA="delta"))
     )
 
-    async def inventory(*args, utilization):
+    async def inventory(*args, utilization=0.96):
+        assert utilization == ap.engine_options(topic, "resident")["gpu_memory_utilization"]
         return dict(sizes=plan.SIZES, utilization=utilization, kv_blocks=832), [59000] * 8
 
     monkeypatch.setattr(measure, "inventory", inventory)
@@ -213,7 +216,7 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic):
     folder = dest / "resident/run/rlt_tp8"
     folder.mkdir(parents=True)
     engine = GraphEngine(topic, folder)
-    spec = dict(topic=topic, arm="resident", waves=3, sha=ap.PINS[topic])
+    spec = dict(topic=topic, arm="resident", waves=waves, sha=ap.PINS[topic])
     info = dict(**spec, corpus=dict(rows=256), warnings=[], engine_loads=1, release="PASS", exit=0)
     asyncio.run(
         asyncio.wait_for(
@@ -226,9 +229,12 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic):
     assert len(raw) < host.FEEDBACK_LIMIT
     assert b'"rows":' not in raw and b'"logprobs":' not in raw
     result = json.loads(raw)
+    assert all(arm["waves"] == waves for arm in result["arms"].values())
+    assert all(arm["runtime"]["utilization"] == 0.96 for arm in result["arms"].values())
     assert len(result["pairs"]) == len(ap.TOPICS[topic].arms) - 1
     for pair in result["pairs"]:
         for key, point in pair["cases"].items():
+            assert len(point["a"]["target_hits"]) == len(point["b"]["target_hits"]) == waves
             if key == ap.W2 and pair["b"] == "active":
                 assert point["notes"] == ["no_small_graph_hit"]
                 continue
@@ -250,3 +256,62 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic):
         active = info["results"]["active"]
         active["cases"][ap.W1]["counts"]["prefill/128x1d0/core0"] = 0
         assert report.verify(active, ap.W1) == "partial_target"
+
+
+@pytest.mark.parametrize("topic,prefill", [("prompt", 36), ("overlap", 48)])
+def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
+    from experiments.glm54_w import v3_memory as mem
+
+    monkeypatch.setenv("W_RUN", str(tmp_path))
+    npu = NS()
+    monkeypatch.setitem(sys.modules, "torch", NS(npu=npu))
+    npu.mem_get_info = lambda rank: ((npu.free - rank) * mem.MIB, 60000 * mem.MIB)
+    npu.memory_stats = lambda: {"num_alloc_retries": 0, "num_ooms": 0}
+
+    def capture(*, profile_only=False):
+        npu.free = 700
+        return 350 * mem.MIB
+
+    for rank in range(8):
+        w = mem.MemoryWorker()
+        w.rank = w.device = rank
+        graphs = NS(stage_graphs=range(24), prefill_graphs=range(prefill))
+        w.model_runner = NS(capture_model=capture, _loop_cudagraph_manager=graphs)
+        w.init_worker_extension()
+        w.model_runner.capture_model(profile_only=True)
+        npu.free = 1050
+        assert w.model_runner.capture_model() == 350 * mem.MIB
+        mem.record(w, "replay")
+        assert len(mem.rank_records(tmp_path / f"memory-rank{rank}.jsonl")) == 3
+    job = dict(topic=topic, arm="resident", exit=0, release="PASS", sampled_peak_mib=[65000] * 8)
+    result = mem.summarize(tmp_path, job)
+    assert result["status"] == "NO_OOM_OBSERVED" and result["verified_ranks"] == 8
+    assert result["sampled_board_min"]["free_mib"] == 536
+    assert result["sampled_device_min"]["free_mib"] == 693
+    assert result["graph_mib"] == [350] * 8
+    npu.memory_stats = lambda: {"num_alloc_retries": 1}
+    mem.record(w, "replay")
+    assert mem.summarize(tmp_path, job)["status"] == "ALLOC_RETRY"
+
+
+def test_capture_oom_survives_failed_engine(tmp_path, monkeypatch):
+    from experiments.glm54_w import v3_memory as mem
+
+    def fail():
+        raise RuntimeError("NPU out of memory")
+
+    monkeypatch.setenv("W_RUN", str(tmp_path))
+    monkeypatch.setitem(sys.modules, "torch", NS(npu=NS(mem_get_info=lambda _: (80, 100))))
+    worker = mem.MemoryWorker()
+    worker.model_runner = NS(capture_model=fail)
+    worker.device = worker.rank = 3
+    worker.init_worker_extension()
+    with pytest.raises(RuntimeError, match="out of memory"):
+        worker.model_runner.capture_model()
+    job = dict(topic="prompt", arm="resident", exit=1)
+    assert mem.summarize(tmp_path, job)["status"] == "REVIEW"
+    (tmp_path / "engine.log").write_text("RuntimeError: NPU out of memory")
+    job["hbm"] = mem.summarize(tmp_path, job)
+    result = report.summarize("prompt", {"resident": job})["session"]["hbm"]
+    assert result["status"] == "OOM"
+    assert result["unfinished_capture_ranks"] == [3]

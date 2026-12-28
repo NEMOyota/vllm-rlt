@@ -1,0 +1,146 @@
+"""V3 capture and replay memory evidence. No allocations or RPCs on the timed path."""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+from functools import wraps
+from pathlib import Path
+
+from . import ablation_plan as ap
+from . import measure, npu_inventory, plan
+from .ablation_worker import AblationWorker
+
+MIB = 1 << 20
+SAMPLE_S = 2
+OOM = re.compile(
+    r"OutOfMemoryError|(?:NPU|device) out of memory|ACL_ERROR_RT_MEMORY_ALLOCATION", re.I
+)
+
+
+def record(worker, phase, *, graph_bytes=None):
+    """Persist rank-local snapshots even if engine construction never returns."""
+    import torch
+
+    try:
+        npu = torch.npu
+        free, total = npu.mem_get_info(worker.device)
+        row = dict(phase=phase, free=free, total=total, graph_bytes=graph_bytes)
+        if phase == "captured":
+            manager = worker.model_runner._loop_cudagraph_manager
+            row.update(decode=len(manager.stage_graphs), prefill=len(manager.prefill_graphs))
+        try:
+            stats = npu.memory_stats()
+            row.update(
+                retries=stats.get("num_alloc_retries"),
+                ooms=stats.get("num_ooms"),
+                peak_reserved=stats.get("reserved_bytes.all.peak"),
+            )
+        except (AttributeError, RuntimeError, TypeError):
+            pass
+        path = Path(os.environ["W_RUN"]) / f"memory-rank{worker.rank}.jsonl"
+        with path.open("a") as f:
+            print(json.dumps(row), file=f)
+    except (AttributeError, KeyError, OSError, RuntimeError, TypeError, ValueError):
+        # Capture and device errors must retain their original exception.
+        return
+
+
+class MemoryWorker(AblationWorker):
+    def init_worker_extension(self):
+        """Observe the final capture only. Exclude disposable KV profiling graphs."""
+        runner = getattr(self, "model_runner", None)
+        capture = getattr(runner, "capture_model", None)
+        if not callable(capture):
+            return
+
+        @wraps(capture)
+        def observed(*args, **kwargs):
+            if kwargs.get("profile_only", False):
+                return capture(*args, **kwargs)
+            record(self, "before")
+            size = capture(*args, **kwargs)
+            record(self, "captured", graph_bytes=size)
+            return size
+
+        runner.capture_model = observed
+
+    def w_snapshot(self):
+        # Already called at the start and end of each arm, outside the timers.
+        snapshot = super().w_snapshot()
+        record(self, "replay")
+        return snapshot
+
+
+def rank_records(path):
+    rows = []
+    if path.is_file():
+        with path.open() as f:
+            for line in f:
+                try:
+                    rows.append(json.loads(line))
+                except ValueError:
+                    break  # A worker can die mid-write.
+    return rows
+
+
+def summarize(folder, job):
+    """Keep device free bytes separate from board HBM and allocator peaks."""
+    ranks = range(npu_inventory.DEVICE_COUNT)
+    topic, arm = job["topic"], job["arm"]
+    start = ap.TOPICS[topic].resident_start if arm == "resident" else arm
+    stages = len(measure.STAGES)
+    expected = [stages * len(plan.SIZES), stages * len(ap.layouts(topic, start))]
+    rows = [rank_records(folder / f"memory-rank{i}.jsonl") for i in ranks]
+    captured = [next((r for r in reversed(rs) if r["phase"] == "captured"), {}) for rs in rows]
+    verified = sum([r.get("decode"), r.get("prefill")] == expected for r in captured)
+    before = [next((r for r in reversed(rs) if r["phase"] == "before"), {}) for rs in rows]
+    peaks = job.get("sampled_peak_mib") or []
+    board = None
+    if len(peaks) == len(ranks) and all(0 < p <= npu_inventory.HBM_CAPACITY_MIB for p in peaks):
+        card = peaks.index(max(peaks))
+        board = dict(card=card, free_mib=npu_inventory.HBM_CAPACITY_MIB - peaks[card])
+    events = [(r["free"], i, r["phase"]) for i, rs in enumerate(rows) for r in rs]
+    tightest = None
+    if events:
+        free, rank, phase = min(events)
+        tightest = dict(rank=rank, phase=phase, free_mib=free // MIB)
+    all_rows = [r for rs in rows for r in rs]
+    oom = any(r.get("ooms") for r in all_rows) or job.get("error_type") == "OutOfMemoryError"
+    if job.get("exit") and not oom and (folder / "engine.log").is_file():
+        with (folder / "engine.log").open(errors="replace") as f:
+            oom = any(OOM.search(line) for line in f)
+    retries = [i for i, rs in enumerate(rows) if any(r.get("retries") for r in rs)]
+    complete = (
+        verified == len(ranks)
+        and board is not None
+        and job.get("exit") == 0
+        and job.get("release") == "PASS"
+        and all({"before", "captured", "replay"} <= {r["phase"] for r in rs} for rs in rows)
+    )
+    status = "NO_OOM_OBSERVED" if complete else "REVIEW"
+    if retries:
+        status = "ALLOC_RETRY"
+    if oom:
+        status = "OOM"
+
+    def mib(value):
+        return round(value / MIB, 1) if value is not None else None
+
+    return dict(
+        status=status,
+        expected_decode_prefill=expected,
+        verified_ranks=verified,
+        unfinished_capture_ranks=[i for i in ranks if before[i] and not captured[i]],
+        graph_mib=[mib(r.get("graph_bytes")) for r in captured],
+        before_free_mib=[mib(r.get("free")) for r in before],
+        captured_free_mib=[mib(r.get("free")) for r in captured],
+        peak_reserved_mib=[
+            mib(max((r["peak_reserved"] for r in rs if r.get("peak_reserved")), default=None))
+            for rs in rows
+        ],
+        sampled_board_min=board,
+        sampled_device_min=tightest,
+        retry_ranks=retries if any(r.get("retries") is not None for r in all_rows) else None,
+    )

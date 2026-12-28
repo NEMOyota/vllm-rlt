@@ -109,7 +109,7 @@ def progress(folder):
     return json.loads(p.read_bytes()) if p.exists() else {"phase": "bootstrap"}
 
 
-def supervise(cmd, folder):
+def supervise(cmd, folder, *, sample_s=SAMPLE_S):
     start = time.monotonic()
     peak = []
     with (
@@ -118,7 +118,7 @@ def supervise(cmd, folder):
     ):
         while child.poll() is None:
             try:
-                child.wait(timeout=SAMPLE_S)
+                child.wait(timeout=sample_s)
             except sp.TimeoutExpired:
                 try:
                     used, _ = devices()

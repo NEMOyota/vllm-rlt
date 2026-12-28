@@ -339,6 +339,7 @@ def summarize(topic, jobs):
                 "load_s",
                 "elapsed_s",
                 "sampled_peak_mib",
+                "hbm",
                 "release",
                 "exit",
             )
@@ -361,6 +362,7 @@ def summarize(topic, jobs):
                 "calibration",
                 "synthetic",
                 "sampled_peak_mib",
+                "hbm",
                 "peaks",
                 "waves",
                 "error_type",
