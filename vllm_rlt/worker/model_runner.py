@@ -154,6 +154,10 @@ class LoopModelRunner(GPUModelRunner):
             cast(Mapping[str, object], vllm_config.additional_config)
         )
         self._loop_cudagraph_manager = self._make_loop_graph_manager(vllm_config, graph_mode)
+        if options.prefill_capacities and not isinstance(
+            self._loop_cudagraph_manager, LoopCudaGraphManager
+        ):
+            raise ValueError("Capacity prefill requires an active CUDA loop graph manager")
         self._loop_states: LoopStateStore = {}
         self._draft_states: LoopStateStore = {}
         self._pending_loop_output: ModelRunnerOutput | AsyncModelRunnerOutput | None = None
@@ -273,6 +277,11 @@ class LoopModelRunner(GPUModelRunner):
             profile_block_verification(self, hidden_states)
 
     def initialize_kv_cache(self, *args: Any, **kwargs: Any) -> None:
+        # Graphs, prepared inputs and the single-logit builder borrow the old block tables.
+        self._loop_input_builder.reset_kv_cache()
+        graphs = self._loop_cudagraph_manager
+        if isinstance(graphs, LoopCudaGraphManager):
+            graphs.clear_captures()
         with _loop_uva_defaults(self._uva_capacity):
             super().initialize_kv_cache(*args, **kwargs)
         self._packed_cross_depth_decode = (
@@ -292,12 +301,14 @@ class LoopModelRunner(GPUModelRunner):
 
     def _needs_loop_graph_capture(self) -> bool:
         graphs = self._loop_cudagraph_manager
-        return (
-            graphs is not None
-            and bool(graphs.sizes)
-            and not graphs.warmed_up
-            and hasattr(self.model_state, "create_loop_graph_capture")
-        )
+        has_capture = hasattr(self.model_state, "create_loop_graph_capture")
+        if (
+            isinstance(graphs, LoopCudaGraphManager)
+            and graphs.requested_prefill_capacities
+            and not has_capture
+        ):
+            raise ValueError("Model does not implement loop graph capture for capacity prefill")
+        return graphs is not None and bool(graphs.sizes) and not graphs.warmed_up and has_capture
 
     def needs_cudagraph_capture(self) -> bool:
         return self._needs_loop_graph_capture() or super().needs_cudagraph_capture()
@@ -325,9 +336,10 @@ class LoopModelRunner(GPUModelRunner):
                     # vLLM releases the temporary KV cache and graph pool next.
                     self._loop_cudagraph_manager.discard_profile_captures()
         if not profile_only:
-            self._loop_input_builder.tp_graph_padding = coordinate_tp_graphs(
-                self, self._loop_cudagraph_manager, layout
-            )
+            graphs = self._loop_cudagraph_manager
+            self._loop_input_builder.tp_graph_padding = isinstance(
+                graphs, LoopCudaGraphManager
+            ) and coordinate_tp_graphs(self, graphs, layout)
             self._loop_input_builder.configure_core_replay(self)
             lock_workspace()
         return memory

@@ -1180,9 +1180,11 @@ def test_split_prefill_coda_slices_and_retains_remainder():
 
 def test_prepare_cached_attn_metadata_reuses_and_invalidates():
     from vllm.config.compilation import CUDAGraphMode
+    from vllm.v1.kv_cache_interface import KVCacheConfig
 
     from vllm_rlt.worker.loop_execution import prepare_cached_attn_metadata
 
+    cache = KVCacheConfig(0, [], [])
     input_batch = SimpleNamespace()
     block_tables = (torch.zeros(1, dtype=torch.int32),)
     slot_mappings = torch.zeros(1, dtype=torch.int64)
@@ -1208,6 +1210,8 @@ def test_prepare_cached_attn_metadata_reuses_and_invalidates():
         CUDAGraphMode.NONE,
         block_tables,
         slot_mappings,
+        attn_groups=[],
+        kv_cache_config=cache,
         for_capture=False,
         ubatch_idx=0,
         model_specific_attn_metadata=None,
@@ -1219,6 +1223,8 @@ def test_prepare_cached_attn_metadata_reuses_and_invalidates():
         CUDAGraphMode.NONE,
         block_tables,
         slot_mappings,
+        attn_groups=[],
+        kv_cache_config=cache,
         for_capture=False,
         ubatch_idx=0,
         model_specific_attn_metadata=None,
@@ -1235,6 +1241,8 @@ def test_prepare_cached_attn_metadata_reuses_and_invalidates():
         CUDAGraphMode.NONE,
         block_tables,
         torch.zeros(1, dtype=torch.int64),
+        attn_groups=[],
+        kv_cache_config=cache,
         for_capture=False,
         ubatch_idx=0,
         model_specific_attn_metadata=None,

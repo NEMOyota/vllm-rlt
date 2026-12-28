@@ -578,6 +578,7 @@ def test_only_completed_serving_capture_can_reauthorize_replay(continuation, mon
     builder, graphs = r._loop_input_builder, step.cudagraph_manager
     original = builder.prepared_batch
     graphs.sizes, graphs.warmed_up = (1, 4), False
+    graphs.requested_prefill_capacities = ()
     r.model_state.create_loop_graph_capture = Mock()
     supports = r.model_state.supports_direct_core_replay = Mock(return_value=True)
     r.model_config = SimpleNamespace(

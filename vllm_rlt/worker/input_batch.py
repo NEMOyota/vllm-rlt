@@ -363,6 +363,13 @@ def _prepare_base_attn(
     return GPUModelRunner.prepare_attn(runner, input_batch)
 
 
+def _capacity_rows_match(rows: tuple[InputRowKey, ...], spans: tuple[LoopSpan, ...]) -> bool:
+    """Validate local rows after shared dispatch, independent of the physical order."""
+    return {
+        request_id: (start, count, prefill) for request_id, _, start, count, prefill in rows
+    } == {s.request_id: (s.token_start, s.token_count, s.prefill) for s in spans}
+
+
 def _direct_group(step: LoopExecution) -> bool:
     """One MRv2 row per request. CORE execution groups share a pass."""
     # Async prefill can submit the next chunk before the previous receipt.
@@ -398,6 +405,10 @@ class LoopInputBuilder:
         self._core_replay: CoreReplayController | None = None
         self.prepared_batch: PreparedBatch | None = None
         self.single_logit_builder: SingleLogitInputBuilder | None = None
+
+    def reset_kv_cache(self) -> None:
+        self.reset_graph_capture()
+        self.single_logit_builder = None
 
     def _get_single_logit_builder(self, runner: LoopModelRunner) -> SingleLogitInputBuilder:
         if self.single_logit_builder is None:
@@ -614,6 +625,10 @@ class LoopInputBuilder:
             if step is not None and step.num_tokens_after_padding is not None:
                 batch.input_ids[batch.num_tokens :].zero_()
                 batch.positions[batch.num_tokens :].zero_()
+        if step is not None and step.prefill_capacity is not None:
+            # MRv2 normally leaves this unset, so native metadata builders
+            # would infer a different upper bound for every live batch.
+            batch.max_query_len = batch_desc.max_query_len
         self.prepared_batch = (
             PreparedBatch(
                 row_keys,  # type: ignore[arg-type]
@@ -805,9 +820,16 @@ class LoopInputBuilder:
             compatible = state.decode_graph_eligible if transfer else not state.has_prefill
         else:
             tokens = sum(span.token_count for span in step.spans)
-            compatible = not transfer or (
-                rows is not None and all(prefill for _, _, _, _, prefill in rows)
-            )
+            if step.prefill_capacity is not None:
+                compatible = (
+                    state.has_prefill
+                    and rows is not None
+                    and _capacity_rows_match(rows, step.spans)
+                )
+            else:
+                compatible = not transfer or (
+                    rows is not None and all(prefill for _, _, _, _, prefill in rows)
+                )
         if (
             rows is None
             or len(rows) != len(step.spans)
@@ -869,7 +891,15 @@ class LoopInputBuilder:
             uniform_decode = verify_requests is not None
         step.is_uniform_decode = uniform_decode
         mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
-        if verify_requests is not None:
+        capacity = (
+            graphs.select_prefill(step.spans, real_tokens)
+            if tp and not transfer and not uniform_decode
+            else None
+        )
+        if capacity is not None:
+            step.prefill_capacity = capacity
+            mode, tokens = CUDAGraphMode.FULL, capacity.tokens
+        elif verify_requests is not None:
             tokens = verify_requests * width
         elif mode is CUDAGraphMode.FULL and uniform_decode:
             if not shared and batch_req_state.has_prefill:
@@ -907,6 +937,15 @@ class LoopInputBuilder:
             if tokens > real_tokens:
                 step.num_tokens_after_padding = tokens
             step.cudagraph_mode_override = mode
+            if capacity is not None:
+                return replace(
+                    batch_desc,
+                    cg_mode=mode,
+                    num_reqs=capacity.slots,
+                    num_tokens=capacity.tokens,
+                    uniform_token_count=None,
+                    max_query_len=capacity.tokens,
+                )
             query_width = width if verify_requests is not None else 1
             batch_desc = replace(
                 batch_desc,
