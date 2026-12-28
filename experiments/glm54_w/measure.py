@@ -123,7 +123,9 @@ async def request(engine, prompt: list[int], params, label: str, rank: int | Non
     return result
 
 
-async def wave(engine, case: Case, prompts: list[list[int]], number: int, *, prefix="") -> dict:
+async def wave(
+    engine, case: Case, prompts: list[list[int]], number: int, *, prefix="", before_submit=None
+) -> dict:
     from vllm import SamplingParams
     from vllm.sampling_params import RequestOutputKind
 
@@ -137,10 +139,12 @@ async def wave(engine, case: Case, prompts: list[list[int]], number: int, *, pre
     )
     # Both arms use the same admission order with continuous refill.
     slots = asyncio.Semaphore(case.concurrency)
-    count = WARMUPS if number == 0 else case.requests
+    count = WARMUPS if number == 0 and before_submit is None else case.requests
     records: list[dict] = [{} for _ in range(count)]
 
     async def submit(index: int) -> None:
+        if before_submit is not None:
+            await before_submit(index)
         async with slots:
             key = f"{prefix}{case.key}-{number}-{index}"
             rank = None
@@ -165,7 +169,7 @@ async def wave(engine, case: Case, prompts: list[list[int]], number: int, *, pre
 STAGES = ("prelude", "core0", "core1", "coda")
 
 
-def validate(rows, arm, max_seqs=32, *, strict_replays=True):
+def validate(rows, arm, max_seqs=32, *, strict_replays=True, utilization=0.96):
     if sorted(r["rank"] for r in rows) != list(range(8)):
         raise CheckFailed("missing_or_duplicate_rank")
     rlt = arm == "rlt_tp8"
@@ -194,7 +198,7 @@ def validate(rows, arm, max_seqs=32, *, strict_replays=True):
             or not row["sizes"]
             or row["override"] is not None
             or row["fixed_bytes"] is not None
-            or row["utilization"] != 0.96
+            or row["utilization"] != utilization
             or min(row["kv_blocks"], row["kv_tokens"]) <= 0
             or (rlt and strict_replays and set(row["replays"] or {}) != set(STAGES))
         ):
@@ -204,13 +208,13 @@ def validate(rows, arm, max_seqs=32, *, strict_replays=True):
     return rows[0]
 
 
-async def inventory(engine, arm, folder, label):
+async def inventory(engine, arm, folder, label, *, utilization=0.96):
     replicas = await engine.engine_core.call_utility_all_async(
         "collective_rpc", "w_snapshot", 120, (), {}
     )
     rows = sorted([r for replica in replicas for r in replica], key=lambda r: r["rank"])
     write(folder / (label + "-ranks.json"), rows)
-    row = validate(rows, arm, strict_replays=False)
+    row = validate(rows, arm, strict_replays=False, utilization=utilization)
     counts = row.get("replays")
     if arm == "rlt_tp8" and (
         not isinstance(counts, dict)

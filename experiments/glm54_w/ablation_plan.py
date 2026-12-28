@@ -9,6 +9,9 @@ from . import plan
 BASE = "ff603f6c2123d5387f6e14b6010ab8d30f72731d"
 PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without counters
 PINS = {
+    "batch": "d09b3bb24c143b05eeaff51f1cb43ebec7585610",
+    "mixed": "d09b3bb24c143b05eeaff51f1cb43ebec7585610",
+    "stream": "4e7025e03b6762b008ae35c3c18c0f5107f6ef5b",
     "fcfs": BASE,
     "short": "62f0b7d7fce9ba4e091e5904633e6534cfe50b78",
     "long": "be7a5f1cb832dde5ba74097a390c1637be3baede",
@@ -28,10 +31,33 @@ W4 = "W4-C32-N64"
 W5 = "W5-C8-N32"
 W7 = "W7-C32-N64"
 MIX = plan.Case("Mixed", 4096, 128, 16, 32)
-CASES = {c.key: c for c in (*plan.REQUIRED, MIX)}
+SINGLE = (plan.Case("Single512", 512, 16, 1, 8), plan.Case("Single1024", 1024, 16, 1, 8))
+PACKED = tuple(plan.Case("Packed", 128, 16, n, n) for n in (4, 8))
+RAGGED = plan.Case("Ragged", 512, 16, 4, 4)
+# One stream group starts together. The last request arrives during decode.
+OVERLAP = tuple(plan.Case("Overlap", 128, 32, n + 1, n + 1) for n in (1, 4, 8))
+CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED, RAGGED, *OVERLAP)}
+GRAPH_UTILIZATION = 0.93
+GRAPH_TOPICS = ("batch", "mixed")
+MIXED_BASE = (128, 1, 0)
+TARGETS = {
+    **{c.key: (c.width, 1, 0) for c in SINGLE},
+    **{c.key: (128 * c.requests, c.requests, 0) for c in PACKED},
+    RAGGED.key: (512, 4, 0),
+    W2: (2048, 16, 0),
+    **{c.key: (128 + c.requests - 1, c.requests, c.requests - 1) for c in OVERLAP},
+}
+
+
+def layout_key(layout):
+    tokens, requests, decodes = layout
+    return f"prefill/{tokens}x{requests}d{decodes}"
+
+
 BOUNDS = {
     "short": (25, 64, 65, 127, 128, 129, 255, 256, 257, 25),
     "long": (2047, 2048, 2049, 4095, 4096, 4097, 4096),
+    "batch": (257, 384, 385, 511, 512, 513, 896, 897, 1023, 1024, 1025, 511),
 }
 
 
@@ -62,6 +88,17 @@ TOPICS = {
     "buckets": Experiment("pr4", "P1", (W2, W7)),
     "moe": Experiment("pr4", "P2", (W2, W5)),
     "cdb": Experiment("pr4", "P2", (), ("synthetic",)),
+    "batch": Experiment(
+        "v2", "P0", (*(c.key for c in (*SINGLE, *PACKED, RAGGED)), W2), resident_start="active"
+    ),
+    "mixed": Experiment("v2", "P0", tuple(c.key for c in OVERLAP), resident_start="active"),
+    "stream": Experiment(
+        "v2",
+        "P0",
+        (REFILL, W4),
+        ("control", "running", "limited", "combined"),
+        resident_start="control",
+    ),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
 P0 = ("fcfs", "short", "long")
@@ -115,7 +152,22 @@ def engine_options(topic, arm, sizes=None):
     opts = plan.options("rlt_tp8")
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
-    if topic == "fcfs":
+    if topic in GRAPH_TOPICS:
+        # More captured layouts than P0. Keep a larger HBM reserve on both arms.
+        opts["gpu_memory_utilization"] = GRAPH_UTILIZATION
+        if topic == "mixed":
+            # A follower may enter Prelude alone and join existing streams
+            # in Core. Keep the single-request graph identical on both arms.
+            extra["rlt_ascend_prefill_buckets"] = [MIXED_BASE[0]]
+        if active:
+            rows = sorted({TARGETS[k] for k in TOPICS[topic].cases})
+            extra["rlt_ascend_prefill_layouts"] = [list(row) for row in rows if row[1] > 1]
+            if topic == "batch":
+                extra["rlt_ascend_prefill_buckets"] = [row[0] for row in rows if row[1] == 1]
+    elif topic == "stream":
+        opts["scheduler_cls"] = "experiments.glm54_w.stream_scheduler.StreamScheduler"
+        opts["distributed_executor_backend"] = "experiments.glm54_w.stream_scheduler.StreamExecutor"
+    elif topic == "fcfs":
         cls = "Resident" if resident else ("RunningFirst" if active else "Reference")
         opts["scheduler_cls"] = "experiments.glm54_w.ablation_scheduler." + cls
     elif topic == "chunk" and active:
@@ -152,6 +204,11 @@ def valid_sizes(sizes):
 
 
 def batch(case, prompts):
+    if case == RAGGED:
+        # 488 live rows, padded inside the last query's second KV page.
+        return [p[:n] for p, n in zip(prompts[1024], (101, 102, 103, 182))]
+    if case in SINGLE:
+        return [p[: case.width] for p in prompts[1024][: case.requests]]
     if case == MIX:
         widths = (128, 4096, 64, 2048)
         return [p[: widths[i % len(widths)]] for i, p in enumerate(prompts[4096][: case.requests])]

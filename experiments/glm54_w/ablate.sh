@@ -33,7 +33,7 @@ echo "LOG=$work/console.log"
 pid=$!
 echo "$pid" > "$work/pid"
 echo "PID=$pid"
-if [[ $topic == p0 || $topic == pr* ]]; then
+if [[ $topic == p0 || $topic == pr* || $topic == v2 ]]; then
     echo "FEEDBACK=$work/*/feedback.json"
 else
     echo "FEEDBACK=$work/$topic/feedback.json"

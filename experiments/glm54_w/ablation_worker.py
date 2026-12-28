@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 from collections import Counter
 
+from . import ablation_plan as ap
 from .worker import PerformanceWorker
 
 
@@ -16,6 +17,14 @@ def _observe(topic, counts):
         step = loop_execution.get()
         if step is None:
             return
+        if topic in ap.GRAPH_TOPICS and step.op is LoopOp.PRELUDE:
+            spans = step.ordered_spans or step.spans
+            prompts = sum(s.prefill for s in spans)
+            if prompts:
+                kind = "mixed" if prompts < len(spans) else ("batch" if prompts > 1 else "single")
+                path = "graph" if step.prefill_bucket is not None else "eager"
+                counts[f"steps/{kind}/{path}"] += 1
+                counts[f"requests/{kind}/{path}"] += prompts
         if topic == "chunk" and step.op is LoopOp.PRELUDE:
             for span in step.ordered_spans:
                 if span.prefill:
@@ -41,6 +50,14 @@ def _graph_counts(manager, topic):
             if stage != "prelude":
                 result["consumer_replays"] += entry.replays
                 result["input_copies"] += entry.input_copies
+    if topic in ap.GRAPH_TOPICS:
+        for item in manager.stage_replay_stats(prefill=True):
+            key = ap.layout_key((item["size"], item["requests"], item["decodes"]))
+            stage = "core" + str(item["depth"]) if item["op"] == "core" else item["op"]
+            result[f"{key}/{stage}"] += item["replays"]
+            if stage == "prelude":
+                result[f"{key}/live"] += item["live_rows"]
+                result[f"{key}/padding"] += item["padding_rows"]
     if topic in ("short", "long"):
         tables = {"first": manager.prefill_graphs}
         if topic == "long":
@@ -73,6 +90,16 @@ class AblationWorker(PerformanceWorker):
             reset_peak()
 
         allowed = {}
+        if topic in ap.GRAPH_TOPICS:
+            graphs = runner._loop_cudagraph_manager
+            if not hasattr(self, "_w_layouts"):
+                self._w_layouts = graphs.prefill_buckets
+            graphs.prefill_buckets = self._w_layouts
+            if arm == "control":
+                graphs.prefill_buckets = tuple(
+                    b for b in self._w_layouts if topic == "mixed" and not b.decodes
+                )
+            allowed["layouts"] = [[b.tokens, b.requests, b.decodes] for b in graphs.prefill_buckets]
         if topic in ("short", "long"):
             graphs = runner._loop_cudagraph_manager
             # Snapshot the TP intersection once. Only mask dispatch, never
@@ -112,7 +139,7 @@ class AblationWorker(PerformanceWorker):
                 builder = runner._loop_input_builder
                 for key in ("prepared_builds", "prepared_hits", "prepared_promotions"):
                     counters[key] = getattr(builder, key)
-            if topic in ("chunk", "anchors"):
+            if topic in ("chunk", "anchors", *ap.GRAPH_TOPICS):
                 if not hasattr(self, "_ablation_counts"):
                     self._ablation_counts = Counter()
                     model.register_forward_hook(_observe(topic, self._ablation_counts))

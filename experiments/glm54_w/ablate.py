@@ -22,6 +22,7 @@ from experiments.glm54_w.profile_host import IMAGE, MOUNT
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE_TREE = "ddf7c60b5b368da2b49600c75cbd539dd411e0af"
+V2_CORE_TREE = "0f63e9f666cb29cdd8b13ea3f60eae0243f8d185"  # #315 at ee5875a
 
 
 def git(*args):
@@ -38,8 +39,10 @@ def prepare(work, topics, waves, *, isolated=False):
     ]
     if missing:
         git("fetch", "--no-tags", "--depth=1", "origin", *missing)
+    v2 = {ap.PINS[t] for t in ap.select("v2")}
     for pin in pins:
-        host.check(git("rev-parse", pin + ":vllm_rlt/core") == CORE_TREE, "unexpected_core_tree")
+        expected = V2_CORE_TREE if pin in v2 else CORE_TREE
+        host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
     manifest = dict(
         harness=git("rev-parse", "HEAD"),
         waves=waves,
@@ -220,6 +223,8 @@ def execute(work, topics, *, isolated=False):
                 return job["exit"] or 1
     if tuple(topics) == ap.P0:
         print(f"P0_DONE ENGINE_LOADS={loads}")
+    if topics == ap.select("v2"):
+        print(f"V2_DONE ENGINE_LOADS={loads}")
     return 0
 
 

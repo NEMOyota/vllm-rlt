@@ -13,6 +13,7 @@ from pathlib import Path
 
 from . import ablation_plan as ap
 from . import measure, plan, report
+from .arrivals import arrivals
 from .profile_run import ObservedEngine, cohorts
 
 
@@ -24,12 +25,40 @@ class Sample(ObservedEngine):
     def __init__(self, engine):
         super().__init__(engine)
         self.ids = defaultdict(list)
+        self.gaps = []
+        self.coalesced = 0
 
     async def generate(self, *args, **kwargs):
         lane = int(kwargs["request_id"].rsplit("-", 1)[1])
+        last = None
         async for output in super().generate(*args, **kwargs):
-            self.ids[lane].extend(output.outputs[0].token_ids)
+            tokens = output.outputs[0].token_ids
+            if tokens:
+                now = time.perf_counter_ns()
+                if last is not None:
+                    self.gaps.append((now - last) / 1e6)
+                if len(tokens) > 1:
+                    self.coalesced += 1
+                last = now
+                self.ids[lane].extend(tokens)
             yield output
+
+    def intervals(self):
+        # A multi-token DELTA lacks timestamps for its internal token gaps.
+        # Keep client event statistics, never impute token timings from TPOT.
+        result = dict(gaps=len(self.gaps), coalesced=self.coalesced)
+        if not self.gaps:
+            return result
+        metric = "event_gap_ms" if self.coalesced else "itl_ms"
+        result[metric] = {
+            f"p{p}": round(report.percentile(self.gaps, p / 100), 3) for p in (50, 95, 99)
+        }
+        result[metric].update(
+            max=round(max(self.gaps), 3),
+            over_500=sum(g > 500 for g in self.gaps),
+            over_1000=sum(g > 1000 for g in self.gaps),
+        )
+        return result
 
 
 async def observe(engine, job, folder, label):
@@ -60,6 +89,17 @@ def delta(before, after):
 def dispatch(topic, arm, n, counts):
     if counts is None:
         return None
+    if topic == "batch":
+        # Only the last allocated 128-token page may absorb a suffix.
+        width = next((w for w in (512, 1024) if w - 128 < n <= w), None)
+        wanted = {}
+        if arm == "active" and width:
+            key = ap.layout_key((width, 1, 0))
+            wanted = {f"{key}/{s}": 1 for s in measure.STAGES}
+            wanted[f"{key}/live"] = n
+            if n != width:
+                wanted[f"{key}/padding"] = width - n
+        return wanted == {k: v for k, v in counts.items() if v and k.startswith("prefill/")}
     expected = {}
     if topic == "short" and arm == "active" and n <= 256:
         expected["first"] = next(w for w in (64, 128, 256) if n <= w)
@@ -75,9 +115,17 @@ def dispatch(topic, arm, n, counts):
 
 
 async def run_wave(engine, case, batch, number, folder, label, *, prefix=""):
-    observer = Sample(engine)
-    data = await measure.wave(observer, case, batch, number, prefix=prefix)
-    data["outputs_hash"] = digest([observer.ids[i] for i in range(len(data["requests"]))])
+    async with arrivals(engine, case) as (source, before_submit):
+        observer = Sample(source)
+        data = await measure.wave(
+            observer, case, batch, number, prefix=prefix, before_submit=before_submit
+        )
+    outputs = [observer.ids[i] for i in range(len(data["requests"]))]
+    data["outputs_hash"] = digest(outputs)
+    data["first_hash"] = digest([row[:1] for row in outputs])
+    data["intervals"] = observer.intervals()
+    if case in ap.OVERLAP:
+        data["new_ttft_ms"] = round(data["requests"][-1]["ttft_ms"], 3)
     for i, row in enumerate(data["requests"]):
         row.update(observer.events.get(i, {}))
     measure.write(folder / (label + ".json"), data)
@@ -95,15 +143,30 @@ def legal(case, rows):
     )
 
 
+async def policy_snapshot(engine, folder):
+    # Pause only between measurements. The scheduler flushes counters in EngineCore.
+    await engine.pause_generation(mode="wait", clear_cache=False)
+    try:
+        return json.loads((folder / "policy.json").read_bytes())
+    except (OSError, ValueError):
+        return {}
+    finally:
+        await engine.resume_generation()
+
+
 async def point(engine, folder, job, case, batch, mark):
     key = case.key
     prefix = job.get("request_prefix", "")
     mark(key + "-warmup")
-    await measure.wave(engine, case, batch, 0, prefix=prefix)
+    async with arrivals(engine, case) as (source, before_submit):
+        await measure.wave(source, case, batch, 0, prefix=prefix, before_submit=before_submit)
+    stream = job["topic"] == "stream"
+    policy = await policy_snapshot(engine, folder) if stream else {}
     before = await observe(engine, job, folder, key + "-before")
     snapshots = []
     work = []
     outputs = []
+    first = []
     issues = []
     timing = []
     for i in range(1, job["waves"] + 1):
@@ -115,11 +178,24 @@ async def point(engine, folder, job, case, batch, mark):
             issues.append(f"completion_{i}")
         work.append(digest([(r["output"], r["finish"]) for r in rows]))
         outputs.append(data["outputs_hash"])
-        snapshots.append(report.wave_metrics(data))
+        first.append(data["first_hash"])
+        metrics = report.wave_metrics(data)
+        if ap.TOPICS[job["topic"]].group == "v2":
+            metrics["intervals"] = data["intervals"]
+            if "new_ttft_ms" in data:
+                metrics["new_ttft_ms"] = data["new_ttft_ms"]
+        snapshots.append(metrics)
         if key in (ap.REFILL, ap.W4, ap.MIX.key):
             timing.append(cohorts(rows))
     after = await observe(engine, job, folder, key + "-after")
     counts = delta(before, after)
+    if stream and counts is not None:
+        end = await policy_snapshot(engine, folder)
+        for name in ("fused_steps", "budget_hits"):
+            if name in end and name in policy and end[name] >= policy[name]:
+                counts[name] = end[name] - policy[name]
+            else:
+                issues.append("missing_" + name)
     if counts is None:
         issues.append("counter_gap")
     elif min(counts.get("decode/" + s, 0) for s in measure.STAGES) <= 0:
@@ -130,6 +206,7 @@ async def point(engine, folder, job, case, batch, mark):
         inputs=digest([case.key, case.cap, case.ignore_eos, batch]),
         work=work,
         outputs=outputs,
+        first=first,
         issues=issues,
         counts=counts,
         groups=timing,
@@ -184,14 +261,15 @@ def recoverable(error):
 
 async def suite(engine, folder, job, prompts, info, mark):
     topic, arm = job["topic"], job["arm"]
-    runtime, peaks = await measure.inventory(engine, "rlt_tp8", folder, "initial")
+    options = {"utilization": ap.GRAPH_UTILIZATION} if topic in ap.GRAPH_TOPICS else {}
+    runtime, peaks = await measure.inventory(engine, "rlt_tp8", folder, "initial", **options)
     info["runtime"] = {
         k: v
         for k, v in runtime.items()
         if k not in ("rank", "peak_mib", "backend_evidence", "replays")
     }
     info["peaks"] = peaks
-    if topic == "fcfs":
+    if topic in ("fcfs", "stream"):
         try:
             info["policy"] = json.loads((folder / "policy.json").read_bytes())
         except (OSError, ValueError):
@@ -234,7 +312,7 @@ async def suite(engine, folder, job, prompts, info, mark):
             info["warnings"].append(key + "_incomplete")
         mark(key + "-done")
     try:
-        _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end")
+        _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end", **options)
     except measure.CheckFailed:
         info["warnings"].append("final_inventory")
 
@@ -244,7 +322,7 @@ async def begin_arm(engine, root, folder, job):
     topic, arm = job["topic"], job["arm"]
     # Prefix caching is disabled. Preserve the KV allocation and static graph bindings.
     await engine.pause_generation(mode="wait", clear_cache=False)
-    if topic == "fcfs":
+    if topic in ("fcfs", "stream"):
         measure.write(root / "next_policy.json", {"arm": arm})
     rows = await engine.collective_rpc("w_begin_arm", args=(topic, arm))
     measure.write(folder / "switch.json", rows)

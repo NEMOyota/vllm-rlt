@@ -31,7 +31,7 @@ def test_groups_pins_and_limits():
     with pytest.raises(ValueError):
         ap.select("full")
     for name, exp in ap.TOPICS.items():
-        assert len(exp.cases) <= 3
+        assert len(exp.cases) <= (6 if name == "batch" else 3)
         for arm in exp.arms:
             assert len(ap.revision(name, arm)) == 40
             if arm in ("poison", "synthetic"):
@@ -42,7 +42,8 @@ def test_groups_pins_and_limits():
             opt = ap.engine_options(name, arm, sizes)
             assert opt["async_scheduling"] and opt["enable_expert_parallel"]
             assert opt["tensor_parallel_size"] == 8 and opt["data_parallel_size"] == 1
-            assert opt["gpu_memory_utilization"] == 0.96 and not opt["enforce_eager"]
+            expected = 0.93 if name in ("batch", "mixed") else 0.96
+            assert opt["gpu_memory_utilization"] == expected and not opt["enforce_eager"]
             assert "num_gpu_blocks_override" not in opt and "kv_cache_memory_bytes" not in opt
             assert opt["compilation_config"]["decode_cudagraph_capture_request_sizes"] == (
                 sizes or plan.SIZES

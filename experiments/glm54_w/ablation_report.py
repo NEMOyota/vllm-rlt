@@ -26,10 +26,43 @@ def verify(job, key):
     counts = job["cases"][key].get("counts")
     if counts is None:
         return "missing_counters"
-    if topic == "fcfs":
+    if topic in ("fcfs", "stream"):
         state = job.get("policy") or {}
         if state.get("prefer_running_core") is not active or state.get("core_fcfs") is not active:
             return "policy_unverified"
+    if topic == "stream":
+        limited = arm in ("limited", "combined")
+        fused = arm == "combined"
+        if state.get("limit") != (1024 if limited else None):
+            return "unexpected_mixed_limit"
+        if state.get("combine") is not fused or bool(counts.get("fused_steps")) != fused:
+            return "combined_rpc_unverified"
+        if bool(counts.get("budget_hits")) != limited:
+            return "mixed_budget_unverified"
+    if topic in ap.GRAPH_TOPICS:
+        target = ap.layout_key(ap.TARGETS[key])
+        if not active:
+            baseline = ap.layout_key(ap.MIXED_BASE) + "/"
+            if any(
+                k.startswith("prefill/") and v and not (topic == "mixed" and k.startswith(baseline))
+                for k, v in counts.items()
+            ):
+                return "unexpected_prefill_replay"
+        else:
+            # A queued request does not guarantee that its batch reached this
+            # layout. Record partial coverage separately from four-stage hits.
+            hits = [counts.get(f"{target}/{stage}", 0) for stage in measure.STAGES]
+            # With two async receipts, Prelude can run alone before Core
+            # admits the new prompt alongside existing decodes. Both arms
+            # use the same standalone 128-token graph in this case.
+            if topic == "mixed" and not any(hits):
+                return "no_mixed_replay"
+            if topic == "batch" and not hits[0]:
+                return "target_prelude_not_hit"
+            if not min(hits[1:]):
+                return "target_stage_missing"
+            if key == ap.RAGGED.key and not counts.get(target + "/padding"):
+                return "ragged_padding_not_seen"
     if topic == "chunk" and not any(k.startswith("chunk/") and v for k, v in counts.items()):
         return "no_chunk_observation"
     if topic == "prepared" and active and not counts.get("prepared_promotions"):
@@ -88,9 +121,15 @@ def side(job, key):
             counts["padding_fraction"] = round(
                 counts.get("padding", 0) / (counts["live"] + counts.get("padding", 0)), 5
             )
+    detail = {}
+    if ap.TOPICS[job["topic"]].group == "v2":
+        detail["intervals"] = [w["intervals"] for w in data["waves"]]
+        if job["topic"] == "mixed":
+            detail["new_ttft_ms"] = [w["new_ttft_ms"] for w in data["waves"]]
     return dict(
         metrics=metrics,
         counts=counts,
+        **detail,
         groups=_groups(data["groups"]),
         preemptions=[w["preemptions"] for w in data["waves"]],
         tokens=[w["tokens"] for w in data["waves"]],
@@ -169,6 +208,14 @@ def compare(a, b, *, session=None):
             a=side(a, key),
             b=side(b, key),
         )
+        if x.get("first") and y.get("first"):
+            result[key]["same_first"] = x["first"] == y["first"]
+        if topic in ap.GRAPH_TOPICS:
+            target = ap.layout_key(ap.TARGETS[key])
+            result[key]["target"] = target
+            result[key]["target_stages"] = [
+                s for s in measure.STAGES if (y.get("counts") or {}).get(f"{target}/{s}")
+            ]
     return dict(a=a["arm"], b=b["arm"], cases=result)
 
 
@@ -222,7 +269,15 @@ def summarize(topic, jobs):
         runtime = j.get("runtime", {})
         out["arms"][arm]["runtime"] = {
             k: runtime.get(k)
-            for k in ("kv_blocks", "kv_tokens", "sizes", "topology", "async_scheduling", "mode")
+            for k in (
+                "kv_blocks",
+                "kv_tokens",
+                "sizes",
+                "topology",
+                "async_scheduling",
+                "mode",
+                "utilization",
+            )
             if k in runtime
         }
         if j.get("boundaries"):
