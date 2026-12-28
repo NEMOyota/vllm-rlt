@@ -105,12 +105,12 @@ def coordinate_tp_graphs(
     graphs.piecewise_sizes = tuple(
         n for n in graphs.piecewise_sizes if (CUDAGraphMode.PIECEWISE, n) in common
     )
-    if hasattr(graphs, "exact_prefill_sizes"):
-        graphs.exact_prefill_sizes = tuple(
-            n for n in graphs.exact_prefill_sizes if ("prefill", n) in common
+    if hasattr(graphs, "prefill_buckets"):
+        graphs.prefill_buckets = tuple(
+            n for n in graphs.prefill_buckets if ("prefill", n) in common
         )
     graphs.sizes = frozenset((*graphs.full_decode_sizes, *graphs.piecewise_sizes))
-    enabled = bool(graphs.sizes) or bool(getattr(graphs, "exact_prefill_sizes", ()))
+    enabled = bool(graphs.sizes) or bool(getattr(graphs, "prefill_buckets", ()))
     if not enabled:
         if all(inventory is None for inventory in inventories):
             cause, detail = f"startup:{reason}", str(reason)

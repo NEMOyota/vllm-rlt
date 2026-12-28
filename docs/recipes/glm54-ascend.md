@@ -68,27 +68,44 @@ inputs, prefix caching, DP or PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
 
-## Optional single-request prefill replay
+## Opt-in Ascend prefill graphs
 
-The recipe above stays decode-only by default. To capture additional stages for
-a single fresh prefill pass, append one of the following options.
+Native dispatch stays in `FULL_DECODE_ONLY`. The GLM stage manager can also
+capture prompt steps. Start with a small plan and check the auto-sized KV
+cache and measured peak HBM before adding layouts.
 
 ```bash
---additional-config '{"rlt_ascend_prefill_buckets":[64,128,256]}'
+--additional-config '{"rlt_ascend_prefill_buckets":[64,128,256,512,1024],"rlt_ascend_prefill_layouts":[[512,4,0],[1024,8,0],[129,2,1]]}'
 ```
 
-For exact-length capture, replace that option with
-`--additional-config '{"rlt_ascend_prefill_tokens":128}'`. These modes are
-mutually exclusive. All ranks must agree on the shapes and page geometry.
-Padding must remain inside the final allocated page of every KV group.
-The SFA view sees a causal suffix with disabled slot writes. Sampling still
-uses the last real row. Mixed batches, cached chunks, single-token prompts
-and overflows keep the ordinary eager prefill path.
+Each single-query bucket or layout adds four graphs. Use
+`{"rlt_ascend_prefill_tokens":128}` alone for one exact-length capture.
+A layout specifies **total token capacity, exact request count, exact number
+of one-token decodes**. The remaining requests must be fresh prompts of at
+least two tokens. Enable chunked prefill for mixed layouts.
 
-Use `python -m pytest -q tests/plugin/test_glm_loop_ascend.py -k prefill`
-for CPU capture/replay and invalidation tests. On the eight-device engine
-request 25/64/65/127/128/129/255/256/257/25 prompt tokens with two outputs each.
-Compare live logits or token IDs against an independent eager-prefill run.
-Read `stage_replay_stats(prefill=True)` on each rank. Check that all four
-stages advanced once for each eligible request and never for length 257.
-The overhead of extra graphs and their effect on auto-sized KV are unmeasured.
+| Layout | Example live queries in MRv2 order |
+| --- | --- |
+| `[512,4,0]` | Four 128-token prompts |
+| `[1024,8,0]` | Eight 128-token prompts |
+| `[129,2,1]` | One decoder with history and one new 128-token prompt |
+
+All TP ranks must have the same complete stage inventory for a shape.
+Following [#293](https://github.com/InferMatrixLab/vllm-rlt/pull/293), the
+worker chooses the smallest compatible capacity. Multi-request replay allows
+at most as many padded tokens as live tokens. Only the last, longest prompt
+can grow, within its last allocated page in every KV group. With 128-token
+pages, 511 can use 512 while 257 cannot. Intermediate lengths can use extra
+buckets such as 384 if memory permits. No request rows are invented.
+
+The native SFA and indexer receive updated query boundaries and sequence
+lengths through stable buffers. Padded rows have disabled slot writes.
+MRv2 keeps its live slot, logit and sampling offsets. Continuations, one-token
+prompts, irregular Core groups and unmatched shapes retain eager prefill.
+The two Core passes still save and restore their own Top-K state.
+
+Check `stage_replay_stats(prefill=True)` on every rank. Use the Prelude delta
+for hit counts and compare each subsequent stage separately, since admission
+can change between stages. Verify prompt boundaries and both directions of
+mixed rebatching with real weights. The CPU tests simulate replay using FX
+and cover page safety, metadata reuse and poisoned anchor restoration.

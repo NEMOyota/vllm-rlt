@@ -38,6 +38,7 @@ if TYPE_CHECKING:
     from vllm.v1.worker.gpu.input_batch import InputBuffers
     from vllm.v1.worker.gpu.states import RequestState
 
+    from vllm_rlt.config import AscendPrefillBucket
     from vllm_rlt.core.output import LoopSchedulerOutput
     from vllm_rlt.worker.core_replay import ForwardArgs
     from vllm_rlt.worker.model_runner import LoopModelRunner
@@ -384,6 +385,21 @@ def _direct_group_ineligibility_reason(step: LoopExecution) -> str | None:
     return None
 
 
+def _matches_prefill_rows(
+    bucket: AscendPrefillBucket, rows: tuple[InputRowKey, ...] | None
+) -> bool:
+    """Check the decode prefix and the longest row that owns any padding."""
+    return (
+        rows is not None
+        and len(rows) == bucket.requests
+        and all(
+            prefill == (i >= bucket.decodes) and (count > 1) == prefill
+            for i, (_, _, _, count, prefill) in enumerate(rows)
+        )
+        and rows[-1][3] == max(r[3] for r in rows)
+    )
+
+
 class LoopInputBuilder:
     """Own loop input views until MRv2 reuses their backing buffers."""
 
@@ -604,7 +620,7 @@ class LoopInputBuilder:
                 ),
             )
         else:
-            # Ascend FULL would append a second dummy request for a padded
+            # Ascend FULL would append another dummy request for a padded
             # prefill. Keep the live query boundaries for slots and sampling.
             # Only the SFA metadata builder sees a bucket-sized causal query.
             native_desc = batch_desc
@@ -807,9 +823,12 @@ class LoopInputBuilder:
             compatible = state.decode_graph_eligible if transfer else not state.has_prefill
         else:
             tokens = sum(span.token_count for span in step.spans)
-            compatible = (step.prefill_bucket is None or state.has_prefill) and (
-                not transfer or (rows is not None and all(prefill for _, _, _, _, prefill in rows))
-            )
+            if step.prefill_bucket is not None:
+                compatible = state.has_prefill and _matches_prefill_rows(step.prefill_bucket, rows)
+            else:
+                compatible = not transfer or (
+                    rows is not None and all(prefill for _, _, _, _, prefill in rows)
+                )
         if (
             rows is None
             or len(rows) != len(step.spans)
@@ -899,24 +918,28 @@ class LoopInputBuilder:
             uniform_decode = verify_requests is not None
         step.is_uniform_decode = uniform_decode
         mode = graphs.mode.decode_mode() if uniform_decode else graphs.mode.mixed_mode()
-        # A single fresh query with N tokens is distinct from N decode rows.
-        # Only an uncached first chunk may acquire a causal padding suffix.
-        prefill_size = None
+        # Prefill inventory is independent of same-width decode captures.
         if (
             not uniform_decode
-            and len(step.spans) == 1
-            and step.spans[0].prefill
-            and step.spans[0].token_start == 0
             and not transfer
+            and (select := getattr(graphs, "select_prefill_bucket", None)) is not None
             and (shared or _direct_group_ineligibility_reason(step) is None)
-            and (capacity := getattr(graphs, "prefill_capacity", None)) is not None
+            and (bucket := select(step.spans)) is not None
+            and (shared or _matches_prefill_rows(bucket, rows))
         ):
-            prefill_size = capacity(width)
-        if prefill_size is not None:
-            step.prefill_bucket = prefill_size
-            tokens = prefill_size
-            mode = CUDAGraphMode.FULL
-        elif verify_requests is not None:
+            step.prefill_bucket = bucket
+            step.cudagraph_mode_override = CUDAGraphMode.FULL
+            if bucket.tokens > real_tokens:
+                step.num_tokens_after_padding = bucket.tokens
+            return replace(
+                batch_desc,
+                cg_mode=CUDAGraphMode.FULL,
+                num_reqs=bucket.requests,
+                num_tokens=bucket.tokens,
+                uniform_token_count=bucket.tokens if bucket.requests == 1 else None,
+                max_query_len=bucket.max_query_len,
+            )
+        if verify_requests is not None:
             tokens = verify_requests * width
         elif mode is CUDAGraphMode.FULL and uniform_decode:
             if not shared and batch_req_state.has_prefill:
@@ -966,7 +989,7 @@ class LoopInputBuilder:
             if tokens > real_tokens:
                 step.num_tokens_after_padding = tokens
             step.cudagraph_mode_override = mode
-            query_width = prefill_size or (width if verify_requests is not None else 1)
+            query_width = width if verify_requests is not None else 1
             batch_desc = replace(
                 batch_desc,
                 cg_mode=mode,

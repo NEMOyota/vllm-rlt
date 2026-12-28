@@ -288,7 +288,7 @@ class LoopGlmModel(Glm54Model):
         if replay:
             manager = step.cudagraph_manager
             if not isinstance(manager, LoopAscendGraphManager) or (
-                not step.is_uniform_decode and step.prefill_bucket != rows
+                not step.is_uniform_decode and step.prefill_bucket is None
             ):
                 raise RuntimeError("Invalid GLM Ascend FULL stage dispatch")
             output = manager.replay_stage(
@@ -298,7 +298,7 @@ class LoopGlmModel(Glm54Model):
                 hidden,
                 get_forward_context().attn_metadata,
                 live_rows=live_rows,
-                prefill=step.prefill_bucket is not None,
+                bucket=step.prefill_bucket,
             )
         else:
             output = self._run_region(step.op, depth, positions, hidden)

@@ -29,20 +29,48 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
         for writing slots, computing positions, or sampling the last live row.
         """
         capacity = batch.num_tokens_after_padding
-        if batch.num_reqs_after_padding != 1 or slots.shape[1] != capacity:
-            raise ValueError("Expected one Ascend prefill with bucket-sized slots")
+        requests = batch.num_reqs_after_padding
+        padding = capacity - batch.num_tokens
+        if padding < 0 or requests < 1 or slots.shape[1] != capacity:
+            raise ValueError("Expected an Ascend prefill with bucket-sized slots")
         if not hasattr(self, "_bucket_lengths"):
-            self._bucket_lengths: dict[int, tuple[torch.Tensor, torch.Tensor]] = {}
-        if capacity not in self._bucket_lengths:
-            offsets = torch.tensor([0, capacity], dtype=torch.int32)
-            self._bucket_lengths[capacity] = offsets, offsets.to(batch.query_start_loc.device)
-        cpu, device = self._bucket_lengths[capacity]
+            self._bucket_lengths: dict[tuple[int, int], torch.Tensor] = {}
+        key = capacity, requests
+        if key not in self._bucket_lengths:
+            # Single-request lengths are constant, including the causal suffix.
+            # Initialize them only once instead of launching copies on each step.
+            storage = batch.query_start_loc.new_empty(2 * requests + 1)
+            storage[requests : requests + 1].fill_(capacity)
+            if requests == 1:
+                storage[:1].zero_()
+                storage[-1:].fill_(capacity)
+            self._bucket_lengths[key] = storage
+        storage = self._bucket_lengths[key]
         view = copy(batch)
-        view.num_tokens = view.max_query_len = capacity
-        view.query_start_loc, view.query_start_loc_np = device, cpu.numpy()
-        view.seq_lens, view.seq_lens_cpu_upper_bound = device[1:], cpu[1:]
-        view.seq_lens_np = view.num_scheduled_tokens = view.prefill_len_np = cpu[1:].numpy()
-        if capacity > batch.num_tokens:
+        view.num_tokens = capacity
+        view.query_start_loc = storage[: requests + 1]
+        view.seq_lens = storage[requests + 1 :]
+        # One bucket can replay different prompt splits and decode contexts.
+        # Bind the native device lengths directly, without a host round trip.
+        if requests > 1:
+            view.query_start_loc[:-1].copy_(batch.query_start_loc[:-1])
+            view.seq_lens.copy_(batch.seq_lens[:requests])
+            if padding:
+                view.seq_lens[-1:].add_(padding)
+        step = loop_execution.get()
+        if step is not None and step.prefill_bucket is not None:
+            view.max_query_len = step.prefill_bucket.max_query_len
+        if padding:
+            view.query_start_loc_np = batch.query_start_loc_np.copy()
+            view.query_start_loc_np[-1] = capacity
+            view.seq_lens_np = batch.seq_lens_np[:requests].copy()
+            view.seq_lens_np[-1] += padding
+            view.seq_lens_cpu_upper_bound = batch.seq_lens_cpu_upper_bound.clone()
+            view.seq_lens_cpu_upper_bound[-1] += padding
+            view.num_scheduled_tokens = batch.num_scheduled_tokens.copy()
+            view.num_scheduled_tokens[-1] += padding
+            view.prefill_len_np = batch.prefill_len_np.copy()
+            view.prefill_len_np[-1] += padding
             slots[:, batch.num_tokens :].fill_(PAD_SLOT_ID)
         return view
 
@@ -67,7 +95,7 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
     ) -> AscendStagePlan:
         if has_prefill_shapes or not self.supports_graph_padding(runner):
             raise ValueError(
-                "GLM Ascend stage graphs require decode-only SFA attention with sleep mode disabled"
+                "GLM Ascend stage graphs require SFA, native decode-only mode and no sleep mode"
             )
         outer = runner.get_model()
         return getattr(outer, "language_model", outer).model.decode_graph_plan()
