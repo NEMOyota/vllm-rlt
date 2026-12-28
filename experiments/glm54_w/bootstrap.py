@@ -33,7 +33,7 @@ def main():
     if os.getenv("PYTHONPATH"):
         paths.append(os.environ["PYTHONPATH"])
     os.environ["PYTHONPATH"] = os.pathsep.join(paths)
-    module = {"functional": "functional", "profile": "profile_run"}.get(
+    module = {"functional": "functional", "profile": "profile_run", "ablation": "ablation_run"}.get(
         os.environ["W_PLAN"], "measure"
     )
     os.execv(sys.executable, [sys.executable, "-m", f"experiments.glm54_w.{module}"])

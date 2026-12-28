@@ -1,0 +1,226 @@
+"""Ablation comparisons. No acceptance threshold or throughput claims from synthetic data."""
+
+from __future__ import annotations
+
+from statistics import median
+
+from . import ablation_plan as ap
+from . import measure, plan, report
+
+
+def ratios(a, b):
+    result = {}
+    for key in report.METRICS:
+        x, y = a.get(key), b.get(key)
+        if not x or not y:
+            result[key] = None
+        else:
+            result[key] = round(y / x if key == "tok_s" else x / y, 5)
+    return result
+
+
+def verify(job, key):
+    """Separate configuration evidence from proof that an optimization ran."""
+    topic, arm = job["topic"], job["arm"]
+    active = arm != "control"
+    counts = job["cases"][key].get("counts")
+    if counts is None:
+        return "missing_counters"
+    if topic == "fcfs":
+        state = job.get("policy") or {}
+        if state.get("prefer_running_core") is not active or state.get("core_fcfs") is not active:
+            return "policy_unverified"
+    if topic == "chunk" and not any(k.startswith("chunk/") and v for k, v in counts.items()):
+        return "no_chunk_observation"
+    if topic == "prepared" and active and not counts.get("prepared_promotions"):
+        return "no_promotion"
+    if topic == "anchors" and bool(counts.get("snapshot/7")) != active:
+        return "snapshot_unverified"
+    if topic == "hidden":
+        avoided = counts.get("consumer_replays", 0) - counts.get("input_copies", 0)
+        if bool(counts.get("linked")) != active or (active and avoided <= 0):
+            return "no_link_evidence"
+    if topic in ("short", "long"):
+        for kind, on in (("first", active), ("suffix", arm == "continuation")):
+            hits = [
+                sum(counts.get(f"{kind}/{size}/{stage}", 0) for size in (64, 128, 256, 2048))
+                for stage in measure.STAGES
+            ]
+            if on and min(hits) <= 0:
+                return kind + "_not_hit"
+            if len(set(hits)) != 1:
+                return kind + "_partial"
+            if not on and any(hits):
+                return kind + "_unexpected"
+    if topic == "moe":
+        flags = job.get("overlap") or {}
+        if not flags.get("confirmed") or flags.get("effective") is not active:
+            return "moe_setting_unverified"
+    if topic == "buckets" and not counts.get("live"):
+        return "no_width_evidence"
+    return None
+
+
+def _groups(waves):
+    if not waves:
+        return None
+
+    def middle(group, metric):
+        values = [w[group][metric] for w in waves]
+        return round(median(v[0] for v in values), 2) if all(values) else None
+
+    return {
+        k: [middle(k, m) for m in ("ttft_ms", "queue_ms", "after_schedule_ms")] for k in waves[0]
+    }
+
+
+def side(job, key):
+    data = job["cases"][key]
+    metrics = {
+        k: round(v, 3) if v is not None else None
+        for k, v in data["median"].items()
+        if k in report.METRICS
+    }
+    counts = data["counts"]
+    if counts is not None:
+        counts = {k: v for k, v in counts.items() if v or k in ("padding", "input_copies")}
+        if counts.get("live"):
+            counts["padding_fraction"] = round(
+                counts.get("padding", 0) / (counts["live"] + counts.get("padding", 0)), 5
+            )
+    return dict(
+        metrics=metrics,
+        counts=counts,
+        groups=_groups(data["groups"]),
+        preemptions=[w["preemptions"] for w in data["waves"]],
+        tokens=[w["tokens"] for w in data["waves"]],
+    )
+
+
+def compare(a, b):
+    topic = a["topic"]
+    if b["topic"] != topic or topic == "cdb":
+        raise ValueError("different topics or tensor-only case")
+    warnings = []
+    for job in (a, b):
+        if job.get("sha") != ap.revision(topic, job["arm"]):
+            warnings.append("revision")
+        if job.get("release") != "PASS" or job.get("exit") != 0:
+            warnings.append("arm_incomplete")
+        if job.get("runtime", {}).get("sizes") != (job.get("sizes") or plan.SIZES):
+            warnings.append("unexpected_decode_sizes")
+        if tuple(v["n"] for v in job["boundaries"]) != ap.BOUNDS.get(topic, ()) or any(
+            not v.get("dispatch") or not v.get("complete") for v in job["boundaries"]
+        ):
+            warnings.append("boundary_evidence")
+    if not a.get("corpus") or a["corpus"] != b.get("corpus"):
+        warnings.append("corpus")
+    if not a.get("runtime") or not b.get("runtime"):
+        warnings.append("missing_runtime")
+    for k in a.get("runtime", {}).keys() | b.get("runtime", {}).keys():
+        if k == "sizes" and topic == "buckets":
+            continue
+        if a.get("runtime", {}).get(k) != b.get("runtime", {}).get(k):
+            warnings.append("different_" + k)
+    result = {}
+    for key in ap.TOPICS[topic].cases:
+        if any(key not in r.get("cases", {}) for r in (a, b)):
+            result[key] = {"status": "MISSING"}
+            continue
+        x, y = a["cases"][key], b["cases"][key]
+        reasons = list(warnings)
+        if x["inputs"] != y["inputs"]:
+            reasons.append("different_prompts")
+        if x["work"] != y["work"]:
+            reasons.append("unequal_output_work")
+        if topic == "chunk":
+
+            def chunks(data):
+                return {
+                    k: v for k, v in (data["counts"] or {}).items() if k.startswith("chunk/") and v
+                }
+
+            if chunks(x) == chunks(y):
+                reasons.append("unchanged_chunk_histogram")
+        if a["waves"] != b["waves"] or any(len(v["waves"]) != a["waves"] for v in (x, y)):
+            reasons.append("wave_count")
+        for job in (a, b):
+            reasons.extend(job["cases"][key]["issues"])
+            evidence = verify(job, key)
+            if evidence:
+                reasons.append(evidence)
+        r = ratios(x["median"], y["median"])
+        if None in r.values():
+            reasons.append("missing_metric")
+        result[key] = dict(
+            status="DIAGNOSTIC" if reasons else "MATCHED",
+            notes=sorted(set(reasons)),
+            same_outputs=x["outputs"] == y["outputs"],
+            ratios=r,
+            a=side(a, key),
+            b=side(b, key),
+        )
+    return dict(a=a["arm"], b=b["arm"], cases=result)
+
+
+def summarize(topic, jobs):
+    scope = "synthetic" if topic == "cdb" else "exploratory"
+    out = dict(topic=topic, scope=scope, arms={}, pairs=[])
+    for arm, j in jobs.items():
+        out["arms"][arm] = {
+            k: j[k]
+            for k in (
+                "sha",
+                "status",
+                "warnings",
+                "release",
+                "exit",
+                "elapsed_s",
+                "policy",
+                "overlap",
+                "calibration",
+                "synthetic",
+                "sampled_peak_mib",
+                "peaks",
+                "waves",
+                "error_type",
+                "phase",
+            )
+            if k in j
+        }
+        runtime = j.get("runtime", {})
+        out["arms"][arm]["runtime"] = {
+            k: runtime.get(k)
+            for k in ("kv_blocks", "kv_tokens", "sizes", "topology", "async_scheduling", "mode")
+            if k in runtime
+        }
+        if j.get("boundaries"):
+            out["arms"][arm]["boundaries"] = [
+                [
+                    r["n"],
+                    r.get("dispatch"),
+                    r.get("complete"),
+                    round(r["ttft_ms"], 2) if "ttft_ms" in r else None,
+                ]
+                for r in j["boundaries"]
+            ]
+    if topic == "cdb":
+        return out
+    arms = [a for a in ap.TOPICS[topic].arms if a != "poison"]
+    for left, right in zip(arms, arms[1:]):
+        if all(jobs.get(arm, {}).get("runtime") for arm in (left, right)):
+            item = compare(jobs[left], jobs[right])
+            if topic == "anchors" and not jobs.get("poison", {}).get("synthetic", {}).get(
+                "checked"
+            ):
+                for row in item["cases"].values():
+                    if row["status"] != "MISSING":
+                        row["status"] = "DIAGNOSTIC"
+                        row["notes"].append("poison_unverified")
+            if topic in ap.BOUNDS:
+                item["boundary_output_matches"] = [
+                    bool(x.get("outputs") and x["outputs"] == y.get("outputs"))
+                    for x, y in zip(jobs[left]["boundaries"], jobs[right]["boundaries"])
+                ]
+            out["pairs"].append(item)
+    return out

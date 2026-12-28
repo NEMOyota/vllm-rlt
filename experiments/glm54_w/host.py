@@ -62,9 +62,9 @@ def idle(cid):
     return (set() if ports or busy or error else pids), hbm
 
 
-def command(args, cid, arm):
+def command(args, cid, arm, *, root=ROOT):
     host, mount = args.mount
-    repo = mount / ROOT.relative_to(host)
+    repo = mount / root.relative_to(host)
     dest = repo.parent / "run" / arm
     env = dict(
         MODEL_DIR=str(args.model),
