@@ -177,9 +177,47 @@ def _make_layout(
     )
 
 
+@pytest.mark.parametrize(
+    ("device", "policy", "enabled"),
+    [("npu", "fcfs", True), ("npu", "priority", False), ("cuda", "fcfs", False)],
+)
+def test_glm_running_core_policy(monkeypatch, scheduler_factory, device, policy, enabled):
+    from vllm.platforms import current_platform
+
+    from tests.plugin._scheduler_helpers import complete, request
+
+    monkeypatch.setattr(current_platform, "device_type", device)
+    cfg = _glm54_model_config()
+    scheduler = scheduler_factory(
+        async_scheduling=True,
+        architecture=cfg.architecture,
+        text_config=cfg.hf_text_config,
+        max_num_batched_tokens=4,
+        policy=policy,
+    )
+    assert scheduler._core_fcfs is enabled
+    if enabled:
+        # A waiting request must not interrupt a running chunk at the
+        # Prelude/Core boundary, even with async lookahead.
+        scheduler.add_request(request("running", prompt=[1] * 8, max_tokens=1))
+        first = scheduler.schedule()
+        scheduler.add_request(request("waiting", prompt=[2] * 4, max_tokens=1))
+        second = scheduler.schedule()
+        assert first.num_scheduled_tokens == second.num_scheduled_tokens == {"running": 4}
+        assert (first.op, second.op) == (LoopOp.PRELUDE, LoopOp.CORE)
+        complete(scheduler, first)
+        complete(scheduler, second)
+        for _ in range(12):  # Three chunks, four stages each.
+            if not scheduler.has_requests():
+                break
+            complete(scheduler, scheduler.schedule())
+        assert not scheduler.has_requests()
+
+
 def test_glm54_layout_and_config_validation() -> None:
     pytest.importorskip("vllm.models.glm_loop")
     from vllm.models.glm_loop.common.layout import resolve_glm_loop_layout
+    from vllm.platforms import current_platform
 
     cfg = _glm54_model_config()
     assert is_glm_loop_text_config(cfg.hf_text_config)
@@ -199,6 +237,7 @@ def test_glm54_layout_and_config_validation() -> None:
         variable_depth=False,
         early_exit=False,
         self_speculation=False,
+        prefer_running_core=current_platform.device_type == "npu",
     )
 
     with pytest.raises(ValueError, match="out of range"):
