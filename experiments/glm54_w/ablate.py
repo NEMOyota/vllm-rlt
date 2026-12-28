@@ -39,7 +39,7 @@ def prepare(work, topics, waves, *, isolated=False):
     ]
     if missing:
         git("fetch", "--no-tags", "--depth=1", "origin", *missing)
-    v2 = {ap.PINS[t] for t in ap.select("v2")}
+    v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.V3)}
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
@@ -170,13 +170,36 @@ def calibrated(control):
     return sizes, "UNCHANGED_PLAN" if sizes == plan.SIZES else None
 
 
+def feedback_text(result):
+    """Keep per-case metrics even if detailed per-wave diagnostics exceed the budget."""
+
+    def encode():
+        return json.dumps(result, separators=(",", ":"), allow_nan=False)
+
+    text = encode()
+    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.V3:
+        result["detail"] = "Full histograms and intervals are in local summary.json"
+        for pair in result["pairs"]:
+            for case in pair["cases"].values():
+                for side in ("a", "b"):
+                    data = case.get(side, {})
+                    data.pop("routes", None)
+                    for wave in data.get("stream_gaps", []):
+                        wave.pop("across_arrival_ms", None)
+                        for key in ("itl_ms", "event_gap_ms"):
+                            if key in wave:
+                                wave[key] = {k: wave[key][k] for k in ("p99", "max")}
+        text = encode()
+    if len(text) >= host.FEEDBACK_LIMIT:
+        raise ValueError("feedback too large")
+    return text
+
+
 def save(folder, jobs):
     measure.write(folder / "summary.json", jobs)
     try:
         result = ablation_report.summarize(folder.name, jobs)
-        text = json.dumps(result, separators=(",", ":"), allow_nan=False)
-        if len(text) > host.FEEDBACK_LIMIT:
-            raise ValueError("feedback too large")
+        text = feedback_text(result)
     except (KeyError, TypeError, ValueError, IndexError, ArithmeticError) as err:
         print("REPORT_REVIEW", folder.name, type(err).__name__)
         text = json.dumps(dict(topic=folder.name, status="REVIEW", detail="see local summary.json"))
@@ -225,6 +248,8 @@ def execute(work, topics, *, isolated=False):
         print(f"P0_DONE ENGINE_LOADS={loads}")
     if topics == ap.select("v2"):
         print(f"V2_DONE ENGINE_LOADS={loads}")
+    if tuple(topics) == ap.V3:
+        print(f"V3_DONE ENGINE_LOADS={loads}")
     return 0
 
 

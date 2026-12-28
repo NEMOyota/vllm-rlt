@@ -124,7 +124,14 @@ async def request(engine, prompt: list[int], params, label: str, rank: int | Non
 
 
 async def wave(
-    engine, case: Case, prompts: list[list[int]], number: int, *, prefix="", before_submit=None
+    engine,
+    case: Case,
+    prompts: list[list[int]],
+    number: int,
+    *,
+    prefix="",
+    before_submit=None,
+    logprobs=None,
 ) -> dict:
     from vllm import SamplingParams
     from vllm.sampling_params import RequestOutputKind
@@ -136,6 +143,7 @@ async def wave(
         ignore_eos=case.ignore_eos,
         output_kind=RequestOutputKind.DELTA,
         detokenize=False,
+        logprobs=logprobs,
     )
     # Both arms use the same admission order with continuous refill.
     slots = asyncio.Semaphore(case.concurrency)

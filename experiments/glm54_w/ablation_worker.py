@@ -9,6 +9,26 @@ from . import ablation_plan as ap
 from .worker import PerformanceWorker
 
 
+def _prefill_route(step, spans, counts):
+    """Observe actual per-stage splits, including eager fallbacks. No device reads."""
+    decodes = sum(not s.prefill for s in spans)
+    if decodes == len(spans):
+        return
+    size = sum(s.token_count for s in spans)
+    stage = step.op.value
+    if stage == "core":
+        stage += str(spans[0].depth)
+    bucket = step.prefill_bucket
+    if bucket is None:
+        manager = step.cudagraph_manager
+        planned, reason = manager.prefill_plan.resolve(step.spans, manager.prefill_page_sizes)
+        if planned is not None:
+            reason = "dispatch"
+    else:
+        reason = "exact" if bucket.tokens == size else "padded"
+    counts[f"route/{stage}/{size}x{len(spans)}d{decodes}/{reason}"] += 1
+
+
 def _observe(topic, counts):
     from vllm_rlt.core.loop_types import LoopOp
     from vllm_rlt.worker.loop_execution import loop_execution
@@ -17,6 +37,11 @@ def _observe(topic, counts):
         step = loop_execution.get()
         if step is None:
             return
+        if topic in ap.V3 and not step.is_uniform_decode:
+            try:
+                _prefill_route(step, step.ordered_spans or step.spans, counts)
+            except (AttributeError, IndexError, TypeError, ValueError):
+                counts["route_gap"] += 1
         if topic in ap.GRAPH_TOPICS and step.op is LoopOp.PRELUDE:
             spans = step.ordered_spans or step.spans
             prompts = sum(s.prefill for s in spans)
@@ -94,11 +119,19 @@ class AblationWorker(PerformanceWorker):
             graphs = runner._loop_cudagraph_manager
             if not hasattr(self, "_w_layouts"):
                 self._w_layouts = graphs.prefill_buckets
-            graphs.prefill_buckets = self._w_layouts
-            if arm == "control":
+            if topic in ap.V3:
+                # Rebuild the index only after drain. Never widen the TP intersection.
+                wanted = {row[:3] for row in ap.layouts(topic, arm)}
+                graphs.prefill_buckets = tuple(
+                    b for b in self._w_layouts if (b.tokens, b.requests, b.decodes) in wanted
+                )
+                allowed["limits"] = [b.max_query_len for b in graphs.prefill_buckets]
+            elif arm == "control":
                 graphs.prefill_buckets = tuple(
                     b for b in self._w_layouts if topic == "mixed" and not b.decodes
                 )
+            else:
+                graphs.prefill_buckets = self._w_layouts
             allowed["layouts"] = [[b.tokens, b.requests, b.decodes] for b in graphs.prefill_buckets]
         if topic in ("short", "long"):
             graphs = runner._loop_cudagraph_manager
@@ -135,6 +168,14 @@ class AblationWorker(PerformanceWorker):
             model = getattr(outer, "language_model", outer).model
             counters = _graph_counts(manager, topic)
             extra = {}
+            if topic in ap.V3:
+                from vllm_rlt.core.loop_types import LoopLayout
+
+                layout = LoopLayout.from_model_config(runner.model_config)
+                extra["policy"] = {
+                    "prefer_running_core": layout.prefer_running_core,
+                    "policy": str(runner.vllm_config.scheduler_config.policy),
+                }
             if topic == "prepared" and not control:
                 builder = runner._loop_input_builder
                 for key in ("prepared_builds", "prepared_hits", "prepared_promotions"):

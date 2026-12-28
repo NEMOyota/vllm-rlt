@@ -8,7 +8,10 @@ from . import plan
 
 BASE = "ff603f6c2123d5387f6e14b6010ab8d30f72731d"
 PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without counters
+PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 PINS = {
+    "prompt": PREFILL_PIN,
+    "overlap": PREFILL_PIN,
     "batch": "d09b3bb24c143b05eeaff51f1cb43ebec7585610",
     "mixed": "d09b3bb24c143b05eeaff51f1cb43ebec7585610",
     "stream": "4e7025e03b6762b008ae35c3c18c0f5107f6ef5b",
@@ -36,17 +39,55 @@ PACKED = tuple(plan.Case("Packed", 128, 16, n, n) for n in (4, 8))
 RAGGED = plan.Case("Ragged", 512, 16, 4, 4)
 # One stream group starts together. The last request arrives during decode.
 OVERLAP = tuple(plan.Case("Overlap", 128, 32, n + 1, n + 1) for n in (1, 4, 8))
-CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED, RAGGED, *OVERLAP)}
+PACKED_PROBES = tuple(plan.Case("Packed", 128, 16, n, n) for n in (2, 4, 8, 16))
+STREAMS = (1, 2, 3, 4, 8)
+FOLLOWERS = tuple(plan.Case("Overlap", 128, 32, d + 1, d + 1) for d in STREAMS)
+PADDED = plan.Case("Padded", 127, 32, 5, 5)
+WIDER = plan.Case("Wider", 256, 32, 5, 5)
+PAIR = plan.Case("Pair", 128, 32, 6, 6)
+ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
+CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
 GRAPH_UTILIZATION = 0.93
-GRAPH_TOPICS = ("batch", "mixed")
+V3 = ("prompt", "overlap")
+GRAPH_TOPICS = ("batch", "mixed", *V3)
 MIXED_BASE = (128, 1, 0)
 TARGETS = {
     **{c.key: (c.width, 1, 0) for c in SINGLE},
-    **{c.key: (128 * c.requests, c.requests, 0) for c in PACKED},
+    W1: (128, 1, 0),
+    **{c.key: (128 * c.requests, c.requests, 0) for c in PACKED_PROBES},
     RAGGED.key: (512, 4, 0),
     W2: (2048, 16, 0),
-    **{c.key: (128 + c.requests - 1, c.requests, c.requests - 1) for c in OVERLAP},
+    **{c.key: (128 + c.requests - 1, c.requests, c.requests - 1) for c in FOLLOWERS},
+    PADDED.key: (132, 5, 4),
+    WIDER.key: (260, 5, 4),
+    PAIR.key: (260, 6, 4),
 }
+
+
+def followers(case):
+    if case == PAIR:
+        return 2
+    return int(case in ARRIVALS)
+
+
+def layouts(topic, arm):
+    """Bound the captured inventory. Only one candidate adds a 16-way graph."""
+    if topic == "prompt":
+        if arm == "control":
+            return ()
+        rows = [(n, 1, 0) for n in (64, 128, 256, 512, 1024)]
+        rows.extend(((256, 2, 0, 128), (512, 4, 0, 256), (1024, 8, 0, 128)))
+        if arm == "wide":
+            rows.append((2048, 16, 0, 128))
+    elif topic == "overlap":
+        # Keep starter and standalone prompt graphs identical on both sides.
+        rows = [(128, 1, 0), (256, 1, 0), (256, 2, 0, 128), (512, 4, 0, 128), (1024, 8, 0, 128)]
+        if arm == "active":
+            rows.extend(TARGETS[c.key] for c in FOLLOWERS)
+            rows.extend((TARGETS[WIDER.key], (*TARGETS[PAIR.key], 128)))
+    else:
+        raise ValueError(topic)
+    return tuple(sorted(rows))
 
 
 def layout_key(layout):
@@ -55,6 +96,29 @@ def layout_key(layout):
 
 
 BOUNDS = {
+    "prompt": (
+        25,
+        63,
+        64,
+        65,
+        127,
+        128,
+        129,
+        255,
+        256,
+        257,
+        384,
+        385,
+        511,
+        512,
+        513,
+        896,
+        897,
+        1023,
+        1024,
+        1025,
+        25,
+    ),
     "short": (25, 64, 65, 127, 128, 129, 255, 256, 257, 25),
     "long": (2047, 2048, 2049, 4095, 4096, 4097, 4096),
     "batch": (257, 384, 385, 511, 512, 513, 896, 897, 1023, 1024, 1025, 511),
@@ -99,6 +163,14 @@ TOPICS = {
         ("control", "running", "limited", "combined"),
         resident_start="control",
     ),
+    "prompt": Experiment(
+        "v3",
+        "P0",
+        (W1, *(c.key for c in (*SINGLE, *PACKED_PROBES, RAGGED)), W2),
+        ("control", "active", "wide"),
+        resident_start="wide",
+    ),
+    "overlap": Experiment("v3", "P0", tuple(c.key for c in ARRIVALS), resident_start="active"),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
 P0 = ("fcfs", "short", "long")
@@ -112,6 +184,19 @@ def select(target):
     if target in GROUPS:
         return [t for t, exp in TOPICS.items() if exp.group == target]
     raise ValueError(target)
+
+
+def cases(topic, arm):
+    if topic == "prompt":
+        if arm == "control":
+            return tuple(k for k in TOPICS[topic].cases if k != PACKED_PROBES[-1].key)
+        if arm == "wide":
+            return (PACKED_PROBES[-1].key, W2)
+    return TOPICS[topic].cases
+
+
+def bounds(topic, arm):
+    return () if arm == "wide" else BOUNDS.get(topic, ())
 
 
 def revision(topic, arm):
@@ -152,7 +237,13 @@ def engine_options(topic, arm, sizes=None):
     opts = plan.options("rlt_tp8")
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
-    if topic in GRAPH_TOPICS:
+    if topic in V3:
+        opts["gpu_memory_utilization"] = GRAPH_UTILIZATION
+        rows = layouts(topic, arm)
+        if rows:
+            extra["rlt_ascend_prefill_buckets"] = [r[0] for r in rows if r[1] == 1]
+            extra["rlt_ascend_prefill_layouts"] = [list(r) for r in rows if r[1] > 1]
+    elif topic in GRAPH_TOPICS:
         # More captured layouts than P0. Keep a larger HBM reserve on both arms.
         opts["gpu_memory_utilization"] = GRAPH_UTILIZATION
         if topic == "mixed":
@@ -204,6 +295,8 @@ def valid_sizes(sizes):
 
 
 def batch(case, prompts):
+    if case in (PADDED, WIDER):
+        return [*prompts[128][:4], prompts[1024][4][: case.width]]
     if case == RAGGED:
         # 488 live rows, padded inside the last query's second KV page.
         return [p[:n] for p, n in zip(prompts[1024], (101, 102, 103, 182))]

@@ -60,11 +60,11 @@ class Cohort:
 
 @asynccontextmanager
 async def arrivals(engine, case):
-    if case not in (*ap.PACKED, ap.RAGGED, *ap.OVERLAP):
+    if case not in (*ap.PACKED_PROBES, ap.RAGGED, *ap.ARRIVALS):
         yield engine, None
         return
     assert case.requests == case.concurrency
-    starters = case.requests - int(case in ap.OVERLAP)
+    starters = case.requests - ap.followers(case)
     cohort = Cohort(engine, starters)
     await engine.pause_generation(mode="keep", clear_cache=False)
     try:

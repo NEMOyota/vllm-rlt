@@ -5,7 +5,7 @@ from __future__ import annotations
 from statistics import median
 
 from . import ablation_plan as ap
-from . import measure, plan, report
+from . import measure, plan, prefill_probe, report
 
 
 def ratios(a, b):
@@ -19,6 +19,34 @@ def ratios(a, b):
     return result
 
 
+def _verify_prefill(job, key, counts):
+    topic, arm = job["topic"], job["arm"]
+    allowed = {ap.layout_key(r[:3]) for r in ap.layouts(topic, arm)}
+    if any(
+        k.startswith("prefill/") and v and k.rsplit("/", 1)[0] not in allowed
+        for k, v in counts.items()
+    ):
+        return "unexpected_prefill_replay"
+    if counts.get("route_gap"):
+        return "route_gap"
+    target = ap.layout_key(ap.TARGETS[key])
+    if target not in allowed:
+        return None
+    hits = [counts.get(f"{target}/{s}", 0) for s in measure.STAGES]
+    if not any(hits):
+        return "target_not_observed"
+    if not min(hits):
+        return "partial_target"
+    for wave in job["cases"][key].get("waves", []):
+        if wave.get("target_hits") is None:
+            return "wave_counter_gap"
+        if not min(wave["target_hits"]):
+            return "intermittent_target"
+    if key in (ap.RAGGED.key, ap.PADDED.key) and not counts.get(target + "/padding"):
+        return "padding_not_observed"
+    return None
+
+
 def verify(job, key):
     """Separate configuration evidence from proof that an optimization ran."""
     topic, arm = job["topic"], job["arm"]
@@ -26,6 +54,8 @@ def verify(job, key):
     counts = job["cases"][key].get("counts")
     if counts is None:
         return "missing_counters"
+    if topic in ap.V3:
+        return _verify_prefill(job, key, counts)
     if topic in ("fcfs", "stream"):
         state = job.get("policy") or {}
         if state.get("prefer_running_core") is not active or state.get("core_fcfs") is not active:
@@ -107,8 +137,46 @@ def _groups(waves):
     }
 
 
+def _prefill_side(data):
+    """Compact stage vectors in STAGES order. Full histograms stay on the host."""
+    hits, routes = {}, {}
+    for key, value in (data["counts"] or {}).items():
+        if not value:
+            continue
+        if key.startswith("route/"):
+            _, stage, shape, reason = key.split("/")
+            routes.setdefault(shape + "/" + reason, [0] * 4)[measure.STAGES.index(stage)] = value
+        elif key.startswith("prefill/"):
+            _, shape, stage = key.split("/")
+            if stage in measure.STAGES:
+                hits.setdefault(shape, [0] * 4)[measure.STAGES.index(stage)] = value
+    waves = data["waves"]
+    result = dict(
+        metrics={
+            k: round(v, 3) if v is not None else None
+            for k, v in data["median"].items()
+            if k in report.METRICS
+        },
+        ttft50_waves=[round(w["ttft50"], 2) for w in waves if w.get("ttft50") is not None],
+        preemptions=[w["preemptions"] for w in waves],
+        target_hits=[w["target_hits"] for w in waves],
+        hits=hits,
+        routes=dict(sorted(routes.items(), key=lambda r: (-sum(r[1]), r[0]))[:6]),
+    )
+    if len(routes) > len(result["routes"]):
+        result["omitted_routes"] = len(routes) - len(result["routes"])
+    if data["groups"]:
+        result["groups"] = _groups(data["groups"])
+    if waves and "arrivals_ms" in waves[0]:
+        result["arrivals_ms"] = [w["arrivals_ms"] for w in waves]
+        result["stream_gaps"] = [w["intervals"] for w in waves]
+    return result
+
+
 def side(job, key):
     data = job["cases"][key]
+    if job["topic"] in ap.V3:
+        return _prefill_side(data)
     metrics = {
         k: round(v, 3) if v is not None else None
         for k, v in data["median"].items()
@@ -157,8 +225,21 @@ def compare(a, b, *, session=None):
             warnings.append("arm_incomplete")
         if job.get("runtime", {}).get("sizes") != (job.get("sizes") or plan.SIZES):
             warnings.append("unexpected_decode_sizes")
-        if tuple(v["n"] for v in job["boundaries"]) != ap.BOUNDS.get(topic, ()) or any(
-            not v.get("dispatch") or not v.get("complete") for v in job["boundaries"]
+        if topic in ap.V3:
+            policy = job.get("policy") or {}
+            if not policy.get("prefer_running_core") or policy.get("policy") != "fcfs":
+                warnings.append("fcfs_unverified")
+            if session is not None:
+                actual = job.get("switch", {}).get("allowed", {})
+                expected = ap.layouts(topic, job["arm"])
+                if actual.get("layouts") != [list(r[:3]) for r in expected] or actual.get(
+                    "limits"
+                ) != [r[3] if len(r) == 4 else r[0] - r[2] for r in expected]:
+                    warnings.append("inventory_gap")
+        # V3 reports individual boundary outcomes independently of throughput.
+        if topic not in ap.V3 and (
+            tuple(v["n"] for v in job["boundaries"]) != ap.bounds(topic, job["arm"])
+            or any(not v.get("dispatch") or not v.get("complete") for v in job["boundaries"])
         ):
             warnings.append("boundary_evidence")
     if not a.get("corpus") or a["corpus"] != b.get("corpus"):
@@ -171,7 +252,9 @@ def compare(a, b, *, session=None):
         if a.get("runtime", {}).get(k) != b.get("runtime", {}).get(k):
             warnings.append("different_" + k)
     result = {}
-    for key in ap.TOPICS[topic].cases:
+    for key in ap.cases(topic, b["arm"]):
+        if key not in ap.cases(topic, a["arm"]):
+            continue
         if any(key not in r.get("cases", {}) for r in (a, b)):
             result[key] = {"status": "MISSING"}
             continue
@@ -192,6 +275,13 @@ def compare(a, b, *, session=None):
                 reasons.append("unchanged_chunk_histogram")
         if a["waves"] != b["waves"] or any(len(v["waves"]) != a["waves"] for v in (x, y)):
             reasons.append("wave_count")
+        if (
+            topic == "prompt"
+            and b["arm"] == "active"
+            and key == ap.W2
+            and not any(k.startswith("prefill/") and v for k, v in (y.get("counts") or {}).items())
+        ):
+            reasons.append("no_small_graph_hit")
         for job in (a, b):
             reasons.extend(job["cases"][key]["issues"])
             evidence = verify(job, key)
@@ -210,12 +300,24 @@ def compare(a, b, *, session=None):
         )
         if x.get("first") and y.get("first"):
             result[key]["same_first"] = x["first"] == y["first"]
-        if topic in ap.GRAPH_TOPICS:
+        if topic == "prompt" and key == ap.W2 and b["arm"] == "active":
+            result[key]["target"] = "small_layouts_only"
+        elif topic in ap.GRAPH_TOPICS:
             target = ap.layout_key(ap.TARGETS[key])
             result[key]["target"] = target
             result[key]["target_stages"] = [
                 s for s in measure.STAGES if (y.get("counts") or {}).get(f"{target}/{s}")
             ]
+        if topic in ap.V3:
+            if key != ap.W2 and x["inputs"] == y["inputs"]:
+                result[key]["repeats"] = prefill_probe.compare(a, b, key)
+            if topic == "overlap":
+
+                def arrivals(data):
+                    return median(median(w["arrivals_ms"]) for w in data["waves"])
+
+                old, new = arrivals(x), arrivals(y)
+                result[key]["arrival_speedup"] = round(old / new, 4) if new else None
     return dict(a=a["arm"], b=b["arm"], cases=result)
 
 
@@ -303,9 +405,11 @@ def summarize(topic, jobs):
                     if row["status"] != "MISSING":
                         row["status"] = "DIAGNOSTIC"
                         row["notes"].append("poison_unverified")
-            if topic in ap.BOUNDS:
+            if ap.bounds(topic, left) and ap.bounds(topic, right):
                 item["boundary_output_matches"] = [
-                    bool(x.get("outputs") and x["outputs"] == y.get("outputs"))
+                    x["outputs"] == y["outputs"]
+                    if x.get("outputs") and y.get("outputs") and x["n"] == y["n"]
+                    else None
                     for x, y in zip(jobs[left]["boundaries"], jobs[right]["boundaries"])
                 ]
             out["pairs"].append(item)

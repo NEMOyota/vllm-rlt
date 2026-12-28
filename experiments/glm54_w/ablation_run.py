@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import ablation_plan as ap
-from . import measure, plan, report
+from . import measure, plan, prefill_probe, report
 from .arrivals import arrivals
 from .profile_run import ObservedEngine, cohorts
 
@@ -22,22 +22,30 @@ def digest(value):
 
 
 class Sample(ObservedEngine):
-    def __init__(self, engine):
+    def __init__(self, engine, starters=None):
         super().__init__(engine)
+        self.starters = starters
         self.ids = defaultdict(list)
         self.gaps = []
+        self.arrival_ns = None
+        self.spanning_gaps = []
         self.coalesced = 0
 
     async def generate(self, *args, **kwargs):
         lane = int(kwargs["request_id"].rsplit("-", 1)[1])
+        old_stream = self.starters is None or lane < self.starters
+        if not old_stream and self.arrival_ns is None:
+            self.arrival_ns = time.perf_counter_ns()
         last = None
         async for output in super().generate(*args, **kwargs):
             tokens = output.outputs[0].token_ids
             if tokens:
                 now = time.perf_counter_ns()
-                if last is not None:
+                if last is not None and old_stream:
                     self.gaps.append((now - last) / 1e6)
-                if len(tokens) > 1:
+                    if self.arrival_ns is not None and last <= self.arrival_ns < now:
+                        self.spanning_gaps.append(self.gaps[-1])
+                if old_stream and len(tokens) > 1:
                     self.coalesced += 1
                 last = now
                 self.ids[lane].extend(tokens)
@@ -47,6 +55,8 @@ class Sample(ObservedEngine):
         # A multi-token DELTA lacks timestamps for its internal token gaps.
         # Keep client event statistics, never impute token timings from TPOT.
         result = dict(gaps=len(self.gaps), coalesced=self.coalesced)
+        if self.starters is not None:
+            result["across_arrival_ms"] = [round(g, 3) for g in self.spanning_gaps]
         if not self.gaps:
             return result
         metric = "event_gap_ms" if self.coalesced else "itl_ms"
@@ -89,9 +99,12 @@ def delta(before, after):
 def dispatch(topic, arm, n, counts):
     if counts is None:
         return None
-    if topic == "batch":
+    if topic in ("batch", "prompt"):
         # Only the last allocated 128-token page may absorb a suffix.
-        width = next((w for w in (512, 1024) if w - 128 < n <= w), None)
+        sizes = (
+            (512, 1024) if topic == "batch" else (r[0] for r in ap.layouts(topic, arm) if r[1] == 1)
+        )
+        width = next((w for w in sizes if n <= w and (w - 1) // 128 == (n - 1) // 128), None)
         wanted = {}
         if arm == "active" and width:
             key = ap.layout_key((width, 1, 0))
@@ -114,9 +127,9 @@ def dispatch(topic, arm, n, counts):
     return actual == wanted
 
 
-async def run_wave(engine, case, batch, number, folder, label, *, prefix=""):
+async def run_wave(engine, case, batch, number, folder, label, *, prefix="", streams_only=False):
     async with arrivals(engine, case) as (source, before_submit):
-        observer = Sample(source)
+        observer = Sample(source, case.requests - ap.followers(case) if streams_only else None)
         data = await measure.wave(
             observer, case, batch, number, prefix=prefix, before_submit=before_submit
         )
@@ -124,7 +137,11 @@ async def run_wave(engine, case, batch, number, folder, label, *, prefix=""):
     data["outputs_hash"] = digest(outputs)
     data["first_hash"] = digest([row[:1] for row in outputs])
     data["intervals"] = observer.intervals()
-    if case in ap.OVERLAP:
+    if streams_only:
+        data["arrivals_ms"] = [
+            round(row["ttft_ms"], 3) for row in data["requests"][-ap.followers(case) :]
+        ]
+    elif case in ap.OVERLAP:
         data["new_ttft_ms"] = round(data["requests"][-1]["ttft_ms"], 3)
     for i, row in enumerate(data["requests"]):
         row.update(observer.events.get(i, {}))
@@ -163,6 +180,7 @@ async def point(engine, folder, job, case, batch, mark):
     stream = job["topic"] == "stream"
     policy = await policy_snapshot(engine, folder) if stream else {}
     before = await observe(engine, job, folder, key + "-before")
+    previous = before
     snapshots = []
     work = []
     outputs = []
@@ -172,7 +190,16 @@ async def point(engine, folder, job, case, batch, mark):
     for i in range(1, job["waves"] + 1):
         label = key + f"-wave{i}"
         mark(label)
-        data = await run_wave(engine, case, batch, i, folder, label, prefix=prefix)
+        data = await run_wave(
+            engine,
+            case,
+            batch,
+            i,
+            folder,
+            label,
+            prefix=prefix,
+            streams_only=job["topic"] == "overlap",
+        )
         rows = data["requests"]
         if not legal(case, rows):
             issues.append(f"completion_{i}")
@@ -180,14 +207,32 @@ async def point(engine, folder, job, case, batch, mark):
         outputs.append(data["outputs_hash"])
         first.append(data["first_hash"])
         metrics = report.wave_metrics(data)
-        if ap.TOPICS[job["topic"]].group == "v2":
+        if ap.TOPICS[job["topic"]].group in ("v2", "v3"):
             metrics["intervals"] = data["intervals"]
+            if "arrivals_ms" in data:
+                metrics["arrivals_ms"] = data["arrivals_ms"]
             if "new_ttft_ms" in data:
                 metrics["new_ttft_ms"] = data["new_ttft_ms"]
+        if job["topic"] in ap.V3:
+            # Snapshot after the client clock stops. A single hit in three
+            # waves is different from a reproducible three-wave result.
+            after = await observe(engine, job, folder, label)
+            change = delta(previous, after)
+            target = ap.layout_key(ap.TARGETS[key])
+            metrics["target_hits"] = (
+                [change.get(f"{target}/{s}", 0) for s in measure.STAGES]
+                if change is not None
+                else None
+            )
+            previous = after
         snapshots.append(metrics)
+        if job["topic"] == "prompt" and key == ap.W2:
+            timing.append(cohorts(rows))
         if key in (ap.REFILL, ap.W4, ap.MIX.key):
             timing.append(cohorts(rows))
-    after = await observe(engine, job, folder, key + "-after")
+    after = (
+        previous if job["topic"] in ap.V3 else await observe(engine, job, folder, key + "-after")
+    )
     counts = delta(before, after)
     if stream and counts is not None:
         end = await policy_snapshot(engine, folder)
@@ -275,6 +320,8 @@ async def suite(engine, folder, job, prompts, info, mark):
         except (OSError, ValueError):
             info["warnings"].append("policy_missing")
     initial = await observe(engine, job, folder, "initial")
+    if topic in ap.V3:
+        info["policy"] = (initial or {}).get("policy")
     if topic == "moe":
         info["overlap"] = (initial or {}).get("overlap")
     if topic == "buckets" and arm == "control":
@@ -287,7 +334,7 @@ async def suite(engine, folder, job, prompts, info, mark):
             info["calibration"] = None
         if not info["calibration"]:
             info["warnings"].append("missing_calibration")
-    for i, n in enumerate(ap.BOUNDS.get(topic, ())):
+    for i, n in enumerate(ap.bounds(topic, arm)):
         mark(f"boundary-{i}-{n}")
         try:
             result = await boundary(engine, folder, job, prompts, i, n)
@@ -299,7 +346,7 @@ async def suite(engine, folder, job, prompts, info, mark):
                 raise
             info["warnings"].append(f"boundary_{i}")
             info["boundaries"].append(dict(n=n, complete=False))
-    for key in ap.TOPICS[topic].cases:
+    for key in ap.cases(topic, arm):
         case = ap.CASES[key]
         try:
             result = await point(engine, folder, job, case, ap.batch(case, prompts), mark)
@@ -311,6 +358,8 @@ async def suite(engine, folder, job, prompts, info, mark):
                 raise
             info["warnings"].append(key + "_incomplete")
         mark(key + "-done")
+    if topic in ap.V3:
+        await prefill_probe.collect(engine, folder, job, prompts, info, mark, observe, delta)
     try:
         _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end", **options)
     except measure.CheckFailed:

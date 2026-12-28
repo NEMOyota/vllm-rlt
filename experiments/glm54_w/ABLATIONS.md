@@ -15,6 +15,48 @@
 | pr4 高并发 | moe | 关闭与开启昇腾原生共享专家多流 | W2、W5-C8-N32，物理专家开关确认、吞吐 |
 | pr4 高并发 | cdb | 单卡无权重张量对照，行数组合 1+1、3+5、16+16 | 对比双 Core 结果、7 个锚点、MLP 调用数 56→28 |
 
+## v3 GLM 昇腾 Prefill 图与原生 FCFS
+
+在空闲节点执行 `bash experiments/glm54_w/ablate.sh v3 "$TARGET_HOST" "$TARGET_IPV4" 3`。
+只跑两组定向对照。两组使用同一份产品代码，均走原有 `LoopAsyncScheduler`，GLM
+在昇腾 FCFS 下设置 `prefer_running_core=True`。没有额外的预算限制或 RPC 合并。
+每组只加载一次权重，启动时捕获组内所需图的并集。切换时先排空请求，再在八个
+rank 同步调整可选图。两组均按 0.93 自动分配 KV，保持 TP8、EP8、DP1 和 Decode 图不变。
+常驻对照测的是回放效果，不能据此推算少捕几张图能省多少显存。
+
+| 组 | 对照 | 如何判断 |
+| --- | --- | --- |
+| `prompt` | `control → active` | 关 Prefill 图对比开启单请求和 2、4、8 请求图。测 W1、512、1024、等长和不等长输入、W2。单请求 1024 单列观察，不能用 8×128 的结果替代。 |
+| `prompt` | `active → wide` | 只增加 `[2048,16,0,128]` 图。先测同时入队的 16 条短请求，再测连续补充的 W2。前者检查目标形状，后者检查它在真实批次中是否常用。 |
+| `overlap` | `control → active` | 两边保持相同的纯 Prefill 图，单独打开混合图。1、2、3、4、8 条已有流各出至少 4 个 token 后加入新请求。另测 127 补齐、256 和两条同时释放的新请求。实际合批由调度器决定。 |
+
+收尾检查 `V3_DONE ENGINE_LOADS=2`、两次 `RELEASE=PASS` 和 `LAUNCHER_EXIT=0`。
+只回传 `prompt/feedback.json` 和 `overlap/feedback.json`。原始序列、分数、逐卡数据和
+`summary.json` 留在实验节点。需要重建报告可在原脚本目录执行
+`python3 -I -B experiments/glm54_w/ablate.py report v3 --work "$WORK"`，无需加载模型。
+
+- `hits`、`target_hits` 和 `routes` 按 Prelude、Core 0、Core 1、Coda 排列。分别是各图累计次数、
+  逐波命中和实际布局及分流原因。形如 `132x5d4` 表示总共 132 个 token、5 条请求、4 条 Decode。
+  `small_layouts_only` 的 W2 对照刻意关闭 16 请求图，此时看 `hits`。第一阶段落单、后续阶段才合批时保留部分命中证据。
+- W2 的 `groups` 按提交顺序每 8 条一组，依次给出 TTFT、排队、首次调度后耗时的 P50 各波中位数。
+  `arrivals_ms` 只统计新请求，`stream_gaps` 只统计原有流。`across_arrival_ms` 是跨过首条新请求提交时刻的返回间隔。
+  合并返回多个 token 时用 `event_gap_ms`，无法推断真实 ITL。
+- `MATCHED` 表示计时条件可比。输出另看 `same_first`、`same_outputs` 和 `repeats`。
+  除 W2 用等宽 16 请求测点补证外，每种布局在计时结束后请求 Top-5 对数概率，独立重复两次。
+  普通测点各生成 2 个 token，混合测点各生成 8 个。对照组内部、候选组内部、两组同次比较分别为
+  `aa`、`bb`、`ab`。每条只看第一个分叉位置（从 0 起），记录首 token 分叉数、对方首选是否在各自 Top-5
+  以及两侧较小的 Top-1/2 分差。重复波动和跨臂分叉分开报告。短样本相同不代表正式数值验收。
+- 单项输出差异、未命中或缺少可选分数都保留结果并继续。设备错误、跨卡开关不一致或资源未释放时停止。
+
+在 CPU 上联测已解包的产品和脚本时，从实验仓库外执行以下命令。设置 `SESSION` 为
+`ablate.py prepare v3` 生成的 `prompt/resident` 绝对路径，使用安装了项目测试依赖的环境。
+
+```bash
+PYTHONPATH="$SESSION/repo:$SESSION/tools:${PYTHONPATH:-}" \
+  python -m pytest -c "$SESSION/repo/pyproject.toml" --import-mode=importlib -q \
+  "$SESSION/tools/experiments/glm54_w/prefill_cpu.py"
+```
+
 ## v2 多请求、混合图和流式调度
 
 在已有条件的空闲节点运行 `bash experiments/glm54_w/ablate.sh v2 "$TARGET_HOST" "$TARGET_IPV4" 1`。
