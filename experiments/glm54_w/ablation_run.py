@@ -1,4 +1,4 @@
-"""One frozen RLT engine per arm. Device profiling is deliberately disabled."""
+"""Run one engine session. Only explicitly compatible arms share the engine."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import asyncio
 import hashlib
 import json
 import os
+import time
 import traceback
 from collections import defaultdict
 from pathlib import Path
@@ -73,9 +74,9 @@ def dispatch(topic, arm, n, counts):
     return actual == wanted
 
 
-async def run_wave(engine, case, batch, number, folder, label):
+async def run_wave(engine, case, batch, number, folder, label, *, prefix=""):
     observer = Sample(engine)
-    data = await measure.wave(observer, case, batch, number)
+    data = await measure.wave(observer, case, batch, number, prefix=prefix)
     data["outputs_hash"] = digest([observer.ids[i] for i in range(len(data["requests"]))])
     for i, row in enumerate(data["requests"]):
         row.update(observer.events.get(i, {}))
@@ -96,8 +97,9 @@ def legal(case, rows):
 
 async def point(engine, folder, job, case, batch, mark):
     key = case.key
+    prefix = job.get("request_prefix", "")
     mark(key + "-warmup")
-    await measure.wave(engine, case, batch, 0)
+    await measure.wave(engine, case, batch, 0, prefix=prefix)
     before = await observe(engine, job, folder, key + "-before")
     snapshots = []
     work = []
@@ -107,7 +109,7 @@ async def point(engine, folder, job, case, batch, mark):
     for i in range(1, job["waves"] + 1):
         label = key + f"-wave{i}"
         mark(label)
-        data = await run_wave(engine, case, batch, i, folder, label)
+        data = await run_wave(engine, case, batch, i, folder, label, prefix=prefix)
         rows = data["requests"]
         if not legal(case, rows):
             issues.append(f"completion_{i}")
@@ -139,7 +141,9 @@ async def boundary(engine, folder, job, prompts, i, n):
     case = plan.Case(label, n, 2, 1, 1)
     before = await observe(engine, job, folder, label + "-before")
     prompt = (prompts[4096][0] + prompts[4096][1])[:n]
-    data = await run_wave(engine, case, [prompt], 1, folder, label)
+    data = await run_wave(
+        engine, case, [prompt], 1, folder, label, prefix=job.get("request_prefix", "")
+    )
     after = await observe(engine, job, folder, label + "-after")
     counts = delta(before, after)
     return dict(
@@ -235,6 +239,68 @@ async def suite(engine, folder, job, prompts, info, mark):
         info["warnings"].append("final_inventory")
 
 
+async def begin_arm(engine, root, folder, job):
+    """Wait for the async batch queue and devices, then change dispatch on all ranks."""
+    topic, arm = job["topic"], job["arm"]
+    # Prefix caching is disabled. Preserve the KV allocation and static graph bindings.
+    await engine.pause_generation(mode="wait", clear_cache=False)
+    if topic == "fcfs":
+        measure.write(root / "next_policy.json", {"arm": arm})
+    rows = await engine.collective_rpc("w_begin_arm", args=(topic, arm))
+    measure.write(folder / "switch.json", rows)
+    rows = sorted(rows, key=lambda r: r["rank"])
+    if [r["rank"] for r in rows] != list(range(8)) or any(
+        r["arm"] != arm or r["allowed"] != rows[0]["allowed"] for r in rows
+    ):
+        # Never enter collective replay with a partial or inconsistent mask.
+        raise RuntimeError("inconsistent_tp_switch")
+    await engine.resume_generation()
+    return dict(
+        workers=[r["pid"] for r in rows],
+        allowed=rows[0]["allowed"],
+        residual_states=sum(r["residual_states"] for r in rows),
+        peak_reset=all(r["peak_reset"] for r in rows),
+    )
+
+
+async def resident_suite(engine, folder, job, prompts, info, mark):
+    topic = job["topic"]
+    results = info["results"] = {}
+    for arm in ap.TOPICS[topic].arms:
+        dest = folder / arm
+        dest.mkdir()
+        spec = dict(job, arm=arm, request_prefix=f"{topic}-{arm}-")
+        row = results[arm] = dict(
+            **spec, corpus=info["corpus"], warnings=[], cases={}, boundaries=[], status="RUNNING"
+        )
+
+        def checkpoint(phase):
+            row["phase"] = phase
+            mark(f"{arm}/{phase}")
+
+        started = time.monotonic()
+        try:
+            checkpoint("switch")
+            row["switch"] = await begin_arm(engine, folder, dest, spec)
+            if row["switch"]["residual_states"]:
+                row["warnings"].append("residual_states")
+            checkpoint("inventory")
+            await suite(engine, dest, spec, prompts, row, checkpoint)
+            row["status"] = "REVIEW" if row["warnings"] else "COLLECTED"
+            if row["warnings"]:
+                info["warnings"].append(arm)
+            checkpoint("done")
+        except measure.Stopped:
+            row["status"] = "STOPPED"
+            raise
+        except Exception:
+            row["status"] = "FAIL"
+            raise
+        finally:
+            row["elapsed_s"] = round(time.monotonic() - started, 2)
+            measure.write(dest / "result.json", row)
+
+
 async def run(folder, job, info, mark):
     mark("plugins")
     measure.check_plugin("rlt_tp8")
@@ -252,9 +318,12 @@ async def run(folder, job, info, mark):
     options = ap.engine_options(job["topic"], job["arm"], job.get("sizes"))
     measure.write(folder / "options.json", options)
     mark("load")
+    started = time.monotonic()
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(model=model, **options))
     try:
-        await suite(engine, folder, job, prompts, info, mark)
+        info.update(engine_loads=1, load_s=round(time.monotonic() - started, 2))
+        run_suite = resident_suite if job["arm"] == "resident" else suite
+        await run_suite(engine, folder, job, prompts, info, mark)
     finally:
         engine.shutdown()
 

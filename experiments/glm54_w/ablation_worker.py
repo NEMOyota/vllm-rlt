@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections import Counter
 
 from .worker import PerformanceWorker
@@ -52,6 +53,52 @@ def _graph_counts(manager, topic):
 
 
 class AblationWorker(PerformanceWorker):
+    def w_begin_arm(self, topic, arm):
+        """Called only with generation paused and all requests drained."""
+        import torch
+
+        runner = self.model_runner
+        if runner._pending_loop_output is not None:
+            raise RuntimeError("undrained_loop_output")
+        runner._loop_input_builder.clear_prepared_batch()
+        residual = sum(
+            bool(v)
+            for states in (runner._loop_states, runner._draft_states)
+            for v in states.values()
+        )
+        runner._loop_states.clear()
+        runner._draft_states.clear()
+        reset_peak = getattr(torch.npu, "reset_peak_memory_stats", None)
+        if reset_peak is not None:
+            reset_peak()
+
+        allowed = {}
+        if topic in ("short", "long"):
+            graphs = runner._loop_cudagraph_manager
+            # Snapshot the TP intersection once. Only mask dispatch, never
+            # rebuild a graph, change a static binding or widen that intersection.
+            if not hasattr(self, "_w_prefill_plan"):
+                self._w_prefill_plan = (
+                    graphs.exact_prefill_sizes,
+                    graphs.chunk_shapes if topic == "long" else frozenset(),
+                )
+            sizes, chunks = self._w_prefill_plan
+            graphs.exact_prefill_sizes = () if arm == "control" else sizes
+            if topic == "long":
+                graphs.chunk_shapes = chunks if arm == "continuation" else frozenset()
+            allowed = dict(
+                first=list(graphs.exact_prefill_sizes),
+                suffix=sorted(getattr(graphs, "chunk_shapes", ())),
+            )
+        return dict(
+            rank=self.rank,
+            pid=os.getpid(),
+            arm=arm,
+            allowed=allowed,
+            residual_states=residual,
+            peak_reset=reset_peak is not None,
+        )
+
     def w_observe(self, topic, control):
         # A missing optional counter must not fail the collective or discard the run.
         try:

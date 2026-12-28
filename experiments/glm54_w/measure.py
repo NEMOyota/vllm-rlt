@@ -123,7 +123,7 @@ async def request(engine, prompt: list[int], params, label: str, rank: int | Non
     return result
 
 
-async def wave(engine, case: Case, prompts: list[list[int]], number: int) -> dict:
+async def wave(engine, case: Case, prompts: list[list[int]], number: int, *, prefix="") -> dict:
     from vllm import SamplingParams
     from vllm.sampling_params import RequestOutputKind
 
@@ -142,7 +142,7 @@ async def wave(engine, case: Case, prompts: list[list[int]], number: int) -> dic
 
     async def submit(index: int) -> None:
         async with slots:
-            key = f"{case.key}-{number}-{index}"
+            key = f"{prefix}{case.key}-{number}-{index}"
             rank = None
             records[index] = await request(engine, prompts[index], params, key, rank)
 

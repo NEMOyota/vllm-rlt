@@ -28,7 +28,7 @@ def git(*args):
     return sp.check_output(["git", "-C", str(ROOT), *args], timeout=240, text=True).strip()
 
 
-def prepare(work, topics, waves):
+def prepare(work, topics, waves, *, isolated=False):
     """Resolve all sources before the first weight load, including in a shallow clone."""
     pins = sorted({ap.revision(t, a) for t in topics for a in ap.TOPICS[t].arms})
     missing = [
@@ -41,15 +41,17 @@ def prepare(work, topics, waves):
     for pin in pins:
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == CORE_TREE, "unexpected_core_tree")
     manifest = dict(
-        harness=git("rev-parse", "HEAD"), waves=waves, experiments=[ap.describe(t) for t in topics]
+        harness=git("rev-parse", "HEAD"),
+        waves=waves,
+        experiments=[ap.describe(t, isolated) for t in topics],
     )
     measure.write(work / "manifest.json", manifest)
     for topic in topics:
-        for arm in ap.TOPICS[topic].arms:
-            root = work / topic / arm
+        for name, arms in ap.sessions(topic, isolated).items():
+            root = work / topic / name
             repo = root / "repo"
             repo.mkdir(parents=True)
-            sha = ap.revision(topic, arm)
+            sha = ap.revision(topic, arms[0])
             archive = root / "product.tar"
             git("archive", "--format=tar", "-o", str(archive), sha)
             sp.run(["tar", "-xf", archive, "-C", repo], check=True, timeout=240)
@@ -62,9 +64,9 @@ def prepare(work, topics, waves):
             folder = root / "run/rlt_tp8"
             (folder / "ascend").mkdir(parents=True)
             measure.write(
-                folder / "job.json", dict(topic=topic, arm=arm, waves=waves, sha=sha, sizes=None)
+                folder / "job.json", dict(topic=topic, arm=name, waves=waves, sha=sha, sizes=None)
             )
-            print("READY", topic, arm, sha)
+            print("READY", topic, name, sha, *arms)
 
 
 def tensors(cid, root, topic):
@@ -120,7 +122,7 @@ def tensor_results(topic, folder):
     return dict(scope="synthetic", checked=ok, rows=values)
 
 
-def run_arm(args, identity, root, job):
+def run_session(args, identity, root, job):
     cid = identity[0]
     folder = root / "run/rlt_tp8"
     topic, arm = job["topic"], job["arm"]
@@ -179,7 +181,7 @@ def save(folder, jobs):
     print("FEEDBACK=" + str(folder / "feedback.json"))
 
 
-def execute(work, topics):
+def execute(work, topics, *, isolated=False):
     args = SimpleNamespace(
         plan="ablation",
         image=IMAGE,
@@ -194,9 +196,10 @@ def execute(work, topics):
             len(host.read_sharegpt(args.sharegpt, plan.DIGEST)) == plan.CORPUS_SIZE, "sharegpt"
         )
     identity = host.container(args)
+    loads = 0
     for topic in topics:
         jobs = {}
-        for arm in ap.TOPICS[topic].arms:
+        for arm in ap.sessions(topic, isolated):
             if (work / "STOP").exists():
                 return 3
             root = work / topic / arm
@@ -210,23 +213,27 @@ def execute(work, topics):
                     save(root.parent, jobs)
                     continue
                 measure.write(path, job)
-            jobs[arm] = run_arm(args, identity, root, job)
+            jobs[arm] = run_session(args, identity, root, job)
             save(root.parent, jobs)
+            loads += job.get("engine_loads", 0)
             if job["release"] != "PASS" or job["exit"]:
                 return job["exit"] or 1
+    if tuple(topics) == ap.P0:
+        print(f"P0_DONE ENGINE_LOADS={loads}")
     return 0
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("list", "prepare", "run", "report"))
-    parser.add_argument("target", nargs="?", choices=(*ap.GROUPS, *ap.TOPICS))
+    parser.add_argument("target", nargs="?", choices=("p0", *ap.GROUPS, *ap.TOPICS))
+    parser.add_argument("--isolated", action="store_true", help="Use a fresh engine per arm")
     parser.add_argument("--work", type=Path)
     parser.add_argument("--waves", type=int, choices=(1, 3), default=1)
     args = parser.parse_args()
     if args.action == "list":
         for topic in ap.select(args.target) if args.target else ap.TOPICS:
-            print(json.dumps(ap.describe(topic)))
+            print(json.dumps(ap.describe(topic, args.isolated)))
         return 0
     if not args.work or not args.target:
         parser.error("specify target and --work")
@@ -240,7 +247,7 @@ def main():
         return 0
     work.mkdir(exist_ok=True, mode=0o700)
     if args.action == "prepare":
-        prepare(work, topics, args.waves)
+        prepare(work, topics, args.waves, isolated=args.isolated)
         return 0
     host.check(
         work.parent == MOUNT[0] / "glm54_work" and not work.stat().st_mode & 0o077, "work_directory"
@@ -248,8 +255,8 @@ def main():
     lock = os.open(work.parent, os.O_RDONLY)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        prepare(work, topics, args.waves)
-        return execute(work, topics)
+        prepare(work, topics, args.waves, isolated=args.isolated)
+        return execute(work, topics, isolated=args.isolated)
     finally:
         os.close(lock)
 

@@ -41,13 +41,21 @@ class Experiment:
     priority: str
     cases: tuple[str, ...]
     arms: tuple[str, ...] = ("control", "active")
+    # Optional startup configuration covering every arm in one engine.
+    resident_start: str | None = None
 
 
 TOPICS = {
-    "fcfs": Experiment("pr1", "P0", (REFILL, W4)),
+    "fcfs": Experiment("pr1", "P0", (REFILL, W4), resident_start="control"),
     "chunk": Experiment("pr1", "P1", (MIX.key, REFILL, W4)),
-    "short": Experiment("pr2", "P0", (W1, W2)),
-    "long": Experiment("pr2", "P0", (W3, REFILL, W4), ("control", "first", "continuation")),
+    "short": Experiment("pr2", "P0", (W1, W2), resident_start="active"),
+    "long": Experiment(
+        "pr2",
+        "P0",
+        (W3, REFILL, W4),
+        ("control", "first", "continuation"),
+        resident_start="continuation",
+    ),
     "prepared": Experiment("pr3", "P1", (W1, W2)),
     "anchors": Experiment("pr3", "P1", (W1, W2), ("poison", "control", "active")),
     "hidden": Experiment("pr3", "P1", (W1, W2)),
@@ -56,9 +64,12 @@ TOPICS = {
     "cdb": Experiment("pr4", "P2", (), ("synthetic",)),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
+P0 = ("fcfs", "short", "long")
 
 
 def select(target):
+    if target == "p0":
+        return list(P0)
     if target in TOPICS:
         return [target]
     if target in GROUPS:
@@ -74,12 +85,30 @@ def revision(topic, arm):
     return PINS[topic]
 
 
-def describe(topic):
+def sessions(topic, isolated=False):
+    """Map each engine directory to the logical measurements it owns."""
     exp = TOPICS[topic]
-    return dict(topic=topic, **asdict(exp), pins={a: revision(topic, a) for a in exp.arms})
+    if isolated or exp.resident_start is None:
+        return {a: (a,) for a in exp.arms}
+    if exp.resident_start not in exp.arms or len({revision(topic, a) for a in exp.arms}) != 1:
+        raise ValueError(f"Incompatible resident arms for {topic}")
+    return {"resident": exp.arms}
+
+
+def describe(topic, isolated=False):
+    exp = TOPICS[topic]
+    return dict(
+        topic=topic,
+        **asdict(exp),
+        pins={a: revision(topic, a) for a in exp.arms},
+        sessions=sessions(topic, isolated),
+    )
 
 
 def engine_options(topic, arm, sizes=None):
+    resident = arm == "resident"
+    if resident:
+        arm = TOPICS[topic].resident_start
     if arm in ("poison", "synthetic") or arm not in TOPICS[topic].arms:
         raise ValueError("unknown engine arm")
     active = arm != "control"
@@ -87,7 +116,7 @@ def engine_options(topic, arm, sizes=None):
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
     if topic == "fcfs":
-        cls = "RunningFirst" if active else "Reference"
+        cls = "Resident" if resident else ("RunningFirst" if active else "Reference")
         opts["scheduler_cls"] = "experiments.glm54_w.ablation_scheduler." + cls
     elif topic == "chunk" and active:
         opts["scheduler_cls"] = "vllm_rlt.models.glm_loop.chunk_scheduler.GlmChunkScheduler"

@@ -4,6 +4,8 @@ import asyncio
 import json
 import sys
 from collections import Counter
+from contextlib import chdir
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -17,6 +19,15 @@ from experiments.glm54_w import ablation_worker as worker
 
 def test_groups_pins_and_limits():
     assert [t for g in ap.GROUPS for t in ap.select(g)] == list(ap.TOPICS)
+    assert ap.select("p0") == ["fcfs", "short", "long"]
+    assert sum(len(ap.sessions(t)) for t in ap.P0) == 3
+    assert sum(len(ap.sessions(t, isolated=True)) for t in ap.P0) == 7
+    for topic in ap.P0:
+        assert ap.sessions(topic) == {"resident": ap.TOPICS[topic].arms}
+        assert len(set(ap.describe(topic)["pins"].values())) == 1
+    assert ap.engine_options("fcfs", "resident")["scheduler_cls"].endswith(".Resident")
+    assert ap.engine_options("short", "resident") == ap.engine_options("short", "active")
+    assert ap.engine_options("long", "resident") == ap.engine_options("long", "continuation")
     with pytest.raises(ValueError):
         ap.select("full")
     for name, exp in ap.TOPICS.items():
@@ -149,6 +160,9 @@ class Engine:
         self.calls[request_id.rsplit("-", 1)[0]] += 1
         for stage in measure.STAGES:
             self.counts["decode/" + stage] += params.max_tokens - 1
+            if self.arm == "active" and n <= 256:
+                size = next(s for s in (64, 128, 256) if s >= n)
+                self.counts[f"first/{size}/{stage}"] += 1
             if self.arm != "control" and n >= 2048:
                 self.counts["first/2048/" + stage] += 1
             if self.arm == "continuation" and n >= 4096:
@@ -282,6 +296,13 @@ def test_fcfs_switch_changes_only_the_glm_policy(tmp_path, monkeypatch):
             self.layout = Layout()
             self._priority_policy = False
             self._core_fcfs = False
+            self._submissions_by_output_id = {}
+
+        def has_requests(self):
+            return False
+
+        def set_pause_state(self, pause_state):
+            self.pause_state = pause_state
 
     monkeypatch.setenv("W_RUN", str(tmp_path))
     monkeypatch.setitem(
@@ -303,6 +324,24 @@ def test_fcfs_switch_changes_only_the_glm_policy(tmp_path, monkeypatch):
         assert json.loads((tmp_path / "policy.json").read_bytes()) == dict(
             prefer_running_core=flag, core_fcfs=flag
         )
+    scheduler = module["Resident"](config)
+    next_policy = tmp_path / "next_policy.json"
+    for arm in ("control", "active"):
+        (tmp_path / arm).mkdir()
+        measure.write(next_policy, dict(arm=arm))
+        scheduler.set_pause_state(NS(name="PAUSED_NEW"))
+        assert next_policy.exists()
+        scheduler.set_pause_state(NS(name="UNPAUSED"))
+        assert not next_policy.exists()
+        assert scheduler.layout == Layout(arm == "active")
+        assert scheduler._core_fcfs is (arm == "active")
+        assert json.loads((tmp_path / arm / "policy.json").read_text()) == dict(
+            prefer_running_core=arm == "active", core_fcfs=arm == "active"
+        )
+    scheduler._submissions_by_output_id[1] = True
+    measure.write(next_policy, dict(arm="control"))
+    with pytest.raises(RuntimeError, match="unsafe_fcfs_transition"):
+        scheduler.set_pause_state(NS(name="UNPAUSED"))
     config.parallel_config.data_parallel_size = 2
     with pytest.raises(ValueError):
         module["RunningFirst"](config)
@@ -332,6 +371,156 @@ def test_host_checks_release_between_arms(monkeypatch, tmp_path, release, expect
         folder = tmp_path / "fcfs" / arm / "run/rlt_tp8"
         folder.mkdir(parents=True)
         measure.write(folder / "job.json", dict(topic="fcfs", arm=arm))
-    assert ablate.execute(tmp_path, ["fcfs"]) == expected
+    assert ablate.execute(tmp_path, ["fcfs"], isolated=True) == expected
     assert len(calls) == (1 if expected else 2)
     assert (tmp_path / "fcfs/feedback.json").is_file()
+
+
+def test_resident_p0_one_engine_per_topic(monkeypatch, tmp_path, collect):
+    """Run the actual host loop, engine lifecycle, wave driver and reports on CPU."""
+    factories, closed, switches = [], [], []
+
+    class ResidentEngine(Engine):
+        paused = False
+
+        @classmethod
+        def from_engine_args(cls, options):
+            assert not cls.paused and len(factories) == len(closed)
+            engine = cls(None)
+            engine.options = options
+            factories.append(engine)
+            return engine
+
+        async def pause_generation(self, *, mode, clear_cache):
+            assert mode == "wait" and not clear_cache and not self.paused
+            self.paused = True
+
+        async def collective_rpc(self, method, args):
+            if method != "w_begin_arm":
+                assert not self.paused
+                return await super().collective_rpc(method, args)
+            assert self.paused
+            topic, arm = args
+            switches.append(args)
+            self.arm = arm
+            return [
+                dict(rank=i, pid=100 + i, arm=arm, allowed={}, residual_states=0, peak_reset=True)
+                for i in reversed(range(8))
+            ]
+
+        async def resume_generation(self):
+            assert self.paused
+            self.paused = False
+            if self.options.scheduler_cls.endswith(".Resident"):
+                command = Path("next_policy.json")
+                assert json.loads(command.read_bytes())["arm"] == self.arm
+                command.unlink()
+                flag = self.arm == "active"
+                measure.write(
+                    Path(self.arm) / "policy.json", dict(prefer_running_core=flag, core_fcfs=flag)
+                )
+
+        def shutdown(self):
+            closed.append(self)
+
+    for path, attrs in (
+        ("vllm.engine.arg_utils", dict(AsyncEngineArgs=NS)),
+        ("vllm.tokenizers", dict(get_tokenizer=lambda *a, **kw: None)),
+        ("vllm.v1.engine.async_llm", dict(AsyncLLM=ResidentEngine)),
+    ):
+        monkeypatch.setitem(sys.modules, path, NS(**attrs))
+    prompts = {n: [[1] * n] * 64 for n in (128, 4096)}
+    monkeypatch.setattr(measure, "prepare", lambda *a: (prompts, {"inputs_sha256": "p0"}))
+    monkeypatch.setattr(measure, "check_plugin", lambda arm: None)
+    monkeypatch.setenv("MODEL_DIR", "/unused")
+    monkeypatch.setenv("RLT_SHAREGPT_PATH", str(tmp_path / "local.json"))
+    monkeypatch.setattr(ablate, "MOUNT", (tmp_path, tmp_path))
+    for module in (host, measure):
+        monkeypatch.setattr(module, "read_sharegpt", lambda *a: [{}] * 256)
+    monkeypatch.setattr(host, "container", lambda args: ("identity", "started"))
+    monkeypatch.setattr(host, "idle", lambda cid: ({"existing"}, []))
+    monkeypatch.setattr(host, "release", lambda *a: ("PASS", [3400] * 8))
+
+    def supervise(cmd, folder):
+        monkeypatch.setenv("W_RUN", str(folder))
+        with chdir(folder):
+            return run.main(), [63500] * 8
+
+    monkeypatch.setattr(host, "supervise", supervise)
+    for topic in ap.P0:
+        root = tmp_path / topic / "resident/run/rlt_tp8"
+        root.mkdir(parents=True)
+        measure.write(
+            root / "job.json",
+            dict(topic=topic, arm="resident", waves=1, sizes=None, sha=ap.PINS[topic]),
+        )
+    assert ablate.execute(tmp_path, ap.select("p0")) == 0
+    assert len(factories) == 3 and closed == factories
+    assert switches == [(t, a) for t in ap.P0 for a in ap.TOPICS[t].arms]
+    assert [sum(e.calls.values()) for e in factories] == [224, 196, 405]
+    for topic in ap.P0:
+        file = tmp_path / topic / "feedback.json"
+        assert file.stat().st_size < host.FEEDBACK_LIMIT
+        report = json.loads(file.read_bytes())
+        assert report["session"]["engine_loads"] == 1
+        assert report["session"]["release"] == "PASS"
+        assert list(report["arms"]) == list(ap.TOPICS[topic].arms)
+        assert len(report["pairs"]) == len(ap.TOPICS[topic].arms) - 1
+        for pair in report["pairs"]:
+            assert all(r["status"] == "MATCHED" for r in pair["cases"].values())
+        for arm in report["arms"]:
+            dest = tmp_path / topic / "resident/run/rlt_tp8" / arm
+            assert (dest / "result.json").is_file()
+            assert (dest / (ap.TOPICS[topic].cases[0] + "-wave1.json")).is_file()
+
+
+def test_graph_masks_keep_negotiated_sizes_and_static_buffers(monkeypatch):
+    resets = []
+    monkeypatch.setitem(
+        sys.modules, "torch", NS(npu=NS(reset_peak_memory_stats=lambda: resets.append(1)))
+    )
+    w = worker.AblationWorker()
+    w.rank = 0
+    graphs = NS(
+        exact_prefill_sizes=(2048,),
+        chunk_shapes=frozenset({(2048, 2048)}),
+        stage_graphs={},
+        prefill_graphs={},
+        chunk_graphs={},
+    )
+    cache = (graphs.stage_graphs, graphs.prefill_graphs, graphs.chunk_graphs)
+    w.model_runner = NS(
+        _pending_loop_output=None,
+        _loop_states={"old": {1: True}},
+        _draft_states={},
+        _loop_input_builder=NS(clear_prepared_batch=lambda: None),
+        _loop_cudagraph_manager=graphs,
+    )
+    control = w.w_begin_arm("long", "control")
+    assert control["residual_states"] == 1 and not w.model_runner._loop_states
+    assert not graphs.exact_prefill_sizes and not graphs.chunk_shapes
+    assert w.w_begin_arm("long", "first")["allowed"] == {"first": [2048], "suffix": []}
+    assert w.w_begin_arm("long", "continuation")["allowed"]["suffix"] == [(2048, 2048)]
+    assert all(
+        a is b
+        for a, b in zip(cache, (graphs.stage_graphs, graphs.prefill_graphs, graphs.chunk_graphs))
+    )
+    assert len(resets) == 3
+    w.model_runner._pending_loop_output = object()
+    with pytest.raises(RuntimeError, match="undrained"):
+        w.w_begin_arm("long", "control")
+
+
+@pytest.mark.parametrize("failure", ["missing", "mask"])
+def test_partial_switch_never_resumes(monkeypatch, tmp_path, failure):
+    async def rpc(method, args):
+        rows = [dict(rank=i, arm="first", allowed={}) for i in range(8)]
+        if failure == "mask":
+            rows[5]["allowed"] = {"first": [2048]}
+        else:
+            rows.pop()
+        return rows
+
+    engine = NS(pause_generation=lambda **kw: asyncio.sleep(0), collective_rpc=rpc)
+    with pytest.raises(RuntimeError, match="inconsistent_tp_switch"):
+        asyncio.run(run.begin_arm(engine, tmp_path, tmp_path, dict(topic="long", arm="first")))

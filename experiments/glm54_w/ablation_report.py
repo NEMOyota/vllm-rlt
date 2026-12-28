@@ -97,15 +97,24 @@ def side(job, key):
     )
 
 
-def compare(a, b):
+def compare(a, b, *, session=None):
     topic = a["topic"]
     if b["topic"] != topic or topic == "cdb":
         raise ValueError("different topics or tensor-only case")
     warnings = []
+    if session is not None:
+        if session.get("engine_loads") != 1:
+            warnings.append("engine_count")
+        first, second = (job.get("switch", {}) for job in (a, b))
+        if not first.get("workers") or first["workers"] != second.get("workers"):
+            warnings.append("worker_change")
+        if first.get("residual_states") or second.get("residual_states"):
+            warnings.append("residual_states")
     for job in (a, b):
         if job.get("sha") != ap.revision(topic, job["arm"]):
             warnings.append("revision")
-        if job.get("release") != "PASS" or job.get("exit") != 0:
+        process = session if session is not None else job
+        if process.get("release") != "PASS" or process.get("exit") != 0:
             warnings.append("arm_incomplete")
         if job.get("runtime", {}).get("sizes") != (job.get("sizes") or plan.SIZES):
             warnings.append("unexpected_decode_sizes")
@@ -166,6 +175,27 @@ def compare(a, b):
 def summarize(topic, jobs):
     scope = "synthetic" if topic == "cdb" else "exploratory"
     out = dict(topic=topic, scope=scope, arms={}, pairs=[])
+    session = jobs.get("resident")
+    if session is not None:
+        # Release, engine startup and device sampling belong to the session,
+        # not to either side of the comparison.
+        out["session"] = {
+            k: session[k]
+            for k in (
+                "sha",
+                "status",
+                "phase",
+                "error_type",
+                "engine_loads",
+                "load_s",
+                "elapsed_s",
+                "sampled_peak_mib",
+                "release",
+                "exit",
+            )
+            if k in session
+        }
+        jobs = session.get("results", {})
     for arm, j in jobs.items():
         out["arms"][arm] = {
             k: j[k]
@@ -177,6 +207,7 @@ def summarize(topic, jobs):
                 "exit",
                 "elapsed_s",
                 "policy",
+                "switch",
                 "overlap",
                 "calibration",
                 "synthetic",
@@ -209,7 +240,7 @@ def summarize(topic, jobs):
     arms = [a for a in ap.TOPICS[topic].arms if a != "poison"]
     for left, right in zip(arms, arms[1:]):
         if all(jobs.get(arm, {}).get("runtime") for arm in (left, right)):
-            item = compare(jobs[left], jobs[right])
+            item = compare(jobs[left], jobs[right], session=session)
             if topic == "anchors" and not jobs.get("poison", {}).get("synthetic", {}).get(
                 "checked"
             ):

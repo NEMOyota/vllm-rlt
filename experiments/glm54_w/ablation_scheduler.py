@@ -20,12 +20,13 @@ class Reference(LoopAsyncScheduler):
             or self._priority_policy
         ):
             raise ValueError("This comparison requires GLM-5.4, DP1 and FCFS")
-        # In ff603f6 the ready queue consults this cached flag, initialized once
-        # from LoopLayout. Change both before any requests reach the engine.
-        self.layout = replace(self.layout, prefer_running_core=self.prefer_running)
+        self._write_policy(self.prefer_running, Path(os.environ["W_RUN"]))
+
+    def _write_policy(self, enabled, folder):
+        # In ff603f6 the ready queue consults this cached flag as well as the layout.
+        self.layout = replace(self.layout, prefer_running_core=enabled)
         self._core_fcfs = self.layout.prefer_running_core and not self._priority_policy
-        path = Path(os.environ["W_RUN"]) / "policy.json"
-        path.write_text(
+        (folder / "policy.json").write_text(
             json.dumps(
                 dict(prefer_running_core=self.layout.prefer_running_core, core_fcfs=self._core_fcfs)
             )
@@ -34,3 +35,25 @@ class Reference(LoopAsyncScheduler):
 
 class RunningFirst(Reference):
     prefer_running = True
+
+
+class Resident(Reference):
+    """The scheduler lives in EngineCore, outside the worker RPC group."""
+
+    def set_pause_state(self, pause_state):
+        # AsyncLLM's wait-mode pause drains the batch queue before resume.
+        # The private run directory is shared with the client. No per-step polling.
+        if pause_state.name == "UNPAUSED":
+            root = Path(os.environ["W_RUN"])
+            command = root / "next_policy.json"
+            if command.is_file():
+                arm = json.loads(command.read_text())["arm"]
+                if (
+                    arm not in ("control", "active")
+                    or self.has_requests()
+                    or self._submissions_by_output_id
+                ):
+                    raise RuntimeError("unsafe_fcfs_transition")
+                self._write_policy(arm == "active", root / arm)
+                command.unlink()
+        super().set_pause_state(pause_state)

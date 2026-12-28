@@ -1,6 +1,6 @@
 # GLM-5.4 Ascend 按 PR 做单因素消融
 
-入口是 `experiments/glm54_w/ablate.sh`。优先依次跑 `fcfs`、`short`、`long`，每次只启动一项。每个 PR 组也可单独指定。组内顺序执行各自的对照，结果不能相加推算组合收益。组合版本的整套 W 验收另行安排。
+入口是 `experiments/glm54_w/ablate.sh`。指定 `p0` 就会依次跑 `fcfs`、`short`、`long`，三次加载完成七个配置。每组使用各自的产品提交，每组结束都释放八卡。各项收益不能相加推算组合收益。
 
 | 组 | 单项 | 比较内容 | 测点与主要证据 |
 | --- | --- | --- | --- |
@@ -20,11 +20,18 @@
 在指定的空闲宿主机上，从个人仓的独立克隆目录运行。主机名和地址由操作者明确指定。实际执行需要原有的 glm54 容器、挂载、权重与 8 张空闲卡。默认语料在宿主机 `/home/extra/glm54_work/data/sharegpt-seed0.json`。可通过 `RLT_SHAREGPT_PATH` 指定同一私有文件的其他挂载路径。脚本仅从 origin 取固定 Git 提交，容器离线运行。
 
 ```bash
-bash experiments/glm54_w/ablate.sh list
-bash experiments/glm54_w/ablate.sh fcfs "$TARGET_HOST" "$TARGET_IPV4"
+bash experiments/glm54_w/ablate.sh list p0
+bash experiments/glm54_w/ablate.sh p0 "$TARGET_HOST" "$TARGET_IPV4" 1
 ```
 
-将 `fcfs` 换成表中任一单项或组名即可。末尾可加 `3` 做三波复测。默认每个测点预热 8 个请求，计时 1 波。每个模型臂独立加载一次，每个测点使用相同请求序列。两个模型臂和无权重检查均串行，切换前核实资源已释放。任务在后台执行，首屏给出 WORK、LOG、PID。前台启动成功只说明任务已提交到本机后台。
+也可以把 `p0` 换成表中任一单项或组名。每个测点预热 8 个请求，默认计时 1 波，改为 `3` 可复测三波。首屏给出后台任务的 WORK、LOG、PID。请等 `exit.code` 写入后再判定结果。
+
+### 常驻权重的比较范围
+
+- 三个 P0 单项默认组内常驻。FCFS 在 EngineCore 恢复调度时切换策略。短图组预捕获 64、128、256，长图组预捕获 2048 首块和续块。组内只切换允许回放的集合，Decode 图与 KV 池保持不变。
+- 每次切换前等待请求及异步批次排空，清理已结束请求的临时状态。核对八卡的回放范围后恢复生成。每个配置有独立请求 ID、预热、计数差值和输出目录。每组的 `resident/run/rlt_tp8/<配置>/` 保存切换证据和逐波数据。
+- 反馈的 `session` 记录加载次数、耗时、采样 HBM 和资源释放。`arms.*.switch` 记录各 rank 进程、回放范围和峰值计数是否重置。`P0_DONE ENGINE_LOADS=3` 说明三个引擎均已执行，还需看各测点的配对状态和回放计数。
+- 关图对照仍持有本组捕获的图，适合评估回放收益。需要比较冷启动或显存时，在波数后追加 `--isolated`，例如 `long "$TARGET_HOST" "$TARGET_IPV4" 1 --isolated`。其他实验继续独立启动。不会因某个配置失败而自动重新加载。
 
 ```bash
 tail -n 20 "$WORK/console.log"
@@ -42,4 +49,4 @@ cat "$WORK"/*/feedback.json
 - `pairs` 按 a→b 比较。吞吐比 b/a，延迟比 a/b，大于 1 有利于 b。延迟单位为 ms。三波先逐波计算再取中位数。`groups` 按提交顺序每 8 个请求列出 TTFT、排队、首次调度后耗时的 P50。缺失的时间戳不估算。`boundaries` 各列为输入长度、回放符合预期、完成、TTFT。
 - `MATCHED` 只说明工作量、运行配置和对应机制的证据满足配对条件。`same_outputs` 和 `boundary_output_matches` 独立报告输出是否一致。出现分叉时单独调查正确性，不用该标签证明数值一致。KV 容量变化、未见回放、输出长度或结束原因不同等标记 `DIAGNOSTIC`。缺少测点标记 `MISSING`。一次测量不能证明稳定收益。
 - Decode 用 ShareGPT 末 64 条校准，W7 用前 64 条。若桶不变，记 `UNCHANGED_PLAN` 并跳过第二次加载。缺证据记 `NO_CALIBRATION`。MoE 开关与运行时确认不能证明实际重叠，若已有设备任务 CSV，可用 `python3 "$WORK/moe/active/repo/benchmarks/glm_moe_overlap.py" "$TASK_CSV"` 单独分析。CDB 目前只验证合成张量路径，不能推断服务吞吐。
-- 仅检查取码和参数可用 `python3 -I -B experiments/glm54_w/ablate.py prepare pr2 --work "$(mktemp -d)"`。此命令不接触 Docker 或 NPU。
+- 仅检查取码和参数可用 `python3 -I -B experiments/glm54_w/ablate.py prepare p0 --work "$(mktemp -d)"`。此命令不接触 Docker 或 NPU。
