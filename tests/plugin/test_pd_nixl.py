@@ -834,6 +834,7 @@ def control_runner(monkeypatch):
     from tests.plugin._runner_helpers import _make_runner
 
     runner = _make_runner()
+    runner._warm_loop_kernels = False
     runner._uva_capacity = 1
     runner._cross_depth_decode = False
     runner._loop_cudagraph_manager = None

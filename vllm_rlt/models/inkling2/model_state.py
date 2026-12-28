@@ -51,6 +51,32 @@ class LoopInklingModelState(DefaultModelState):
         """The next Core can consume the same positions and per-pass cache views."""
         return self._supports_decode_views(runner)
 
+    def register_loop_warmup(self, runner: LoopModelRunner) -> None:
+        """Warm the BF16 Triton path only after local KV owners have been bound."""
+        from vllm_rlt.models.inkling2.attention_adapter import supports_triton_attention
+
+        config = self.vllm_config
+        parallel = config.parallel_config
+        text = self.model_config.hf_text_config
+        if (
+            not runner.loop_options.self_speculation
+            and parallel.tensor_parallel_size == parallel.world_size
+            and parallel.data_parallel_size == 1
+            and not parallel.enable_expert_parallel
+            and parallel.decode_context_parallel_size == 1
+            and parallel.prefill_context_parallel_size == 1
+            and not parallel.use_ubatching
+            and not text.loop_share_cache
+            and self.dtype == torch.bfloat16
+            and config.kv_transfer_config is None
+            and config.speculative_config is None
+            and config.lora_config is None
+            and supports_triton_attention(self.device)
+        ):
+            from vllm_rlt.models.inkling2.attention_warmup import register_attention_warmup
+
+            register_attention_warmup(runner)
+
     def supports_tp_graph_padding(self, runner: LoopModelRunner) -> bool:
         return self._supports_decode_views(runner)
 

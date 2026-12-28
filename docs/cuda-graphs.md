@@ -188,3 +188,7 @@ Each prepared batch reuses its binding across operations. Failed captures,
 discarded profiles, TP pruning and KV replacement release the affected plans.
 [Inkling](../vllm_rlt/models/inkling2/capacity_prefill.py) keeps its short
 convolution row maps and attention tail guard inside the model adapter.
+
+Kernel warmup is independent of this opt-in. With JIT warmup enabled, the
+CUDA runner calls the model's optional `register_loop_warmup` after binding
+KV. Inkling skips registration for self-speculation and SM100 kernels.

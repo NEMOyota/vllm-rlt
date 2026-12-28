@@ -153,11 +153,15 @@ class LoopModelRunner(GPUModelRunner):
         options = LoopRuntimeConfig.from_additional_config(
             cast(Mapping[str, object], vllm_config.additional_config)
         )
+        self.loop_options = options
         self._loop_cudagraph_manager = self._make_loop_graph_manager(vllm_config, graph_mode)
         if options.prefill_capacities and not isinstance(
             self._loop_cudagraph_manager, LoopCudaGraphManager
         ):
             raise ValueError("Capacity prefill requires an active CUDA loop graph manager")
+        self._warm_loop_kernels = (
+            device.type == "cuda" and vllm_config.kernel_config.enable_jit_warmup
+        )
         self._loop_states: LoopStateStore = {}
         self._draft_states: LoopStateStore = {}
         self._pending_loop_output: ModelRunnerOutput | AsyncModelRunnerOutput | None = None
@@ -284,6 +288,8 @@ class LoopModelRunner(GPUModelRunner):
             graphs.clear_captures()
         with _loop_uva_defaults(self._uva_capacity):
             super().initialize_kv_cache(*args, **kwargs)
+        if self._warm_loop_kernels and hasattr(self.model_state, "register_loop_warmup"):
+            self.model_state.register_loop_warmup(self)
         self._packed_cross_depth_decode = (
             self._cross_depth_decode
             and supports_packed_cross_depth_decode(
