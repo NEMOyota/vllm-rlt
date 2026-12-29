@@ -63,8 +63,8 @@ async def collect(engine, folder, job, prompts, info, mark, observe, delta):
             target = ap.pw_probe_arm(case)
             if target is None:
                 continue
-        elif job["topic"] == "piecewise":
-            if case not in ap.PIECEWISE_PROBES:
+        elif job["topic"] in ap.SPLIT_TOPICS:
+            if case not in ap.SPLIT_PROBES:
                 continue
             target = ap.piecewise_key(case.width)
         elif key in ap.PROBE_TARGETS:

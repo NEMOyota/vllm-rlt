@@ -514,7 +514,7 @@ async def resident_suite(engine, folder, job, prompts, info, mark):
 def prepare_prompts(tokenizer, path, topic):
     # Only fixed shapes are allowed to use a deterministic local substitute.
     # A present corpus must always pass its original digest check.
-    if topic == "reuse" and not path.exists():
+    if topic in ("reuse", "pw_profile") and not path.exists():
         rows = [
             {
                 "conversations": [
@@ -528,12 +528,14 @@ def prepare_prompts(tokenizer, path, topic):
         ]
         cases = [ap.CASES[key] for key in ap.TOPICS[topic].cases]
         assert all(case.width is not None for case in cases)
-        prompts, corpus = measure.prepare(tokenizer, rows, cases)
+        prompts, corpus = measure.prepare(
+            tokenizer, rows, plan.REQUIRED if topic == "pw_profile" else cases
+        )
         corpus["source"] = "synthetic_fixed"
         return prompts, corpus
     data = measure.read_sharegpt(path, plan.DIGEST)
     prompts, corpus = measure.prepare(tokenizer, data, plan.REQUIRED)
-    if topic == "reuse":
+    if topic in ("reuse", "pw_profile"):
         corpus["source"] = "sharegpt_fixed"
     return prompts, corpus
 
@@ -562,6 +564,13 @@ async def run(folder, job, info, mark):
         info.update(engine_loads=1, load_s=round(time.monotonic() - started, 2))
         run_suite = resident_suite if job["arm"] == "resident" else suite
         await run_suite(engine, folder, job, prompts, info, mark)
+        if job["topic"] == "pw_profile":
+            from .v71_run import profile_suite
+
+            # Freeze both timed arms before any tracing. The host excludes
+            # subsequent samples from benchmark HBM and reads profile progress separately.
+            measure.write(folder / "benchmark.json", info)
+            await profile_suite(engine, folder, job, prompts)
     finally:
         engine.shutdown()
 

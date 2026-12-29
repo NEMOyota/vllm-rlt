@@ -23,7 +23,7 @@ def test_options(topic):
     assert args.async_scheduling and args.tensor_parallel_size == 8
     assert args.gpu_memory_utilization == 0.96
     assert args.num_gpu_blocks_override is None and args.kv_cache_memory_bytes is None
-    worker = "Phase3Worker" if topic == "phase3" else "MemoryWorker"
+    worker = {"phase3": "Phase3Worker", "pw_profile": "TraceWorker"}.get(topic, "MemoryWorker")
     assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == worker
     assert args.max_num_batched_tokens == 2048
     assert resolve_obj_by_qualname(opts["scheduler_cls"]) is LoopAsyncScheduler
@@ -36,6 +36,7 @@ def test_options(topic):
     + [("capacity", k) for k in ap.capacity.TARGETS]
     + [("pure", k) for k in ap.pure_plan.TARGETS]
     + [("piecewise", c.key) for c in ap.PIECEWISE_PROBES]
+    + [("pw_profile", c.key) for c in ap.PROFILE_PROBES]
     + [("pw_mix", c.key) for c in ap.PW_PROBES],
 )
 def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
@@ -92,7 +93,7 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
                 from vllm_rlt.worker.ascend_piecewise import prefill_capacity
 
                 size = prefill_capacity(extra[0], step.spans)
-                if topic == "piecewise":
+                if topic in ap.SPLIT_TOPICS:
                     hit = not bucket and size == case.width
                 else:
                     pre = [s for s in step.spans if s.prefill]
@@ -200,10 +201,10 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
                     128 if arm == "mixed_with_tails" else None
                 )
             continue
-        if topic == "piecewise":
+        if topic in ap.SPLIT_TOPICS:
             enabled = ap.PIECEWISE_MASKS[arm]
             assert graphs.piecewise_sizes == enabled
-            for case, widths in ap.PIECEWISE_PROBES.items():
+            for case, widths in ap.SPLIT_PROBES.items():
                 spans = tuple(LoopSpan(str(i), 0, n, 0, prefill=True) for i, n in enumerate(widths))
                 assert graphs.select_prefill_bucket(spans) is None
                 assert graphs.select_piecewise_prefill(spans) == (

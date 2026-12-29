@@ -29,7 +29,7 @@ def _hits(counts, topic, arm, case=None):
     """Count actual replays enabled by this arm, excluding the shared baseline."""
     if topic == "pw_mix":
         return pw_mix.added(counts, arm, case)
-    if topic == "piecewise":
+    if topic in ap.SPLIT_TOPICS:
         arms = ap.TOPICS[topic].arms
         index = arms.index(arm)
         previous = ap.PIECEWISE_MASKS[arms[index - 1]] if index else ()
@@ -113,7 +113,7 @@ def _piecewise(point, data, case, arm, coverage):
     ]
     if piecewise != coverage["reasons"].get("piecewise", [0] * len(STAGES)):
         point["issues"].append("piecewise_route_mismatch")
-    if case in ap.PIECEWISE_PROBES:
+    if case in ap.SPLIT_PROBES:
         # A controlled cohort must reach the same intended width at every stage
         # in every timed wave. A hit elsewhere cannot satisfy the probe.
         wanted = int(case.width in enabled)
@@ -121,6 +121,10 @@ def _piecewise(point, data, case, arm, coverage):
             dispatch = wave.get("dispatch") or {}
             if (
                 any(point["full_hits"])
+                or (
+                    case in ap.PROFILE_PROBES
+                    and not route_report.profile_route_matches(dispatch, case, arm)
+                )
                 or _pw_hits(dispatch, case.width) != [wanted] * len(STAGES)
                 or _pw_totals(dispatch, ap.PIECEWISE_SIZES) != [wanted] * len(STAGES)
             ):
@@ -141,7 +145,7 @@ def _piecewise(point, data, case, arm, coverage):
         # Keep zero-hit buckets visible on natural workloads. Controlled probes
         # report only the targeted bucket and any unexpected hits.
         if case.key not in ap.PIECEWISE_TRAFFIC and not any(vector):
-            if case not in ap.PIECEWISE_PROBES or size != case.width:
+            if case not in ap.SPLIT_PROBES or size != case.width:
                 continue
         requests = coverage.get("pw_requests", {}).get(size, 0)
         live = counts.get(key + "/live", 0)
@@ -209,7 +213,7 @@ def _point(job, key):
                         hot[name.split("/")[1]] = vector
                 if hot:
                     point["hot"] = hot
-            if job["topic"] == "piecewise":
+            if job["topic"] in ap.SPLIT_TOPICS:
                 _piecewise(point, data, ap.CASES[key], arm, coverage)
             elif job["topic"] == "pw_mix":
                 pw_mix.describe(point, data, arm, coverage)
@@ -276,8 +280,8 @@ def _pair(a, b, key, left, right, warnings):
         row["arrival_ratio"] = round(left["arrival_ms"] / right["arrival_ms"], 4)
     if a["topic"] == "pw_mix":
         probe_case = ap.pw_probe_arm(ap.CASES[key]) == b["arm"]
-    elif a["topic"] == "piecewise":
-        probe_case = ap.CASES[key] in ap.PIECEWISE_PROBES
+    elif a["topic"] in ap.SPLIT_TOPICS:
+        probe_case = ap.CASES[key] in ap.SPLIT_PROBES
     else:
         probe_case = key != ap.W2 and key in ap.PROBE_TARGETS
     if probe_case and x["inputs"] == y["inputs"]:
@@ -356,10 +360,10 @@ def summarize(out, jobs):
         out["added_hits_kind"] = (
             "B mixed without tail, C cached tails. Controlled probes count only their target."
         )
-    if topic == "piecewise":
-        out["labels"] = dict(zip("ABC", arms))
+    if topic in ap.SPLIT_TOPICS:
+        out["labels"] = dict(zip("ABC"[: len(arms)], arms))
         out["added_hits_kind"] = "PIECEWISE widths added since the preceding arm"
-        out["pw_enabled"] = ap.PIECEWISE_MASKS
+        out["pw_enabled"] = {arm: ap.pw_sizes(topic, arm) for arm in arms}
         out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_live_padding_order"] = ["prelude_live_tokens", "prelude_padded_tokens"]
     if topic == "pure":

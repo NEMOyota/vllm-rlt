@@ -11,9 +11,11 @@ BASE = "ff603f6c2123d5387f6e14b6010ab8d30f72731d"
 PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without counters
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
+V7_PIN = "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9"
 PINS = {
     "pw_mix": "e33579631284d512e462ed54391d3a551ac14890",
-    "piecewise": "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9",
+    "piecewise": V7_PIN,
+    "pw_profile": V7_PIN,
     "reuse": "02b026ec9c175d472964f48b24db1ebc17f1d39e",
     "pure": "8bae4b8cc0a1d09eb21740e65b158189485bbf94",
     "capacity": CAPACITY_PIN,
@@ -65,7 +67,8 @@ PIECEWISE_MASKS = {
     "wide": PIECEWISE_SIZES,
 }
 PIECEWISE_TRAFFIC = (W2, pure_plan.SHARE[0].key)
-PIECEWISE_TOPICS = ("piecewise", "pw_mix")
+SPLIT_TOPICS = ("piecewise", "pw_profile")
+PIECEWISE_TOPICS = (*SPLIT_TOPICS, "pw_mix")
 PW_SCOPES = ("prefill", "mixed", "mixed_with_tails")
 
 
@@ -134,7 +137,14 @@ PIECEWISE_PROBES = {
     plan.Case("Split1024", 1024, 16, 2, 2): (315, 517),
     SPLIT_MAX: (128,) * SPLIT_MAX.requests,
 }
-CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES, *PIECEWISE_PROBES)})
+# One width control and three decompositions of the same 2048-token budget.
+# All four exceed the row count or capacity of the common FULL layouts.
+PROFILE_PROBES = {
+    plan.Case(f"Profile{n}x{q}", n * q, 16, n, n): (q,) * n
+    for n, q in ((16, 64), (16, 128), (8, 256), (1, 2048))
+}
+SPLIT_PROBES = {**PIECEWISE_PROBES, **PROFILE_PROBES}
+CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES, *SPLIT_PROBES)})
 V2_GRAPH_TOPICS = ("batch", "mixed")
 V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
@@ -350,6 +360,13 @@ TOPICS = {
         PW_SCOPES,
         resident_start=PW_SCOPES[-1],
     ),
+    "pw_profile": Experiment(
+        "v71",
+        "P0",
+        tuple(c.key for c in PROFILE_PROBES),
+        ("control", "wide"),
+        resident_start="wide",
+    ),
     "piecewise": Experiment(
         "v7",
         "P0",
@@ -461,6 +478,8 @@ def engine_options(topic, arm, sizes=None):
         extra = reuse_flags(arm)
     elif topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
+        if topic == "pw_profile":
+            opts["worker_extension_cls"] = "experiments.glm54_w.v71_worker.TraceWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
         if topic in PIECEWISE_TOPICS:
             extra["rlt_ascend_piecewise_sizes"] = list(capture_sizes(topic))
@@ -521,11 +540,11 @@ def batch(case, prompts):
         # Fit even the largest starting cohort in one 2048-token step.
         d = case.requests - 1
         return [*(p[:64] for p in prompts[128][:d]), prompts[4096][d][: case.width]]
-    if case in PIECEWISE_PROBES:
+    if case in SPLIT_PROBES:
         if case == REVERSE_SPLIT:
             return batch(SPLIT, prompts)[::-1]
-        lengths = PIECEWISE_PROBES[case]
-        source = prompts[128] if max(lengths) <= 128 else prompts[1024]
+        lengths = SPLIT_PROBES[case]
+        source = next(prompts[n] for n in (128, 1024, 4096) if n >= max(lengths))
         return [p[:n] for p, n in zip(source, lengths)]
     if case in pure_plan.CASES:
         return pure_plan.batch(case, prompts)

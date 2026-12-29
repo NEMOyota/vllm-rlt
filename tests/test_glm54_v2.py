@@ -210,7 +210,8 @@ class FakeEngine:
         assert self.paused == "keep" and data_parallel_rank is None
         stream = Collector(self, request_id, params)
         self.seeds.append(stream)
-        self.decode()
+        if params.max_tokens > 1:
+            self.decode()
         if self.topic == "batch" and request_id.endswith("-0"):
             ragged = "Ragged" in request_id
             n = 4 if ragged or "Packed-C4" in request_id else 8

@@ -290,7 +290,7 @@ def execute(work, topics, *, isolated=False):
     )
     if topics != ["cdb"]:
         host.check(MOUNT[0] in args.sharegpt.parents, "sharegpt_mount")
-        if topics == ["reuse"] and not args.sharegpt.exists():
+        if topics in (["reuse"], ["pw_profile"]) and not args.sharegpt.exists():
             print("INPUTS=synthetic_fixed (no local ShareGPT)")
         else:
             host.check(
@@ -319,6 +319,23 @@ def execute(work, topics, *, isolated=False):
             loads += job.get("engine_loads", 0)
             if job["release"] != "PASS" or job["exit"]:
                 return job["exit"] or 1
+            if topic == "pw_profile":
+                from experiments.glm54_w import v71_report
+
+                # The normal benchmark and its handoff are already durable.
+                before, _ = host.idle(identity[0])
+                host.check(before and host.container(args) == identity, "busy_or_changed")
+                try:
+                    status = v71_report.export(identity[0], root, job)
+                except v71_report.ERRORS as exc:
+                    status = "REVIEW"
+                    print("EXPORT_REVIEW", type(exc).__name__)
+                finally:
+                    release, final = host.release(args, identity, before)
+                    print("POST_EXPORT_RELEASE=" + release, "HBM_MIB", final)
+                print("PROFILE_RESULT=" + status)
+                if release != "PASS" or status == "STOPPED":
+                    return 3 if status == "STOPPED" else 1
     if tuple(topics) == ap.P0:
         print(f"P0_DONE ENGINE_LOADS={loads}")
     if topics == ["reuse"]:

@@ -128,7 +128,7 @@ class CapacityEngine(FakeEngine):
             hit = False
         reason = "row_padded" if dummy else ("padded" if padding else "exact")
         bucket = ap.layout_key(target)
-        if self.topic == "piecewise" and rows == 0:
+        if self.topic in ap.SPLIT_TOPICS and rows == 0:
             bucket, reason = ap.piecewise_key(size), "piecewise"
             hit = size in ap.PIECEWISE_MASKS[self.arm]
         for stage in measure.STAGES:
@@ -175,7 +175,7 @@ class CapacityEngine(FakeEngine):
         if len(self.seeds) == case.requests - ap.followers(case):
             if case in (ap.PW_CHUNK, ap.PW_TAIL):
                 self.split_prompt(self.pending[0], 0)
-            elif case in ap.PIECEWISE_PROBES:
+            elif case in ap.SPLIT_PROBES:
                 self.shape((case.width, 0, 0), self.pending)
             elif ap.followers(case):
                 self.shape((sum(self.pending), len(self.pending), 0), self.pending)
@@ -218,6 +218,7 @@ class CapacityEngine(FakeEngine):
         ("pure", 3),
         ("piecewise", 1),
         ("piecewise", 3),
+        ("pw_profile", 1),
         ("pw_mix", 1),
         ("pw_mix", 3),
     ],
@@ -260,6 +261,16 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     assert out["status"] == "COLLECTED", out.get("error", info["warnings"])
     assert len(out["pairs"]) == len(ap.TOPICS[topic].arms) - 1
     assert not engine.paused and out["session"]["engine_loads"] == 1
+    if topic == "pw_profile":
+        assert out["labels"] == {"A": "control", "B": "wide"}
+        assert set(out["pw_enabled"]) == {"control", "wide"}
+        for case in ap.PROFILE_PROBES:
+            assert out["pairs"][0]["cases"][case.key]["status"] == "MATCHED"
+            assert out["arms"]["control"]["cases"][case.key]["eager_groups"] == [1] * 4
+            after = out["arms"]["wide"]["cases"][case.key]
+            assert after["added_hits"] == [1] * 4
+            assert after["pw_live_padding"] == [case.width, 0]
+        return
     if topic == "pw_mix":
         assert out["labels"] == dict(zip("ABC", ap.PW_SCOPES))
         first, second = out["pairs"]

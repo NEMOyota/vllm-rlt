@@ -40,6 +40,34 @@ def shapes(counts):
         )
 
 
+def profile_route_matches(counts, case, arm):
+    """Require exactly one intact cohort per stage, including the Eager reference."""
+    if not counts or counts.get("route_gap"):
+        return False
+    hits = arm == "wide"
+    expected = f"{case.width}xPW" if hits else "-"
+    stages = []
+    for stage, reason, d, queries, fresh, bucket, _, n in shapes(counts):
+        if (d, queries, fresh, bucket, n) != (
+            0,
+            ap.PROFILE_PROBES[case],
+            case.requests,
+            expected,
+            1,
+        ):
+            return False
+        if (reason == "piecewise") != hits:
+            return False
+        stages.append(stage)
+    want = {}
+    if hits:
+        key = ap.piecewise_key(case.width)
+        want = {f"{key}/{stage}": 1 for stage in measure.STAGES}
+        want[key + "/live"] = case.width
+    actual = {k: v for k, v in counts.items() if v and k.startswith(("prefill/", "decode/"))}
+    return sorted(stages) == sorted(measure.STAGES) and actual == want
+
+
 def _coverage(counts, layouts, requests, tokens):
     """Check four independent stage totals against actual graph-manager deltas."""
     if not counts or counts.get("route_gap"):
