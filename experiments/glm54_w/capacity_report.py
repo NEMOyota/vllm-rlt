@@ -350,7 +350,7 @@ def summarize(out, jobs):
         out.pop("core1_order")
     if topic == "pw_mix":
         out["labels"] = dict(zip("ABC", arms))
-        out["pw_sizes"] = list(ap.PIECEWISE_SIZES)
+        out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_groups_order"] = ["piecewise_hits", "all_groups"]
         out["pw_by_size_order"] = ["stage_hits", "prelude_prefill", "prelude_decode", "prelude_pad"]
         out["added_hits_kind"] = (
@@ -360,7 +360,7 @@ def summarize(out, jobs):
         out["labels"] = dict(zip("ABC", arms))
         out["added_hits_kind"] = "PIECEWISE widths added since the preceding arm"
         out["pw_enabled"] = ap.PIECEWISE_MASKS
-        out["pw_sizes"] = list(ap.PIECEWISE_SIZES)
+        out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_live_padding_order"] = ["prelude_live_tokens", "prelude_padded_tokens"]
     if topic == "pure":
         out["labels"] = dict(zip("ABCD", arms))

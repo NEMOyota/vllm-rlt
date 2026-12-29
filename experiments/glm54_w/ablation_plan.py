@@ -69,17 +69,24 @@ PIECEWISE_TOPICS = ("piecewise", "pw_mix")
 PW_SCOPES = ("prefill", "mixed", "mixed_with_tails")
 
 
+def capture_sizes(topic):
+    """The captured inventory is fixed before the first resident arm."""
+    return PIECEWISE_MASKS["active"] if topic == "pw_mix" else PIECEWISE_SIZES
+
+
 def pw_sizes(topic, arm):
-    return PIECEWISE_MASKS[arm] if topic == "piecewise" else PIECEWISE_SIZES
+    return capture_sizes(topic) if topic == "pw_mix" else PIECEWISE_MASKS[arm]
 
 
 # V8 varies eligibility, never the captured shapes. Keep continuations
 # separate from delayed prompts and account for the real scheduler splits.
 PW_BUDGET = plan.options("rlt_tp8")["max_num_batched_tokens"]
-PW_CHUNK = plan.Case("Chunk", PW_BUDGET * 2, 16, 1, 1)
+# Leave room for decode rows even if they take slots from the first chunk.
+PW_SUFFIX = 3 * max(capture_sizes("pw_mix")) // 4
+PW_CHUNK = plan.Case("Chunk", PW_BUDGET + PW_SUFFIX, 16, 1, 1)
 PW_TAIL = plan.Case("Tail", PW_BUDGET + 1, 16, 1, 1)
 PW_LATE_C = 8
-PW_LATE_CHUNK = plan.Case("LateChunk", PW_BUDGET * 3 // 2, 32, PW_LATE_C, PW_LATE_C)
+PW_LATE_CHUNK = plan.Case("LateChunk", PW_CHUNK.width, 32, PW_LATE_C, PW_LATE_C)
 # One Decode row per starter leaves the rest of the step for the late prompt.
 PW_LATE_TAIL = plan.Case("LateTail", PW_BUDGET - (PW_LATE_C - 1) + 1, 32, PW_LATE_C, PW_LATE_C)
 PW_JOINS = (
@@ -104,10 +111,10 @@ def piecewise_key(width):
     return f"prefill/{width}xPW"
 
 
-def piecewise_inventory():
+def piecewise_inventory(topic):
     return {
         f"{op}/{depth}/{width}"
-        for width in PIECEWISE_SIZES
+        for width in capture_sizes(topic)
         for op, depth in (("prelude", 0), ("core", 0), ("core", 1), ("coda", 0))
     }
 
@@ -456,7 +463,7 @@ def engine_options(topic, arm, sizes=None):
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
         if topic in PIECEWISE_TOPICS:
-            extra["rlt_ascend_piecewise_sizes"] = list(PIECEWISE_SIZES)
+            extra["rlt_ascend_piecewise_sizes"] = list(capture_sizes(topic))
         if row_padding(topic, arm):
             extra["rlt_ascend_prefill_row_padding"] = True
     elif topic in V2_GRAPH_TOPICS:

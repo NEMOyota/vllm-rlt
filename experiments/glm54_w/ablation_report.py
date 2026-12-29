@@ -244,7 +244,7 @@ def comparison_warnings(a, b, session):
                     if actual.get("piecewise_sizes") != expected_pw:
                         warnings.append("piecewise_mask")
                     entries = actual.get("breaks_segments", {})
-                    if set(entries) != ap.piecewise_inventory() or not all(
+                    if set(entries) != ap.piecewise_inventory(topic) or not all(
                         breaks > 0 and segments > 0 for breaks, segments in entries.values()
                     ):
                         warnings.append("unverified_breaks")

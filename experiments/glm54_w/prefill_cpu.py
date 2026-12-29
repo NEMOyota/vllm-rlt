@@ -186,7 +186,7 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
         if topic == "pw_mix":
             assert entry["allowed"]["piecewise_scope"] == arm
-            assert graphs.piecewise_sizes == ap.PIECEWISE_SIZES
+            assert graphs.piecewise_sizes == ap.capture_sizes(topic)
             decode = (LoopSpan("d", 77, 1, 0),)
             suffix = (LoopSpan("p", 2048, 128, 0, True),)
             tail = (LoopSpan("t", 2048, 1, 0, True),)

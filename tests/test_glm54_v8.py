@@ -11,13 +11,17 @@ from experiments.glm54_w import ablation_worker as worker
 from experiments.glm54_w import measure, pw_mix, route_report
 
 
-def test_v8_keeps_v7_graph_inventory_and_one_runtime():
+def test_v8_four_buckets_without_changing_the_scheduler_budget():
     assert ap.select("v8") == ["pw_mix"]
     assert ap.sessions("pw_mix") == {"resident": ap.PW_SCOPES}
     with pytest.raises(ValueError):
         ap.sessions("pw_mix", isolated=True)
     for arm in ("resident", *ap.PW_SCOPES):
-        assert ap.engine_options("pw_mix", arm) == ap.engine_options("piecewise", "wide")
+        reference = ap.engine_options("piecewise", "wide")
+        reference["additional_config"]["rlt_ascend_piecewise_sizes"] = [128, 256, 512, 1024]
+        assert ap.engine_options("pw_mix", arm) == reference
+    assert ap.PW_BUDGET == 2048
+    assert ap.PW_CHUNK.width == ap.PW_LATE_CHUNK.width == 2816
     assert ap.PW_LATE_TAIL.width + ap.PW_LATE_TAIL.requests - 1 == ap.PW_BUDGET + 1
     assert ap.PW_TAIL.width == ap.PW_BUDGET + 1
 

@@ -321,7 +321,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
 
     def capture(*, profile_only=False):
         if topic in ap.PIECEWISE_TOPICS:
-            for width in reversed(ap.PIECEWISE_SIZES):
+            for width in reversed(ap.capture_sizes(topic)):
                 graphs._capture_stages(None, None, None, NS(tokens=width), None, True)
         npu.free = 700
         return 350 * mem.MIB
@@ -334,7 +334,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
             graphs._capture_stages = capture_stages
             graphs.piecewise_graphs = [
                 (NS(value=op), int(depth), int(width))
-                for op, depth, width in (key.split("/") for key in ap.piecewise_inventory())
+                for op, depth, width in (key.split("/") for key in ap.piecewise_inventory(topic))
             ]
         w.model_runner = NS(capture_model=capture, _loop_cudagraph_manager=graphs)
         w.init_worker_extension()
@@ -344,7 +344,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
         assert w.model_runner.capture_model() == 350 * mem.MIB
         mem.record(w, "replay")
         assert len(mem.rank_records(tmp_path / f"memory-rank{rank}.jsonl")) == (
-            3 + 2 * len(ap.PIECEWISE_SIZES) if topic in ap.PIECEWISE_TOPICS else 3
+            3 + 2 * len(ap.capture_sizes(topic)) if topic in ap.PIECEWISE_TOPICS else 3
         )
     job = dict(topic=topic, arm="resident", exit=0, release="PASS", sampled_peak_mib=[65000] * 8)
     result = mem.summarize(tmp_path, job)
@@ -353,11 +353,13 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     assert result["sampled_device_min"]["free_mib"] == 693
     assert result["graph_mib"] == [350] * 8
     if topic in ap.PIECEWISE_TOPICS:
-        assert result["expected_piecewise_stages"] == 20
+        widths = ap.capture_sizes(topic)
+        assert result["expected_piecewise_stages"] == 4 * len(widths)
+        assert set(result["pw_capture_free_mib"]) == set(map(str, widths))
         assert graphs._capture_stages is capture_stages
-        assert result["pw_capture_free_mib"]["2048"]["before_min"] == 1043
-        assert result["pw_capture_free_mib"]["2048"]["after_min"] == 1033
-        assert result["pw_capture_free_mib"]["128"]["after_min"] == 993
+        assert result["pw_capture_free_mib"][str(max(widths))]["before_min"] == 1043
+        assert result["pw_capture_free_mib"][str(max(widths))]["after_min"] == 1033
+        assert result["pw_capture_free_mib"]["128"]["after_min"] == 1043 - 10 * len(widths)
         # The same number of entries cannot mask a missing stage or wrong width.
         graphs.piecewise_graphs[-1] = graphs.piecewise_graphs[0]
         mem.record(w, "captured")

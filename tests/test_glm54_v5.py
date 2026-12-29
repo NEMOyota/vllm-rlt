@@ -104,7 +104,7 @@ class CapacityEngine(FakeEngine):
                 if self.topic in ap.PIECEWISE_TOPICS:
                     row["allowed"].update(
                         piecewise_sizes=list(ap.pw_sizes(self.topic, self.arm)),
-                        breaks_segments={k: [2, 3] for k in ap.piecewise_inventory()},
+                        breaks_segments={k: [2, 3] for k in ap.piecewise_inventory(self.topic)},
                     )
                     if self.topic == "pw_mix":
                         row["allowed"]["piecewise_scope"] = self.arm
@@ -148,8 +148,12 @@ class CapacityEngine(FakeEngine):
         for offset in range(0, length, budget):
             n = min(budget, length - offset)
             tail = bool(offset and n == 1)
-            width = next(w for w in ap.PIECEWISE_SIZES if w >= n + d)
-            hit = (not d or self.arm != "prefill") and (not tail or self.arm == "mixed_with_tails")
+            width = next((w for w in ap.capture_sizes(self.topic) if w >= n + d), None)
+            hit = (
+                width is not None
+                and (not d or self.arm != "prefill")
+                and (not tail or self.arm == "mixed_with_tails")
+            )
             path = "piecewise" if hit else "row_split"
             bucket = f"{width}xPW" if hit else "-"
             for stage in measure.STAGES:
@@ -275,7 +279,7 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
         assert tail["pw_groups"]["mixed_tail"] == [[waves] * 4] * 2
         assert tail["pw_by_size"]["128"] == [[waves] * 4, waves, 7 * waves, 120 * waves]
         assert last[ap.PW_TAIL.key]["pw_by_size"]["128"][-1] == 127 * waves
-        assert last[ap.PW_TAIL.key]["prelude"][4:6] == [2049 * waves] * 2
+        assert last[ap.PW_TAIL.key]["prelude"][4:6] == [waves, 2049 * waves]
         info["results"]["mixed"]["switch"]["allowed"]["piecewise_scope"] = "prefill"
         bad = report.summarize(topic, jobs)
         assert "piecewise_scope" in bad["pairs"][0]["cases"][ap.W2]["notes"]

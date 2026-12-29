@@ -172,7 +172,7 @@ def summarize(folder, job, *, layouts=None):
     expected = [stages * len(plan.SIZES), stages * len(layouts)]
     rows = [rank_records(folder / f"memory-rank{i}.jsonl") for i in ranks]
     captured = [next((r for r in reversed(rs) if r["phase"] == "captured"), {}) for rs in rows]
-    pw_keys = ap.piecewise_inventory() if piecewise else set()
+    pw_keys = ap.piecewise_inventory(job["topic"]) if piecewise else set()
     verified = sum(
         [r.get("decode"), r.get("prefill")] == expected
         and (not paired or r.get("unlinked") == expected[0])
@@ -219,7 +219,7 @@ def summarize(folder, job, *, layouts=None):
         extra["expected_piecewise_stages"] = len(pw_keys)
         # All sizes share a memory pool. Values include earlier captures.
         margins = extra["pw_capture_free_mib"] = {}
-        for width in ap.PIECEWISE_SIZES:
+        for width in ap.capture_sizes(job["topic"]):
             item = margins[str(width)] = {}
             for phase in ("before", "after"):
                 values = [
