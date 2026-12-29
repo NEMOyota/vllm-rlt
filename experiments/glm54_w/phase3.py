@@ -67,6 +67,9 @@ def prepare(work):
         product=pin,
         tree=git("rev-parse", pin + "^{tree}"),
         source_sha256=source_digest(work / "repo"),
+        variant=plan.VARIANT,
+        schedule_limit=plan.SCHEDULE_LIMIT,
+        prefill_window=plan.PREFILL_WINDOW,
         options=plan.phase3_options(),
         corpus_sha256=plan.DIGEST,
         cases=[c.key for c in plan.REQUIRED],
@@ -242,7 +245,11 @@ def main():
         plan.phase3_layouts(),
         "PIECEWISE",
         plan.PIECEWISE,
-        "BUDGET",
+        "VARIANT",
+        plan.VARIANT,
+        "SCHEDULE_LIMIT",
+        plan.SCHEDULE_LIMIT,
+        "ENGINE_LIMIT",
         plan.BUDGET,
     )
     ok = check_history()

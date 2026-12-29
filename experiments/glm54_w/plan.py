@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 PRODUCT = "2bbb58310fc8a9d37903711d7f3384216979d20b"
@@ -9,7 +10,11 @@ CORE_TREE = "b16413570cb76ad9b03016a3108eb89e2dd3a9af"  # upstream df36e14
 ARM = "rlt_tp8"
 PAGE = 128
 BUDGET = 2048
-PIECEWISE = (128, 256, 512, 1024)
+# Preserve P11's engine allocation ceiling on both machines.
+VARIANT = os.environ.get("W_PHASE3_VARIANT", "A")
+SCHEDULE_LIMIT = {"A": BUDGET, "D": 1536}[VARIANT]
+PREFILL_WINDOW = 8192
+PIECEWISE = (128, 256, 512, 1024) + ((SCHEDULE_LIMIT,) if VARIANT == "D" else ())
 STAGE_IDS = (("prelude", 0), ("core", 0), ("core", 1), ("coda", 0))
 WARMUPS = 8
 CORPUS_SIZE = 256
@@ -72,7 +77,7 @@ def piecewise_key(width):
 
 
 def phase3_options():
-    """Use the stock async scheduler until the chunk policy is selected."""
+    """Run a single P11 configuration without capturing other arms."""
     layouts = phase3_layouts()
     return dict(
         tensor_parallel_size=8,
@@ -98,7 +103,11 @@ def phase3_options():
         max_num_seqs=max(SIZES),
         max_model_len=MAX_MODEL_LEN,
         worker_cls="vllm_rlt.worker.npu_worker.LoopNPUWorker",
-        scheduler_cls="vllm_rlt.core.async_scheduler.LoopAsyncScheduler",
+        scheduler_cls=(
+            "experiments.glm54_w.fixed_window.MidGraphScheduler"
+            if VARIANT == "D"
+            else "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
+        ),
         worker_extension_cls="experiments.glm54_w.phase3_worker.Phase3Worker",
         additional_config={
             "rlt_ascend_prefill_buckets": [r[0] for r in layouts if r[1] == 1],

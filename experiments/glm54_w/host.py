@@ -14,7 +14,7 @@ if not __package__:
 
 from experiments.glm54_w import npu_inventory, report
 from experiments.glm54_w.check_sharegpt import read_sharegpt
-from experiments.glm54_w.plan import CORPUS_SIZE, DIGEST, PLANS
+from experiments.glm54_w.plan import CORPUS_SIZE, DIGEST, PLANS, VARIANT
 
 ROOT = Path(__file__).resolve().parents[3] / "repo"
 WORK = ROOT.parent
@@ -66,6 +66,7 @@ def command(args, cid, arm, *, root=ROOT):
     env = dict(
         MODEL_DIR=str(args.model),
         W_PLAN=args.plan,
+        W_PHASE3_VARIANT=VARIANT,
         W_ARM=arm,
         W_RUN=str(dest),
         VLLM_PLUGINS=COMMON + ",rlt",

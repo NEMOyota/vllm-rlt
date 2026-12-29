@@ -151,9 +151,15 @@ def compare(jobs):
             result[key] = dict(status="INPUT_MISMATCH")
             continue
         comparison = report.compare_pair("full", a, b)
+        # The pinned native and #315 archives are from Server-A-3 only.
+        cross_host = candidate == "optimized" and b.get("variant") == "D"
+        if cross_host:
+            comparison["runtime_matched"] = False
         counts = Counter()
         for case, row in comparison["pairs"].items():
             issues = []
+            if cross_host:
+                issues.append("different_host_and_schedule_limit")
             if not comparison["runtime_matched"]:
                 issues.append("runtime")
             if not comparison["kv_matched"]:
@@ -214,7 +220,9 @@ def render(data):
                 f"source_unchanged={meta['source_unchanged']}"
             )
             lines.append(
-                f"- Scheduler `{meta['scheduler_cls']}` · budget {meta['runtime'].get('budget')} · "
+                f"- Variant {meta['variant']} · scheduler `{meta['scheduler_cls']}` · "
+                f"engine limit {meta['runtime'].get('budget')} · "
+                f"scheduled tokens {meta['schedule_limit']} · window {meta['prefill_window']} · "
                 f"chunk settings {meta['chunk_settings']}"
             )
             lines.append(
@@ -302,6 +310,9 @@ def build(work):
         layouts=job["layouts"],
         piecewise_sizes=job.get("piecewise_sizes", []),
         chunk_settings=job.get("chunk_settings"),
+        variant=job.get("variant", "NA"),
+        schedule_limit=job.get("schedule_limit", "NA"),
+        prefill_window=job.get("prefill_window", "NA"),
         scheduler_cls=job.get("scheduler_cls", "NA"),
         verified_graph_ranks=job.get("verified_graph_ranks", []),
         source_unchanged=job["source_unchanged"],

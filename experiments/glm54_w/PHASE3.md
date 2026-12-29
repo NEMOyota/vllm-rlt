@@ -1,4 +1,4 @@
-# GLM-5.4 昇腾 PR1 单臂全量与 Profiling
+# GLM-5.4 昇腾 P11 A / D 三波全量与 Profiling
 
 本分支只加载一次 PR1 产品代码。历史 Native 和 #315 只读本地存档。
 产品版本由 `plan.PRODUCT` 固定，`plan.CORE_TREE` 对应上游 `df36e14`。
@@ -6,8 +6,9 @@
 
 ## 试验配置
 
-本版暂用上游 `LoopAsyncScheduler`，开启分块，单步预算为 2048 token。
-分块策略等 P10 结果确认。脚本不会根据运行中的数据自动切换策略。
+113 执行 A，使用上游异步调度器，单步预算与分块上限为 2048。
+114 执行 D，沿用 P11 的实验设置，仅在调度器初始化后将单步预算与分块上限设为 1536。
+两机均保留引擎分配上限 2048 和在途窗口 8192。每机只捕获本组的图。
 FCFS 复用 `prefer_running_core`。TP8、EP8、DP1，INT8 KV，利用率 0.96，
 由引擎自动分配 KV。记录解析后的调度配置、块数和 token 容量。
 
@@ -16,16 +17,16 @@ FCFS 复用 `prefer_running_core`。TP8、EP8、DP1，INT8 KV，利用率 0.96�
 | Decode FULL | 1、2、4、8、16、32 请求 | 24 |
 | 单请求 Prefill FULL | 64、128、256、512、1024 token | 20 |
 | 多请求 Prefill FULL | 256×2、512×4、1024×8，启用安全行填充 | 12 |
-| PIECEWISE | 128、256、512、1024 token | 16 |
+| PIECEWISE | A 用 128、256、512、1024，D 加 1536 | A 16，D 20 |
 
 多请求布局的第一个数为整个批次的 token 容量。PIECEWISE 按总 token 数选择，
 支持混合批次、续块和有历史上下文的单 token 尾块。每条 PIECEWISE 记录可以包含
 多个图段。未命中图时按产品逻辑回退。逐卡核对捕获清单，分阶段记录去掉预热后的
 实际回放次数。没有采集所有 Eager 调用，因此不能由回放次数推算覆盖率。
 
-## 在指定的空闲宿主机执行
+## 在两台宿主机各排队一次
 
-在 P10 选定方案后使用对应的脚本版本。宿主机需要 Git、Python 3.9+、已有的
+宿主机需要 Git、Python 3.9+、已有的
 `glm54` 容器和空闲八卡。原始语料默认在
 `/home/extra/glm54_work/data/sharegpt-seed0.json`，可用 `RLT_SHAREGPT_PATH` 指定。
 原始语料和完整日志只保留在内网。
@@ -36,11 +37,11 @@ FCFS 复用 `prefer_running_core`。TP8、EP8、DP1，INT8 KV，利用率 0.96�
 bash experiments/glm54_w/phase3.sh check
 ```
 
-将 EXPECTED_HOST 和 EXPECTED_IPV4 设为目标机器的短主机名与地址，确认空闲窗口后执行一次。
+脚本按主机名和 IP 选组，等待之前的 Phase 3 或消融任务释放锁，再检查设备空闲情况。
 不安装依赖，不启停服务。它会打印本轮 WORK、日志和 PID，在后台运行。
 
 ```bash
-bash experiments/glm54_w/phase3.sh run "$EXPECTED_HOST" "$EXPECTED_IPV4"
+bash experiments/glm54_w/phase3.sh queue
 ```
 
 用打印的路径设置 `WORK`，查看 `$WORK/console.log` 和 `$WORK/exit.code`。
@@ -61,6 +62,7 @@ bash experiments/glm54_w/phase3.sh run "$EXPECTED_HOST" "$EXPECTED_IPV4"
 
 ## 比较与补报
 
+历史基线来自 113。114 没有本地基线时输出 PARTIAL 并保留所有绝对指标。即使有存档，跨机对比也只作诊断。
 脚本自动在工作目录下匹配 `tp8-full.*` 和 `p3-315.*`，核对完整 waves SHA-256、
 产品版本、成功臂、波次、工作量和重算指标。缺一份时仍然采集，只生成可用比较。
 如需指定存档，设置 `RLT_NATIVE_WORK` 和 `RLT_315_WORK` 指向历史 WORK 根目录。

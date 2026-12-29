@@ -371,6 +371,9 @@ async def execute(folder, arm, plan, info, mark):
     info["layouts"] = spec.phase3_layouts()
     info["piecewise_sizes"] = list(spec.PIECEWISE)
     info["scheduler_cls"] = config["scheduler_cls"]
+    info.update(
+        variant=spec.VARIANT, schedule_limit=spec.SCHEDULE_LIMIT, prefill_window=spec.PREFILL_WINDOW
+    )
     mark("tokenize")
     model = os.environ["MODEL_DIR"]
     data = read_sharegpt(Path(os.environ["RLT_SHAREGPT_PATH"]), DIGEST)

@@ -35,8 +35,17 @@ def test_phase3_plan():
     assert [r[0] for r in layouts if r[1] == 1] == [64, 128, 256, 512, 1024]
     assert all(r[2] == 0 for r in layouts)
     assert cfg["max_num_batched_tokens"] == 2048
-    assert cfg["scheduler_cls"] == "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
-    assert cfg["additional_config"]["rlt_ascend_piecewise_sizes"] == [128, 256, 512, 1024]
+    if plan.VARIANT == "D":
+        assert cfg["scheduler_cls"] == "experiments.glm54_w.fixed_window.MidGraphScheduler"
+        assert plan.SCHEDULE_LIMIT == 1536
+        assert plan.PIECEWISE == (128, 256, 512, 1024, 1536)
+    else:
+        assert cfg["scheduler_cls"] == "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
+        assert plan.SCHEDULE_LIMIT == 2048
+        assert plan.PIECEWISE == (128, 256, 512, 1024)
+    assert cfg["additional_config"]["rlt_ascend_piecewise_sizes"] == list(plan.PIECEWISE)
+    assert plan.PREFILL_WINDOW == 8192
+    assert plan.PLANS["full"] == (plan.REQUIRED, 3)
     assert cfg["additional_config"]["rlt_ascend_prefill_row_padding"] is True
     assert cfg["compilation_config"]["decode_cudagraph_capture_request_sizes"] == [
         1,
@@ -60,7 +69,7 @@ def ranks(count, short=0):
         prefill_graphs=32,
         padded_layouts=sorted(plan.layout_key(r) for r in layouts if r[1] > 1),
         piecewise_sizes=list(plan.PIECEWISE),
-        piecewise_graphs=16,
+        piecewise_graphs=4 * len(plan.PIECEWISE),
         attention_breaks=True,
         piecewise={plan.piecewise_key(w): dict.fromkeys(measure.STAGES, 0) for w in plan.PIECEWISE},
         policy="fcfs",
@@ -171,6 +180,7 @@ def simulate(tmp_path, monkeypatch, fail=None):
 
     def supervise(cmd, dest, *, sample_s):
         assert sample_s == memory.SAMPLE_S
+        assert "W_PHASE3_VARIANT=" + plan.VARIANT in cmd
         assert "W_ARM=rlt_tp8" in cmd and "W_PLAN=full" in cmd
         assert cmd[-1].endswith("/tools/experiments/glm54_w/bootstrap.py")
         (repo / "runtime").mkdir()
@@ -293,8 +303,12 @@ def test_offline_three_way(tmp_path, monkeypatch):
     assert historical.build(work)
     result = json.loads((work / "run/three-way.json").read_bytes())
     assert len(result["comparisons"]) == 3
-    for pair in result["comparisons"].values():
-        assert pair["counts"] == {"AT_OR_ABOVE_0.95": 14}
+    for name, pair in result["comparisons"].items():
+        if name.startswith("optimized") and plan.VARIANT == "D":
+            assert pair["counts"] == {"DIAGNOSTIC": 14}
+            assert not pair["runtime_matched"]
+        else:
+            assert pair["counts"] == {"AT_OR_ABOVE_0.95": 14}
     assert "private_input" not in (work / "run/three-way.md").read_text()
     jobs, _ = historical.load_references(tmp_path)
     jobs["pr315"]["cases"]["W7-C32-N64"]["work_hashes"][0] = "different"
