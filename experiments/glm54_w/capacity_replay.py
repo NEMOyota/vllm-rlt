@@ -41,10 +41,9 @@ def histogram(data):
 
 
 def simulate(rows, pages, budget, alignment, max_prompt=256):
-    from vllm_rlt.worker.ascend_prefill import PrefillPlan
-
     from vllm_rlt.config import AscendPrefillBucket
     from vllm_rlt.core.loop_types import LoopSpan
+    from vllm_rlt.worker.ascend_prefill import PrefillPlan
 
     batches = {}
     for row in rows:

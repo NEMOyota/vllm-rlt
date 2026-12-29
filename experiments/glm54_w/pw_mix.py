@@ -73,22 +73,35 @@ def describe(point, data, arm, coverage):
     point["post_wave_min_mib"] = min(free) if free and None not in free else None
 
 
-def describe_budget(point, data, arm, coverage):
+def describe_budget(point, data, arm, coverage, *, adaptive=False):
     """Check actual scheduler output and worker group sizes independently."""
-    budget = ap.BUDGET_ARMS[arm].scheduled_tokens
+    budget = ap.PW_BUDGET if adaptive else ap.BUDGET_ARMS[arm].scheduled_tokens
     totals = coverage["coverage"]
     point["prefill_replay_pct"] = totals["prelude"]["prefill_tokens"][2]
     point["eager_groups"] = [totals[s]["groups"][1] - totals[s]["groups"][0] for s in STAGES]
     peak = Counter()
     for stage, _, d, q, _, _, _, n in route_report.shapes(data["counts"]):
         peak[stage] = max(peak[stage], sum(q) + d)
+        if stage == "prelude":
+            peak["request"] = max(peak["request"], max(q))
+            peak["admitted"] = max(peak["admitted"], sum(q))
     point["max_live"] = [peak[s] for s in STAGES]
     if max(point["max_live"]) > budget:
         point["issues"].append("group_over_budget")
 
     # Snapshots surround the timed wave only. Widths exclude padded rows.
     before, after = data.get("scheduler", [{}, {}])
-    expected = dict(arm=arm, engine_limit=ap.PW_BUDGET, budget=budget, chunk=budget)
+    expected = dict(arm=arm, engine_limit=ap.PW_BUDGET, budget=budget)
+    if adaptive:
+        policy = ap.P10_ARMS[arm]
+        expected.update(
+            threshold=policy.threshold or budget,
+            adaptive=bool(policy.threshold),
+            decode_aware=policy.decode_aware,
+            window=ap.P10_WINDOW,
+        )
+    else:
+        expected["chunk"] = budget
     if any(s.get(k) != v for s in (before, after) for k, v in expected.items()):
         point["issues"].append("budget_unverified")
         return
@@ -107,6 +120,32 @@ def describe_budget(point, data, arm, coverage):
         max_tokens=peak_step,
         above_1024=sum(n for w, n in widths.items() if int(w) > ap.V8_MAX),
     )
+    if adaptive:
+        scheduler = point["scheduler"]
+        # The last chunk observed on pause may be a Decode-only decision.
+        # Keep the range of caps on timed Prelude dispatches instead.
+        scheduler.pop("chunk")
+        caps = Counter(after["caps"])
+        caps.subtract(before["caps"])
+        live_caps = [int(k) for k, n in caps.items() if n > 0]
+        at_limit = after["at_limit"] - before["at_limit"]
+        if not live_caps or min(caps.values()) < 0 or not 0 <= at_limit <= sum(caps.values()):
+            point["issues"].append("missing_policy_delta")
+        else:
+            scheduler.update(
+                caps=[min(live_caps), max(live_caps)],
+                at_limit=at_limit,
+                prefill_steps=sum(caps.values()),
+                max_request=peak["request"],
+                max_admitted=peak["admitted"],
+                page=after["page"],
+            )
+            if (peak["admitted"] if policy.decode_aware else peak["request"]) > max(live_caps):
+                point["issues"].append("prefill_over_limit")
+        point["full_hits"] = [
+            h - sum(row[0][index] for row in point["pw_by_size"].values())
+            for index, h in enumerate(point["stage_hits"])
+        ]
     if peak_step > budget or max(point["max_live"]) > peak_step:
         point["issues"].append("schedule_width_mismatch")
 

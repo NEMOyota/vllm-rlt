@@ -23,6 +23,7 @@ from experiments.glm54_w.profile_host import IMAGE, MOUNT
 
 ROOT = Path(__file__).resolve().parents[2]
 CORE_TREE = "ddf7c60b5b368da2b49600c75cbd539dd411e0af"
+P10_CORE_TREE = "b16413570cb76ad9b03016a3108eb89e2dd3a9af"  # upstream #285 (df36e14)
 V2_CORE_TREE = "0f63e9f666cb29cdd8b13ea3f60eae0243f8d185"  # #315 at ee5875a
 
 
@@ -42,6 +43,8 @@ def fetch_products(pins):
     v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.MEMORY_TOPICS)}
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
+        if pin == ap.P10_PIN:
+            expected = P10_CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
 
 
@@ -200,7 +203,7 @@ def feedback_text(result):
             if "switch" in arm:
                 arm["switch"] = {k: v for k, v in arm["switch"].items() if k != "allowed"}
             for point in arm.get("cases", {}).values():
-                if result["topic"] == "pw_budget":
+                if result["topic"] in ap.BUDGET_TOPICS:
                     point.pop("cohorts", None)
                     point.pop("pw_groups", None)
                 else:
@@ -209,10 +212,19 @@ def feedback_text(result):
             for case in pair["cases"].values():
                 case.get("probe", {}).pop("cross", None)
         text = encode()
+        if len(text) >= host.FEEDBACK_LIMIT and result["topic"] == "adaptive":
+            # All absolute values stay available. Drop derived cross-comparisons first.
+            result["pairs"] = [pair for pair in result["pairs"] if pair["a"] == "baseline"]
+            text = encode()
         if len(text) >= host.FEEDBACK_LIMIT:
+            optional = (
+                ("pw_by_size", "max_live", "miss")
+                if result["topic"] == "adaptive"
+                else ("core1", "itl_ms", "event_gap_ms", "hot")
+            )
             for arm in result["arms"].values():
                 for point in arm.get("cases", {}).values():
-                    for key in ("core1", "itl_ms", "event_gap_ms", "hot"):
+                    for key in optional:
                         point.pop(key, None)
             text = encode()
     if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") == "routes":

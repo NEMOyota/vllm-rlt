@@ -6,12 +6,12 @@ import pytest
 from vllm.engine.arg_utils import AsyncEngineArgs
 from vllm.platforms import current_platform
 from vllm.utils.import_utils import resolve_obj_by_qualname
-from vllm_rlt.worker.ascend_prefill import PrefillPlan, capture_plan
 
 from experiments.glm54_w import ablation_plan as ap
 from experiments.glm54_w import measure
 from tests.plugin._scheduler_helpers import complete, request
 from vllm_rlt.core.async_scheduler import LoopAsyncScheduler
+from vllm_rlt.worker.ascend_prefill import PrefillPlan, capture_plan
 
 pytest_plugins = ("tests.plugin.conftest",)
 
@@ -27,8 +27,9 @@ def test_options(topic):
     assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == worker
     assert args.max_num_batched_tokens == 2048
     scheduler = resolve_obj_by_qualname(opts["scheduler_cls"])
-    if topic == "pw_budget":
-        assert scheduler.__name__ == "BudgetScheduler" and issubclass(scheduler, LoopAsyncScheduler)
+    if topic in ap.BUDGET_TOPICS:
+        expected = "AdaptiveScheduler" if topic == "adaptive" else "BudgetScheduler"
+        assert scheduler.__name__ == expected and issubclass(scheduler, LoopAsyncScheduler)
     else:
         assert scheduler is LoopAsyncScheduler
 
@@ -194,7 +195,7 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert entry["allowed"]["layouts"] == [list(r[:3]) for r in expected]
         assert entry["allowed"]["row_padding"] is ap.row_padding(topic, arm)
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
-        if topic == "pw_budget":
+        if topic in ap.BUDGET_TOPICS:
             assert entry["allowed"]["piecewise_scope"] == "mixed_with_tails"
             assert graphs.piecewise_sizes == ap.pw_sizes(topic, arm)
             decode = LoopSpan("d", 32, 1, 0)
@@ -321,7 +322,7 @@ def test_v9_live_budget_on_pinned_scheduler(
             scheduler.add_request(item)
         with pytest.raises(RuntimeError, match="in-flight"):
             scheduler._switch("chunked")
-        pending, chunks = [], []
+        pending, chunks, mixed_rows = [], [], []
         for _ in range(4000):
             if scheduler.has_requests() and scheduler.should_schedule() and len(pending) < 2:
                 step = scheduler.schedule()
@@ -331,6 +332,7 @@ def test_v9_live_budget_on_pinned_scheduler(
                     prompt = sum(s.token_count for s in step.spans if s.prefill)
                     if prompt:
                         chunks.append(prompt)
+                        mixed_rows.append(step.total_num_scheduled_tokens - prompt)
             if pending and (
                 len(pending) == 2 or not scheduler.should_schedule() or not pending[0].spans
             ):
@@ -340,5 +342,92 @@ def test_v9_live_budget_on_pinned_scheduler(
         assert all(r.num_output_tokens == 3 for r in items)
         assert sum(chunks) == width * rows
         if rows == 1 or width <= 256:
-            assert chunks == [limit] * (width * rows // limit)
+            # Newer upstream schedulers can fit Decode rows alongside the
+            # second chunk. Check every occupied slot and the precise remainder.
+            remaining = width * rows
+            for prompt, decode in zip(chunks, mixed_rows):
+                assert prompt == min(remaining, limit - decode)
+                remaining -= prompt
+            assert remaining == 0
         assert max(scheduler._widths) == limit
+
+
+def test_p10_upstream_caps_and_decode_admission(scheduler_config_factory, monkeypatch, tmp_path):
+    """Run a real four-stage scheduler, including return to the baseline after D."""
+    from vllm.v1.core.sched.interface import PauseState
+
+    from experiments.glm54_w.budget_scheduler import AdaptiveScheduler
+
+    config, kv = glm_config("adaptive", scheduler_config_factory, monkeypatch)
+    monkeypatch.setenv("W_RUN", str(tmp_path))
+    scheduler = AdaptiveScheduler(config, kv, None, 128)
+    assert scheduler._core_fcfs
+    assert scheduler._prefill_limit.__func__ is LoopAsyncScheduler._prefill_limit
+
+    def switch(arm):
+        (tmp_path / arm).mkdir(exist_ok=True)
+        scheduler.set_pause_state(PauseState.PAUSED_NEW)
+        measure.write(tmp_path / "next_policy.json", {"arm": arm})
+        scheduler.set_pause_state(PauseState.UNPAUSED)
+        assert scheduler.max_num_batched_tokens == scheduler.max_num_scheduled_tokens == 2048
+        assert scheduler.prefill_window == ap.P10_WINDOW
+        assert not scheduler._widths and not scheduler._caps
+
+    def drain():
+        incoming = []
+        for _ in range(3000):
+            if scheduler.should_schedule() and len(incoming) < 2:
+                pending = scheduler.schedule()
+                assert pending.total_num_scheduled_tokens <= 2048
+                incoming.append(pending)
+            if incoming and (
+                len(incoming) == 2 or not scheduler.should_schedule() or not incoming[0].spans
+            ):
+                complete(scheduler, incoming.pop(0))
+            if not scheduler.has_requests() and not incoming:
+                return
+        pytest.fail("scheduler did not drain")
+
+    for i, (arm, rows, cap) in enumerate(
+        (
+            ("baseline", 4, 2048),
+            ("adaptive1024", 4, 1024),
+            ("adaptive512", 4, 512),
+            ("adaptive512", 3, 682),
+            ("adaptive512", 1, 2048),
+            ("occupancy", 4, 2048),
+            ("baseline", 4, 2048),
+        )
+    ):
+        switch(arm)
+        items = [request(f"p{i}-{j}", prompt=[1] * 4096) for j in range(rows)]
+        for item in items:
+            scheduler.add_request(item)
+        with pytest.raises(RuntimeError, match="in-flight"):
+            scheduler._switch("baseline")
+        first = scheduler.schedule()
+        assert first.op.value == "prelude"
+        assert scheduler.prefill_chunk_size == cap
+        assert max(s.token_count for s in first.spans) == cap
+        assert scheduler._caps == {cap: 1}
+        assert scheduler._at_limit == int(cap < 2048)
+        complete(scheduler, first)
+        drain()
+        assert all(r.num_output_tokens == 3 for r in items)
+
+    switch("occupancy")
+    streams = [request(f"s{i}", prompt=[1] * 8, max_tokens=16) for i in range(16)]
+    for stream in streams:
+        scheduler.add_request(stream)
+    for _ in range(20):
+        complete(scheduler, scheduler.schedule())
+        if all(s.num_output_tokens for s in streams):
+            break
+    assert all(s.num_output_tokens == 1 for s in streams)
+    assert scheduler._prefill_capacity() == 1024
+    scheduler.add_request(request("late", prompt=[2] * 4096))
+    drain()
+    assert scheduler._caps[1024] and scheduler._at_limit
+    assert all(s.num_output_tokens == 16 for s in streams)
+    switch("baseline")
+    assert scheduler._prefill_capacity() == ap.P10_WINDOW // scheduler.layout.num_loops

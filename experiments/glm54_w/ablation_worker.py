@@ -120,7 +120,7 @@ def _observe_groups(runner, topic, counts):
                         counts,
                         detail=topic in ap.DETAILED,
                         blocked=blocked,
-                        mark_tails=topic in ("pw_mix", "pw_budget"),
+                        mark_tails=topic in ap.MIXED_PW_TOPICS,
                     )
                     if step.op.value == "prelude":
                         _prelude_counts(step, spans, counts)
@@ -223,7 +223,7 @@ class AblationWorker(PerformanceWorker):
                 self._w_layouts = graphs.prefill_buckets
             if topic in ap.PIECEWISE_TOPICS:
                 # Preserve the coordinated FULL inventory, page policy and graph pool.
-                if topic in ("pw_mix", "pw_budget") or hasattr(graphs, "piecewise_scope"):
+                if topic in ap.MIXED_PW_TOPICS or hasattr(graphs, "piecewise_scope"):
                     from vllm_rlt.worker.ascend_piecewise import PiecewiseScope
 
                     graphs.piecewise_scope = PiecewiseScope(ap.pw_scope(topic, arm))

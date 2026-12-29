@@ -13,7 +13,9 @@ PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 V7_PIN = "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9"
 V8_PIN = "e33579631284d512e462ed54391d3a551ac14890"
+P10_PIN = "114bbcb6d3e6c308d9e8e41aa71187a642129b5b"
 PINS = {
+    "adaptive": P10_PIN,
     "pw_budget": V8_PIN,
     "pw_mix": V8_PIN,
     "piecewise": V7_PIN,
@@ -70,23 +72,25 @@ PIECEWISE_MASKS = {
 }
 PIECEWISE_TRAFFIC = (W2, pure_plan.SHARE[0].key)
 SPLIT_TOPICS = ("piecewise", "pw_profile")
-PIECEWISE_TOPICS = (*SPLIT_TOPICS, "pw_mix", "pw_budget")
+BUDGET_TOPICS = ("pw_budget", "adaptive")
+MIXED_PW_TOPICS = ("pw_mix", *BUDGET_TOPICS)
+PIECEWISE_TOPICS = (*SPLIT_TOPICS, *MIXED_PW_TOPICS)
 PW_SCOPES = ("prefill", "mixed", "mixed_with_tails")
 
 
 def capture_sizes(topic):
     """The captured inventory is fixed before the first resident arm."""
-    return PIECEWISE_MASKS["active"] if topic == "pw_mix" else PIECEWISE_SIZES
+    return PIECEWISE_MASKS["active"] if topic in ("pw_mix", "adaptive") else PIECEWISE_SIZES
 
 
 def pw_sizes(topic, arm):
     if topic == "pw_budget":
         return tuple(n for n in capture_sizes(topic) if n <= BUDGET_ARMS[arm].max_graph)
-    return capture_sizes(topic) if topic == "pw_mix" else PIECEWISE_MASKS[arm]
+    return capture_sizes(topic) if topic in MIXED_PW_TOPICS else PIECEWISE_MASKS[arm]
 
 
 def pw_scope(topic, arm):
-    if topic == "pw_budget":
+    if topic in BUDGET_TOPICS:
         return "mixed_with_tails"
     return arm if topic == "pw_mix" else "prefill"
 
@@ -125,6 +129,27 @@ BUDGET_ARMS = {
     "wide": BudgetArm(PW_BUDGET, PW_BUDGET),
     "chunked": BudgetArm(V8_MAX, V8_MAX),
 }
+
+
+@dataclass(frozen=True)
+class PrefillPolicy:
+    # A nonzero threshold enables the per-request cap in upstream #285.
+    threshold: int = 0
+    decode_aware: bool = False
+
+
+# GLM-5.4 traverses Core twice. Match the default upstream in-flight window.
+P10_WINDOW = 2 * PW_BUDGET * 2
+P10_ARMS = {
+    "baseline": PrefillPolicy(),
+    "adaptive1024": PrefillPolicy(threshold=1024),
+    "adaptive512": PrefillPolicy(threshold=512),
+    "occupancy": PrefillPolicy(decode_aware=True),
+}
+
+
+def policy_plan():
+    return {arm: asdict(spec) for arm, spec in P10_ARMS.items()}
 
 
 def budget_plan():
@@ -382,6 +407,9 @@ TOPICS = {
         capacity.ARMS,
         resident_start="padded",
     ),
+    "adaptive": Experiment(
+        "p10", "P0", (*PW_TRAFFIC, REFILL, W4), tuple(P10_ARMS), resident_start="baseline"
+    ),
     "pw_budget": Experiment(
         "v9", "P0", (*PW_TRAFFIC, REFILL, W4), tuple(BUDGET_ARMS), resident_start="wide"
     ),
@@ -488,6 +516,11 @@ def describe(topic, isolated=False):
         **asdict(exp),
         pins={a: revision(topic, a) for a in exp.arms},
         sessions=sessions(topic, isolated),
+        **(
+            {"policies": policy_plan(), "piecewise": capture_sizes(topic)}
+            if topic == "adaptive"
+            else {}
+        ),
         **({"budgets": budget_plan()} if topic == "pw_budget" else {}),
     )
 
@@ -513,7 +546,9 @@ def engine_options(topic, arm, sizes=None):
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         if topic == "pw_profile":
             opts["worker_extension_cls"] = "experiments.glm54_w.v71_worker.TraceWorker"
-        if topic == "pw_budget":
+        if topic == "adaptive":
+            opts["scheduler_cls"] = "experiments.glm54_w.budget_scheduler.AdaptiveScheduler"
+        elif topic == "pw_budget":
             opts["scheduler_cls"] = "experiments.glm54_w.budget_scheduler.BudgetScheduler"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
         if topic in PIECEWISE_TOPICS:

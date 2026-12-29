@@ -40,6 +40,8 @@ elif [[ $topic == v71 ]]; then
     echo "PROFILE=$work/pw_profile/profile.json"
 elif [[ $topic == v8 ]]; then
     echo "FEEDBACK=$work/pw_mix/feedback.json"
+elif [[ $topic == p10 ]]; then
+    echo "FEEDBACK=$work/adaptive/feedback.json"
 elif [[ $topic == v9 ]]; then
     echo "FEEDBACK=$work/pw_budget/feedback.json"
 elif [[ $topic == v7 ]]; then

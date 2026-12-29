@@ -106,7 +106,7 @@ class CapacityEngine(FakeEngine):
                         piecewise_sizes=list(ap.pw_sizes(self.topic, self.arm)),
                         breaks_segments={k: [2, 3] for k in ap.piecewise_inventory(self.topic)},
                     )
-                    if self.topic in ("pw_mix", "pw_budget"):
+                    if self.topic in ap.MIXED_PW_TOPICS:
                         row["allowed"]["piecewise_scope"] = ap.pw_scope(self.topic, self.arm)
                 if self.topic == "pure":
                     row["allowed"]["multi_padding"] = self.arm == "padded"

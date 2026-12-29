@@ -86,15 +86,20 @@ def _pure_counts(counts, arm, issues):
     return [exact, suffix, rows, fallback, mixed]
 
 
-def _intervals(waves):
+def _intervals(waves, *, detailed=False):
     intervals = [wave["intervals"] for wave in waves]
     for kind in ("itl_ms", "event_gap_ms"):
         if all(values.get(kind) for values in intervals):
-            return {
-                kind: [
-                    round(median(w[kind][p] for w in intervals), 2) for p in ("p95", "p99", "max")
+            keys = ("p50", "p95", "p99", "max") if detailed else ("p95", "p99", "max")
+            result = {kind: [round(median(w[kind][p] for w in intervals), 2) for p in keys]}
+            if detailed:
+                result["gaps"] = [
+                    sum(w["gaps"] for w in intervals),
+                    sum(w["coalesced"] for w in intervals),
+                    sum(w[kind]["over_500"] for w in intervals),
+                    sum(w[kind]["over_1000"] for w in intervals),
                 ]
-            }
+            return result
     return {}
 
 
@@ -177,7 +182,10 @@ def _point(job, key):
         issues=list(data.get("issues", [])),
     )
     try:
-        point.update(_intervals(waves))
+        adaptive = job["topic"] == "adaptive"
+        point.update(_intervals(waves, detailed=adaptive))
+        if adaptive and "itl_ms" not in point:
+            point["issues"].append("coalesced_events" if "event_gap_ms" in point else "missing_itl")
         if data.get("groups"):
             point["cohorts"] = ar.cohort_medians(data["groups"])
         if "arrivals_ms" in waves[0]:
@@ -204,7 +212,7 @@ def _point(job, key):
                 for reason, v in coverage["reasons"].items()
                 if reason not in ("exact", "padded", "row_padded", "piecewise") and v[0]
             }
-            if job["topic"] != "pw_budget":
+            if job["topic"] not in ap.BUDGET_TOPICS:
                 point["added_hits"] = _hits(counts, job["topic"], arm, ap.CASES[key])
             if job["topic"] in ap.V5 and arm in ("mixed", "padded"):
                 hot = {}
@@ -217,10 +225,10 @@ def _point(job, key):
                     point["hot"] = hot
             if job["topic"] in ap.SPLIT_TOPICS:
                 _piecewise(point, data, ap.CASES[key], arm, coverage)
-            elif job["topic"] in ("pw_mix", "pw_budget"):
+            elif job["topic"] in ap.MIXED_PW_TOPICS:
                 pw_mix.describe(point, data, ap.pw_scope(job["topic"], arm), coverage)
-                if job["topic"] == "pw_budget":
-                    pw_mix.describe_budget(point, data, arm, coverage)
+                if job["topic"] in ap.BUDGET_TOPICS:
+                    pw_mix.describe_budget(point, data, arm, coverage, adaptive=adaptive)
             elif job["topic"] == "pure":
                 point["multi"] = _pure_counts(counts, arm, point["issues"])
             else:
@@ -240,7 +248,7 @@ def _point(job, key):
                 point["issues"].append("unexpected_row_padding")
             if any(w.get("dispatch") is None for w in waves):
                 point["issues"].append("missing_wave_evidence")
-            elif job["topic"] != "pw_budget":
+            elif job["topic"] not in ap.BUDGET_TOPICS:
                 # A delayed request can join existing streams only after Prelude.
                 start = 1 if ap.followers(ap.CASES[key]) else 0
                 point["hit_waves"] = sum(
@@ -267,7 +275,11 @@ def _pair(a, b, key, left, right, warnings):
     if None in ratios.values():
         reasons.append("missing_metric")
     hits = right.get("added_hits")
-    if a["topic"] == "pw_budget":
+    if a["topic"] == "adaptive":
+        for job, point in ((a, left), (b, right)):
+            if job["arm"] != "baseline" and point.get("scheduler", {}).get("at_limit") == 0:
+                reasons.append(job["arm"] + "_cap_not_reached")
+    elif a["topic"] == "pw_budget":
         reasons.extend(pw_mix.budget_notes(left, right, b["arm"]))
     elif hits is None:
         reasons.append("unverified_dispatch")
@@ -358,11 +370,15 @@ def summarize(out, jobs):
     arms = ap.TOPICS[topic].arms
     if topic in ("pure", *ap.PIECEWISE_TOPICS):
         out.pop("core1_order")
-    if topic in ("pw_mix", "pw_budget"):
-        out["labels"] = dict(zip("ABC", arms))
+    if topic in ap.MIXED_PW_TOPICS:
+        out["labels"] = dict(zip("ABCD", arms))
         out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_groups_order"] = ["piecewise_hits", "all_groups"]
         out["pw_by_size_order"] = ["stage_hits", "prelude_prefill", "prelude_decode", "prelude_pad"]
+    if topic == "adaptive":
+        out["policies"] = ap.policy_plan()
+        out["gap_order"] = ["p50", "p95", "p99", "max"]
+        out["gaps_order"] = ["count", "coalesced_events", "over_500_ms", "over_1000_ms"]
     if topic == "pw_budget":
         out["budgets"] = ap.budget_plan()
         out["pw_enabled"] = {arm: ap.pw_sizes(topic, arm) for arm in arms}
@@ -403,7 +419,7 @@ def summarize(out, jobs):
                 points[key] = dict(issues=["missing_point:" + type(e).__name__])
             if points[key]["issues"]:
                 complete = False
-    pairs = combinations(arms, 2) if topic == "pw_budget" else zip(arms, arms[1:])
+    pairs = combinations(arms, 2) if topic in ap.BUDGET_TOPICS else zip(arms, arms[1:])
     for a, b in pairs:
         cases = {}
         pair = dict(a=a, b=b, cases=cases)
