@@ -30,6 +30,7 @@ class AscendPrefillBucket:
         return (
             self.pad_rows
             and not self.decodes
+            and rows > 1
             and 0 < missing <= rows
             and longest <= self.max_query_len
             and 2 * missing <= extra <= min(tokens, missing * self.max_query_len)

@@ -49,12 +49,28 @@ def capture_plan(
 
 
 class PrefillPlan:
-    """Prefer the exact split. Optionally fit fresh prompts into unused rows."""
+    """Route fresh prompts to the smallest safe physical token capacity.
 
-    def __init__(self, buckets: tuple[AscendPrefillBucket, ...], *, allow_row_padding: bool = True):
+    The multi-prompt policy never changes single-query or mixed dispatch.
+    Disabling it requires both the row and token counts to match exactly
+    for packed prompts. Captured bucket identities stay unchanged.
+    """
+
+    def __init__(
+        self,
+        buckets: tuple[AscendPrefillBucket, ...],
+        *,
+        allow_row_padding: bool = True,
+        allow_multi_padding: bool = True,
+    ):
         self.buckets = tuple(sorted(buckets))
         self.enabled = frozenset(buckets)
-        self._capacities = tuple(b for b in self.buckets if b.pad_rows and allow_row_padding)
+        self.allow_multi_padding = allow_multi_padding
+        self._capacities = (
+            tuple(b for b in self.buckets if b.pad_rows)
+            if allow_multi_padding and allow_row_padding
+            else ()
+        )
         self._splits: dict[tuple[int, int], list[AscendPrefillBucket]] = {}
         for bucket in self.buckets:
             self._splits.setdefault((bucket.requests, bucket.decodes), []).append(bucket)
@@ -85,16 +101,19 @@ class PrefillPlan:
 
         rows = len(spans)
         bucket, reason = self._same_split(rows, decodes, tokens, longest, pages)
-        if bucket is not None or decodes or not pages or not self._capacities:
+        if rows < 2 or decodes or reason == "exact" or not pages or not self._capacities:
             return bucket, reason
-        # No fabricated decode prefix, extra KV page or graph capture.
-        # The native gather kernel clears each trailing block-table row.
+        # Prefer the live split on ties. An entirely separate, smaller
+        # physical layout can still cost fewer tokens than a causal suffix.
+        page = min(pages)
         for capacity in self._capacities:
+            if bucket is not None and capacity.tokens >= bucket.tokens:
+                break
             if capacity.accepts_prompt_rows(rows, tokens, longest) and (
-                capacity.tokens - tokens <= (capacity.requests - rows) * min(pages)
+                capacity.tokens - tokens <= (capacity.requests - rows) * page
             ):
                 return capacity, "row_padded"
-        return None, reason
+        return bucket, reason
 
     def _same_split(
         self, rows: int, decodes: int, tokens: int, longest: int, pages: tuple[int, ...]
@@ -111,6 +130,8 @@ class PrefillPlan:
             # Only the last (longest) causal query can grow. Larger buckets
             # may relax the query bound but cannot repair a page crossing.
             if padding:
+                if not self.allow_multi_padding and rows > 1 and not decodes:
+                    return None, "exact_only"
                 if bucket.requests > 1 and padding > tokens:
                     return None, "padding"
                 if not pages or any(

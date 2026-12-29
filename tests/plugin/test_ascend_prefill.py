@@ -155,6 +155,39 @@ def test_capacity_fallback_keeps_decode_split_and_real_pages():
     assert PrefillPlan((b4, exact)).resolve(batch[:3], pages) == (exact, "exact")
 
 
+def test_multi_policy_changes_only_fresh_packed_prefill():
+    single = Bucket(128)
+    pair = Bucket(256, 2, 0, 254, pad_rows=True)
+    multi = Bucket(512, 4, 0, 256, pad_rows=True)
+    pages = (128,)
+    for padding in (False, True):
+        plan = PrefillPlan((single, pair, multi), allow_multi_padding=padding)
+        assert plan.resolve((prompt(90),), pages) == (single, "padded")
+        # A single request must not be routed through a packed capture.
+        assert plan.resolve((prompt(160),), pages)[0] is None
+        exact = (prompt(150, "a"), prompt(106, "b"))
+        assert plan.resolve(exact, pages) == (pair, "exact")
+        tail = (prompt(150, "a"), prompt(90, "b"))
+        assert plan.resolve(tail, pages) == ((pair, "padded") if padding else (None, "exact_only"))
+        short = (*tail, prompt(154, "c"))
+        assert plan.resolve(short, pages)[0] == (multi if padding else None)
+        assert plan.resolve((*short, LoopSpan("d", 2, 1, 0)), pages)[0] is None
+        assert plan.resolve((*tail, prompt(154, "c", start=1)), pages)[0] is None
+
+
+def test_minimize_physical_tokens_before_row_count():
+    fewer_rows = Bucket(256, 2, 0, 254, pad_rows=True)
+    fewer_tokens = Bucket(224, 3, 0, 192, pad_rows=True)
+    tie = Bucket(256, 3, 0, 192, pad_rows=True)
+    rows = (prompt(70, "a"), prompt(140, "b"))
+    for spans in (rows, rows[::-1]):
+        plan = PrefillPlan((fewer_rows, fewer_tokens, tie))
+        assert plan.resolve(spans, (128,)) == (fewer_tokens, "row_padded")
+        assert PrefillPlan((tie, fewer_rows)).resolve(spans, (128,)) == (fewer_rows, "padded")
+        # A page too small for the extra row prevents the alternative.
+        assert plan.resolve(spans, (8, 128))[0] is None
+
+
 def test_ragged_row_padding_respects_physical_query_bounds():
     b = Bucket(512, 4, 0, 256, pad_rows=True)
     plan = PrefillPlan((b,))
