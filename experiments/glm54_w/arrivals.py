@@ -64,6 +64,7 @@ async def arrivals(engine, case):
         *ap.PACKED_PROBES,
         ap.RAGGED,
         *ap.ARRIVALS,
+        *ap.pure_plan.PROBES,
         *ap.capacity.FILL,
         *ap.capacity.FOLLOWERS,
     ):

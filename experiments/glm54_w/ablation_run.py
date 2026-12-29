@@ -99,14 +99,14 @@ def delta(before, after):
 def dispatch(topic, arm, n, counts):
     if counts is None:
         return None
-    if topic in ("batch", "prompt"):
+    if topic in ("batch", "prompt", "pure"):
         # Only the last allocated 128-token page may absorb a suffix.
         sizes = (
             (512, 1024) if topic == "batch" else (r[0] for r in ap.layouts(topic, arm) if r[1] == 1)
         )
         width = next((w for w in sizes if n <= w and (w - 1) // 128 == (n - 1) // 128), None)
         wanted = {}
-        if arm == "active" and width:
+        if arm in ("active", "single") and width:
             key = ap.layout_key((width, 1, 0))
             wanted = {f"{key}/{s}": 1 for s in measure.STAGES}
             wanted[f"{key}/live"] = n
@@ -225,12 +225,12 @@ async def point(engine, folder, job, case, batch, mark):
                 metrics["arrivals_ms"] = data["arrivals_ms"]
             if "new_ttft_ms" in data:
                 metrics["new_ttft_ms"] = data["new_ttft_ms"]
-        if job["topic"] in (*ap.V3, *ap.V5):
+        if job["topic"] in (*ap.V3, *ap.CAPACITY_TOPICS):
             # Snapshot after the client clock stops. A single hit in three
             # waves is different from a reproducible three-wave result.
             after = await observe(engine, job, folder, label)
             change = delta(previous, after)
-            if job["topic"] in ap.V5:
+            if job["topic"] in ap.CAPACITY_TOPICS:
                 # Keep per-wave treatment evidence separate from untimed probes.
                 metrics["dispatch"] = (
                     {
@@ -250,13 +250,13 @@ async def point(engine, folder, job, case, batch, mark):
                 )
             previous = after
         snapshots.append(metrics)
-        if job["topic"] in ("prompt", *ap.V5) and key == ap.W2:
+        if job["topic"] in ("prompt", *ap.CAPACITY_TOPICS) and key == ap.W2:
             timing.append(cohorts(rows))
         if key in (ap.REFILL, ap.W4, ap.MIX.key):
             timing.append(cohorts(rows))
     after = (
         previous
-        if job["topic"] in (*ap.V3, *ap.V5)
+        if job["topic"] in (*ap.V3, *ap.CAPACITY_TOPICS)
         else await observe(engine, job, folder, key + "-after")
     )
     counts = delta(before, after)
@@ -402,7 +402,7 @@ async def suite(engine, folder, job, prompts, info, mark):
                 raise
             info["warnings"].append(key + "_incomplete")
         mark(key + "-done")
-    if topic in (*ap.V3, *ap.V5):
+    if topic in (*ap.V3, *ap.CAPACITY_TOPICS):
         await prefill_probe.collect(engine, folder, job, prompts, info, mark, observe, delta)
     try:
         _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end", **options)

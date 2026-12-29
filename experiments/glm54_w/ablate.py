@@ -194,7 +194,7 @@ def feedback_text(result):
         return json.dumps(result, separators=(",", ":"), allow_nan=False)
 
     text = encode()
-    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.V5:
+    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.CAPACITY_TOPICS:
         result["detail"] = "Switch layouts, histograms and score details remain in summary.json"
         for arm in result["arms"].values():
             if "switch" in arm:
@@ -254,7 +254,7 @@ def write_feedback(folder, jobs):
     (folder / "feedback.json").write_text(text + "\n")
     if folder.name == "routes":
         print("ROUTES=" + result["status"])
-    if folder.name in ap.V5:
+    if folder.name in ap.CAPACITY_TOPICS:
         print("CAPACITY=" + result["status"])
     print("FEEDBACK=" + str(folder / "feedback.json"))
     return result.get("status") != "REVIEW"
@@ -320,7 +320,7 @@ def execute(work, topics, *, isolated=False):
         print(f"V3_DONE ENGINE_LOADS={loads}")
     if topics == ["routes"]:
         print(f"V4_DONE ENGINE_LOADS={loads}")
-    if len(topics) == 1 and topics[0] in ap.V5:
+    if len(topics) == 1 and topics[0] in ap.CAPACITY_TOPICS:
         print(f"{ap.TOPICS[topics[0]].group.upper()}_DONE ENGINE_LOADS={loads}")
     return 0
 

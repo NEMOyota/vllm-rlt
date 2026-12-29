@@ -100,6 +100,8 @@ class CapacityEngine(FakeEngine):
                     limits=[r[3] if len(r) > 3 else r[0] - r[2] for r in layouts],
                     row_padding=self.arm == "padded",
                 )
+                if self.topic == "pure":
+                    row["allowed"]["multi_padding"] = self.arm == "padded"
             else:
                 row["policy"] = dict(policy="fcfs", prefer_running_core=True)
                 row["layouts"] = [[*r[:3], r[3] if len(r) > 3 else None] for r in layouts]
@@ -112,6 +114,8 @@ class CapacityEngine(FakeEngine):
         visible = {r[:3] for r in ap.layouts(self.topic, self.arm)}
         dummy = rows > len(queries) + d
         hit = target in visible and (not dummy or self.arm == "padded")
+        if self.topic == "pure" and self.arm == "packed" and rows > 1 and padding:
+            hit = False
         reason = "row_padded" if dummy else ("padded" if padding else "exact")
         bucket = ap.layout_key(target)
         for stage in measure.STAGES:
@@ -140,8 +144,17 @@ class CapacityEngine(FakeEngine):
         return stream
 
     async def generate(self, prompt, params, request_id, data_parallel_rank):
-        key = next(k for k in ap.cases(self.topic, self.arm) if k in request_id)
         n = len(prompt["prompt_token_ids"])
+        if self.topic == "pure":
+            target = next(
+                (row for row in ap.pure_plan.SINGLE if n <= row[0] <= (n + 127) // 128 * 128),
+                (n, 1, 0),
+            )
+            self.shape(target, [n])
+            async for event in super().generate(prompt, params, request_id, data_parallel_rank):
+                yield event
+            return
+        key = next(k for k in ap.cases(self.topic, self.arm) if k in request_id)
         if ap.followers(ap.CASES[key]):
             self.shape(ap.target_layout(key), [n], len(self.seeds))
         else:
@@ -150,7 +163,9 @@ class CapacityEngine(FakeEngine):
             yield event
 
 
-@pytest.mark.parametrize("topic,waves", [("capacity", 1), ("capacity", 3), ("stock", 1)])
+@pytest.mark.parametrize(
+    "topic,waves", [("capacity", 1), ("capacity", 3), ("stock", 1), ("pure", 1), ("pure", 3)]
+)
 def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     monkeypatch.setitem(sys.modules, "vllm", NS(SamplingParams=NS))
     monkeypatch.setitem(
@@ -168,7 +183,7 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
 
     monkeypatch.setattr(measure, "inventory", inventory)
     prompts = {n: [[i] * n for i in range(64)] for n in (128, 1024, 4096)}
-    prompts[None] = prompts[128]
+    prompts[None] = [[i] * 128 for i in range(256)]
     dest = tmp_path / topic
     folder = dest / "resident/run/rlt_tp8"
     folder.mkdir(parents=True)
@@ -189,6 +204,28 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     assert out["status"] == "COLLECTED", out.get("error", info["warnings"])
     assert len(out["pairs"]) == len(ap.TOPICS[topic].arms) - 1
     assert not engine.paused and out["session"]["engine_loads"] == 1
+    if topic == "pure":
+        assert out["labels"] == dict(zip("ABCD", ap.pure_plan.ARMS))
+        first, packed, padded = out["pairs"]
+        assert not first["boundaries"]["missing_or_invalid"]
+        assert len(first["boundaries"]["different_outputs"]) == len(ap.bounds("pure", "off"))
+        assert first["cases"][ap.W1]["status"] == "MATCHED"
+        # This stub submits all natural requests one at a time. No packed hits.
+        for pair, probes in ((packed, ap.pure_plan.EXACT), (padded, ap.pure_plan.PADDED)):
+            assert pair["cases"][ap.W2]["notes"] == ["no_new_replay"]
+            for case in probes:
+                row = pair["cases"][case.key]
+                assert row["status"] == "MATCHED" and row["same_outputs"] is False
+                assert row["probe"]["status"] == "CROSS_DRIFT"
+        points = out["arms"]["padded"]["cases"]
+        assert points["Rows-C5-N5"]["multi"] == [0, 0, waves, 0, 0]
+        assert points["Tail-C4-N4"]["multi"] == [0, waves, 0, 0, 0]
+        assert points["Tail-C4-N4"]["added_hits"] == [waves] * 4
+        del info["results"]["single"]["cases"][ap.W1]
+        salvaged = report.summarize(topic, jobs)
+        assert salvaged["status"] == "REVIEW"
+        assert salvaged["pairs"][-1]["cases"]["Tail-C4-N4"]["status"] == "MATCHED"
+        return
     if topic == "stock":
         assert out["pairs"][0]["cases"][ap.W2]["notes"] == ["no_new_replay"]
         return

@@ -56,11 +56,7 @@ async def collect(engine, folder, job, prompts, info, mark, observe, delta):
     # The 16-prompt cohort isolates W2's target shape without a second W2 run.
     results = info["repeats"] = {}
     for key in ap.cases(job["topic"], job["arm"]):
-        if (
-            key == ap.W2
-            or key not in info["cases"]
-            or (key not in ap.TARGETS and key not in ap.capacity.TARGETS)
-        ):
+        if key == ap.W2 or key not in info["cases"] or key not in ap.PROBE_TARGETS:
             continue
         case = ap.CASES[key]
         incoming = ap.followers(case)

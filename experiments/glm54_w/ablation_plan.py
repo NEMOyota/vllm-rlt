@@ -5,13 +5,14 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from . import capacity_plan as capacity
-from . import plan
+from . import plan, pure_plan
 
 BASE = "ff603f6c2123d5387f6e14b6010ab8d30f72731d"
 PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without counters
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 PINS = {
+    "pure": "8bae4b8cc0a1d09eb21740e65b158189485bbf94",
     "capacity": CAPACITY_PIN,
     "stock": CAPACITY_PIN,
     "routes": PREFILL_PIN,
@@ -53,12 +54,13 @@ WIDER = plan.Case("Wider", 256, 32, 5, 5)
 PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
-CASES.update({c.key: c for c in capacity.CASES})
+CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES)})
 V2_GRAPH_TOPICS = ("batch", "mixed")
 V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
 V5 = ("capacity", "stock")
-DETAILED = ("routes", *V5)
+CAPACITY_TOPICS = (*V5, "pure")
+DETAILED = ("routes", *CAPACITY_TOPICS)
 ROUTE_TOPICS = (*V3, *DETAILED)
 GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *ROUTE_TOPICS)
 MIXED_BASE = (128, 1, 0)
@@ -81,14 +83,17 @@ def followers(case):
     return int(case in ARRIVALS or case in capacity.FOLLOWERS)
 
 
+PROBE_TARGETS = {**TARGETS, **capacity.TARGETS, **pure_plan.TARGETS}
+
+
 def target_layout(key):
-    if key in capacity.TARGETS:
-        return capacity.TARGETS[key]
-    return TARGETS[key]
+    return PROBE_TARGETS[key]
 
 
 def layouts(topic, arm):
     """Bound the captured inventory. Only one candidate adds a 16-way graph."""
+    if topic == "pure":
+        return pure_plan.layouts(arm)
     if topic in V5:
         return capacity.layouts(arm, phase3_layouts())
     if topic == "prompt":
@@ -196,6 +201,8 @@ CAPACITY_CASES = {
 }
 
 
+PURE_CASES = pure_plan.cases(W1, W2)
+
 TOPICS = {
     "fcfs": Experiment("pr1", "P0", (REFILL, W4), resident_start="control"),
     "chunk": Experiment("pr1", "P1", (MIX.key, REFILL, W4)),
@@ -241,6 +248,13 @@ TOPICS = {
         capacity.ARMS,
         resident_start="padded",
     ),
+    "pure": Experiment(
+        "v6",
+        "P0",
+        tuple(dict.fromkeys(k for keys in PURE_CASES.values() for k in keys)),
+        pure_plan.ARMS,
+        resident_start="padded",
+    ),
     "stock": Experiment("v5ref", "P0", _SHARED, ("single", "stock"), resident_start="stock"),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
@@ -258,6 +272,8 @@ def select(target):
 
 
 def cases(topic, arm):
+    if topic == "pure":
+        return PURE_CASES[arm]
     if topic == "capacity":
         return CAPACITY_CASES[arm]
     if topic == "prompt":
@@ -269,6 +285,8 @@ def cases(topic, arm):
 
 
 def bounds(topic, arm):
+    if topic == "pure" and arm in ("off", "single"):
+        return BOUNDS["prompt"]
     return () if arm == "wide" else BOUNDS.get(topic, ())
 
 
@@ -283,6 +301,8 @@ def revision(topic, arm):
 def sessions(topic, isolated=False):
     """Map each engine directory to the logical measurements it owns."""
     exp = TOPICS[topic]
+    if topic == "pure" and isolated:
+        raise ValueError("The pure comparison requires one shared capture and resident masks")
     if isolated or exp.resident_start is None:
         return {a: (a,) for a in exp.arms}
     if exp.resident_start not in exp.arms or len({revision(topic, a) for a in exp.arms}) != 1:
@@ -313,7 +333,7 @@ def engine_options(topic, arm, sizes=None):
     if topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
-        if topic == "capacity" and arm == "padded":
+        if topic in CAPACITY_TOPICS and arm == "padded":
             extra["rlt_ascend_prefill_row_padding"] = True
     elif topic in V2_GRAPH_TOPICS:
         opts["gpu_memory_utilization"] = V2_GRAPH_UTILIZATION
@@ -366,6 +386,8 @@ def valid_sizes(sizes):
 
 
 def batch(case, prompts):
+    if case in pure_plan.CASES:
+        return pure_plan.batch(case, prompts)
     if case in capacity.CASES:
         return capacity.batch(case, prompts)
     if case in (PADDED, WIDER):

@@ -16,7 +16,7 @@ from vllm_rlt.core.async_scheduler import LoopAsyncScheduler
 pytest_plugins = ("tests.plugin.conftest",)
 
 
-@pytest.mark.parametrize("topic", (*ap.V3, *ap.V5, "phase3"))
+@pytest.mark.parametrize("topic", (*ap.V3, *ap.CAPACITY_TOPICS, "phase3"))
 def test_options(topic):
     opts = ap.phase3_options() if topic == "phase3" else ap.engine_options(topic, "resident")
     args = AsyncEngineArgs(model="unused", **opts)
@@ -33,7 +33,8 @@ def test_options(topic):
     "topic,key",
     [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases]
     + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16]
-    + [("capacity", k) for k in ap.capacity.TARGETS],
+    + [("capacity", k) for k in ap.capacity.TARGETS]
+    + [("pure", k) for k in ap.pure_plan.TARGETS],
 )
 def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     config, kv = scheduler_config_factory(
@@ -116,7 +117,7 @@ def test_capacity_selection_replays_only_observed_prompt_sizes():
     assert set(result["greedy_layouts"]) == set(ap.capacity.HOT)
 
 
-@pytest.mark.parametrize("topic", ap.V5)
+@pytest.mark.parametrize("topic", ap.CAPACITY_TOPICS)
 def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
     import torch
 
@@ -153,6 +154,22 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert entry["allowed"]["layouts"] == [list(r[:3]) for r in expected]
         assert entry["allowed"]["row_padding"] is (arm == "padded")
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
+        if topic == "pure":
+            assert len(initial) == 8 and not any(b.decodes for b in initial)
+            assert entry["allowed"]["multi_padding"] is (arm == "padded")
+            for case, lengths in ap.pure_plan.PROBES.items():
+                spans = tuple(
+                    LoopSpan(str(i), 0, n, 0, prefill=True) for i, n in enumerate(lengths)
+                )
+                bucket = graphs.select_prefill_bucket(spans)
+                eligible = arm == "padded" or (arm == "packed" and case in ap.pure_plan.EXACT)
+                assert (bucket is not None) is eligible
+                if eligible:
+                    assert (bucket.tokens, bucket.requests, bucket.decodes) == ap.target_layout(
+                        case.key
+                    )
+                assert graphs.select_prefill_bucket((*spans, LoopSpan("d", 10, 1, 0))) is None
+            continue
         for case in ap.capacity.FILL:
             data = ap.batch(case, {n: [[i] * n for i in range(8)] for n in (128, 1024)})
             spans = tuple(LoopSpan(str(i), 0, len(p), 0, prefill=True) for i, p in enumerate(data))
@@ -164,3 +181,36 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
                 LoopSpan("new", 0, n, 0, prefill=True),
             )
             assert (graphs.select_prefill_bucket(batch) is not None) is (arm in ("mixed", "padded"))
+
+
+def test_pure_dynamic_capacity_boundaries():
+    from vllm_rlt.core.loop_types import LoopSpan
+    from vllm_rlt.worker.input_batch import _matches_prefill_rows
+
+    options = ap.engine_options("pure", "resident")
+    cfg = NS(
+        additional_config=options["additional_config"],
+        scheduler_config=NS(max_num_seqs=32, max_num_batched_tokens=2048),
+    )
+    runner = NS(model_config=NS(max_model_len=4224), block_tables=NS(block_sizes=[128]))
+    buckets, pages = capture_plan(cfg, runner)
+    exact = PrefillPlan(buckets, allow_multi_padding=False)
+    dynamic = PrefillPlan(buckets)
+    for rows in range(2, 10):
+        for n in range(2, 257):
+            spans = tuple(LoopSpan(str(i), 0, n, 0, prefill=True) for i in range(rows))
+            c, _ = exact.resolve(spans, pages)
+            d, reason = dynamic.resolve(spans, pages)
+            assert (c is not None) is (rows in (2, 4, 8) and n == 128)
+            if c is not None:
+                assert d == c and reason == "exact"
+            if d is None:
+                continue
+            live = tuple((str(i), i, 0, n, True) for i in range(rows))
+            assert _matches_prefill_rows(d, live)
+            extra = d.tokens - rows * n
+            assert 0 <= extra <= rows * n
+            if reason == "row_padded":
+                assert 2 * (d.requests - rows) <= extra <= 128 * (d.requests - rows)
+            else:
+                assert (n - 1) // 128 == (n + extra - 1) // 128

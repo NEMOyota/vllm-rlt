@@ -191,13 +191,21 @@ class AblationWorker(PerformanceWorker):
             graphs = runner._loop_cudagraph_manager
             if not hasattr(self, "_w_layouts"):
                 self._w_layouts = graphs.prefill_buckets
-            if topic in (*ap.V3, *ap.V5):
+            if topic in (*ap.V3, *ap.CAPACITY_TOPICS):
                 # Rebuild the index only after drain. Never widen the TP intersection.
                 wanted = {row[:3] for row in ap.layouts(topic, arm)}
                 selected = tuple(
                     b for b in self._w_layouts if (b.tokens, b.requests, b.decodes) in wanted
                 )
-                if topic in ap.V5:
+                if topic == "pure":
+                    from vllm_rlt.worker.ascend_prefill import PrefillPlan
+
+                    graphs.prefill_plan = PrefillPlan(selected, allow_multi_padding=arm == "padded")
+                    allowed["multi_padding"] = graphs.prefill_plan.allow_multi_padding
+                    allowed["row_padding"] = graphs.prefill_plan.allow_multi_padding and any(
+                        b.pad_rows for b in selected
+                    )
+                elif topic in ap.V5:
                     from vllm_rlt.worker.ascend_prefill import PrefillPlan
 
                     graphs.prefill_plan = PrefillPlan(selected, allow_row_padding=arm == "padded")

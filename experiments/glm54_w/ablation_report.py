@@ -226,7 +226,7 @@ def comparison_warnings(a, b, session):
             warnings.append("arm_incomplete")
         if job.get("runtime", {}).get("sizes") != (job.get("sizes") or plan.SIZES):
             warnings.append("unexpected_decode_sizes")
-        if topic in (*ap.V3, *ap.V5):
+        if topic in (*ap.V3, *ap.CAPACITY_TOPICS):
             policy = job.get("policy") or {}
             if not policy.get("prefer_running_core") or policy.get("policy") != "fcfs":
                 warnings.append("fcfs_unverified")
@@ -237,9 +237,13 @@ def comparison_warnings(a, b, session):
                     "limits"
                 ) != [r[3] if len(r) == 4 else r[0] - r[2] for r in expected]:
                     warnings.append("inventory_gap")
-                if topic in ap.V5 and actual.get("row_padding") is not (job["arm"] == "padded"):
+                if topic in ap.CAPACITY_TOPICS and actual.get("row_padding") is not (
+                    job["arm"] == "padded"
+                ):
                     warnings.append("row_padding_unverified")
-            if topic in ap.V5:
+                if topic == "pure" and actual.get("multi_padding") is not (job["arm"] == "padded"):
+                    warnings.append("multi_padding_unverified")
+            if topic in ap.CAPACITY_TOPICS:
                 if job["runtime"].get("utilization") != 0.96 or not job["runtime"].get(
                     "async_scheduling"
                 ):
@@ -439,7 +443,7 @@ def summarize(topic, jobs):
                 ]
                 for r in j["boundaries"]
             ]
-    if topic in ap.V5:
+    if topic in ap.CAPACITY_TOPICS:
         from . import capacity_report
 
         return capacity_report.summarize(out, jobs)

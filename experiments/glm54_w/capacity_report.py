@@ -1,4 +1,4 @@
-"""V5 compact CPU report. Keep timing, route evidence and output drift separate."""
+"""Compact CPU report. Keep timing, route evidence and output drift separate."""
 
 from __future__ import annotations
 
@@ -21,8 +21,14 @@ def _hits(counts, topic, arm):
     hits = dict.fromkeys(STAGES, 0)
     if arm == "padded":
         for name, n in counts.items():
-            if name.startswith("shape/") and name.split("/")[2] == "row_padded":
-                hits[name.split("/")[1]] += n
+            if not n or not name.startswith("shape/"):
+                continue
+            _, stage, reason, d, lengths, _, _ = name.split("/")
+            # A single-query suffix is shared with B. Only count a new
+            # multi-query suffix or physical row padding as a D treatment.
+            tail = topic == "pure" and reason == "padded" and d == "0" and "," in lengths
+            if reason == "row_padded" or tail:
+                hits[stage] += n
     else:
         arms = ap.TOPICS[topic].arms
         if arm != arms[0]:
@@ -32,6 +38,35 @@ def _hits(counts, topic, arm):
                 for stage in STAGES:
                     hits[stage] += counts.get(ap.layout_key(row[:3]) + "/" + stage, 0)
     return list(hits.values())
+
+
+def _pure_counts(counts, arm, issues):
+    """Separate naturally mixed arrivals from eligible fresh prompt groups."""
+    exact = suffix = rows = mixed = fallback = 0
+    for name, n in counts.items():
+        if not n or not name.startswith("shape/"):
+            continue
+        _, stage, reason, d, lengths, fresh, bucket = name.split("/")
+        prompts = lengths.count(",") + 1
+        if bucket != "-":
+            if int(d) or int(fresh) != prompts:
+                issues.append("non_fresh_replay")
+            if prompts > 1 and reason != "exact" and arm != "padded":
+                issues.append("unexpected_multi_padding")
+        if stage != "prelude":
+            continue
+        if int(d):
+            mixed += n
+        elif prompts > 1 and int(fresh) == prompts:
+            if bucket == "-":
+                fallback += n
+            elif reason == "exact":
+                exact += n
+            elif reason == "row_padded":
+                rows += n
+            else:
+                suffix += n
+    return [exact, suffix, rows, fallback, mixed]
 
 
 def _intervals(waves):
@@ -86,7 +121,7 @@ def _point(job, key):
                 if reason not in ("exact", "padded", "row_padded") and v[0]
             }
             point["added_hits"] = _hits(counts, job["topic"], arm)
-            if arm in ("mixed", "padded"):
+            if job["topic"] in ap.V5 and arm in ("mixed", "padded"):
                 hot = {}
                 for layout in ap.capacity.HOT:
                     name = ap.layout_key(layout)
@@ -95,10 +130,13 @@ def _point(job, key):
                         hot[name.split("/")[1]] = vector
                 if hot:
                     point["hot"] = hot
-            point["core1"] = [
-                counts.get("core1/" + k, 0)
-                for k in ("decode", "equal_rows", "reused_keys", "bound", "gap")
-            ]
+            if job["topic"] == "pure":
+                point["multi"] = _pure_counts(counts, arm, point["issues"])
+            else:
+                point["core1"] = [
+                    counts.get("core1/" + k, 0)
+                    for k in ("decode", "equal_rows", "reused_keys", "bound", "gap")
+                ]
             allowed = {ap.layout_key(r[:3]) for r in ap.layouts(job["topic"], arm)}
             if any(
                 n and k.startswith("prefill/") and k.rsplit("/", 1)[0] not in allowed
@@ -150,11 +188,7 @@ def _pair(a, b, key, left, right, warnings):
     )
     if left.get("arrival_ms") and right.get("arrival_ms"):
         row["arrival_ratio"] = round(left["arrival_ms"] / right["arrival_ms"], 4)
-    if (
-        key != ap.W2
-        and (key in ap.TARGETS or key in ap.capacity.TARGETS)
-        and x["inputs"] == y["inputs"]
-    ):
+    if key != ap.W2 and key in ap.PROBE_TARGETS and x["inputs"] == y["inputs"]:
         try:
             detail = prefill_probe.compare(a, b, key)
             probe = row["probe"] = {"status": detail["status"]}
@@ -166,6 +200,33 @@ def _pair(a, b, key, left, right, warnings):
         except OPTIONAL_ERRORS as e:
             row["probe"] = dict(status="REVIEW", error=type(e).__name__)
     return row
+
+
+def _permutation(job):
+    """Restore request order before comparing the two three-prompt probes."""
+    repeats = job.get("repeats", {})
+    direct = repeats.get(ap.pure_plan.THREE.key, [])
+    reverse = repeats.get(ap.pure_plan.REVERSE.key, [])
+    if len(direct) != 2 or len(reverse) != 2:
+        return {"status": "MISSING"}
+    a = [row for run in direct for row in run["rows"]]
+    b = [row for run in reverse for row in reversed(run["rows"])]
+    return prefill_probe.differences(a, b)
+
+
+def _boundaries(left, right):
+    """Compare identical inputs, including the repeated first probe."""
+    x, y = left.get("boundaries", []), right.get("boundaries", [])
+    failed, changed = [], []
+    for i, n in enumerate(ap.bounds("pure", "single")):
+        if i >= min(len(x), len(y)) or not all(
+            r.get("n") == n and r.get("dispatch") and r.get("complete") and r.get("outputs")
+            for r in (x[i], y[i])
+        ):
+            failed.append(n)
+        elif x[i]["outputs"] != y[i]["outputs"]:
+            changed.append(n)
+    return dict(missing_or_invalid=failed, different_outputs=changed)
 
 
 def summarize(out, jobs):
@@ -193,6 +254,10 @@ def summarize(out, jobs):
         cohort_order=["ttft50", "queue50", "after_schedule50"],
     )
     arms = ap.TOPICS[topic].arms
+    if topic == "pure":
+        out.pop("core1_order")
+        out["labels"] = dict(zip("ABCD", arms))
+        out["multi_order"] = ["exact", "tail_pad", "row_pad", "multi_miss", "mixed"]
     complete = True
     for arm in arms:
         dest = out["arms"].setdefault(arm, {})
@@ -204,6 +269,11 @@ def summarize(out, jobs):
             or job.get("status") not in ("COLLECTED", "REVIEW")
         ):
             complete = False
+        if topic == "pure" and arm in ("packed", "padded"):
+            try:
+                dest["permutation"] = _permutation(job)
+            except OPTIONAL_ERRORS as e:
+                dest["permutation"] = dict(status="REVIEW", error=type(e).__name__)
         points = dest["cases"] = {}
         for key in ap.cases(topic, arm):
             try:
@@ -225,6 +295,10 @@ def summarize(out, jobs):
             continue
         if warnings:
             complete = False
+        if topic == "pure" and a == "off":
+            pair["boundaries"] = _boundaries(left, right)
+            if pair["boundaries"]["missing_or_invalid"]:
+                complete = False
         for key in ap.cases(topic, a):
             if key not in ap.cases(topic, b):
                 continue
