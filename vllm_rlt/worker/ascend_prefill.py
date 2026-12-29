@@ -49,11 +49,12 @@ def capture_plan(
 
 
 class PrefillPlan:
-    """Index a TP-agreed inventory by the exact row split, then token capacity."""
+    """Prefer the exact split. Optionally fit fresh prompts into unused rows."""
 
-    def __init__(self, buckets: tuple[AscendPrefillBucket, ...]):
+    def __init__(self, buckets: tuple[AscendPrefillBucket, ...], *, allow_row_padding: bool = True):
         self.buckets = tuple(sorted(buckets))
         self.enabled = frozenset(buckets)
+        self._capacities = tuple(b for b in self.buckets if b.pad_rows and allow_row_padding)
         self._splits: dict[tuple[int, int], list[AscendPrefillBucket]] = {}
         for bucket in self.buckets:
             self._splits.setdefault((bucket.requests, bucket.decodes), []).append(bucket)
@@ -82,7 +83,23 @@ class PrefillPlan:
             else:
                 return None, "decode_shape"
 
-        choices = self._splits.get((len(spans), decodes))
+        rows = len(spans)
+        bucket, reason = self._same_split(rows, decodes, tokens, longest, pages)
+        if bucket is not None or decodes or not pages or not self._capacities:
+            return bucket, reason
+        # No fabricated decode prefix, extra KV page or graph capture.
+        # The native gather kernel clears each trailing block-table row.
+        for capacity in self._capacities:
+            if capacity.accepts_prompt_rows(rows, tokens, longest) and (
+                capacity.tokens - tokens <= (capacity.requests - rows) * min(pages)
+            ):
+                return capacity, "row_padded"
+        return None, reason
+
+    def _same_split(
+        self, rows: int, decodes: int, tokens: int, longest: int, pages: tuple[int, ...]
+    ) -> tuple[AscendPrefillBucket | None, str]:
+        choices = self._splits.get((rows, decodes))
         if not choices:
             return None, "row_split"
         index = bisect_left(choices, tokens, key=attrgetter("tokens"))

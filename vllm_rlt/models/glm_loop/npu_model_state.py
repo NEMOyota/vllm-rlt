@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import copy
 from typing import TYPE_CHECKING, Any
 
+import numpy as np
 import torch
 from vllm.v1.attention.backends.utils import PAD_SLOT_ID
 from vllm_ascend.worker.v2.model_states.default import AscendModelState
@@ -44,6 +45,12 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
         view = copy(batch)
         view.num_tokens = capacity
         view.max_query_len = bucket.max_query_len
+        if len(batch.num_scheduled_tokens) < requests:
+            self._append_prompt_rows(view, bucket, padding)
+            # Only the private attention view contains the extra queries.
+            # All physical padding slots are outside the live token prefix.
+            slots[:, batch.num_tokens :].fill_(PAD_SLOT_ID)
+            return view
         view.query_start_loc, view.seq_lens = self._prefill_lengths(batch, bucket, padding)
         if padding:
             view.query_start_loc_np = batch.query_start_loc_np.copy()
@@ -59,8 +66,46 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
             slots[:, batch.num_tokens :].fill_(PAD_SLOT_ID)
         return view
 
+    def _append_prompt_rows(
+        self, view: AscendInputBatch, bucket: AscendPrefillBucket, padding: int
+    ) -> None:
+        """Fill unused TND rows with independent queries against MRv2's null blocks."""
+        live = len(view.num_scheduled_tokens)
+        if not bucket.accepts_prompt_rows(
+            live, bucket.tokens - padding, int(view.num_scheduled_tokens.max())
+        ):
+            raise ValueError("Invalid Ascend prefill row capacity")
+        count = bucket.requests - live
+        width, remainder = divmod(padding, count)
+        tail = np.full(count, width, dtype=np.int32)
+        if remainder:
+            tail[-remainder:] += 1
+
+        # All live queries start at zero. Do not enlarge the scheduler's request
+        # count, query ends, sample indices or the seven per-request Top-K states.
+        lengths = np.concatenate((view.num_scheduled_tokens, tail))
+        offsets = np.empty(bucket.requests + 1, dtype=np.int32)
+        offsets[0] = 0
+        np.cumsum(lengths, out=offsets[1:])
+        view.num_scheduled_tokens = view.seq_lens_np = lengths
+        view.seq_lens_cpu_upper_bound = torch.from_numpy(lengths)
+        view.query_start_loc_np = offsets
+        view.prefill_len_np = np.concatenate((view.prefill_len_np, tail))
+        view.is_prefilling_np = np.ones(bucket.requests, dtype=bool)
+        view.prefill_runs_as_decode_np = None
+        # Reuse the same addresses as capture. A fixed layout is already
+        # initialized, while a ragged one needs this replay's actual offsets.
+        view.query_start_loc, view.seq_lens = self._prefill_lengths(
+            view, bucket, 0, padded_rows=True
+        )
+
     def _prefill_lengths(
-        self, batch: AscendInputBatch, bucket: AscendPrefillBucket, padding: int
+        self,
+        batch: AscendInputBatch,
+        bucket: AscendPrefillBucket,
+        padding: int,
+        *,
+        padded_rows: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Bind device lengths without reading live contexts back to the host."""
         if not hasattr(self, "_bucket_lengths"):
@@ -73,7 +118,11 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
             if bucket.fixed_offsets:
                 # A single fresh prompt or a packed, fixed-width group.
                 # Only ongoing decode contexts vary across replays.
-                storage[:requests].copy_(batch.query_start_loc[:requests])
+                storage[:requests].copy_(
+                    torch.from_numpy(batch.query_start_loc_np[:requests])
+                    if padded_rows
+                    else batch.query_start_loc[:requests]
+                )
                 storage[requests + 1 + decodes :].fill_(bucket.max_query_len)
             self._bucket_lengths[key] = storage
         storage = self._bucket_lengths[key]
@@ -81,6 +130,11 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
         if bucket.fixed_offsets:
             if decodes:
                 lengths[:decodes].copy_(batch.seq_lens[:decodes])
+        elif padded_rows:
+            storage.copy_(
+                torch.from_numpy(np.concatenate((batch.query_start_loc_np, batch.seq_lens_np))),
+                non_blocking=True,
+            )
         else:
             offsets[:-1].copy_(batch.query_start_loc[:requests])
             lengths.copy_(batch.seq_lens[:requests])

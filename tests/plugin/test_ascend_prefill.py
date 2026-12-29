@@ -113,6 +113,65 @@ def test_match_uses_last_physical_query_and_all_page_sizes():
     )
 
 
+def test_prompt_row_padding_is_explicit_and_part_of_tp_inventory():
+    key = "rlt_ascend_prefill_row_padding"
+    layouts = {"rlt_ascend_prefill_layouts": [[512, 4, 0, 256], [260, 6, 4, 128]]}
+    parse = LoopRuntimeConfig.from_additional_config
+    assert not any(b.pad_rows for b in parse(layouts).ascend_prefill_layouts)
+    active = parse({key: True, **layouts}).ascend_prefill_layouts
+    assert active == (Bucket(260, 6, 4, 128), Bucket(512, 4, 0, 256, pad_rows=True))
+    assert active != parse(layouts).ascend_prefill_layouts
+    for invalid in ("false", 1, None):
+        with pytest.raises(ValueError, match="boolean"):
+            parse({key: invalid})
+
+
+def test_capacity_fallback_keeps_decode_split_and_real_pages():
+    from vllm_rlt.worker.input_batch import _matches_prefill_rows
+
+    batch = tuple(prompt(128, str(i)) for i in range(8))
+    b4 = Bucket(512, 4, 0, 256, pad_rows=True)
+    b8 = Bucket(1024, 8, 0, 128, pad_rows=True)
+    plan = PrefillPlan((b8, b4))
+    pages = (128, 256)
+    for rows in (3, 5, 6, 7):
+        target = b4 if rows == 3 else b8
+        assert plan.resolve(batch[:rows], pages) == (target, "row_padded")
+        local = tuple((s.request_id, i, 0, 128, True) for i, s in enumerate(batch[:rows]))
+        assert _matches_prefill_rows(target, local)
+        assert not _matches_prefill_rows(target, (*local[:-1], ("d", 1, 50, 1, False)))
+        assert not _matches_prefill_rows(target, (*local[:-1], ("c", 1, 8, 128, True)))
+    assert plan.resolve(batch[:4], pages) == (b4, "exact")
+    assert plan.resolve(batch[:8], pages) == (b8, "exact")
+    assert plan.resolve(batch[:3], (64, 128))[0] is None
+    assert plan.resolve(batch[:3], ())[0] is None
+    assert plan.resolve(batch[:1], pages)[0] is None
+    assert plan.resolve((*batch[:2], LoopSpan("d", 3, 1, 0)), pages)[0] is None
+    assert plan.resolve((*batch[:2], prompt(128, start=1)), pages)[0] is None
+    assert plan.resolve((*batch[:2], prompt(1)), pages)[0] is None
+    assert PrefillPlan((b4,), allow_row_padding=False).resolve(batch[:3], pages)[0] is None
+    # The original exact-width bucket always wins, even when padding is enabled.
+    exact = Bucket(384, 3)
+    assert PrefillPlan((b4, exact)).resolve(batch[:3], pages) == (exact, "exact")
+
+
+def test_ragged_row_padding_respects_physical_query_bounds():
+    b = Bucket(512, 4, 0, 256, pad_rows=True)
+    plan = PrefillPlan((b,))
+
+    def pick(*lengths):
+        spans = tuple(prompt(n, str(i)) for i, n in enumerate(lengths))
+        return plan.resolve(spans, (128,))[0]
+
+    assert pick(101, 120, 163) == b  # one independent 128-token suffix
+    assert pick(101, 120, 162) is None  # dummy would cross a page
+    assert pick(128, 128, 254) == b
+    assert pick(128, 128, 255) is None  # a one-token suffix changes SFA classification
+    assert pick(128, 128, 256) is None
+    assert pick(100, 125, 257) is None
+    assert pick(128, 127) is None
+
+
 def test_lookup_does_not_substitute_a_larger_row_split():
     plan = PrefillPlan((Bucket(1024, 8), Bucket(136, 9, 8), Bucket(264, 9, 8), Bucket(512, 4)))
     streams = tuple(LoopSpan(f"d{i}", 17 + i, 1, 0) for i in range(8))

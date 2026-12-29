@@ -1104,6 +1104,67 @@ def test_fixed_width_prefill_preserves_offsets_and_refreshes_histories(adapter, 
         loop_execution.reset(token)
 
 
+@pytest.mark.parametrize("limit", [128, 256])
+def test_prompt_capacity_keeps_native_rows_and_capture_pointers(adapter, limit):
+    import numpy as np
+    from vllm.v1.attention.backends.utils import PAD_SLOT_ID
+
+    state = adapter.LoopGlmAscendModelState()
+    bucket = AscendPrefillBucket(1024, 8, 0, limit, pad_rows=True)
+
+    def batch(lengths):
+        n = len(lengths)
+        padded = np.zeros(8, dtype=np.int32)
+        padded[:n] = lengths
+        ends = torch.tensor([0, *padded.cumsum()], dtype=torch.int32)
+        return NS(
+            num_reqs=n,
+            num_reqs_after_padding=8,
+            num_tokens=sum(lengths),
+            num_tokens_after_padding=1024,
+            max_query_len=limit,
+            num_scheduled_tokens=padded[:n],
+            seq_lens_cpu_upper_bound=torch.from_numpy(padded),
+            seq_lens=torch.from_numpy(padded.copy()),
+            seq_lens_np=padded,
+            query_start_loc_np=ends.numpy(),
+            query_start_loc=ends,
+            prefill_len_np=padded[:n],
+            is_prefilling_np=np.ones(n, dtype=bool),
+            logits_indices=ends[1 : n + 1] - 1,
+        )
+
+    slots = torch.zeros(2, 1024, dtype=torch.int32)
+    captured = state._prefill_view(batch([128] * 8), slots)
+    step = LoopExecution(LoopOp.PRELUDE, (), {}, {})
+    step.prefill_bucket = bucket
+    token = loop_execution.set(step)
+    try:
+        for n in (5, 8, 6, 7, 5):
+            lengths = [128] * n
+            if limit == 256 and n < 8:
+                lengths[-1] += 7
+            live = batch(lengths)
+            slots.fill_(43)
+            view = state._prefill_view(live, slots)
+            assert view.seq_lens.data_ptr() == captured.seq_lens.data_ptr()
+            assert view.query_start_loc.data_ptr() == captured.query_start_loc.data_ptr()
+            assert view.query_start_loc.diff().tolist() == view.seq_lens.tolist()
+            assert view.query_start_loc.tolist() == view.query_start_loc_np.tolist()
+            assert view.seq_lens.tolist() == view.seq_lens_cpu_upper_bound.tolist()
+            assert view.seq_lens[:n].tolist() == lengths
+            assert view.query_start_loc[-1].item() == 1024
+            assert view.is_prefilling_np.tolist() == [True] * 8
+            assert live.num_reqs == n and live.num_scheduled_tokens.tolist() == lengths
+            assert live.logits_indices.tolist() == (np.cumsum(lengths) - 1).tolist()
+            assert live.seq_lens[n:].count_nonzero() == 0
+            assert live.query_start_loc[n:].tolist() == [sum(lengths)] * (9 - n)
+            assert torch.all(slots[:, : sum(lengths)] == 43)
+            assert torch.all(slots[:, sum(lengths) :] == PAD_SLOT_ID)
+    finally:
+        loop_execution.reset(token)
+
+
 def test_padded_prefill_separates_sampling_and_cache_from_attention(adapter):
     from vllm.v1.attention.backends.utils import PAD_SLOT_ID
 
@@ -1173,7 +1234,10 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
     model, runner, manager, layout = stage_graphs
     config = model.vllm_config
     config.scheduler_config.enable_chunked_prefill = True
-    config.additional_config = {"rlt_ascend_prefill_layouts": [[16, 3, d] for d in range(3)]}
+    config.additional_config = {
+        "rlt_ascend_prefill_layouts": [[16, 3, d] for d in range(3)],
+        "rlt_ascend_prefill_row_padding": True,
+    }
     runner.block_tables = NS(block_sizes=[8, 16])
     monkeypatch.setitem(
         sys.modules,
@@ -1201,7 +1265,7 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
         item = NS(
             num_actual_tokens=batch.num_tokens,
             num_decode_tokens=d,
-            block_table=pages,
+            block_table=pages[: len(batch.seq_lens)],
             slot_mapping=slots[0],
             seq_lens=batch.seq_lens,
             query_start_loc=batch.query_start_loc,
@@ -1237,10 +1301,12 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
     for page, (lengths, starts) in enumerate(
         [
             ([2, 6, 6], [0, 0, 0]),
+            ([3, 5], [0, 0]),
             ([1, 4, 9], [9, 0, 0]),
             ([1, 1, 14], [43, 23, 0]),
             ([2, 3, 11], [0, 0, 0]),
             ([1, 2, 13], [43, 0, 0]),
+            ([4, 9], [0, 0]),
             ([1, 1, 13], [7, 512, 0]),
             ([1, 5, 9], [13, 0, 0]),
         ],
@@ -1269,7 +1335,8 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
             [torch.arange(i, i + k) for i, k in zip(starts, lengths, strict=True)]
         )
         ids = torch.arange(16) + page
-        pages[:, 0] = torch.arange(3) * page + 1
+        pages.zero_()
+        pages[: len(lengths), 0] = torch.arange(len(lengths)) * page + 1
         slots[:] = torch.arange(16) + page * 16
         ctx = NS(attn_metadata=metadata(batch, d), all_moe_layers=None, moe_layer_index=0)
         with override_forward_context(ctx):
@@ -1284,10 +1351,13 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
                 step.ordered_spans = ordered
                 req_state = NS(num_tokens=n, has_prefill=True)
                 desc = builder._pad_graph_inputs(
-                    runner, step, req_state, BatchExecutionDescriptor(CUDAGraphMode.NONE, n, 3)
+                    runner,
+                    step,
+                    req_state,
+                    BatchExecutionDescriptor(CUDAGraphMode.NONE, n, len(lengths)),
                 )
                 assert (desc.num_tokens, desc.num_reqs, desc.uniform_token_count) == (16, 3, None)
-                assert step.prefill_bucket == AscendPrefillBucket(16, 3, d)
+                assert step.prefill_bucket == AscendPrefillBucket(16, 3, d, pad_rows=d == 0)
                 rows = tuple(
                     (s.request_id, i, s.token_start, s.token_count, s.prefill)
                     for i, s in enumerate(ordered)
@@ -1299,7 +1369,7 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
                     assert view.seq_lens.tolist() == [
                         lengths[0] + starts[0],
                         lengths[1] + starts[1],
-                        lengths[2] + 16 - n,
+                        (lengths[2] if len(lengths) == 3 else 0) + 16 - n,
                     ]
                     assert view.seq_lens.tolist() == view.seq_lens_np.tolist()
                     assert view.query_start_loc.tolist() == view.query_start_loc_np.tolist()
@@ -1324,7 +1394,7 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
     stats = manager.stage_replay_stats(prefill=True)
     assert len(stats) == 12
     assert {(r["decodes"], r["replays"], r["padding_rows"]) for r in stats} == {
-        (0, 2, 2),
+        (0, 4, 13),
         (1, 3, 3),
         (2, 2, 1),
     }

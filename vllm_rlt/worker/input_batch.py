@@ -389,7 +389,7 @@ def _matches_prefill_rows(
     bucket: AscendPrefillBucket, rows: tuple[InputRowKey, ...] | None
 ) -> bool:
     """Check the decode prefix and the longest row that owns any padding."""
-    if rows is None or len(rows) != bucket.requests:
+    if not rows or len(rows) > bucket.requests:
         return False
     tail = rows[-1][3]
     padding = bucket.tokens
@@ -400,6 +400,8 @@ def _matches_prefill_rows(
         elif not prefill or start != 0 or not 2 <= count <= tail:
             return False
         padding -= count
+    if len(rows) < bucket.requests:
+        return bucket.accepts_prompt_rows(len(rows), bucket.tokens - padding, tail)
     return 0 <= padding and tail + padding <= bucket.max_query_len
 
 

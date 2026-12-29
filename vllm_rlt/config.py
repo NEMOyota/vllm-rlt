@@ -1,7 +1,7 @@
 """Resolve public RLT settings and internal execution defaults."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from importlib.metadata import entry_points
 
 from vllm.v1.attention.backends.registry import AttentionBackendEnum
@@ -15,12 +15,25 @@ POLICY_ORDERS = ("policy_a", "policy_b", "policy_c", "policy_d")
 
 @dataclass(frozen=True, slots=True, order=True)
 class AscendPrefillBucket:
-    """One TND layout. Only the token dimension can be padded."""
+    """One TND layout, including its TP-agreed replay policy."""
 
     tokens: int
     requests: int = 1
     decodes: int = 0
     query_limit: int | None = None
+    pad_rows: bool = False
+
+    def accepts_prompt_rows(self, rows: int, tokens: int, longest: int) -> bool:
+        """Can unused capacity form independent, multi-token prompt rows?"""
+        missing = self.requests - rows
+        extra = self.tokens - tokens
+        return (
+            self.pad_rows
+            and not self.decodes
+            and 0 < missing <= rows
+            and longest <= self.max_query_len
+            and 2 * missing <= extra <= min(tokens, missing * self.max_query_len)
+        )
 
     @property
     def max_query_len(self) -> int:
@@ -109,6 +122,7 @@ class LoopRuntimeConfig:
         ascend_prefill_tokens = None
         ascend_prefill_buckets: tuple[int, ...] = ()
         ascend_prefill_layouts: tuple[AscendPrefillBucket, ...] = ()
+        pad_prompt_rows = False
         for key, value in (config or {}).items():
             if not key.startswith("rlt_"):
                 continue
@@ -126,6 +140,10 @@ class LoopRuntimeConfig:
                 ascend_prefill_buckets = tuple(sorted(set(value)))
             elif key == "rlt_ascend_prefill_layouts":
                 ascend_prefill_layouts = AscendPrefillBucket.parse_layouts(value)
+            elif key == "rlt_ascend_prefill_row_padding":
+                if type(value) is not bool:
+                    raise ValueError(f"{key} must be a boolean")
+                pad_prompt_rows = value
             elif key == "rlt_speculative_tokens":
                 if type(value) is not int or value < 1:
                     raise ValueError(f"{key} must be a positive integer")
@@ -143,6 +161,11 @@ class LoopRuntimeConfig:
                 raise ValueError(f"Unknown RLT runtime option {key!r}")
         if ascend_prefill_tokens is not None and (ascend_prefill_buckets or ascend_prefill_layouts):
             raise ValueError("Choose either rlt_ascend_prefill_tokens or a bucket/layout plan")
+        if pad_prompt_rows:
+            # Keep the policy in the capture key so all TP ranks agree before replay.
+            ascend_prefill_layouts = tuple(
+                replace(b, pad_rows=True) if not b.decodes else b for b in ascend_prefill_layouts
+            )
         if speculative_tokens > 1 and not self_speculation:
             raise ValueError("rlt_speculative_tokens > 1 requires self-speculation in block mode")
         if piggyback_draft_coda and not self_speculation:
