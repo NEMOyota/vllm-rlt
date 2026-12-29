@@ -21,11 +21,17 @@ def _pw_hits(counts, size):
     return [counts.get(f"{key}/{stage}", 0) for stage in STAGES]
 
 
+def _pw_totals(counts, sizes):
+    return [sum(counts.get(f"{ap.piecewise_key(n)}/{s}", 0) for n in sizes) for s in STAGES]
+
+
 def _hits(counts, topic, arm):
     """Count actual replays enabled by this arm, excluding the shared baseline."""
     if topic == "piecewise":
-        vectors = [_pw_hits(counts, size) for size in ap.PIECEWISE_SIZES]
-        return [sum(hits) for hits in zip(*vectors)]
+        arms = ap.TOPICS[topic].arms
+        index = arms.index(arm)
+        previous = ap.PIECEWISE_MASKS[arms[index - 1]] if index else ()
+        return _pw_totals(counts, set(ap.PIECEWISE_MASKS[arm]) - set(previous))
     hits = dict.fromkeys(STAGES, 0)
     if arm == "padded":
         for name, n in counts.items():
@@ -92,33 +98,35 @@ def _intervals(waves):
 def _piecewise(point, data, case, arm, coverage):
     """Attribute only measured deltas. FULL and Eager groups stay in the denominator."""
     counts = data["counts"]
-    added = point["added_hits"]
+    enabled = ap.PIECEWISE_MASKS[arm]
+    # C inherits B's smaller widths. Only 2048 is new, but all count toward coverage.
+    piecewise = _pw_totals(counts, ap.PIECEWISE_SIZES)
     groups = [coverage["coverage"][s]["groups"] for s in STAGES]
-    point["full_hits"] = [h - n for h, n in zip(point["stage_hits"], added)]
+    point["full_hits"] = [h - n for h, n in zip(point["stage_hits"], piecewise)]
     point["eager_groups"] = [total - hits for hits, total, _ in groups]
     point["replay_pct"] = [pct for _, _, pct in groups]
     point["pw_live_padding"] = [
         sum(counts.get(f"{ap.piecewise_key(n)}/{field}", 0) for n in ap.PIECEWISE_SIZES)
         for field in ("live", "padding")
     ]
-    if added != coverage["reasons"].get("piecewise", [0] * len(STAGES)):
+    if piecewise != coverage["reasons"].get("piecewise", [0] * len(STAGES)):
         point["issues"].append("piecewise_route_mismatch")
     if case in ap.PIECEWISE_PROBES:
         # A controlled cohort must reach the same intended width at every stage
         # in every timed wave. A hit elsewhere cannot satisfy the probe.
-        wanted = int(arm == "active")
+        wanted = int(case.width in enabled)
         for wave in data["waves"]:
             dispatch = wave.get("dispatch") or {}
             if (
                 any(point["full_hits"])
                 or _pw_hits(dispatch, case.width) != [wanted] * len(STAGES)
-                or _hits(dispatch, "piecewise", arm) != [wanted] * len(STAGES)
+                or _pw_totals(dispatch, ap.PIECEWISE_SIZES) != [wanted] * len(STAGES)
             ):
                 point["issues"].append("split_not_isolated")
                 break
-    if case.key in (ap.W1, "Equal-C2-N2") and (any(added) or not all(point["full_hits"])):
+    if case.key in (ap.W1, "Equal-C2-N2") and (any(piecewise) or not all(point["full_hits"])):
         point["issues"].append("full_control_missed")
-    if arm != "active":
+    if not enabled:
         return
 
     def pct(hit, total):
@@ -128,6 +136,11 @@ def _piecewise(point, data, case, arm, coverage):
     for size in ap.PIECEWISE_SIZES:
         key = ap.piecewise_key(size)
         vector = _pw_hits(counts, size)
+        # Keep zero-hit buckets visible on natural workloads. Controlled probes
+        # report only the targeted bucket and any unexpected hits.
+        if case.key not in ap.PIECEWISE_TRAFFIC and not any(vector):
+            if case not in ap.PIECEWISE_PROBES or size != case.width:
+                continue
         requests = coverage.get("pw_requests", {}).get(size, 0)
         live = counts.get(key + "/live", 0)
         used = [w for w in data["waves"] if any(_pw_hits(w.get("dispatch") or {}, size))]
@@ -204,8 +217,8 @@ def _point(job, key):
                     for k in ("decode", "equal_rows", "reused_keys", "bound", "gap")
                 ]
             allowed = {ap.layout_key(r[:3]) for r in ap.layouts(job["topic"], arm)}
-            if job["topic"] == "piecewise" and arm == "active":
-                allowed.update(map(ap.piecewise_key, ap.PIECEWISE_SIZES))
+            if job["topic"] == "piecewise":
+                allowed.update(map(ap.piecewise_key, ap.PIECEWISE_MASKS[arm]))
             if any(
                 n and k.startswith("prefill/") and k.rsplit("/", 1)[0] not in allowed
                 for k, n in counts.items()
@@ -330,8 +343,9 @@ def summarize(out, jobs):
     if topic in ("pure", "piecewise"):
         out.pop("core1_order")
     if topic == "piecewise":
-        out["labels"] = dict(A="FULL", B="FULL + PIECEWISE on miss")
-        out["added_hits_kind"] = "piecewise"
+        out["labels"] = dict(zip("ABC", arms))
+        out["added_hits_kind"] = "PIECEWISE widths added since the preceding arm"
+        out["pw_enabled"] = ap.PIECEWISE_MASKS
         out["pw_sizes"] = list(ap.PIECEWISE_SIZES)
         out["pw_live_padding_order"] = ["prelude_live_tokens", "prelude_padded_tokens"]
     if topic == "pure":

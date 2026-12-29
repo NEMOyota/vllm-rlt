@@ -342,7 +342,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
         assert w.model_runner.capture_model() == 350 * mem.MIB
         mem.record(w, "replay")
         assert len(mem.rank_records(tmp_path / f"memory-rank{rank}.jsonl")) == (
-            11 if topic == "piecewise" else 3
+            3 + 2 * len(ap.PIECEWISE_SIZES) if topic == "piecewise" else 3
         )
     job = dict(topic=topic, arm="resident", exit=0, release="PASS", sampled_peak_mib=[65000] * 8)
     result = mem.summarize(tmp_path, job)
@@ -351,10 +351,11 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     assert result["sampled_device_min"]["free_mib"] == 693
     assert result["graph_mib"] == [350] * 8
     if topic == "piecewise":
-        assert result["expected_piecewise_stages"] == 16
+        assert result["expected_piecewise_stages"] == 20
         assert graphs._capture_stages is capture_stages
-        assert result["pw_capture_free_mib"]["1024"]["before_min"] == 1043
-        assert result["pw_capture_free_mib"]["128"]["after_min"] == 1003
+        assert result["pw_capture_free_mib"]["2048"]["before_min"] == 1043
+        assert result["pw_capture_free_mib"]["2048"]["after_min"] == 1033
+        assert result["pw_capture_free_mib"]["128"]["after_min"] == 993
         # The same number of entries cannot mask a missing stage or wrong width.
         graphs.piecewise_graphs[-1] = graphs.piecewise_graphs[0]
         mem.record(w, "captured")

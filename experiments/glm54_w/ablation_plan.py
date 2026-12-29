@@ -57,7 +57,13 @@ PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
 # Probe widths are the intended compute capacities. Real dispatch is verified per stage.
-PIECEWISE_SIZES = (128, 256, 512, 1024)
+PIECEWISE_SIZES = (128, 256, 512, 1024, 2048)
+PIECEWISE_MASKS = {
+    "control": (),
+    "active": PIECEWISE_SIZES[:-1],
+    "wide": PIECEWISE_SIZES,
+}
+PIECEWISE_TRAFFIC = (W2, pure_plan.SHARE[0].key)
 
 
 def piecewise_key(width):
@@ -74,6 +80,8 @@ def piecewise_inventory():
 
 SPLIT = plan.Case("Split", 128, 16, 2, 2)
 REVERSE_SPLIT = plan.Case("ReverseSplit", 128, 16, 2, 2)
+# Submit a full W2-sized chunk together, independently of natural arrivals.
+SPLIT_MAX = plan.Case("Split2048", 2048, 16, 16, 16)
 PIECEWISE_PROBES = {
     SPLIT: (43, 73),
     plan.Case("Resplit", 128, 16, 3, 3): (40, 43, 45),
@@ -83,6 +91,7 @@ PIECEWISE_PROBES = {
     # A query longer than two pages exceeds the FULL multi-row query limit.
     plan.Case("Split512", 512, 16, 2, 2): (137, 271),
     plan.Case("Split1024", 1024, 16, 2, 2): (315, 517),
+    SPLIT_MAX: (128,) * SPLIT_MAX.requests,
 }
 CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES, *PIECEWISE_PROBES)})
 V2_GRAPH_TOPICS = ("batch", "mixed")
@@ -296,8 +305,9 @@ TOPICS = {
     "piecewise": Experiment(
         "v7",
         "P0",
-        (*(c.key for c in PIECEWISE_PROBES), W1, "Equal-C2-N2", W2, pure_plan.SHARE[0].key),
-        resident_start="active",
+        (*(c.key for c in PIECEWISE_PROBES), W1, "Equal-C2-N2", *PIECEWISE_TRAFFIC),
+        tuple(PIECEWISE_MASKS),
+        resident_start="wide",
     ),
     "pure": Experiment(
         "v6",
@@ -324,6 +334,12 @@ def select(target):
 
 
 def cases(topic, arm):
+    if topic == "piecewise":
+        # B serves as the reference for C. Only repeat points exposed to the new width.
+        if arm == "control":
+            return tuple(k for k in TOPICS[topic].cases if k != SPLIT_MAX.key)
+        if arm == "wide":
+            return (SPLIT_MAX.key, *PIECEWISE_TRAFFIC)
     if topic == "pure":
         return PURE_CASES[arm]
     if topic == "capacity":
@@ -450,8 +466,9 @@ def batch(case, prompts):
     if case in PIECEWISE_PROBES:
         if case == REVERSE_SPLIT:
             return batch(SPLIT, prompts)[::-1]
-        source = prompts[128] if case.width == 128 else prompts[1024]
-        return [p[:n] for p, n in zip(source, PIECEWISE_PROBES[case])]
+        lengths = PIECEWISE_PROBES[case]
+        source = prompts[128] if max(lengths) <= 128 else prompts[1024]
+        return [p[:n] for p, n in zip(source, lengths)]
     if case in pure_plan.CASES:
         return pure_plan.batch(case, prompts)
     if case in capacity.CASES:

@@ -164,13 +164,16 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert entry["allowed"]["row_padding"] is ap.row_padding(topic, arm)
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
         if topic == "piecewise":
-            assert graphs.piecewise_sizes == (ap.PIECEWISE_SIZES if arm == "active" else ())
+            enabled = ap.PIECEWISE_MASKS[arm]
+            assert graphs.piecewise_sizes == enabled
             for case, widths in ap.PIECEWISE_PROBES.items():
                 spans = tuple(LoopSpan(str(i), 0, n, 0, prefill=True) for i, n in enumerate(widths))
                 assert graphs.select_prefill_bucket(spans) is None
                 assert graphs.select_piecewise_prefill(spans) == (
-                    case.width if arm == "active" else None
+                    case.width if case.width in enabled else None
                 )
+                mixed = (*spans, LoopSpan("decode", 12, 1, 0))
+                assert graphs.select_piecewise_prefill(mixed) is None
             continue
         if topic == "pure":
             assert len(initial) == 8 and not any(b.decodes for b in initial)

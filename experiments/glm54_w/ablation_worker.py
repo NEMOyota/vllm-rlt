@@ -215,7 +215,9 @@ class AblationWorker(PerformanceWorker):
                 # Preserve the coordinated FULL inventory, page policy and graph pool.
                 if not hasattr(self, "_w_pw_sizes"):
                     self._w_pw_sizes = graphs.piecewise_sizes
-                graphs.piecewise_sizes = self._w_pw_sizes if arm == "active" else ()
+                graphs.piecewise_sizes = tuple(
+                    n for n in self._w_pw_sizes if n in ap.PIECEWISE_MASKS[arm]
+                )
                 allowed["piecewise_sizes"] = list(graphs.piecewise_sizes)
                 allowed["breaks_segments"] = {
                     f"{op.value}/{depth}/{size}": [g.breaks, g.segments]

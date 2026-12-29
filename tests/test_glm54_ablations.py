@@ -39,7 +39,7 @@ def test_groups_pins_and_limits():
             "capacity": 15,
             "stock": 5,
             "pure": 14,
-            "piecewise": 10,
+            "piecewise": 11,
         }
         assert len(exp.cases) <= max_cases.get(name, 3)
         for arm in exp.arms:

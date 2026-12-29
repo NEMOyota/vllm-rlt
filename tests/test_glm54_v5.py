@@ -103,7 +103,7 @@ class CapacityEngine(FakeEngine):
                 )
                 if self.topic == "piecewise":
                     row["allowed"].update(
-                        piecewise_sizes=list(ap.PIECEWISE_SIZES) if self.arm == "active" else [],
+                        piecewise_sizes=list(ap.PIECEWISE_MASKS[self.arm]),
                         breaks_segments={k: [2, 3] for k in ap.piecewise_inventory()},
                     )
                 if self.topic == "pure":
@@ -128,7 +128,7 @@ class CapacityEngine(FakeEngine):
         bucket = ap.layout_key(target)
         if self.topic == "piecewise" and rows == 0:
             bucket, reason = ap.piecewise_key(size), "piecewise"
-            hit = self.arm == "active"
+            hit = size in ap.PIECEWISE_MASKS[self.arm]
         for stage in measure.STAGES:
             suffix = bucket.split("/")[1] if hit else "-"
             path = reason if hit else "row_split"
@@ -227,30 +227,40 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     assert len(out["pairs"]) == len(ap.TOPICS[topic].arms) - 1
     assert not engine.paused and out["session"]["engine_loads"] == 1
     if topic == "piecewise":
-        paired = out["pairs"][0]["cases"]
+        assert out["labels"] == {"A": "control", "B": "active", "C": "wide"}
+        assert out["pw_enabled"]["active"] == [128, 256, 512, 1024]
+        assert out["pw_enabled"]["wide"] == [128, 256, 512, 1024, 2048]
+        first, second = out["pairs"]
+        assert set(second["cases"]) == {ap.SPLIT_MAX.key, ap.W2, "ShareNext-C8-N64"}
+        assert ap.SPLIT_MAX.key not in first["cases"]
+        reference = out["arms"]["active"]["cases"][ap.SPLIT_MAX.key]
+        assert reference["eager_groups"] == [waves] * 4
+        assert reference["added_hits"] == [0] * 4
         for probe, lengths in ap.PIECEWISE_PROBES.items():
             key = probe.key
-            active = out["arms"]["active"]["cases"][key]
+            pair = second if probe == ap.SPLIT_MAX else first
+            paired = pair["cases"]
+            active = out["arms"][pair["b"]]["cases"][key]
             assert active["added_hits"] == [waves] * 4 and not any(active["full_hits"])
             assert active["pw_live_padding"] == [
                 sum(lengths) * waves,
                 (probe.width - sum(lengths)) * waves,
             ]
             buckets = active["pw_by_size"]
-            assert set(buckets) == {"128", "256", "512", "1024"}
+            assert set(buckets) == {str(probe.width)}
             selected = buckets[str(probe.width)]
             assert selected["hits"] == [waves] * 4 and selected["group_pct"] == [100] * 4
             assert selected["request_pct"] == selected["token_pct"] == 100
             assert selected["post_wave_min_mib"] == 893
             assert selected["live"] + selected["pad"] == probe.width * waves
-            for size, row in buckets.items():
-                if size != str(probe.width):
-                    assert row["hits"] == [0] * 4 and row["post_wave_min_mib"] is None
             assert active["hit_waves"] == waves
             assert active["replay_pct"] == [100] * 4 and not any(active["eager_groups"])
             assert paired[key]["status"] == "MATCHED" and paired[key]["same_outputs"] is False
             assert paired[key]["probe"]["status"] == "CROSS_DRIFT"
-        assert paired[ap.W2]["notes"] == ["no_new_replay"]
+        for pair in (first, second):
+            assert pair["cases"][ap.W2]["notes"] == ["no_new_replay"]
+            point = out["arms"][pair["b"]]["cases"][ap.W2]
+            assert set(point["pw_by_size"]) == {"128", "256", "512", "1024", "2048"}
         # A different bucket in a single measured wave must not pass the isolation check.
         wave = info["results"]["active"]["cases"][ap.SPLIT.key]["waves"][0]
         wave["dispatch"] = {k.replace("128xPW", "256xPW"): n for k, n in wave["dispatch"].items()}
@@ -326,12 +336,15 @@ def test_piecewise_only_changes_fallback_and_counts_live_rows():
     from experiments.glm54_w import route_report
 
     assert ap.select("v7") == ["piecewise"]
-    assert ap.sessions("piecewise") == {"resident": ("control", "active")}
+    assert ap.sessions("piecewise") == {"resident": ("control", "active", "wide")}
     with pytest.raises(ValueError, match="shared capture"):
         ap.sessions("piecewise", isolated=True)
-    opts = [ap.engine_options("piecewise", a) for a in ("resident", "control", "active")]
-    assert opts[0] == opts[1] == opts[2]
-    assert opts[0]["additional_config"]["rlt_ascend_piecewise_sizes"] == [128, 256, 512, 1024]
+    opts = [ap.engine_options("piecewise", a) for a in ("resident", "control", "active", "wide")]
+    assert opts[0] == opts[1] == opts[2] == opts[3]
+    assert opts[0]["additional_config"]["rlt_ascend_piecewise_sizes"] == [128, 256, 512, 1024, 2048]
+    assert [len(p) for p in ap.batch(ap.SPLIT_MAX, {128: [[i] * 128 for i in range(16)]})] == [
+        128
+    ] * 16
     prompts = {128: [[i] * 128 for i in range(3)]}
     assert ap.batch(ap.SPLIT, prompts) == ap.batch(ap.REVERSE_SPLIT, prompts)[::-1]
 
@@ -389,3 +402,34 @@ def test_piecewise_partial_coverage_counts_full_and_eager_in_denominator(tmp_pat
         assert bucket["pad"] == width - live
         assert bucket["post_wave_min_mib"] == 810
     assert point["pw_by_size"]["1024"]["post_wave_min_mib"] is None
+
+    # The wide arm must not attribute replays inherited from B to the fifth bucket.
+    job["arm"] = "wide"
+    point = capacity_report._point(job, ap.W2)
+    assert not point["issues"] and point["added_hits"] == [0] * 4
+    assert point["hit_waves"] == 0 and point["full_hits"] == [1] * 4
+    assert point["replay_pct"] == [75.0] * 4
+
+
+def test_wide_prefill_coverage_with_w2_batch_shapes(tmp_path):
+    from experiments.glm54_w import capacity_report
+
+    engine = CapacityEngine("piecewise", tmp_path)
+    engine.arm = "wide"
+    engine.shape((128, 1, 0), [128])
+    for _ in range(3):
+        engine.shape((2048, 0, 0), [128] * 16)
+    engine.shape((1921, 16, 1), [128] * 15, decodes=1)
+    wave = dict(tokens=8192, intervals={}, preemptions=0, dispatch=engine.counts)
+    data = dict(counts=engine.counts, requests=64, input_tokens=8192, median={}, waves=[wave])
+    job = dict(topic=engine.topic, arm=engine.arm, layouts=[], cases={ap.W2: data})
+    point = capacity_report._point(job, ap.W2)
+    assert not point["issues"] and point["hit_waves"] == 1
+    assert point["added_hits"] == [3] * 4
+    assert point["full_hits"] == point["eager_groups"] == [1] * 4
+    assert point["replay_pct"] == [80.0] * 4
+    bucket = point["pw_by_size"]["2048"]
+    assert bucket["requests"] == 48 and bucket["live"] == 6144 and bucket["pad"] == 0
+    assert bucket["request_pct"] == bucket["token_pct"] == 75.0
+    assert bucket["group_pct"] == [60.0] * 4
+    assert bucket["post_wave_min_mib"] is None
