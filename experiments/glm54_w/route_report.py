@@ -111,6 +111,11 @@ def _coverage(counts, layouts, requests, tokens):
     if actual != {k: v for k, v in replay.items() if v}:
         issues.append("replay_mismatch")
     if issues:
+        if "input_mismatch" in issues:
+            entry = totals["prelude"]
+            return dict(
+                issues=issues, observed_input=(entry["new_requests"], entry["prefill_tokens"])
+            )
         return {"issues": issues}
 
     def vector(row):

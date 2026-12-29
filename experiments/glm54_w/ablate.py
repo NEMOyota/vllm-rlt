@@ -43,7 +43,7 @@ def fetch_products(pins):
     v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.MEMORY_TOPICS)}
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
-        if pin == ap.P10_PIN:
+        if pin in (ap.P10_PIN, ap.P11_PIN):
             expected = P10_CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
 
@@ -212,6 +212,13 @@ def feedback_text(result):
             for case in pair["cases"].values():
                 case.get("probe", {}).pop("cross", None)
         text = encode()
+        if len(text) >= host.FEEDBACK_LIMIT and result["topic"] == "p11":
+            # Preserve ITL, scheduler proof and observed padding in all 25 rows.
+            for arm in result["arms"].values():
+                for point in arm.get("cases", {}).values():
+                    for key in ("miss", "max_live", "eager_groups", "full_hits"):
+                        point.pop(key, None)
+            text = encode()
         if len(text) >= host.FEEDBACK_LIMIT and result["topic"] == "adaptive":
             # All absolute values stay available. Drop derived cross-comparisons first.
             result["pairs"] = [pair for pair in result["pairs"] if pair["a"] == "baseline"]
@@ -219,7 +226,7 @@ def feedback_text(result):
         if len(text) >= host.FEEDBACK_LIMIT:
             optional = (
                 ("pw_by_size", "max_live", "miss")
-                if result["topic"] == "adaptive"
+                if result["topic"] in ("adaptive", "p11")
                 else ("core1", "itl_ms", "event_gap_ms", "hot")
             )
             for arm in result["arms"].values():

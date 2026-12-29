@@ -398,6 +398,7 @@ def summarize(topic, jobs):
                 "phase",
                 "error_type",
                 "engine_loads",
+                "capture_headroom",
                 "load_s",
                 "elapsed_s",
                 "sampled_peak_mib",

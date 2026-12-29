@@ -183,8 +183,10 @@ def _point(job, key):
     )
     try:
         adaptive = job["topic"] == "adaptive"
-        point.update(_intervals(waves, detailed=adaptive))
-        if adaptive and "itl_ms" not in point:
+        fixed_window = job["topic"] == "p11"
+        detailed = adaptive or fixed_window
+        point.update(_intervals(waves, detailed=detailed))
+        if detailed and "itl_ms" not in point:
             point["issues"].append("coalesced_events" if "event_gap_ms" in point else "missing_itl")
         if data.get("groups"):
             point["cohorts"] = ar.cohort_medians(data["groups"])
@@ -196,6 +198,23 @@ def _point(job, key):
         coverage = route_report._coverage(
             counts, job["layouts"], data["requests"], data["input_tokens"]
         )
+        # A preemption may replay prompt tokens. Keep the input discrepancy visible
+        # and account for physical work only if the graph deltas also reconcile.
+        if (
+            fixed_window
+            and coverage["issues"] == ["input_mismatch"]
+            and any(n and n > 0 for n in point["preemptions"])
+        ):
+            actual_requests, actual_tokens = coverage["observed_input"]
+            point["input_accounting"] = dict(
+                logical=[data["requests"], data["input_tokens"]],
+                observed=[actual_requests, actual_tokens],
+            )
+            if actual_requests >= data["requests"] and actual_tokens >= data["input_tokens"]:
+                point["issues"].append("input_mismatch")
+                coverage = route_report._coverage(
+                    counts, job["layouts"], actual_requests, actual_tokens
+                )
         point["issues"].extend(coverage["issues"])
         if not coverage["issues"]:
             totals = coverage["coverage"]
@@ -228,7 +247,9 @@ def _point(job, key):
             elif job["topic"] in ap.MIXED_PW_TOPICS:
                 pw_mix.describe(point, data, ap.pw_scope(job["topic"], arm), coverage)
                 if job["topic"] in ap.BUDGET_TOPICS:
-                    pw_mix.describe_budget(point, data, arm, coverage, adaptive=adaptive)
+                    pw_mix.describe_budget(
+                        point, data, arm, coverage, adaptive=adaptive, fixed_window=fixed_window
+                    )
             elif job["topic"] == "pure":
                 point["multi"] = _pure_counts(counts, arm, point["issues"])
             else:
@@ -279,6 +300,10 @@ def _pair(a, b, key, left, right, warnings):
         for job, point in ((a, left), (b, right)):
             if job["arm"] != "baseline" and point.get("scheduler", {}).get("at_limit") == 0:
                 reasons.append(job["arm"] + "_cap_not_reached")
+    elif a["topic"] == "p11":
+        reasons.extend(pw_mix.window_notes(left, right, a["arm"], b["arm"]))
+        if any(v for p in (left, right) for v in p.get("preemptions", [])):
+            reasons.append("preemptions")
     elif a["topic"] == "pw_budget":
         reasons.extend(pw_mix.budget_notes(left, right, b["arm"]))
     elif hits is None:
@@ -371,12 +396,18 @@ def summarize(out, jobs):
     if topic in ("pure", *ap.PIECEWISE_TOPICS):
         out.pop("core1_order")
     if topic in ap.MIXED_PW_TOPICS:
-        out["labels"] = dict(zip("ABCD", arms))
+        out["labels"] = dict(zip("ABCDE", arms))
         out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_groups_order"] = ["piecewise_hits", "all_groups"]
         out["pw_by_size_order"] = ["stage_hits", "prelude_prefill", "prelude_decode", "prelude_pad"]
     if topic == "adaptive":
         out["policies"] = ap.policy_plan()
+    if topic == "p11":
+        out["budgets"] = ap.window_plan()
+        out["coverage_basis"] = (
+            "physical prelude prefill tokens; input discrepancies are diagnostic"
+        )
+    if topic in ("adaptive", "p11"):
         out["gap_order"] = ["p50", "p95", "p99", "max"]
         out["gaps_order"] = ["count", "coalesced_events", "over_500_ms", "over_1000_ms"]
     if topic == "pw_budget":
@@ -393,7 +424,7 @@ def summarize(out, jobs):
         out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_live_padding_order"] = ["prelude_live_tokens", "prelude_padded_tokens"]
     if topic == "pure":
-        out["labels"] = dict(zip("ABCD", arms))
+        out["labels"] = dict(zip("ABCDE", arms))
         out["multi_order"] = ["exact", "tail_pad", "row_pad", "multi_miss", "mixed"]
     complete = True
     for arm in arms:
@@ -420,6 +451,9 @@ def summarize(out, jobs):
             if points[key]["issues"]:
                 complete = False
     pairs = combinations(arms, 2) if topic in ap.BUDGET_TOPICS else zip(arms, arms[1:])
+    if topic == "p11":
+        # All vs A, plus the only pair isolating 1536 graph dispatch.
+        pairs = [(arms[0], arm) for arm in arms[1:]] + [("mid", "mid_graph")]
     for a, b in pairs:
         cases = {}
         pair = dict(a=a, b=b, cases=cases)

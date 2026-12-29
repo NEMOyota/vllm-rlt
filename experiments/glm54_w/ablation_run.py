@@ -565,6 +565,11 @@ async def run(folder, job, info, mark):
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(model=model, **options))
     try:
         info.update(engine_loads=1, load_s=round(time.monotonic() - started, 2))
+        if job["topic"] == "p11":
+            from .v3_memory import capture_headroom
+
+            info["capture_headroom"] = capture_headroom(folder)
+            print("P11_HEADROOM", info["capture_headroom"], flush=True)
         run_suite = resident_suite if job["arm"] == "resident" else suite
         await run_suite(engine, folder, job, prompts, info, mark)
         if job["topic"] == "pw_profile":

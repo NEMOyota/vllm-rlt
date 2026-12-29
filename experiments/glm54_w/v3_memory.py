@@ -15,6 +15,8 @@ from .ablation_worker import AblationWorker
 
 MIB = 1 << 20
 SAMPLE_S = 2
+# Observed minima on 113, (free after capture, free during replay). Advisory only.
+CAPTURE_REPLAY_MIB = {"P9": (1700.1, 894), "P10": (1734.4, 934)}
 OOM = re.compile(
     r"OutOfMemoryError|(?:NPU|device) out of memory|ACL_ERROR_RT_MEMORY_ALLOCATION", re.I
 )
@@ -140,6 +142,36 @@ def rank_records(path):
                 except ValueError:
                     break  # A worker can die mid-write.
     return rows
+
+
+def capture_headroom(folder):
+    """Diagnose pressure before the first wave, without a new collective or memory cap."""
+    ranks = range(npu_inventory.DEVICE_COUNT)
+    try:
+        samples = [
+            next(
+                (
+                    row
+                    for row in reversed(rank_records(folder / f"memory-rank{i}.jsonl"))
+                    if row["phase"] == "captured"
+                ),
+                None,
+            )
+            for i in ranks
+        ]
+        if not all(samples):
+            return {"status": "INCOMPLETE"}
+        free = min(row["free"] for row in samples) // MIB
+        previous_draw = max(start - low for start, low in CAPTURE_REPLAY_MIB.values())
+        retries = [i for i, row in enumerate(samples) if row.get("retries")]
+        return dict(
+            status="PRESSURE" if retries or free < previous_draw else "OBSERVED",
+            captured_min_mib=free,
+            prior_draw_mib=round(previous_draw, 1),
+            retry_ranks=retries,
+        )
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return {"status": "INCOMPLETE"}
 
 
 def profile_hbm(folder):

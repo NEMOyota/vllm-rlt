@@ -73,9 +73,10 @@ def describe(point, data, arm, coverage):
     point["post_wave_min_mib"] = min(free) if free and None not in free else None
 
 
-def describe_budget(point, data, arm, coverage, *, adaptive=False):
+def describe_budget(point, data, arm, coverage, *, adaptive=False, fixed_window=False):
     """Check actual scheduler output and worker group sizes independently."""
-    budget = ap.PW_BUDGET if adaptive else ap.BUDGET_ARMS[arm].scheduled_tokens
+    specs = ap.P11_ARMS if fixed_window else ap.BUDGET_ARMS
+    budget = ap.PW_BUDGET if adaptive else specs[arm].scheduled_tokens
     totals = coverage["coverage"]
     point["prefill_replay_pct"] = totals["prelude"]["prefill_tokens"][2]
     point["eager_groups"] = [totals[s]["groups"][1] - totals[s]["groups"][0] for s in STAGES]
@@ -102,6 +103,8 @@ def describe_budget(point, data, arm, coverage, *, adaptive=False):
         )
     else:
         expected["chunk"] = budget
+        if fixed_window:
+            expected["window"] = ap.P11_WINDOW
     if any(s.get(k) != v for s in (before, after) for k, v in expected.items()):
         point["issues"].append("budget_unverified")
         return
@@ -142,6 +145,7 @@ def describe_budget(point, data, arm, coverage, *, adaptive=False):
             )
             if (peak["admitted"] if policy.decode_aware else peak["request"]) > max(live_caps):
                 point["issues"].append("prefill_over_limit")
+    if adaptive or fixed_window:
         point["full_hits"] = [
             h - sum(row[0][index] for row in point["pw_by_size"].values())
             for index, h in enumerate(point["stage_hits"])
@@ -159,3 +163,21 @@ def budget_notes(left, right, arm):
     elif not left.get("scheduler", {}).get("above_1024"):
         return ["budget_not_binding_in_reference"]
     return []
+
+
+def window_notes(left, right, first, second):
+    """Report exposure to a changed mask or budget, independently of performance."""
+    a, b = ap.P11_ARMS[first], ap.P11_ARMS[second]
+    notes = []
+    if (
+        a.scheduled_tokens > b.scheduled_tokens
+        and left.get("scheduler", {}).get("max_tokens", 0) <= b.scheduled_tokens
+    ):
+        notes.append("budget_not_binding_in_reference")
+    for width in sorted(set(b.widths) - set(a.widths)):
+        hits = right.get("pw_by_size", {}).get(str(width))
+        if not hits or not any(hits[0]):
+            notes.append(f"no_replay_{width}")
+        elif not all(hits[0]):
+            notes.append(f"partial_replay_{width}")
+    return notes

@@ -81,6 +81,19 @@ class BudgetScheduler(LoopAsyncScheduler):
         super().set_pause_state(pause_state)
 
 
+class WindowScheduler(BudgetScheduler):
+    """P11 holds the in-flight Core window constant across drained arm switches."""
+
+    def _configure(self, arm):
+        limit = ap.P11_ARMS[arm].scheduled_tokens
+        if not 0 < limit <= self._startup_limit or self._adaptive_prefill:
+            raise ValueError("P11 requires fixed chunks within the engine ceiling")
+        if ap.P11_WINDOW < limit * self.layout.num_loops:
+            raise ValueError("In-flight window too small for the selected chunk")
+        self.max_num_scheduled_tokens = self.prefill_chunk_size = limit
+        self.prefill_window = ap.P11_WINDOW
+
+
 # Reuse the occupancy policy from b60b246 without importing its older GLM backend.
 def prefill_budget(max_tokens: int, slots: int, decoding: int, page: int) -> int:
     """Shrink the entry budget with decode occupancy, keeping at least one page."""

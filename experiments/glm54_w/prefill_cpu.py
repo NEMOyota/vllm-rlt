@@ -17,9 +17,9 @@ pytest_plugins = ("tests.plugin.conftest",)
 
 
 @pytest.mark.parametrize("topic", (*ap.V3, *ap.CAPACITY_TOPICS, "phase3"))
-def test_options(topic):
+def test_options(topic, tmp_path):
     opts = ap.phase3_options() if topic == "phase3" else ap.engine_options(topic, "resident")
-    args = AsyncEngineArgs(model="unused", **opts)
+    args = AsyncEngineArgs(model=str(tmp_path), **opts)
     assert args.async_scheduling and args.tensor_parallel_size == 8
     assert args.gpu_memory_utilization == 0.96
     assert args.num_gpu_blocks_override is None and args.kv_cache_memory_bytes is None
@@ -28,7 +28,9 @@ def test_options(topic):
     assert args.max_num_batched_tokens == 2048
     scheduler = resolve_obj_by_qualname(opts["scheduler_cls"])
     if topic in ap.BUDGET_TOPICS:
-        expected = "AdaptiveScheduler" if topic == "adaptive" else "BudgetScheduler"
+        expected = {"adaptive": "AdaptiveScheduler", "p11": "WindowScheduler"}.get(
+            topic, "BudgetScheduler"
+        )
         assert scheduler.__name__ == expected and issubclass(scheduler, LoopAsyncScheduler)
     else:
         assert scheduler is LoopAsyncScheduler
@@ -184,6 +186,7 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
     initial, pages, *extra = capture_plan(source, runner)
     if topic in ap.PIECEWISE_TOPICS:
         graphs.piecewise_sizes, graphs.piecewise_graphs = extra[0], {}
+        graphs.full_decode_sizes = tuple(ap.plan.SIZES)
     graphs.prefill_buckets, graphs.prefill_page_sizes = initial, pages
     monkeypatch.setattr(torch, "npu", NS(), raising=False)
     w = AblationWorker()
@@ -199,6 +202,13 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
             assert entry["allowed"]["piecewise_scope"] == "mixed_with_tails"
             assert graphs.piecewise_sizes == ap.pw_sizes(topic, arm)
             decode = LoopSpan("d", 32, 1, 0)
+            if topic == "p11":
+                assert set(graphs.sizes) == set(ap.plan.SIZES) | set(ap.pw_sizes(topic, arm))
+                for size in (642, 896, 897, 1024, 1025, 1536, 1537, 2048):
+                    group = (decode, LoopSpan("p", 100, size - 1, 0, True))
+                    expected_size = next((n for n in ap.pw_sizes(topic, arm) if n >= size), None)
+                    assert graphs.select_piecewise_prefill(group) == expected_size
+                continue
             for size in (1024, 2048):
                 group = (decode, LoopSpan("p", 100, size - 1, 0, True))
                 assert graphs.select_piecewise_prefill(group) == (
@@ -296,32 +306,37 @@ def test_pure_dynamic_capacity_boundaries():
 
 
 @pytest.mark.parametrize("rows,width", [(1, 4096), (16, 128), (8, 256), (16, 4096), (32, 4096)])
-def test_v9_live_budget_on_pinned_scheduler(
-    rows, width, scheduler_config_factory, monkeypatch, tmp_path
+@pytest.mark.parametrize("topic", ["pw_budget", "p11"])
+def test_live_budget_on_pinned_scheduler(
+    rows, width, topic, scheduler_config_factory, monkeypatch, tmp_path
 ):
     from vllm.v1.core.sched.interface import PauseState
 
-    from experiments.glm54_w.budget_scheduler import BudgetScheduler
+    from experiments.glm54_w.budget_scheduler import BudgetScheduler, WindowScheduler
 
-    config, kv = glm_config("pw_budget", scheduler_config_factory, monkeypatch)
+    config, kv = glm_config(topic, scheduler_config_factory, monkeypatch)
     monkeypatch.setenv("W_RUN", str(tmp_path))
-    scheduler = BudgetScheduler(config, kv, None, 128)
+    cls = WindowScheduler if topic == "p11" else BudgetScheduler
+    scheduler = cls(config, kv, None, 128)
     assert scheduler._core_fcfs
     # Reverse back to A to catch a stale per-arm cap or a shrunken queue window.
-    for i, arm in enumerate((*ap.BUDGET_ARMS, "baseline")):
-        limit = 1024 if arm == "chunked" else 2048
+    specs = ap.P11_ARMS if topic == "p11" else ap.BUDGET_ARMS
+    for i, arm in enumerate((*specs, "baseline")):
+        limit = specs[arm].scheduled_tokens
         (tmp_path / arm).mkdir(exist_ok=True)
         scheduler.set_pause_state(PauseState.PAUSED_NEW)
         measure.write(tmp_path / "next_policy.json", {"arm": arm})
         scheduler.set_pause_state(PauseState.UNPAUSED)
         assert scheduler.max_num_batched_tokens == 2048
         assert scheduler.max_num_scheduled_tokens == scheduler.prefill_chunk_size == limit
-        assert scheduler.prefill_window == 2 * limit * scheduler.layout.num_loops
+        assert scheduler.prefill_window == (
+            8192 if topic == "p11" else 2 * limit * scheduler.layout.num_loops
+        )
         items = [request(f"{i}-{j}", prompt=[1] * width, max_tokens=3) for j in range(rows)]
         for item in items:
             scheduler.add_request(item)
         with pytest.raises(RuntimeError, match="in-flight"):
-            scheduler._switch("chunked")
+            scheduler._switch("baseline")
         pending, chunks, mixed_rows = [], [], []
         for _ in range(4000):
             if scheduler.has_requests() and scheduler.should_schedule() and len(pending) < 2:
