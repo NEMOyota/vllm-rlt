@@ -18,6 +18,8 @@ def _vector(values):
 
 def _hits(counts, topic, arm):
     """Count actual replays enabled by this arm, excluding the shared baseline."""
+    if topic == "piecewise":
+        return [counts.get(f"{ap.PIECEWISE_TARGET}/{s}", 0) for s in STAGES]
     hits = dict.fromkeys(STAGES, 0)
     if arm == "padded":
         for name, n in counts.items():
@@ -118,7 +120,7 @@ def _point(job, key):
             point["miss"] = {
                 reason: v[0]
                 for reason, v in coverage["reasons"].items()
-                if reason not in ("exact", "padded", "row_padded") and v[0]
+                if reason not in ("exact", "padded", "row_padded", "piecewise") and v[0]
             }
             point["added_hits"] = _hits(counts, job["topic"], arm)
             if job["topic"] in ap.V5 and arm in ("mixed", "padded"):
@@ -130,7 +132,23 @@ def _point(job, key):
                         hot[name.split("/")[1]] = vector
                 if hot:
                     point["hot"] = hot
-            if job["topic"] == "pure":
+            if job["topic"] == "piecewise":
+                added = point["added_hits"]
+                point["full_hits"] = [h - n for h, n in zip(point["stage_hits"], added)]
+                groups = [totals[s]["groups"] for s in STAGES]
+                point["eager_groups"] = [total - hits for hits, total, _ in groups]
+                point["replay_pct"] = [pct for _, _, pct in groups]
+                point["pw_live_padding"] = [
+                    counts.get(f"{ap.PIECEWISE_TARGET}/{name}", 0) for name in ("live", "padding")
+                ]
+                if added != coverage["reasons"].get("piecewise", [0] * len(STAGES)):
+                    point["issues"].append("piecewise_route_mismatch")
+                if ap.CASES[key] in ap.PIECEWISE_PROBES:
+                    if any(point["full_hits"]) or (arm == "active" and not all(added)):
+                        point["issues"].append("split_not_isolated")
+                if key in (ap.W1, "Equal-C2-N2") and (any(added) or not all(point["full_hits"])):
+                    point["issues"].append("full_control_missed")
+            elif job["topic"] == "pure":
                 point["multi"] = _pure_counts(counts, arm, point["issues"])
             else:
                 point["core1"] = [
@@ -138,12 +156,14 @@ def _point(job, key):
                     for k in ("decode", "equal_rows", "reused_keys", "bound", "gap")
                 ]
             allowed = {ap.layout_key(r[:3]) for r in ap.layouts(job["topic"], arm)}
+            if job["topic"] == "piecewise" and arm == "active":
+                allowed.add(ap.PIECEWISE_TARGET)
             if any(
                 n and k.startswith("prefill/") and k.rsplit("/", 1)[0] not in allowed
                 for k, n in counts.items()
             ):
                 point["issues"].append("unexpected_replay")
-            if arm != "padded" and "row_padded" in coverage["reasons"]:
+            if not ap.row_padding(job["topic"], arm) and "row_padded" in coverage["reasons"]:
                 point["issues"].append("unexpected_row_padding")
             if any(w.get("dispatch") is None for w in waves):
                 point["issues"].append("missing_wave_evidence")
@@ -188,7 +208,12 @@ def _pair(a, b, key, left, right, warnings):
     )
     if left.get("arrival_ms") and right.get("arrival_ms"):
         row["arrival_ratio"] = round(left["arrival_ms"] / right["arrival_ms"], 4)
-    if key != ap.W2 and key in ap.PROBE_TARGETS and x["inputs"] == y["inputs"]:
+    probe_case = (
+        ap.CASES[key] in ap.PIECEWISE_PROBES
+        if a["topic"] == "piecewise"
+        else key != ap.W2 and key in ap.PROBE_TARGETS
+    )
+    if probe_case and x["inputs"] == y["inputs"]:
         try:
             detail = prefill_probe.compare(a, b, key)
             probe = row["probe"] = {"status": detail["status"]}
@@ -254,8 +279,13 @@ def summarize(out, jobs):
         cohort_order=["ttft50", "queue50", "after_schedule50"],
     )
     arms = ap.TOPICS[topic].arms
-    if topic == "pure":
+    if topic in ("pure", "piecewise"):
         out.pop("core1_order")
+    if topic == "piecewise":
+        out["labels"] = dict(A="FULL", B="FULL + PIECEWISE on miss")
+        out["added_hits_kind"] = "piecewise"
+        out["pw_live_padding_order"] = ["prelude_live_tokens", "prelude_padded_tokens"]
+    if topic == "pure":
         out["labels"] = dict(zip("ABCD", arms))
         out["multi_order"] = ["exact", "tail_pad", "row_pad", "multi_miss", "mixed"]
     complete = True

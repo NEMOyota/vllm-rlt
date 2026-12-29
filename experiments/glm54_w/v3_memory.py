@@ -34,6 +34,7 @@ def record(worker, phase, *, graph_bytes=None):
             manager = worker.model_runner._loop_cudagraph_manager
             row.update(
                 decode=len(manager.stage_graphs),
+                piecewise=len(getattr(manager, "piecewise_graphs", {})),
                 prefill=len(getattr(manager, "prefill_graphs", {})),
                 unlinked=len(getattr(manager, "unlinked_graphs", None) or {}),
             )
@@ -115,6 +116,7 @@ def summarize(folder, job, *, layouts=None):
     """Keep device free bytes separate from board HBM and allocator peaks."""
     ranks = range(npu_inventory.DEVICE_COUNT)
     paired = job.get("topic") == "reuse"
+    piecewise = job.get("topic") == "piecewise"
     if paired:
         layouts = ()
     if layouts is None:
@@ -128,6 +130,7 @@ def summarize(folder, job, *, layouts=None):
     verified = sum(
         [r.get("decode"), r.get("prefill")] == expected
         and (not paired or r.get("unlinked") == expected[0])
+        and (not piecewise or r.get("piecewise") == stages)
         for r in captured
     )
     before = [next((r for r in reversed(rs) if r["phase"] == "before"), {}) for rs in rows]
@@ -169,6 +172,7 @@ def summarize(folder, job, *, layouts=None):
         status=status,
         expected_decode_prefill=expected,
         **({"expected_unlinked": expected[0]} if paired else {}),
+        **({"expected_piecewise_stages": stages} if piecewise else {}),
         verified_ranks=verified,
         unfinished_capture_ranks=[i for i in ranks if before[i] and not captured[i]],
         graph_mib=[mib(r.get("graph_bytes")) for r in captured],

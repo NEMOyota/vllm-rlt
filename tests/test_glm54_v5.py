@@ -4,6 +4,7 @@ import asyncio
 import json
 import sys
 from collections import Counter
+from enum import Enum
 from types import SimpleNamespace as NS
 
 import pytest
@@ -98,8 +99,13 @@ class CapacityEngine(FakeEngine):
                 row["allowed"] = dict(
                     layouts=[list(r[:3]) for r in layouts],
                     limits=[r[3] if len(r) > 3 else r[0] - r[2] for r in layouts],
-                    row_padding=self.arm == "padded",
+                    row_padding=ap.row_padding(self.topic, self.arm),
                 )
+                if self.topic == "piecewise":
+                    row["allowed"].update(
+                        piecewise_sizes=[128] if self.arm == "active" else [],
+                        breaks_segments={s: [2, 3] for s in measure.STAGES},
+                    )
                 if self.topic == "pure":
                     row["allowed"]["multi_padding"] = self.arm == "padded"
             else:
@@ -118,6 +124,9 @@ class CapacityEngine(FakeEngine):
             hit = False
         reason = "row_padded" if dummy else ("padded" if padding else "exact")
         bucket = ap.layout_key(target)
+        if self.topic == "piecewise" and target == (128, 0, 0):
+            bucket, reason = ap.PIECEWISE_TARGET, "piecewise"
+            hit = self.arm == "active"
         for stage in measure.STAGES:
             suffix = bucket.split("/")[1] if hit else "-"
             path = reason if hit else "row_split"
@@ -137,7 +146,9 @@ class CapacityEngine(FakeEngine):
         self.pending.append(len(prompt["prompt_token_ids"]))
         case = ap.CASES[key]
         if len(self.seeds) == case.requests - ap.followers(case):
-            if ap.followers(case):
+            if case in ap.PIECEWISE_PROBES:
+                self.shape((128, 0, 0), self.pending)
+            elif ap.followers(case):
                 self.shape((sum(self.pending), len(self.pending), 0), self.pending)
             else:
                 self.shape(ap.target_layout(key), self.pending)
@@ -145,7 +156,7 @@ class CapacityEngine(FakeEngine):
 
     async def generate(self, prompt, params, request_id, data_parallel_rank):
         n = len(prompt["prompt_token_ids"])
-        if self.topic == "pure":
+        if self.topic in ("pure", "piecewise"):
             target = next(
                 (row for row in ap.pure_plan.SINGLE if n <= row[0] <= (n + 127) // 128 * 128),
                 (n, 1, 0),
@@ -164,7 +175,16 @@ class CapacityEngine(FakeEngine):
 
 
 @pytest.mark.parametrize(
-    "topic,waves", [("capacity", 1), ("capacity", 3), ("stock", 1), ("pure", 1), ("pure", 3)]
+    "topic,waves",
+    [
+        ("capacity", 1),
+        ("capacity", 3),
+        ("stock", 1),
+        ("pure", 1),
+        ("pure", 3),
+        ("piecewise", 1),
+        ("piecewise", 3),
+    ],
 )
 def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     monkeypatch.setitem(sys.modules, "vllm", NS(SamplingParams=NS))
@@ -204,6 +224,26 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     assert out["status"] == "COLLECTED", out.get("error", info["warnings"])
     assert len(out["pairs"]) == len(ap.TOPICS[topic].arms) - 1
     assert not engine.paused and out["session"]["engine_loads"] == 1
+    if topic == "piecewise":
+        paired = out["pairs"][0]["cases"]
+        for probe, lengths in ap.PIECEWISE_PROBES.items():
+            key = probe.key
+            active = out["arms"]["active"]["cases"][key]
+            assert active["added_hits"] == [waves] * 4 and not any(active["full_hits"])
+            assert active["pw_live_padding"] == [sum(lengths) * waves, (128 - sum(lengths)) * waves]
+            assert active["hit_waves"] == waves
+            assert active["replay_pct"] == [100] * 4 and not any(active["eager_groups"])
+            assert paired[key]["status"] == "MATCHED" and paired[key]["same_outputs"] is False
+            assert paired[key]["probe"]["status"] == "CROSS_DRIFT"
+        assert paired[ap.W2]["notes"] == ["no_new_replay"]
+        info["results"]["active"]["switch"]["allowed"]["piecewise_sizes"] = []
+        del info["results"]["active"]["cases"][ap.W2]
+        salvaged = report.summarize(topic, jobs)
+        assert salvaged["status"] == "REVIEW"
+        points = salvaged["pairs"][0]["cases"]
+        assert "piecewise_mask" in points[ap.SPLIT.key]["notes"]
+        assert points[ap.W2]["status"] == "REVIEW"
+        return
     if topic == "pure":
         assert out["labels"] == dict(zip("ABCD", ap.pure_plan.ARMS))
         first, packed, padded = out["pairs"]
@@ -260,3 +300,44 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     assert "route_gap" in diag[ap.W7]["notes"]
     assert diag[ap.W2]["status"] == "REVIEW"
     assert repaired["pairs"][4]["cases"][ap.capacity.RAGGED.key]["status"] == "MATCHED"
+
+
+def test_piecewise_only_changes_fallback_and_counts_live_rows():
+    from experiments.glm54_w import route_report
+
+    assert ap.select("v7") == ["piecewise"]
+    assert ap.sessions("piecewise") == {"resident": ("control", "active")}
+    with pytest.raises(ValueError, match="shared capture"):
+        ap.sessions("piecewise", isolated=True)
+    opts = [ap.engine_options("piecewise", a) for a in ("resident", "control", "active")]
+    assert opts[0] == opts[1] == opts[2]
+    assert opts[0]["additional_config"]["rlt_ascend_piecewise_sizes"] == [128]
+    prompts = {128: [[i] * 128 for i in range(3)]}
+    assert ap.batch(ap.SPLIT, prompts) == ap.batch(ap.REVERSE_SPLIT, prompts)[::-1]
+
+    class Op(Enum):
+        PRELUDE = "prelude"
+        CORE = "core"
+        CODA = "coda"
+
+    entries = {}
+    counts = Counter()
+    for stage in measure.STAGES:
+        op = Op(stage.rstrip("01"))
+        depth = int(stage.endswith("1"))
+        spans = tuple(NS(prefill=True, depth=depth, token_count=n, token_start=0) for n in (43, 73))
+        step = NS(
+            op=op,
+            prefill_bucket=None,
+            num_tokens_after_padding=128,
+            cudagraph_mode_override=NS(name="PIECEWISE"),
+        )
+        worker._prefill_route(step, spans, counts, detail=True)
+        entries[op, depth, 128] = NS(replays=1, live_rows=116)
+    manager = NS(stage_graphs={}, piecewise_graphs=entries, stage_replay_stats=lambda **k: [])
+    counts.update(worker._graph_counts(manager, "piecewise"))
+    result = route_report._coverage(counts, [], 2, 116)
+    assert not result["issues"] and result["reasons"] == {"piecewise": [1] * 4}
+    assert result["coverage"]["prelude"]["pad_tokens"] == 12
+    counts["prefill/128xPW/core1"] -= 1
+    assert "replay_mismatch" in route_report._coverage(counts, [], 2, 116)["issues"]

@@ -12,6 +12,7 @@ PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without 
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 PINS = {
+    "piecewise": "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9",
     "reuse": "02b026ec9c175d472964f48b24db1ebc17f1d39e",
     "pure": "8bae4b8cc0a1d09eb21740e65b158189485bbf94",
     "capacity": CAPACITY_PIN,
@@ -55,12 +56,22 @@ WIDER = plan.Case("Wider", 256, 32, 5, 5)
 PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
-CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES)})
+# One compute width, several live attention layouts. All miss V6 FULL.
+PIECEWISE_SIZE = 128
+PIECEWISE_TARGET = f"prefill/{PIECEWISE_SIZE}xPW"
+SPLIT = plan.Case("Split", 128, 16, 2, 2)
+REVERSE_SPLIT = plan.Case("ReverseSplit", 128, 16, 2, 2)
+PIECEWISE_PROBES = {
+    SPLIT: (43, 73),
+    plan.Case("Resplit", 128, 16, 3, 3): (40, 43, 45),
+    REVERSE_SPLIT: (73, 43),
+}
+CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES, *PIECEWISE_PROBES)})
 V2_GRAPH_TOPICS = ("batch", "mixed")
 V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
 V5 = ("capacity", "stock")
-CAPACITY_TOPICS = (*V5, "pure")
+CAPACITY_TOPICS = (*V5, "pure", "piecewise")
 DETAILED = ("routes", *CAPACITY_TOPICS)
 ROUTE_TOPICS = (*V3, *DETAILED)
 MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse")
@@ -95,6 +106,8 @@ def target_layout(key):
 
 def layouts(topic, arm):
     """Bound the captured inventory. Only one candidate adds a 16-way graph."""
+    if topic == "piecewise":
+        return pure_plan.CAPTURES
     if topic == "pure":
         return pure_plan.layouts(arm)
     if topic in V5:
@@ -262,6 +275,12 @@ TOPICS = {
         capacity.ARMS,
         resident_start="padded",
     ),
+    "piecewise": Experiment(
+        "v7",
+        "P0",
+        (*(c.key for c in PIECEWISE_PROBES), W1, "Equal-C2-N2", W2, pure_plan.SHARE[0].key),
+        resident_start="active",
+    ),
     "pure": Experiment(
         "v6",
         "P0",
@@ -316,7 +335,7 @@ def revision(topic, arm):
 def sessions(topic, isolated=False):
     """Map each engine directory to the logical measurements it owns."""
     exp = TOPICS[topic]
-    if topic in ("pure", "reuse") and isolated:
+    if topic in ("pure", "reuse", "piecewise") and isolated:
         raise ValueError(f"The {topic} comparison requires one shared capture and resident masks")
     if isolated or exp.resident_start is None:
         return {a: (a,) for a in exp.arms}
@@ -335,6 +354,10 @@ def describe(topic, isolated=False):
     )
 
 
+def row_padding(topic, arm):
+    return topic == "piecewise" or (topic in CAPACITY_TOPICS and arm == "padded")
+
+
 def engine_options(topic, arm, sizes=None):
     resident = arm == "resident"
     if resident:
@@ -351,7 +374,9 @@ def engine_options(topic, arm, sizes=None):
     elif topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
-        if topic in CAPACITY_TOPICS and arm == "padded":
+        if topic == "piecewise":
+            extra["rlt_ascend_piecewise_sizes"] = [PIECEWISE_SIZE]
+        if row_padding(topic, arm):
             extra["rlt_ascend_prefill_row_padding"] = True
     elif topic in V2_GRAPH_TOPICS:
         opts["gpu_memory_utilization"] = V2_GRAPH_UTILIZATION
@@ -404,6 +429,10 @@ def valid_sizes(sizes):
 
 
 def batch(case, prompts):
+    if case in PIECEWISE_PROBES:
+        if case == REVERSE_SPLIT:
+            return batch(SPLIT, prompts)[::-1]
+        return [p[:n] for p, n in zip(prompts[128], PIECEWISE_PROBES[case])]
     if case in pure_plan.CASES:
         return pure_plan.batch(case, prompts)
     if case in capacity.CASES:

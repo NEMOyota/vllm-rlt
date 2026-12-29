@@ -303,7 +303,7 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic, wave
         assert report.verify(active, ap.W1) == "partial_target"
 
 
-@pytest.mark.parametrize("topic,prefill", [("prompt", 36), ("overlap", 48)])
+@pytest.mark.parametrize("topic,prefill", [("prompt", 36), ("overlap", 48), ("piecewise", 32)])
 def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     from experiments.glm54_w import v3_memory as mem
 
@@ -321,6 +321,8 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
         w = mem.MemoryWorker()
         w.rank = w.device = rank
         graphs = NS(stage_graphs=range(24), prefill_graphs=range(prefill))
+        if topic == "piecewise":
+            graphs.piecewise_graphs = range(4)
         w.model_runner = NS(capture_model=capture, _loop_cudagraph_manager=graphs)
         w.init_worker_extension()
         w.model_runner.capture_model(profile_only=True)
@@ -334,6 +336,12 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     assert result["sampled_board_min"]["free_mib"] == 536
     assert result["sampled_device_min"]["free_mib"] == 693
     assert result["graph_mib"] == [350] * 8
+    if topic == "piecewise":
+        assert result["expected_piecewise_stages"] == 4
+        graphs.piecewise_graphs = range(3)
+        mem.record(w, "captured")
+        partial = mem.summarize(tmp_path, job)
+        assert partial["status"] == "REVIEW" and partial["verified_ranks"] == 7
     npu.memory_stats = lambda: {"num_alloc_retries": 1}
     mem.record(w, "replay")
     assert mem.summarize(tmp_path, job)["status"] == "ALLOC_RETRY"

@@ -34,7 +34,8 @@ def test_options(topic):
     [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases]
     + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16]
     + [("capacity", k) for k in ap.capacity.TARGETS]
-    + [("pure", k) for k in ap.pure_plan.TARGETS],
+    + [("pure", k) for k in ap.pure_plan.TARGETS]
+    + [("piecewise", c.key) for c in ap.PIECEWISE_PROBES],
 )
 def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     config, kv = scheduler_config_factory(
@@ -64,14 +65,14 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     scheduler = LoopAsyncScheduler(config, kv, None, 128)
     assert scheduler._core_fcfs
     runner = NS(model_config=config.model_config, block_tables=NS(block_sizes=[128]))
-    buckets, pages = capture_plan(config, runner)
+    buckets, pages, *extra = capture_plan(config, runner)
     plan = PrefillPlan(buckets)
     if topic == "phase3":
         assert len(buckets) == 15
         assert all(b.requests < 16 for b in buckets)
     case = ap.CASES[key]
     prompts = ap.batch(case, {n: [[j] * n for j in range(64)] for n in (128, 1024, 4096)})
-    target = ap.target_layout(key)
+    target = None if topic == "piecewise" else ap.target_layout(key)
     starters = case.requests - ap.followers(case)
     submitted, pending, hits = [], [], set()
     for _ in range(2000):
@@ -86,7 +87,13 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
             step = scheduler.schedule()
             pending.append(step)
             bucket, _ = plan.resolve(step.spans, pages)
-            if bucket and (bucket.tokens, bucket.requests, bucket.decodes) == target:
+            if topic == "piecewise":
+                from vllm_rlt.worker.ascend_piecewise import prefill_capacity
+
+                hit = not bucket and prefill_capacity(extra[0], step.spans) == ap.PIECEWISE_SIZE
+            else:
+                hit = bucket and (bucket.tokens, bucket.requests, bucket.decodes) == target
+            if hit:
                 stage = step.op.value
                 hits.add(stage + str(step.spans[0].depth) if stage == "core" else stage)
         if pending and (
@@ -142,7 +149,9 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
     )
     graphs = LoopAscendGraphManager.__new__(LoopAscendGraphManager)
     runner._loop_cudagraph_manager = graphs
-    initial, pages = capture_plan(source, runner)
+    initial, pages, *extra = capture_plan(source, runner)
+    if topic == "piecewise":
+        graphs.piecewise_sizes, graphs.piecewise_graphs = extra[0], {}
     graphs.prefill_buckets, graphs.prefill_page_sizes = initial, pages
     monkeypatch.setattr(torch, "npu", NS(), raising=False)
     w = AblationWorker()
@@ -152,8 +161,15 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         entry = w.w_begin_arm(topic, arm)
         expected = ap.layouts(topic, arm)
         assert entry["allowed"]["layouts"] == [list(r[:3]) for r in expected]
-        assert entry["allowed"]["row_padding"] is (arm == "padded")
+        assert entry["allowed"]["row_padding"] is ap.row_padding(topic, arm)
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
+        if topic == "piecewise":
+            assert graphs.piecewise_sizes == ((128,) if arm == "active" else ())
+            for widths in ap.PIECEWISE_PROBES.values():
+                spans = tuple(LoopSpan(str(i), 0, n, 0, prefill=True) for i, n in enumerate(widths))
+                assert graphs.select_prefill_bucket(spans) is None
+                assert graphs.select_piecewise_prefill(spans) == (128 if arm == "active" else None)
+            continue
         if topic == "pure":
             assert len(initial) == 8 and not any(b.decodes for b in initial)
             assert entry["allowed"]["multi_padding"] is (arm == "padded")
@@ -193,7 +209,7 @@ def test_pure_dynamic_capacity_boundaries():
         scheduler_config=NS(max_num_seqs=32, max_num_batched_tokens=2048),
     )
     runner = NS(model_config=NS(max_model_len=4224), block_tables=NS(block_sizes=[128]))
-    buckets, pages = capture_plan(cfg, runner)
+    buckets, pages, *_ = capture_plan(cfg, runner)
     exact = PrefillPlan(buckets, allow_multi_padding=False)
     dynamic = PrefillPlan(buckets)
     for rows in range(2, 10):

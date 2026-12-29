@@ -10,6 +10,10 @@ from . import ablation_plan as ap
 from .worker import PerformanceWorker
 
 
+def _piecewise(step):
+    return getattr(getattr(step, "cudagraph_mode_override", None), "name", None) == "PIECEWISE"
+
+
 def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
     """Observe actual per-stage splits, including eager fallbacks. No device reads."""
     decodes = sum(not s.prefill for s in spans)
@@ -24,6 +28,8 @@ def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
         reason = "exact" if bucket.tokens == size else "padded"
         if detail and len(spans) < bucket.requests:
             reason = "row_padded"
+    elif _piecewise(step):
+        reason = "piecewise"
     elif blocked:
         reason = blocked
     elif step.cudagraph_manager is None:
@@ -38,6 +44,8 @@ def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
         queries = ",".join(str(s.token_count) for s in spans if s.prefill)
         fresh = sum(s.prefill and s.token_start == 0 for s in spans)
         layout = f"{bucket.tokens}x{bucket.requests}d{bucket.decodes}" if bucket else "-"
+        if reason == "piecewise":
+            layout = f"{step.num_tokens_after_padding or size}xPW"
         counts[f"shape/{stage}/{reason}/{decodes}/{queries}/{fresh}/{layout}"] += 1
     else:
         counts[f"route/{stage}/{size}x{len(spans)}d{decodes}/{reason}"] += 1
@@ -48,6 +56,8 @@ def _prelude_counts(step, spans, counts):
     if prompts:
         kind = "mixed" if prompts < len(spans) else ("batch" if prompts > 1 else "single")
         path = "graph" if step.prefill_bucket is not None else "eager"
+        if _piecewise(step):
+            path = "piecewise"
         counts[f"steps/{kind}/{path}"] += 1
         counts[f"requests/{kind}/{path}"] += prompts
 
@@ -157,6 +167,14 @@ def _graph_counts(manager, topic):
             if stage == "prelude":
                 result[f"{key}/live"] += item["live_rows"]
                 result[f"{key}/padding"] += item["padding_rows"]
+    if topic == "piecewise":
+        for (op, depth, width), entry in manager.piecewise_graphs.items():
+            stage = f"core{depth}" if op.value == "core" else op.value
+            key = f"prefill/{width}xPW"
+            result[f"{key}/{stage}"] += entry.replays
+            if stage == "prelude":
+                result[f"{key}/live"] += entry.live_rows
+                result[f"{key}/padding"] += width * entry.replays - entry.live_rows
     if topic in ("short", "long"):
         tables = {"first": manager.prefill_graphs}
         if topic == "long":
@@ -193,7 +211,21 @@ class AblationWorker(PerformanceWorker):
             graphs = runner._loop_cudagraph_manager
             if not hasattr(self, "_w_layouts"):
                 self._w_layouts = graphs.prefill_buckets
-            if topic in (*ap.V3, *ap.CAPACITY_TOPICS):
+            if topic == "piecewise":
+                # Preserve the coordinated FULL inventory, page policy and graph pool.
+                if not hasattr(self, "_w_pw_sizes"):
+                    self._w_pw_sizes = graphs.piecewise_sizes
+                graphs.piecewise_sizes = self._w_pw_sizes if arm == "active" else ()
+                allowed["piecewise_sizes"] = list(graphs.piecewise_sizes)
+                allowed["breaks_segments"] = {
+                    f"{op.value}/{depth}/{size}": [g.breaks, g.segments]
+                    for (op, depth, size), g in graphs.piecewise_graphs.items()
+                }
+                allowed["limits"] = [b.max_query_len for b in graphs.prefill_buckets]
+                allowed["row_padding"] = graphs.prefill_plan.allow_multi_padding and any(
+                    b.pad_rows for b in graphs.prefill_buckets
+                )
+            elif topic in (*ap.V3, *ap.CAPACITY_TOPICS):
                 # Rebuild the index only after drain. Never widen the TP intersection.
                 wanted = {row[:3] for row in ap.layouts(topic, arm)}
                 selected = tuple(

@@ -237,8 +237,17 @@ def comparison_warnings(a, b, session):
                     "limits"
                 ) != [r[3] if len(r) == 4 else r[0] - r[2] for r in expected]:
                     warnings.append("inventory_gap")
-                if topic in ap.CAPACITY_TOPICS and actual.get("row_padding") is not (
-                    job["arm"] == "padded"
+                if topic == "piecewise":
+                    expected_pw = [ap.PIECEWISE_SIZE] if job["arm"] == "active" else []
+                    if actual.get("piecewise_sizes") != expected_pw:
+                        warnings.append("piecewise_mask")
+                    entries = actual.get("breaks_segments", {})
+                    if len(entries) != len(measure.STAGES) or not all(
+                        breaks > 0 and segments > 0 for breaks, segments in entries.values()
+                    ):
+                        warnings.append("unverified_breaks")
+                if topic in ap.CAPACITY_TOPICS and actual.get("row_padding") is not ap.row_padding(
+                    topic, job["arm"]
                 ):
                     warnings.append("row_padding_unverified")
                 if topic == "pure" and actual.get("multi_padding") is not (job["arm"] == "padded"):
