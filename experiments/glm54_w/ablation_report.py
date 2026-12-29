@@ -443,6 +443,10 @@ def summarize(topic, jobs):
                 ]
                 for r in j["boundaries"]
             ]
+    if topic == "reuse":
+        from . import reuse_report
+
+        return reuse_report.summarize(out, jobs, session or {})
     if topic in ap.CAPACITY_TOPICS:
         from . import capacity_report
 

@@ -39,7 +39,7 @@ def fetch_products(pins):
     ]
     if missing:
         git("fetch", "--no-tags", "--depth=1", "origin", *missing)
-    v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.ROUTE_TOPICS)}
+    v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.MEMORY_TOPICS)}
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
@@ -150,7 +150,7 @@ def run_session(args, identity, root, job):
     print("BEGIN", topic, arm)
     start = time.monotonic()
     try:
-        sampling = {"sample_s": v3_memory.SAMPLE_S} if topic in ap.ROUTE_TOPICS else {}
+        sampling = {"sample_s": v3_memory.SAMPLE_S} if topic in ap.MEMORY_TOPICS else {}
         rc, peak = host.supervise(cmd, folder, **sampling)
     finally:
         release, after = host.release(args, identity, before)
@@ -168,7 +168,7 @@ def run_session(args, identity, root, job):
         sampled_peak_mib=peak,
         elapsed_s=round(time.monotonic() - start, 2),
     )
-    if topic in ap.ROUTE_TOPICS:
+    if topic in ap.MEMORY_TOPICS:
         try:
             layouts = ap.phase3_layouts() if topic == "routes" else None
             job["hbm"] = v3_memory.summarize(folder, job, layouts=layouts)
@@ -247,13 +247,15 @@ def write_feedback(folder, jobs):
     except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as err:
         print("REPORT_REVIEW", folder.name, type(err).__name__, file=sys.stderr)
         result = dict(topic=folder.name, status="REVIEW", error=type(err).__name__)
-        if folder.name in ap.ROUTE_TOPICS:
+        if folder.name in ap.MEMORY_TOPICS:
             result["unpaired"] = ablation_report.unpaired_metrics(folder.name, jobs)
         text = json.dumps(result, separators=(",", ":"))
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     (folder / "feedback.json").write_text(text + "\n")
     if folder.name == "routes":
         print("ROUTES=" + result["status"])
+    if folder.name == "reuse":
+        print("REUSE=" + result["status"])
     if folder.name in ap.CAPACITY_TOPICS:
         print("CAPACITY=" + result["status"])
     print("FEEDBACK=" + str(folder / "feedback.json"))
@@ -282,13 +284,18 @@ def execute(work, topics, *, isolated=False):
         container="glm54",
         mount=MOUNT,
         model=Path("/models/GLM-5.4-Flash"),
-        sharegpt=Path(os.environ.get("RLT_SHAREGPT_PATH", "")).resolve(),
+        sharegpt=Path(
+            os.environ.get("RLT_SHAREGPT_PATH", MOUNT[0] / "glm54_work/data/sharegpt-seed0.json")
+        ).resolve(),
     )
     if topics != ["cdb"]:
         host.check(MOUNT[0] in args.sharegpt.parents, "sharegpt_mount")
-        host.check(
-            len(host.read_sharegpt(args.sharegpt, plan.DIGEST)) == plan.CORPUS_SIZE, "sharegpt"
-        )
+        if topics == ["reuse"] and not args.sharegpt.exists():
+            print("INPUTS=synthetic_fixed (no local ShareGPT)")
+        else:
+            host.check(
+                len(host.read_sharegpt(args.sharegpt, plan.DIGEST)) == plan.CORPUS_SIZE, "sharegpt"
+            )
     identity = host.container(args)
     loads = 0
     for topic in topics:
@@ -314,6 +321,8 @@ def execute(work, topics, *, isolated=False):
                 return job["exit"] or 1
     if tuple(topics) == ap.P0:
         print(f"P0_DONE ENGINE_LOADS={loads}")
+    if topics == ["reuse"]:
+        print(f"REUSE_DONE ENGINE_LOADS={loads}")
     if topics == ap.select("v2"):
         print(f"V2_DONE ENGINE_LOADS={loads}")
     if tuple(topics) == ap.V3:

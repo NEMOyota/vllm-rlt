@@ -142,11 +142,13 @@ def _graph_counts(manager, topic):
         if stage == "prelude" and hasattr(entry, "live_rows"):
             result["live"] += entry.live_rows
             result["padding"] += width * entry.replays - entry.live_rows
-        if topic == "hidden":
+        if topic in ("hidden", "reuse"):
             result["linked"] += int(entry.feeds_next)
             if stage != "prelude":
                 result["consumer_replays"] += entry.replays
                 result["input_copies"] += entry.input_copies
+                if topic == "reuse":
+                    result["direct/" + stage] += entry.replays - entry.input_copies
     if topic in ap.GRAPH_TOPICS:
         for item in manager.stage_replay_stats(prefill=True):
             key = ap.layout_key((item["size"], item["requests"], item["decodes"]))
@@ -269,10 +271,17 @@ class AblationWorker(PerformanceWorker):
             else:
                 outer = runner.get_model()
                 model = getattr(outer, "language_model", outer).model
-            if topic == "prepared" and not control:
+            if (topic == "prepared" and not control) or topic == "reuse":
                 builder = runner._loop_input_builder
                 for key in ("prepared_builds", "prepared_hits", "prepared_promotions"):
                     counters[key] = getattr(builder, key)
+            if topic == "reuse":
+                stats = model._rlt.anchor_stats
+                counters.update(
+                    anchor_saved=stats.saved,
+                    anchor_restored=stats.restored,
+                    anchor_fallback=stats.fallback,
+                )
             if topic in ("chunk", "anchors", *ap.GRAPH_TOPICS):
                 if not hasattr(self, "_ablation_counts"):
                     counts = Counter()

@@ -12,6 +12,7 @@ PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without 
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 PINS = {
+    "reuse": "02b026ec9c175d472964f48b24db1ebc17f1d39e",
     "pure": "8bae4b8cc0a1d09eb21740e65b158189485bbf94",
     "capacity": CAPACITY_PIN,
     "stock": CAPACITY_PIN,
@@ -62,6 +63,8 @@ V5 = ("capacity", "stock")
 CAPACITY_TOPICS = (*V5, "pure")
 DETAILED = ("routes", *CAPACITY_TOPICS)
 ROUTE_TOPICS = (*V3, *DETAILED)
+MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse")
+WAVE_COUNTER_TOPICS = (*V3, *CAPACITY_TOPICS, "reuse")
 GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *ROUTE_TOPICS)
 MIXED_BASE = (128, 1, 0)
 TARGETS = {
@@ -202,6 +205,17 @@ CAPACITY_CASES = {
 
 
 PURE_CASES = pure_plan.cases(W1, W2)
+REUSE_ARMS = ("control", "inputs", "anchors", "linked")
+
+
+def reuse_flags(arm):
+    stage = REUSE_ARMS.index(arm)
+    return {
+        "rlt_ascend_reuse_inputs": stage >= 1,
+        "rlt_ascend_reuse_anchors": stage >= 2,
+        "rlt_ascend_link_stages": stage >= 3,
+    }
+
 
 TOPICS = {
     "fcfs": Experiment("pr1", "P0", (REFILL, W4), resident_start="control"),
@@ -256,6 +270,7 @@ TOPICS = {
         resident_start="padded",
     ),
     "stock": Experiment("v5ref", "P0", _SHARED, ("single", "stock"), resident_start="stock"),
+    "reuse": Experiment("stage", "P1", (W1, W2, "W3-C4-N8"), REUSE_ARMS, resident_start="linked"),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
 P0 = ("fcfs", "short", "long")
@@ -301,8 +316,8 @@ def revision(topic, arm):
 def sessions(topic, isolated=False):
     """Map each engine directory to the logical measurements it owns."""
     exp = TOPICS[topic]
-    if topic == "pure" and isolated:
-        raise ValueError("The pure comparison requires one shared capture and resident masks")
+    if topic in ("pure", "reuse") and isolated:
+        raise ValueError(f"The {topic} comparison requires one shared capture and resident masks")
     if isolated or exp.resident_start is None:
         return {a: (a,) for a in exp.arms}
     if exp.resident_start not in exp.arms or len({revision(topic, a) for a in exp.arms}) != 1:
@@ -330,7 +345,10 @@ def engine_options(topic, arm, sizes=None):
     opts = plan.options("rlt_tp8")
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
-    if topic in ROUTE_TOPICS:
+    if topic == "reuse":
+        opts["worker_extension_cls"] = "experiments.glm54_w.reuse_worker.ReuseWorker"
+        extra = reuse_flags(arm)
+    elif topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
         if topic in CAPACITY_TOPICS and arm == "padded":

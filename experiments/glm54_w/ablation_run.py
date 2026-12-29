@@ -219,18 +219,20 @@ async def point(engine, folder, job, case, batch, mark):
         outputs.append(data["outputs_hash"])
         first.append(data["first_hash"])
         metrics = report.wave_metrics(data)
-        if job["topic"] in ap.ROUTE_TOPICS or ap.TOPICS[job["topic"]].group == "v2":
+        if job["topic"] in ap.MEMORY_TOPICS or ap.TOPICS[job["topic"]].group == "v2":
             metrics["intervals"] = data["intervals"]
             if "arrivals_ms" in data:
                 metrics["arrivals_ms"] = data["arrivals_ms"]
             if "new_ttft_ms" in data:
                 metrics["new_ttft_ms"] = data["new_ttft_ms"]
-        if job["topic"] in (*ap.V3, *ap.CAPACITY_TOPICS):
+        if job["topic"] in ap.WAVE_COUNTER_TOPICS:
             # Snapshot after the client clock stops. A single hit in three
             # waves is different from a reproducible three-wave result.
             after = await observe(engine, job, folder, label)
             change = delta(previous, after)
-            if job["topic"] in ap.CAPACITY_TOPICS:
+            if job["topic"] == "reuse":
+                metrics["dispatch"] = change
+            elif job["topic"] in ap.CAPACITY_TOPICS:
                 # Keep per-wave treatment evidence separate from untimed probes.
                 metrics["dispatch"] = (
                     {
@@ -256,7 +258,7 @@ async def point(engine, folder, job, case, batch, mark):
             timing.append(cohorts(rows))
     after = (
         previous
-        if job["topic"] in (*ap.V3, *ap.CAPACITY_TOPICS)
+        if job["topic"] in ap.WAVE_COUNTER_TOPICS
         else await observe(engine, job, folder, key + "-after")
     )
     counts = delta(before, after)
@@ -404,10 +406,39 @@ async def suite(engine, folder, job, prompts, info, mark):
         mark(key + "-done")
     if topic in (*ap.V3, *ap.CAPACITY_TOPICS):
         await prefill_probe.collect(engine, folder, job, prompts, info, mark, observe, delta)
+    if topic == "reuse":
+        await repeat_decode(engine, folder, job, prompts, info, mark)
     try:
         _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end", **options)
     except measure.CheckFailed:
         info["warnings"].append("final_inventory")
+
+
+async def repeat_decode(engine, folder, job, prompts, info, mark):
+    """Two untimed batches per arm distinguish local drift from cross-arm differences."""
+    case = plan.Case("Repeat", 128, 8, 3, 3)
+    info["repeat"] = []
+    for i in (1, 2):
+        mark(f"repeat-{i}")
+        observer = prefill_probe.Choices(engine)
+        try:
+            data = await measure.wave(
+                observer,
+                case,
+                prompts[case.width][: case.requests],
+                i,
+                prefix=job["request_prefix"],
+            )
+            rows = [observer.rows[j] for j in range(case.requests)]
+            if not legal(case, data["requests"]) or any(len(r) != case.cap for r in rows):
+                raise measure.CheckFailed("incomplete_repeat")
+        except measure.CheckFailed as exc:
+            if not recoverable(exc):
+                raise
+            info["warnings"].append("repeat_missing")
+            break
+        measure.write(folder / f"repeat-{i}.json", dict(rows=rows, data=data))
+        info["repeat"].append(rows)
 
 
 async def begin_arm(engine, root, folder, job):
@@ -428,6 +459,7 @@ async def begin_arm(engine, root, folder, job):
     await engine.resume_generation()
     return dict(
         workers=[r["pid"] for r in rows],
+        **({"probes": [r.get("probe") for r in rows]} if topic == "reuse" else {}),
         allowed=rows[0]["allowed"],
         residual_states=sum(r["residual_states"] for r in rows),
         peak_reset=all(r["peak_reset"] for r in rows),
@@ -472,6 +504,33 @@ async def resident_suite(engine, folder, job, prompts, info, mark):
             measure.write(dest / "result.json", row)
 
 
+def prepare_prompts(tokenizer, path, topic):
+    # Only fixed shapes are allowed to use a deterministic local substitute.
+    # A present corpus must always pass its original digest check.
+    if topic == "reuse" and not path.exists():
+        rows = [
+            {
+                "conversations": [
+                    {
+                        "from": "human",
+                        "value": f"Request {i}. Explain latency for {i + 1} concurrent requests.",
+                    }
+                ]
+            }
+            for i in range(plan.CORPUS_SIZE)
+        ]
+        cases = [ap.CASES[key] for key in ap.TOPICS[topic].cases]
+        assert all(case.width is not None for case in cases)
+        prompts, corpus = measure.prepare(tokenizer, rows, cases)
+        corpus["source"] = "synthetic_fixed"
+        return prompts, corpus
+    data = measure.read_sharegpt(path, plan.DIGEST)
+    prompts, corpus = measure.prepare(tokenizer, data, plan.REQUIRED)
+    if topic == "reuse":
+        corpus["source"] = "sharegpt_fixed"
+    return prompts, corpus
+
+
 async def run(folder, job, info, mark):
     mark("plugins")
     measure.check_plugin("rlt_tp8")
@@ -482,9 +541,10 @@ async def run(folder, job, info, mark):
     os.chdir(folder)
     mark("tokenize")
     model = os.environ["MODEL_DIR"]
-    data = measure.read_sharegpt(Path(os.environ["RLT_SHAREGPT_PATH"]), plan.DIGEST)
-    prompts, info["corpus"] = measure.prepare(
-        get_tokenizer(model, local_files_only=True), data, plan.REQUIRED
+    prompts, info["corpus"] = prepare_prompts(
+        get_tokenizer(model, local_files_only=True),
+        Path(os.environ["RLT_SHAREGPT_PATH"]),
+        job["topic"],
     )
     options = ap.engine_options(job["topic"], job["arm"], job.get("sizes"))
     measure.write(folder / "options.json", options)

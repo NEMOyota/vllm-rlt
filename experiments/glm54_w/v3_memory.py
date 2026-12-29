@@ -32,7 +32,11 @@ def record(worker, phase, *, graph_bytes=None):
         row = dict(phase=phase, free=free, total=total, graph_bytes=graph_bytes)
         if phase == "captured":
             manager = worker.model_runner._loop_cudagraph_manager
-            row.update(decode=len(manager.stage_graphs), prefill=len(manager.prefill_graphs))
+            row.update(
+                decode=len(manager.stage_graphs),
+                prefill=len(getattr(manager, "prefill_graphs", {})),
+                unlinked=len(getattr(manager, "unlinked_graphs", None) or {}),
+            )
         try:
             stats = npu.memory_stats()
             row.update(
@@ -110,6 +114,9 @@ def profile_hbm(folder):
 def summarize(folder, job, *, layouts=None):
     """Keep device free bytes separate from board HBM and allocator peaks."""
     ranks = range(npu_inventory.DEVICE_COUNT)
+    paired = job.get("topic") == "reuse"
+    if paired:
+        layouts = ()
     if layouts is None:
         topic, arm = job["topic"], job["arm"]
         start = ap.TOPICS[topic].resident_start if arm == "resident" else arm
@@ -118,7 +125,11 @@ def summarize(folder, job, *, layouts=None):
     expected = [stages * len(plan.SIZES), stages * len(layouts)]
     rows = [rank_records(folder / f"memory-rank{i}.jsonl") for i in ranks]
     captured = [next((r for r in reversed(rs) if r["phase"] == "captured"), {}) for rs in rows]
-    verified = sum([r.get("decode"), r.get("prefill")] == expected for r in captured)
+    verified = sum(
+        [r.get("decode"), r.get("prefill")] == expected
+        and (not paired or r.get("unlinked") == expected[0])
+        for r in captured
+    )
     before = [next((r for r in reversed(rs) if r["phase"] == "before"), {}) for rs in rows]
     peaks = job.get("sampled_peak_mib") or []
     board = None
@@ -157,6 +168,7 @@ def summarize(folder, job, *, layouts=None):
     return dict(
         status=status,
         expected_decode_prefill=expected,
+        **({"expected_unlinked": expected[0]} if paired else {}),
         verified_ranks=verified,
         unfinished_capture_ranks=[i for i in ranks if before[i] and not captured[i]],
         graph_mib=[mib(r.get("graph_bytes")) for r in captured],
