@@ -120,7 +120,7 @@ class MemoryWorker(CaptureMemory, AblationWorker):
 
     def w_observe(self, topic, control):
         row = super().w_observe(topic, control)
-        if topic == "piecewise":
+        if topic in ap.PIECEWISE_TOPICS:
             import torch
 
             try:
@@ -161,7 +161,7 @@ def summarize(folder, job, *, layouts=None):
     """Keep device free bytes separate from board HBM and allocator peaks."""
     ranks = range(npu_inventory.DEVICE_COUNT)
     paired = job.get("topic") == "reuse"
-    piecewise = job.get("topic") == "piecewise"
+    piecewise = job.get("topic") in ap.PIECEWISE_TOPICS
     if paired:
         layouts = ()
     if layouts is None:

@@ -12,6 +12,7 @@ PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without 
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 PINS = {
+    "pw_mix": "e33579631284d512e462ed54391d3a551ac14890",
     "piecewise": "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9",
     "reuse": "02b026ec9c175d472964f48b24db1ebc17f1d39e",
     "pure": "8bae4b8cc0a1d09eb21740e65b158189485bbf94",
@@ -64,6 +65,39 @@ PIECEWISE_MASKS = {
     "wide": PIECEWISE_SIZES,
 }
 PIECEWISE_TRAFFIC = (W2, pure_plan.SHARE[0].key)
+PIECEWISE_TOPICS = ("piecewise", "pw_mix")
+PW_SCOPES = ("prefill", "mixed", "mixed_with_tails")
+
+
+def pw_sizes(topic, arm):
+    return PIECEWISE_MASKS[arm] if topic == "piecewise" else PIECEWISE_SIZES
+
+
+# V8 varies eligibility, never the captured shapes. Keep continuations
+# separate from delayed prompts and account for the real scheduler splits.
+PW_BUDGET = plan.options("rlt_tp8")["max_num_batched_tokens"]
+PW_CHUNK = plan.Case("Chunk", PW_BUDGET * 2, 16, 1, 1)
+PW_TAIL = plan.Case("Tail", PW_BUDGET + 1, 16, 1, 1)
+PW_LATE_C = 8
+PW_LATE_CHUNK = plan.Case("LateChunk", PW_BUDGET * 3 // 2, 32, PW_LATE_C, PW_LATE_C)
+# One Decode row per starter leaves the rest of the step for the late prompt.
+PW_LATE_TAIL = plan.Case("LateTail", PW_BUDGET - (PW_LATE_C - 1) + 1, 32, PW_LATE_C, PW_LATE_C)
+PW_JOINS = (
+    *(plan.Case("Late128", 128, 32, n, n) for n in (8, 32)),
+    PW_LATE_CHUNK,
+    PW_LATE_TAIL,
+)
+PW_PROBES = (PW_CHUNK, PW_TAIL, *PW_JOINS)
+PW_TRAFFIC = (W2, *(c.key for c in pure_plan.SHARE))
+CASES.update({c.key: c for c in PW_PROBES})
+
+
+def pw_probe_arm(case):
+    if case in (PW_TAIL, PW_LATE_TAIL):
+        return "mixed_with_tails"
+    if case in PW_JOINS:
+        return "mixed"
+    return None
 
 
 def piecewise_key(width):
@@ -98,7 +132,7 @@ V2_GRAPH_TOPICS = ("batch", "mixed")
 V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
 V5 = ("capacity", "stock")
-CAPACITY_TOPICS = (*V5, "pure", "piecewise")
+CAPACITY_TOPICS = (*V5, "pure", *PIECEWISE_TOPICS)
 DETAILED = ("routes", *CAPACITY_TOPICS)
 ROUTE_TOPICS = (*V3, *DETAILED)
 MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse")
@@ -121,7 +155,7 @@ TARGETS = {
 def followers(case):
     if case == PAIR:
         return 2
-    return int(case in ARRIVALS or case in capacity.FOLLOWERS)
+    return int(case in ARRIVALS or case in capacity.FOLLOWERS or case in PW_JOINS)
 
 
 PROBE_TARGETS = {**TARGETS, **capacity.TARGETS, **pure_plan.TARGETS}
@@ -133,7 +167,7 @@ def target_layout(key):
 
 def layouts(topic, arm):
     """Bound the captured inventory. Only one candidate adds a 16-way graph."""
-    if topic == "piecewise":
+    if topic in PIECEWISE_TOPICS:
         return pure_plan.CAPTURES
     if topic == "pure":
         return pure_plan.layouts(arm)
@@ -302,6 +336,13 @@ TOPICS = {
         capacity.ARMS,
         resident_start="padded",
     ),
+    "pw_mix": Experiment(
+        "v8",
+        "P0",
+        (*(c.key for c in PW_PROBES), *PW_TRAFFIC),
+        PW_SCOPES,
+        resident_start=PW_SCOPES[-1],
+    ),
     "piecewise": Experiment(
         "v7",
         "P0",
@@ -334,6 +375,12 @@ def select(target):
 
 
 def cases(topic, arm):
+    if topic == "pw_mix":
+        tails = (PW_TAIL.key, PW_LATE_TAIL.key)
+        if arm == "prefill":
+            return tuple(k for k in TOPICS[topic].cases if k not in tails)
+        if arm == "mixed_with_tails":
+            return (*tails, *PW_TRAFFIC)
     if topic == "piecewise":
         # B serves as the reference for C. Only repeat points exposed to the new width.
         if arm == "control":
@@ -369,7 +416,7 @@ def revision(topic, arm):
 def sessions(topic, isolated=False):
     """Map each engine directory to the logical measurements it owns."""
     exp = TOPICS[topic]
-    if topic in ("pure", "reuse", "piecewise") and isolated:
+    if topic in ("pure", "reuse", *PIECEWISE_TOPICS) and isolated:
         raise ValueError(f"The {topic} comparison requires one shared capture and resident masks")
     if isolated or exp.resident_start is None:
         return {a: (a,) for a in exp.arms}
@@ -389,7 +436,7 @@ def describe(topic, isolated=False):
 
 
 def row_padding(topic, arm):
-    return topic == "piecewise" or (topic in CAPACITY_TOPICS and arm == "padded")
+    return topic in PIECEWISE_TOPICS or (topic in CAPACITY_TOPICS and arm == "padded")
 
 
 def engine_options(topic, arm, sizes=None):
@@ -408,7 +455,7 @@ def engine_options(topic, arm, sizes=None):
     elif topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
-        if topic == "piecewise":
+        if topic in PIECEWISE_TOPICS:
             extra["rlt_ascend_piecewise_sizes"] = list(PIECEWISE_SIZES)
         if row_padding(topic, arm):
             extra["rlt_ascend_prefill_row_padding"] = True
@@ -463,6 +510,10 @@ def valid_sizes(sizes):
 
 
 def batch(case, prompts):
+    if case in PW_PROBES:
+        # Fit even the largest starting cohort in one 2048-token step.
+        d = case.requests - 1
+        return [*(p[:64] for p in prompts[128][:d]), prompts[4096][d][: case.width]]
     if case in PIECEWISE_PROBES:
         if case == REVERSE_SPLIT:
             return batch(SPLIT, prompts)[::-1]

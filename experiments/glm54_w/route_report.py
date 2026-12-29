@@ -22,6 +22,24 @@ def _padding_candidate(layouts, queries, decodes):
     return None
 
 
+def shapes(counts):
+    """Decode the live per-stage histogram, including optional V8 tail markers."""
+    for key, n in counts.items():
+        if not n or not key.startswith("shape/"):
+            continue
+        _, stage, reason, decode, lengths, fresh, bucket = key.removesuffix("/tail").split("/")
+        yield (
+            stage,
+            reason,
+            int(decode),
+            tuple(map(int, lengths.split(","))),
+            int(fresh),
+            bucket,
+            key.endswith("/tail"),
+            n,
+        )
+
+
 def _coverage(counts, layouts, requests, tokens):
     """Check four independent stage totals against actual graph-manager deltas."""
     if not counts or counts.get("route_gap"):
@@ -29,20 +47,15 @@ def _coverage(counts, layouts, requests, tokens):
     totals = {s: Counter() for s in measure.STAGES}
     hits = {s: Counter() for s in measure.STAGES}
     reasons = defaultdict(Counter)
-    shapes = defaultdict(Counter)
+    observed = defaultdict(Counter)
     candidates = defaultdict(Counter)
     replay = Counter()
     pw_requests = Counter()
-    for key, n in counts.items():
-        if not n or not key.startswith("shape/"):
-            continue
-        _, stage, reason, decode, lengths, fresh, bucket = key.split("/")
-        q = list(map(int, lengths.split(",")))
-        d = int(decode)
-        units = dict(groups=n, new_requests=n * int(fresh), prefill_tokens=n * sum(q))
+    for stage, reason, d, q, fresh, bucket, _, n in shapes(counts):
+        units = dict(groups=n, new_requests=n * fresh, prefill_tokens=n * sum(q))
         totals[stage].update(units)
         reasons[reason][stage] += n
-        shapes[(len(q), d, sum(q), max(q), reason)][stage] += n
+        observed[(len(q), d, sum(q), max(q), reason)][stage] += n
         if bucket != "-":
             hits[stage].update(units)
             width = int(bucket.split("x")[0])
@@ -75,7 +88,7 @@ def _coverage(counts, layouts, requests, tokens):
     def vector(row):
         return [row[stage] for stage in measure.STAGES]
 
-    ranked = sorted(shapes, key=lambda key: (-sum(shapes[key].values()), key))
+    ranked = sorted(observed, key=lambda key: (-sum(observed[key].values()), key))
     return dict(
         issues=[],
         coverage={
@@ -88,8 +101,8 @@ def _coverage(counts, layouts, requests, tokens):
         reasons={k: vector(v) for k, v in reasons.items()},
         **({"pw_requests": dict(pw_requests)} if pw_requests else {}),
         row_padding_upper_bound={k: vector(v) for k, v in candidates.items()},
-        top_shapes=[[*key, vector(shapes[key])] for key in ranked[:8]],
-        distinct_shapes=len(shapes),
+        top_shapes=[[*key, vector(observed[key])] for key in ranked[:8]],
+        distinct_shapes=len(observed),
     )
 
 

@@ -82,7 +82,7 @@ async def observe(engine, job, folder, label):
     common = [{k: v for k, v in r.items() if k not in ("rank", "free_mib")} for r in rows]
     if not isinstance(common[0].get("counts"), dict) or any(r != common[0] for r in common):
         return None
-    if job["topic"] == "piecewise":
+    if job["topic"] in ap.PIECEWISE_TOPICS:
         free = [r.get("free_mib") for r in rows]
         if all(type(n) is int and n >= 0 for n in free):
             common[0]["min_free_mib"] = min(free)
@@ -215,7 +215,7 @@ async def point(engine, folder, job, case, batch, mark):
             label,
             prefix=prefix,
             streams_only=job["topic"] == "overlap"
-            or (job["topic"] in ap.V5 and bool(ap.followers(case))),
+            or (job["topic"] in (*ap.V5, "pw_mix") and bool(ap.followers(case))),
         )
         rows = data["requests"]
         if not legal(case, rows):
@@ -235,7 +235,7 @@ async def point(engine, folder, job, case, batch, mark):
             # waves is different from a reproducible three-wave result.
             after = await observe(engine, job, folder, label)
             change = delta(previous, after)
-            if job["topic"] == "piecewise":
+            if job["topic"] in ap.PIECEWISE_TOPICS:
                 metrics["post_wave_free_mib"] = (after or {}).get("min_free_mib")
             if job["topic"] == "reuse":
                 metrics["dispatch"] = change

@@ -101,15 +101,17 @@ class CapacityEngine(FakeEngine):
                     limits=[r[3] if len(r) > 3 else r[0] - r[2] for r in layouts],
                     row_padding=ap.row_padding(self.topic, self.arm),
                 )
-                if self.topic == "piecewise":
+                if self.topic in ap.PIECEWISE_TOPICS:
                     row["allowed"].update(
-                        piecewise_sizes=list(ap.PIECEWISE_MASKS[self.arm]),
+                        piecewise_sizes=list(ap.pw_sizes(self.topic, self.arm)),
                         breaks_segments={k: [2, 3] for k in ap.piecewise_inventory()},
                     )
+                    if self.topic == "pw_mix":
+                        row["allowed"]["piecewise_scope"] = self.arm
                 if self.topic == "pure":
                     row["allowed"]["multi_padding"] = self.arm == "padded"
             else:
-                if self.topic == "piecewise":
+                if self.topic in ap.PIECEWISE_TOPICS:
                     row["free_mib"] = 900 - row["rank"]
                 row["policy"] = dict(policy="fcfs", prefer_running_core=True)
                 row["layouts"] = [[*r[:3], r[3] if len(r) > 3 else None] for r in layouts]
@@ -140,6 +142,25 @@ class CapacityEngine(FakeEngine):
             self.counts[bucket + "/live"] += size - padding
             self.counts[bucket + "/padding"] += padding
 
+    def split_prompt(self, length, d):
+        # Synthetic observations only. The product/scheduler test validates the real split.
+        budget = ap.PW_BUDGET - d
+        for offset in range(0, length, budget):
+            n = min(budget, length - offset)
+            tail = bool(offset and n == 1)
+            width = next(w for w in ap.PIECEWISE_SIZES if w >= n + d)
+            hit = (not d or self.arm != "prefill") and (not tail or self.arm == "mixed_with_tails")
+            path = "piecewise" if hit else "row_split"
+            bucket = f"{width}xPW" if hit else "-"
+            for stage in measure.STAGES:
+                name = f"shape/{stage}/{path}/{d}/{n}/{int(offset == 0)}/{bucket}"
+                self.counts[name + ("/tail" if tail else "")] += 1
+                if hit:
+                    self.counts[f"prefill/{bucket}/{stage}"] += 1
+            if hit:
+                self.counts[f"prefill/{bucket}/live"] += n + d
+                self.counts[f"prefill/{bucket}/padding"] += width - n - d
+
     async def add_request(self, request_id, prompt, params, data_parallel_rank):
         stream = await super().add_request(request_id, prompt, params, data_parallel_rank)
         key = next(k for k in ap.cases(self.topic, self.arm) if k in request_id)
@@ -148,7 +169,9 @@ class CapacityEngine(FakeEngine):
         self.pending.append(len(prompt["prompt_token_ids"]))
         case = ap.CASES[key]
         if len(self.seeds) == case.requests - ap.followers(case):
-            if case in ap.PIECEWISE_PROBES:
+            if case in (ap.PW_CHUNK, ap.PW_TAIL):
+                self.split_prompt(self.pending[0], 0)
+            elif case in ap.PIECEWISE_PROBES:
                 self.shape((case.width, 0, 0), self.pending)
             elif ap.followers(case):
                 self.shape((sum(self.pending), len(self.pending), 0), self.pending)
@@ -158,7 +181,12 @@ class CapacityEngine(FakeEngine):
 
     async def generate(self, prompt, params, request_id, data_parallel_rank):
         n = len(prompt["prompt_token_ids"])
-        if self.topic in ("pure", "piecewise"):
+        if self.topic == "pw_mix" and any(c.key in request_id for c in ap.PW_JOINS):
+            self.split_prompt(n, len(self.seeds))
+            async for event in super().generate(prompt, params, request_id, data_parallel_rank):
+                yield event
+            return
+        if self.topic in ("pure", *ap.PIECEWISE_TOPICS):
             target = next(
                 (row for row in ap.pure_plan.SINGLE if n <= row[0] <= (n + 127) // 128 * 128),
                 (n, 1, 0),
@@ -186,6 +214,8 @@ class CapacityEngine(FakeEngine):
         ("pure", 3),
         ("piecewise", 1),
         ("piecewise", 3),
+        ("pw_mix", 1),
+        ("pw_mix", 3),
     ],
 )
 def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
@@ -226,6 +256,30 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
     assert out["status"] == "COLLECTED", out.get("error", info["warnings"])
     assert len(out["pairs"]) == len(ap.TOPICS[topic].arms) - 1
     assert not engine.paused and out["session"]["engine_loads"] == 1
+    if topic == "pw_mix":
+        assert out["labels"] == dict(zip("ABC", ap.PW_SCOPES))
+        first, second = out["pairs"]
+        for case in (*ap.PW_JOINS, ap.PW_TAIL):
+            pair = second if case in (ap.PW_TAIL, ap.PW_LATE_TAIL) else first
+            point = pair["cases"][case.key]
+            assert point["status"] == "MATCHED" and not point["same_outputs"]
+            assert point["probe"]["status"] == "CROSS_DRIFT"
+            if ap.followers(case):
+                assert point["arrival_ratio"] > 0
+        assert first["cases"][ap.PW_CHUNK.key]["notes"] == ["no_new_replay"]
+        assert second["cases"][ap.W2]["notes"] == ["no_new_replay"]
+        last = out["arms"]["mixed_with_tails"]["cases"]
+        tail = last[ap.PW_LATE_TAIL.key]
+        assert tail["post_wave_min_mib"] == 893
+        assert tail["added_hits"] == [waves] * 4
+        assert tail["pw_groups"]["mixed_tail"] == [[waves] * 4] * 2
+        assert tail["pw_by_size"]["128"] == [[waves] * 4, waves, 7 * waves, 120 * waves]
+        assert last[ap.PW_TAIL.key]["pw_by_size"]["128"][-1] == 127 * waves
+        assert last[ap.PW_TAIL.key]["prelude"][4:6] == [2049 * waves] * 2
+        info["results"]["mixed"]["switch"]["allowed"]["piecewise_scope"] = "prefill"
+        bad = report.summarize(topic, jobs)
+        assert "piecewise_scope" in bad["pairs"][0]["cases"][ap.W2]["notes"]
+        return
     if topic == "piecewise":
         assert out["labels"] == {"A": "control", "B": "active", "C": "wide"}
         assert out["pw_enabled"]["active"] == [128, 256, 512, 1024]

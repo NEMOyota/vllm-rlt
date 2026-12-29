@@ -237,8 +237,10 @@ def comparison_warnings(a, b, session):
                     "limits"
                 ) != [r[3] if len(r) == 4 else r[0] - r[2] for r in expected]:
                     warnings.append("inventory_gap")
-                if topic == "piecewise":
-                    expected_pw = list(ap.PIECEWISE_MASKS[job["arm"]])
+                if topic in ap.PIECEWISE_TOPICS:
+                    if topic == "pw_mix" and actual.get("piecewise_scope") != job["arm"]:
+                        warnings.append("piecewise_scope")
+                    expected_pw = list(ap.pw_sizes(topic, job["arm"]))
                     if actual.get("piecewise_sizes") != expected_pw:
                         warnings.append("piecewise_mask")
                     entries = actual.get("breaks_segments", {})

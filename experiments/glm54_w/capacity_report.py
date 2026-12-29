@@ -6,7 +6,7 @@ from statistics import median
 
 from . import ablation_plan as ap
 from . import ablation_report as ar
-from . import measure, prefill_probe, report, route_report
+from . import measure, prefill_probe, pw_mix, report, route_report
 
 STAGES = measure.STAGES
 OPTIONAL_ERRORS = (KeyError, ValueError, TypeError, IndexError, ArithmeticError, AttributeError)
@@ -25,8 +25,10 @@ def _pw_totals(counts, sizes):
     return [sum(counts.get(f"{ap.piecewise_key(n)}/{s}", 0) for n in sizes) for s in STAGES]
 
 
-def _hits(counts, topic, arm):
+def _hits(counts, topic, arm, case=None):
     """Count actual replays enabled by this arm, excluding the shared baseline."""
+    if topic == "pw_mix":
+        return pw_mix.added(counts, arm, case)
     if topic == "piecewise":
         arms = ap.TOPICS[topic].arms
         index = arms.index(arm)
@@ -197,7 +199,7 @@ def _point(job, key):
                 for reason, v in coverage["reasons"].items()
                 if reason not in ("exact", "padded", "row_padded", "piecewise") and v[0]
             }
-            point["added_hits"] = _hits(counts, job["topic"], arm)
+            point["added_hits"] = _hits(counts, job["topic"], arm, ap.CASES[key])
             if job["topic"] in ap.V5 and arm in ("mixed", "padded"):
                 hot = {}
                 for layout in ap.capacity.HOT:
@@ -209,6 +211,8 @@ def _point(job, key):
                     point["hot"] = hot
             if job["topic"] == "piecewise":
                 _piecewise(point, data, ap.CASES[key], arm, coverage)
+            elif job["topic"] == "pw_mix":
+                pw_mix.describe(point, data, arm, coverage)
             elif job["topic"] == "pure":
                 point["multi"] = _pure_counts(counts, arm, point["issues"])
             else:
@@ -217,8 +221,8 @@ def _point(job, key):
                     for k in ("decode", "equal_rows", "reused_keys", "bound", "gap")
                 ]
             allowed = {ap.layout_key(r[:3]) for r in ap.layouts(job["topic"], arm)}
-            if job["topic"] == "piecewise":
-                allowed.update(map(ap.piecewise_key, ap.PIECEWISE_MASKS[arm]))
+            if job["topic"] in ap.PIECEWISE_TOPICS:
+                allowed.update(map(ap.piecewise_key, ap.pw_sizes(job["topic"], arm)))
             if any(
                 n and k.startswith("prefill/") and k.rsplit("/", 1)[0] not in allowed
                 for k, n in counts.items()
@@ -232,7 +236,8 @@ def _point(job, key):
                 # A delayed request can join existing streams only after Prelude.
                 start = 1 if ap.followers(ap.CASES[key]) else 0
                 point["hit_waves"] = sum(
-                    all(_hits(w["dispatch"], job["topic"], arm)[start:]) for w in waves
+                    all(_hits(w["dispatch"], job["topic"], arm, ap.CASES[key])[start:])
+                    for w in waves
                 )
     except OPTIONAL_ERRORS as e:
         point["issues"].append("invalid_details:" + type(e).__name__)
@@ -269,11 +274,12 @@ def _pair(a, b, key, left, right, warnings):
     )
     if left.get("arrival_ms") and right.get("arrival_ms"):
         row["arrival_ratio"] = round(left["arrival_ms"] / right["arrival_ms"], 4)
-    probe_case = (
-        ap.CASES[key] in ap.PIECEWISE_PROBES
-        if a["topic"] == "piecewise"
-        else key != ap.W2 and key in ap.PROBE_TARGETS
-    )
+    if a["topic"] == "pw_mix":
+        probe_case = ap.pw_probe_arm(ap.CASES[key]) == b["arm"]
+    elif a["topic"] == "piecewise":
+        probe_case = ap.CASES[key] in ap.PIECEWISE_PROBES
+    else:
+        probe_case = key != ap.W2 and key in ap.PROBE_TARGETS
     if probe_case and x["inputs"] == y["inputs"]:
         try:
             detail = prefill_probe.compare(a, b, key)
@@ -340,8 +346,16 @@ def summarize(out, jobs):
         cohort_order=["ttft50", "queue50", "after_schedule50"],
     )
     arms = ap.TOPICS[topic].arms
-    if topic in ("pure", "piecewise"):
+    if topic in ("pure", *ap.PIECEWISE_TOPICS):
         out.pop("core1_order")
+    if topic == "pw_mix":
+        out["labels"] = dict(zip("ABC", arms))
+        out["pw_sizes"] = list(ap.PIECEWISE_SIZES)
+        out["pw_groups_order"] = ["piecewise_hits", "all_groups"]
+        out["pw_by_size_order"] = ["stage_hits", "prelude_prefill", "prelude_decode", "prelude_pad"]
+        out["added_hits_kind"] = (
+            "B mixed without tail, C cached tails. Controlled probes count only their target."
+        )
     if topic == "piecewise":
         out["labels"] = dict(zip("ABC", arms))
         out["added_hits_kind"] = "PIECEWISE widths added since the preceding arm"

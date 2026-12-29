@@ -8,7 +8,7 @@ from dataclasses import replace
 from statistics import median
 
 from . import ablation_plan as ap
-from . import measure
+from . import measure, pw_mix
 from .arrivals import arrivals
 
 
@@ -59,7 +59,11 @@ async def collect(engine, folder, job, prompts, info, mark, observe, delta):
         case = ap.CASES[key]
         if key == ap.W2 or key not in info["cases"]:
             continue
-        if job["topic"] == "piecewise":
+        if job["topic"] == "pw_mix":
+            target = ap.pw_probe_arm(case)
+            if target is None:
+                continue
+        elif job["topic"] == "piecewise":
             if case not in ap.PIECEWISE_PROBES:
                 continue
             target = ap.piecewise_key(case.width)
@@ -98,9 +102,12 @@ async def collect(engine, folder, job, prompts, info, mark, observe, delta):
                 break
             after = await observe(engine, job, folder, label + "-after")
             counts = delta(before, after)
-            hits = (
-                None if counts is None else [counts.get(f"{target}/{s}", 0) for s in measure.STAGES]
-            )
+            hits = None
+            if counts is not None:
+                if job["topic"] == "pw_mix":
+                    hits = pw_mix.added(counts, target, case)
+                else:
+                    hits = [counts.get(f"{target}/{s}", 0) for s in measure.STAGES]
             before = after
             measure.write(folder / (label + ".json"), dict(data=data, rows=rows, counts=counts))
             runs.append(dict(rows=rows, hits=hits))
@@ -155,13 +162,15 @@ def compare(a, b, key):
         hits_b=[r["hits"] for r in right],
     )
     incoming = ap.followers(ap.CASES[key])
+    # Async lookahead can schedule a delayed prompt alone at Prelude.
+    start = 1 if incoming and a.get("topic") == "pw_mix" else 0
     if incoming:
         result["arrivals_ab"] = differences(
             aa[0][-incoming:] + aa[1][-incoming:], bb[0][-incoming:] + bb[1][-incoming:]
         )
     if not all(hits is not None and not any(hits) for hits in result["hits_a"]):
         status = "REFERENCE_UNCONFIRMED"
-    elif not all(hits and all(hits) for hits in result["hits_b"]):
+    elif not all(hits and all(hits[start:]) for hits in result["hits_b"]):
         status = "TARGET_UNCONFIRMED"
     elif result["aa"]["changed"] or result["bb"]["changed"]:
         status = "REPEAT_DRIFT"

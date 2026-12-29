@@ -14,7 +14,7 @@ def _piecewise(step):
     return getattr(getattr(step, "cudagraph_mode_override", None), "name", None) == "PIECEWISE"
 
 
-def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
+def _prefill_route(step, spans, counts, *, detail=False, blocked=None, mark_tails=False):
     """Observe actual per-stage splits, including eager fallbacks. No device reads."""
     decodes = sum(not s.prefill for s in spans)
     if decodes == len(spans):
@@ -46,7 +46,12 @@ def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
         layout = f"{bucket.tokens}x{bucket.requests}d{bucket.decodes}" if bucket else "-"
         if reason == "piecewise":
             layout = f"{step.num_tokens_after_padding or size}xPW"
-        counts[f"shape/{stage}/{reason}/{decodes}/{queries}/{fresh}/{layout}"] += 1
+        key = f"shape/{stage}/{reason}/{decodes}/{queries}/{fresh}/{layout}"
+        if mark_tails and any(
+            s.prefill and s.token_count == 1 and s.token_start > 0 for s in spans
+        ):
+            key += "/tail"
+        counts[key] += 1
     else:
         counts[f"route/{stage}/{size}x{len(spans)}d{decodes}/{reason}"] += 1
 
@@ -110,7 +115,12 @@ def _observe_groups(runner, topic, counts):
                             else "tp_padding_disabled"
                         )
                     _prefill_route(
-                        step, spans, counts, detail=topic in ap.DETAILED, blocked=blocked
+                        step,
+                        spans,
+                        counts,
+                        detail=topic in ap.DETAILED,
+                        blocked=blocked,
+                        mark_tails=topic == "pw_mix",
                     )
                     if step.op.value == "prelude":
                         _prelude_counts(step, spans, counts)
@@ -167,7 +177,7 @@ def _graph_counts(manager, topic):
             if stage == "prelude":
                 result[f"{key}/live"] += item["live_rows"]
                 result[f"{key}/padding"] += item["padding_rows"]
-    if topic == "piecewise":
+    if topic in ap.PIECEWISE_TOPICS:
         for (op, depth, width), entry in manager.piecewise_graphs.items():
             stage = f"core{depth}" if op.value == "core" else op.value
             key = ap.piecewise_key(width)
@@ -211,12 +221,19 @@ class AblationWorker(PerformanceWorker):
             graphs = runner._loop_cudagraph_manager
             if not hasattr(self, "_w_layouts"):
                 self._w_layouts = graphs.prefill_buckets
-            if topic == "piecewise":
+            if topic in ap.PIECEWISE_TOPICS:
                 # Preserve the coordinated FULL inventory, page policy and graph pool.
+                if topic == "pw_mix" or hasattr(graphs, "piecewise_scope"):
+                    from vllm_rlt.worker.ascend_piecewise import PiecewiseScope
+
+                    graphs.piecewise_scope = (
+                        PiecewiseScope(arm) if topic == "pw_mix" else PiecewiseScope.PREFILL
+                    )
+                    allowed["piecewise_scope"] = graphs.piecewise_scope.value
                 if not hasattr(self, "_w_pw_sizes"):
                     self._w_pw_sizes = graphs.piecewise_sizes
                 graphs.piecewise_sizes = tuple(
-                    n for n in self._w_pw_sizes if n in ap.PIECEWISE_MASKS[arm]
+                    n for n in self._w_pw_sizes if n in ap.pw_sizes(topic, arm)
                 )
                 allowed["piecewise_sizes"] = list(graphs.piecewise_sizes)
                 allowed["breaks_segments"] = {

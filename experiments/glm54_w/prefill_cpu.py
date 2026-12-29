@@ -35,7 +35,8 @@ def test_options(topic):
     + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16]
     + [("capacity", k) for k in ap.capacity.TARGETS]
     + [("pure", k) for k in ap.pure_plan.TARGETS]
-    + [("piecewise", c.key) for c in ap.PIECEWISE_PROBES],
+    + [("piecewise", c.key) for c in ap.PIECEWISE_PROBES]
+    + [("pw_mix", c.key) for c in ap.PW_PROBES],
 )
 def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     config, kv = scheduler_config_factory(
@@ -72,7 +73,7 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
         assert all(b.requests < 16 for b in buckets)
     case = ap.CASES[key]
     prompts = ap.batch(case, {n: [[j] * n for j in range(64)] for n in (128, 1024, 4096)})
-    target = None if topic == "piecewise" else ap.target_layout(key)
+    target = None if topic in ap.PIECEWISE_TOPICS else ap.target_layout(key)
     starters = case.requests - ap.followers(case)
     submitted, pending, hits = [], [], set()
     for _ in range(2000):
@@ -87,10 +88,30 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
             step = scheduler.schedule()
             pending.append(step)
             bucket, _ = plan.resolve(step.spans, pages)
-            if topic == "piecewise":
+            if topic in ap.PIECEWISE_TOPICS:
                 from vllm_rlt.worker.ascend_piecewise import prefill_capacity
 
-                hit = not bucket and prefill_capacity(extra[0], step.spans) == case.width
+                size = prefill_capacity(extra[0], step.spans)
+                if topic == "piecewise":
+                    hit = not bucket and size == case.width
+                else:
+                    pre = [s for s in step.spans if s.prefill]
+                    late = len(pre) < len(step.spans)
+                    hit = (
+                        not bucket
+                        and size is not None
+                        and len(pre) == 1
+                        and (late == bool(ap.followers(case)))
+                    )
+                    if case in (ap.PW_TAIL, ap.PW_LATE_TAIL):
+                        hit = (
+                            hit
+                            and pre[0].token_start > 0
+                            and pre[0].token_count == 1
+                            and size == 128
+                        )
+                    elif case in (ap.PW_CHUNK, ap.PW_LATE_CHUNK):
+                        hit = hit and pre[0].token_start > 0 and pre[0].token_count > 1
             else:
                 hit = bucket and (bucket.tokens, bucket.requests, bucket.decodes) == target
             if hit:
@@ -150,7 +171,7 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
     graphs = LoopAscendGraphManager.__new__(LoopAscendGraphManager)
     runner._loop_cudagraph_manager = graphs
     initial, pages, *extra = capture_plan(source, runner)
-    if topic == "piecewise":
+    if topic in ap.PIECEWISE_TOPICS:
         graphs.piecewise_sizes, graphs.piecewise_graphs = extra[0], {}
     graphs.prefill_buckets, graphs.prefill_page_sizes = initial, pages
     monkeypatch.setattr(torch, "npu", NS(), raising=False)
@@ -163,6 +184,22 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert entry["allowed"]["layouts"] == [list(r[:3]) for r in expected]
         assert entry["allowed"]["row_padding"] is ap.row_padding(topic, arm)
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
+        if topic == "pw_mix":
+            assert entry["allowed"]["piecewise_scope"] == arm
+            assert graphs.piecewise_sizes == ap.PIECEWISE_SIZES
+            decode = (LoopSpan("d", 77, 1, 0),)
+            suffix = (LoopSpan("p", 2048, 128, 0, True),)
+            tail = (LoopSpan("t", 2048, 1, 0, True),)
+            assert graphs.select_piecewise_prefill(decode) is None
+            assert graphs.select_piecewise_prefill(suffix) == 128
+            assert graphs.select_piecewise_prefill(decode + suffix) == (
+                None if arm == "prefill" else 256
+            )
+            for group in (tail, decode + tail):
+                assert graphs.select_piecewise_prefill(group) == (
+                    128 if arm == "mixed_with_tails" else None
+                )
+            continue
         if topic == "piecewise":
             enabled = ap.PIECEWISE_MASKS[arm]
             assert graphs.piecewise_sizes == enabled

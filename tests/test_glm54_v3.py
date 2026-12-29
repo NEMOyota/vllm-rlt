@@ -303,7 +303,9 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic, wave
         assert report.verify(active, ap.W1) == "partial_target"
 
 
-@pytest.mark.parametrize("topic,prefill", [("prompt", 36), ("overlap", 48), ("piecewise", 32)])
+@pytest.mark.parametrize(
+    "topic,prefill", [("prompt", 36), ("overlap", 48), ("piecewise", 32), ("pw_mix", 32)]
+)
 def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     from experiments.glm54_w import v3_memory as mem
 
@@ -318,7 +320,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
             npu.free -= 10
 
     def capture(*, profile_only=False):
-        if topic == "piecewise":
+        if topic in ap.PIECEWISE_TOPICS:
             for width in reversed(ap.PIECEWISE_SIZES):
                 graphs._capture_stages(None, None, None, NS(tokens=width), None, True)
         npu.free = 700
@@ -328,7 +330,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
         w = mem.MemoryWorker()
         w.rank = w.device = rank
         graphs = NS(stage_graphs=range(24), prefill_graphs=range(prefill))
-        if topic == "piecewise":
+        if topic in ap.PIECEWISE_TOPICS:
             graphs._capture_stages = capture_stages
             graphs.piecewise_graphs = [
                 (NS(value=op), int(depth), int(width))
@@ -342,7 +344,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
         assert w.model_runner.capture_model() == 350 * mem.MIB
         mem.record(w, "replay")
         assert len(mem.rank_records(tmp_path / f"memory-rank{rank}.jsonl")) == (
-            3 + 2 * len(ap.PIECEWISE_SIZES) if topic == "piecewise" else 3
+            3 + 2 * len(ap.PIECEWISE_SIZES) if topic in ap.PIECEWISE_TOPICS else 3
         )
     job = dict(topic=topic, arm="resident", exit=0, release="PASS", sampled_peak_mib=[65000] * 8)
     result = mem.summarize(tmp_path, job)
@@ -350,7 +352,7 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     assert result["sampled_board_min"]["free_mib"] == 536
     assert result["sampled_device_min"]["free_mib"] == 693
     assert result["graph_mib"] == [350] * 8
-    if topic == "piecewise":
+    if topic in ap.PIECEWISE_TOPICS:
         assert result["expected_piecewise_stages"] == 20
         assert graphs._capture_stages is capture_stages
         assert result["pw_capture_free_mib"]["2048"]["before_min"] == 1043
