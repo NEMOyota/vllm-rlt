@@ -4,12 +4,16 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 
+from . import capacity_plan as capacity
 from . import plan
 
 BASE = "ff603f6c2123d5387f6e14b6010ab8d30f72731d"
 PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without counters
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
+CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 PINS = {
+    "capacity": CAPACITY_PIN,
+    "stock": CAPACITY_PIN,
     "routes": PREFILL_PIN,
     "prompt": PREFILL_PIN,
     "overlap": PREFILL_PIN,
@@ -49,10 +53,13 @@ WIDER = plan.Case("Wider", 256, 32, 5, 5)
 PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
+CASES.update({c.key: c for c in capacity.CASES})
 V2_GRAPH_TOPICS = ("batch", "mixed")
 V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
-ROUTE_TOPICS = (*V3, "routes")
+V5 = ("capacity", "stock")
+DETAILED = ("routes", *V5)
+ROUTE_TOPICS = (*V3, *DETAILED)
 GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *ROUTE_TOPICS)
 MIXED_BASE = (128, 1, 0)
 TARGETS = {
@@ -71,11 +78,19 @@ TARGETS = {
 def followers(case):
     if case == PAIR:
         return 2
-    return int(case in ARRIVALS)
+    return int(case in ARRIVALS or case in capacity.FOLLOWERS)
+
+
+def target_layout(key):
+    if key in capacity.TARGETS:
+        return capacity.TARGETS[key]
+    return TARGETS[key]
 
 
 def layouts(topic, arm):
     """Bound the captured inventory. Only one candidate adds a 16-way graph."""
+    if topic in V5:
+        return capacity.layouts(arm, phase3_layouts())
     if topic == "prompt":
         if arm == "control":
             return ()
@@ -167,6 +182,20 @@ class Experiment:
     resident_start: str | None = None
 
 
+_FIXED = tuple(c.key for c in capacity.FIXED)
+_JOIN = tuple(c.key for c in capacity.FOLLOWERS)
+_FILL = tuple(c.key for c in capacity.FILL)
+_SHARED = (W2, *_FIXED, "Packed-C4-N4", "Overlap-C5-N5")
+CAPACITY_CASES = {
+    "off": (W1, W2),
+    "single": (W1, W2, *_FIXED, "Packed-C4-N4"),
+    "packed": _SHARED,
+    "common": (W2, *_FIXED, "Overlap-C5-N5", W6, W7, *_JOIN),
+    "mixed": (W2, *_FIXED, W6, W7, *_JOIN, *_FILL),
+    "padded": (W2, *_FIXED, *_FILL),
+}
+
+
 TOPICS = {
     "fcfs": Experiment("pr1", "P0", (REFILL, W4), resident_start="control"),
     "chunk": Experiment("pr1", "P1", (MIX.key, REFILL, W4)),
@@ -205,6 +234,14 @@ TOPICS = {
     "overlap": Experiment("v3", "P0", tuple(c.key for c in ARRIVALS), resident_start="active"),
     # One delayed 128-token prompt joins four streams before the natural W workloads.
     "routes": Experiment("v4", "P0", ("Overlap-C5-N5", W2, W5, W6, W7), ("active",)),
+    "capacity": Experiment(
+        "v5",
+        "P0",
+        tuple(dict.fromkeys(k for keys in CAPACITY_CASES.values() for k in keys)),
+        capacity.ARMS,
+        resident_start="padded",
+    ),
+    "stock": Experiment("v5ref", "P0", _SHARED, ("single", "stock"), resident_start="stock"),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
 P0 = ("fcfs", "short", "long")
@@ -221,6 +258,8 @@ def select(target):
 
 
 def cases(topic, arm):
+    if topic == "capacity":
+        return CAPACITY_CASES[arm]
     if topic == "prompt":
         if arm == "control":
             return tuple(k for k in TOPICS[topic].cases if k != PACKED_PROBES[-1].key)
@@ -274,6 +313,8 @@ def engine_options(topic, arm, sizes=None):
     if topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
+        if topic == "capacity" and arm == "padded":
+            extra["rlt_ascend_prefill_row_padding"] = True
     elif topic in V2_GRAPH_TOPICS:
         opts["gpu_memory_utilization"] = V2_GRAPH_UTILIZATION
         if topic == "mixed":
@@ -325,6 +366,8 @@ def valid_sizes(sizes):
 
 
 def batch(case, prompts):
+    if case in capacity.CASES:
+        return capacity.batch(case, prompts)
     if case in (PADDED, WIDER):
         return [*prompts[128][:4], prompts[1024][4][: case.width]]
     if case == RAGGED:

@@ -16,7 +16,7 @@ from vllm_rlt.core.async_scheduler import LoopAsyncScheduler
 pytest_plugins = ("tests.plugin.conftest",)
 
 
-@pytest.mark.parametrize("topic", (*ap.V3, "phase3"))
+@pytest.mark.parametrize("topic", (*ap.V3, *ap.V5, "phase3"))
 def test_options(topic):
     opts = ap.phase3_options() if topic == "phase3" else ap.engine_options(topic, "resident")
     args = AsyncEngineArgs(model="unused", **opts)
@@ -32,7 +32,8 @@ def test_options(topic):
 @pytest.mark.parametrize(
     "topic,key",
     [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases]
-    + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16],
+    + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16]
+    + [("capacity", k) for k in ap.capacity.TARGETS],
 )
 def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     config, kv = scheduler_config_factory(
@@ -69,7 +70,7 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
         assert all(b.requests < 16 for b in buckets)
     case = ap.CASES[key]
     prompts = ap.batch(case, {n: [[j] * n for j in range(64)] for n in (128, 1024, 4096)})
-    target = ap.TARGETS[key]
+    target = ap.target_layout(key)
     starters = case.requests - ap.followers(case)
     submitted, pending, hits = [], [], set()
     for _ in range(2000):
@@ -98,3 +99,68 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     # coalesce it with ongoing streams in both Core passes and Coda.
     expected = measure.STAGES[1:] if ap.followers(case) else measure.STAGES
     assert set(expected) <= hits, (key, hits)
+
+
+def test_capacity_selection_replays_only_observed_prompt_sizes():
+    from experiments.glm54_w.capacity_replay import simulate
+
+    shapes = {(ap.W6, 7, q): 1 for q in (10, 14, 15, 18, 144, 158, 399)}
+    shapes.update({(ap.W7, 31, q): 1 for q in (36, 47, 802)})
+    result = simulate(shapes, (128,), budget=3, alignment=8)
+    assert result["reference"]["hits"] == 0
+    assert (
+        result["v5"]
+        == result["greedy"]
+        == dict(hits=8, pad_tokens=70, per_case={ap.W6: [6, 7], ap.W7: [2, 3]})
+    )
+    assert set(result["greedy_layouts"]) == set(ap.capacity.HOT)
+
+
+@pytest.mark.parametrize("topic", ap.V5)
+def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
+    import torch
+
+    from experiments.glm54_w.ablation_worker import AblationWorker
+    from vllm_rlt.core.loop_types import LoopSpan
+    from vllm_rlt.worker.npu_graph import LoopAscendGraphManager
+
+    opts = ap.engine_options(topic, "resident")
+    source = NS(
+        additional_config=opts["additional_config"],
+        scheduler_config=NS(
+            max_num_seqs=32, max_num_batched_tokens=2048, enable_chunked_prefill=True
+        ),
+    )
+    runner = NS(
+        model_config=NS(max_model_len=4224),
+        block_tables=NS(block_sizes=[128]),
+        _pending_loop_output=None,
+        _loop_states={},
+        _draft_states={},
+        _loop_input_builder=NS(clear_prepared_batch=lambda: None),
+    )
+    graphs = LoopAscendGraphManager.__new__(LoopAscendGraphManager)
+    runner._loop_cudagraph_manager = graphs
+    initial, pages = capture_plan(source, runner)
+    graphs.prefill_buckets, graphs.prefill_page_sizes = initial, pages
+    monkeypatch.setattr(torch, "npu", NS(), raising=False)
+    w = AblationWorker()
+    w.rank, w.model_runner = 0, runner
+    arms = ap.TOPICS[topic].arms
+    for arm in (*arms, *reversed(arms)):
+        entry = w.w_begin_arm(topic, arm)
+        expected = ap.layouts(topic, arm)
+        assert entry["allowed"]["layouts"] == [list(r[:3]) for r in expected]
+        assert entry["allowed"]["row_padding"] is (arm == "padded")
+        assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
+        for case in ap.capacity.FILL:
+            data = ap.batch(case, {n: [[i] * n for i in range(8)] for n in (128, 1024)})
+            spans = tuple(LoopSpan(str(i), 0, len(p), 0, prefill=True) for i, p in enumerate(data))
+            bucket = graphs.select_prefill_bucket(spans)
+            assert (bucket is not None) is (arm == "padded")
+        for d, n, _ in ap.capacity.JOINS:
+            batch = (
+                *(LoopSpan(str(i), 5, 1, 0) for i in range(d)),
+                LoopSpan("new", 0, n, 0, prefill=True),
+            )
+            assert (graphs.select_prefill_bucket(batch) is not None) is (arm in ("mixed", "padded"))

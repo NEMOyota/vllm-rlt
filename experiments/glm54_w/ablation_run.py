@@ -209,7 +209,8 @@ async def point(engine, folder, job, case, batch, mark):
             folder,
             label,
             prefix=prefix,
-            streams_only=job["topic"] == "overlap",
+            streams_only=job["topic"] == "overlap"
+            or (job["topic"] in ap.V5 and bool(ap.followers(case))),
         )
         rows = data["requests"]
         if not legal(case, rows):
@@ -218,31 +219,45 @@ async def point(engine, folder, job, case, batch, mark):
         outputs.append(data["outputs_hash"])
         first.append(data["first_hash"])
         metrics = report.wave_metrics(data)
-        if ap.TOPICS[job["topic"]].group in ("v2", "v3", "v4"):
+        if job["topic"] in ap.ROUTE_TOPICS or ap.TOPICS[job["topic"]].group == "v2":
             metrics["intervals"] = data["intervals"]
             if "arrivals_ms" in data:
                 metrics["arrivals_ms"] = data["arrivals_ms"]
             if "new_ttft_ms" in data:
                 metrics["new_ttft_ms"] = data["new_ttft_ms"]
-        if job["topic"] in ap.V3:
+        if job["topic"] in (*ap.V3, *ap.V5):
             # Snapshot after the client clock stops. A single hit in three
             # waves is different from a reproducible three-wave result.
             after = await observe(engine, job, folder, label)
             change = delta(previous, after)
-            target = ap.layout_key(ap.TARGETS[key])
-            metrics["target_hits"] = (
-                [change.get(f"{target}/{s}", 0) for s in measure.STAGES]
-                if change is not None
-                else None
-            )
+            if job["topic"] in ap.V5:
+                # Keep per-wave treatment evidence separate from untimed probes.
+                metrics["dispatch"] = (
+                    {
+                        k: n
+                        for k, n in (change or {}).items()
+                        if n and k.startswith(("prefill/", "shape/"))
+                    }
+                    if change is not None
+                    else None
+                )
+            else:
+                target = ap.layout_key(ap.TARGETS[key])
+                metrics["target_hits"] = (
+                    [change.get(f"{target}/{s}", 0) for s in measure.STAGES]
+                    if change is not None
+                    else None
+                )
             previous = after
         snapshots.append(metrics)
-        if job["topic"] == "prompt" and key == ap.W2:
+        if job["topic"] in ("prompt", *ap.V5) and key == ap.W2:
             timing.append(cohorts(rows))
         if key in (ap.REFILL, ap.W4, ap.MIX.key):
             timing.append(cohorts(rows))
     after = (
-        previous if job["topic"] in ap.V3 else await observe(engine, job, folder, key + "-after")
+        previous
+        if job["topic"] in (*ap.V3, *ap.V5)
+        else await observe(engine, job, folder, key + "-after")
     )
     counts = delta(before, after)
     if stream and counts is not None:
@@ -257,7 +272,7 @@ async def point(engine, folder, job, case, batch, mark):
     elif min(counts.get("decode/" + s, 0) for s in measure.STAGES) <= 0:
         issues.append("decode_not_seen")
     summary = report.aggregate(snapshots, job["waves"])
-    if job["topic"] == "routes":
+    if job["topic"] in ap.DETAILED:
         summary.update(
             requests=case.requests * job["waves"],
             input_tokens=sum(map(len, batch)) * job["waves"],
@@ -343,9 +358,10 @@ async def suite(engine, folder, job, prompts, info, mark):
     initial = await observe(engine, job, folder, "initial")
     if topic in ap.ROUTE_TOPICS:
         info["policy"] = (initial or {}).get("policy")
-    if topic == "routes":
+    if topic in ap.DETAILED:
         info["layouts"] = (initial or {}).get("layouts", [])
-        expected = [list(r[:3]) + [r[3] if len(r) > 3 else None] for r in ap.phase3_layouts()]
+        wanted = ap.phase3_layouts() if topic == "routes" else ap.layouts(topic, arm)
+        expected = [list(r[:3]) + [r[3] if len(r) > 3 else None] for r in wanted]
         if info["layouts"] != expected:
             info["warnings"].append("inventory_gap")
         if info["policy"] != {"policy": "fcfs", "prefer_running_core": True}:
@@ -386,7 +402,7 @@ async def suite(engine, folder, job, prompts, info, mark):
                 raise
             info["warnings"].append(key + "_incomplete")
         mark(key + "-done")
-    if topic in ap.V3:
+    if topic in (*ap.V3, *ap.V5):
         await prefill_probe.collect(engine, folder, job, prompts, info, mark, observe, delta)
     try:
         _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end", **options)

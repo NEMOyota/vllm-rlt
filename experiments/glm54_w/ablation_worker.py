@@ -22,6 +22,8 @@ def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
     bucket = step.prefill_bucket
     if bucket is not None:
         reason = "exact" if bucket.tokens == size else "padded"
+        if detail and len(spans) < bucket.requests:
+            reason = "row_padded"
     elif blocked:
         reason = blocked
     elif step.cudagraph_manager is None:
@@ -55,11 +57,37 @@ def _observe_groups(runner, topic, counts):
     from vllm_rlt.worker.input_batch import _direct_group_ineligibility_reason
 
     execute = runner._execute_loop_group
+    previous_core_rows = None
 
     @wraps(execute)
     def observed(step, *args, **kwargs):
+        nonlocal previous_core_rows
         # Keep all engine errors outside the optional diagnostics handler.
         result = execute(step, *args, **kwargs)
+        if topic in ap.V5:
+            # Only keep Python row keys between consecutive Core calls. A match
+            # does not prove that skipping MRv2 would be safe.
+            previous, previous_core_rows = previous_core_rows, None
+            try:
+                if step.is_uniform_decode and step.op.value == "core":
+                    batch = step.prepared_batch
+                    keys = batch.row_keys if batch is not None else None
+                    if step.spans[0].depth == 0 and keys is not None:
+                        bound = (
+                            getattr(batch, "packed_state", None) is not None
+                            and getattr(batch, "attn_metadata", None) is not None
+                        )
+                        previous_core_rows = (keys, bound)
+                    elif step.spans[0].depth == 1:
+                        counts["core1/decode"] += 1
+                        if previous is not None and keys == previous[0]:
+                            counts["core1/equal_rows"] += 1
+                            if keys is previous[0]:
+                                counts["core1/reused_keys"] += 1
+                                if previous[1]:
+                                    counts["core1/bound"] += 1
+            except (AttributeError, TypeError, IndexError):
+                counts["core1/gap"] += 1
         try:
             if not step.is_uniform_decode:
                 spans = step.ordered_spans or step.spans
@@ -71,7 +99,9 @@ def _observe_groups(runner, topic, counts):
                             if runner._loop_input_builder.tp_graph_padding
                             else "tp_padding_disabled"
                         )
-                    _prefill_route(step, spans, counts, detail=topic == "routes", blocked=blocked)
+                    _prefill_route(
+                        step, spans, counts, detail=topic in ap.DETAILED, blocked=blocked
+                    )
                     if step.op.value == "prelude":
                         _prelude_counts(step, spans, counts)
         except Exception as exc:
@@ -161,12 +191,19 @@ class AblationWorker(PerformanceWorker):
             graphs = runner._loop_cudagraph_manager
             if not hasattr(self, "_w_layouts"):
                 self._w_layouts = graphs.prefill_buckets
-            if topic in ap.V3:
+            if topic in (*ap.V3, *ap.V5):
                 # Rebuild the index only after drain. Never widen the TP intersection.
                 wanted = {row[:3] for row in ap.layouts(topic, arm)}
-                graphs.prefill_buckets = tuple(
+                selected = tuple(
                     b for b in self._w_layouts if (b.tokens, b.requests, b.decodes) in wanted
                 )
+                if topic in ap.V5:
+                    from vllm_rlt.worker.ascend_prefill import PrefillPlan
+
+                    graphs.prefill_plan = PrefillPlan(selected, allow_row_padding=arm == "padded")
+                    allowed["row_padding"] = arm == "padded" and any(b.pad_rows for b in selected)
+                else:
+                    graphs.prefill_buckets = selected
                 allowed["limits"] = [b.max_query_len for b in graphs.prefill_buckets]
             elif arm == "control":
                 graphs.prefill_buckets = tuple(
@@ -216,7 +253,7 @@ class AblationWorker(PerformanceWorker):
                     "prefer_running_core": layout.prefer_running_core,
                     "policy": str(runner.vllm_config.scheduler_config.policy),
                 }
-                if topic == "routes":
+                if topic in ap.DETAILED:
                     extra["layouts"] = sorted(
                         [b.tokens, b.requests, b.decodes, b.query_limit]
                         for b in manager.prefill_buckets

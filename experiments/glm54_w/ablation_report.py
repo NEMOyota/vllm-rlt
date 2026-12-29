@@ -125,7 +125,7 @@ def verify(job, key):
     return None
 
 
-def _groups(waves):
+def cohort_medians(waves):
     if not waves:
         return None
 
@@ -167,7 +167,7 @@ def _prefill_side(data):
     if len(routes) > len(result["routes"]):
         result["omitted_routes"] = len(routes) - len(result["routes"])
     if data["groups"]:
-        result["groups"] = _groups(data["groups"])
+        result["groups"] = cohort_medians(data["groups"])
     if waves and "arrivals_ms" in waves[0]:
         result["arrivals_ms"] = [w["arrivals_ms"] for w in waves]
         result["stream_gaps"] = [w["intervals"] for w in waves]
@@ -199,13 +199,13 @@ def side(job, key):
         metrics=metrics,
         counts=counts,
         **detail,
-        groups=_groups(data["groups"]),
+        groups=cohort_medians(data["groups"]),
         preemptions=[w["preemptions"] for w in data["waves"]],
         tokens=[w["tokens"] for w in data["waves"]],
     )
 
 
-def compare(a, b, *, session=None):
+def comparison_warnings(a, b, session):
     topic = a["topic"]
     if b["topic"] != topic or topic == "cdb":
         raise ValueError("different topics or tensor-only case")
@@ -226,7 +226,7 @@ def compare(a, b, *, session=None):
             warnings.append("arm_incomplete")
         if job.get("runtime", {}).get("sizes") != (job.get("sizes") or plan.SIZES):
             warnings.append("unexpected_decode_sizes")
-        if topic in ap.V3:
+        if topic in (*ap.V3, *ap.V5):
             policy = job.get("policy") or {}
             if not policy.get("prefer_running_core") or policy.get("policy") != "fcfs":
                 warnings.append("fcfs_unverified")
@@ -237,8 +237,17 @@ def compare(a, b, *, session=None):
                     "limits"
                 ) != [r[3] if len(r) == 4 else r[0] - r[2] for r in expected]:
                     warnings.append("inventory_gap")
-        # V3 reports individual boundary outcomes independently of throughput.
-        if topic not in ap.V3 and (
+                if topic in ap.V5 and actual.get("row_padding") is not (job["arm"] == "padded"):
+                    warnings.append("row_padding_unverified")
+            if topic in ap.V5:
+                if job["runtime"].get("utilization") != 0.96 or not job["runtime"].get(
+                    "async_scheduling"
+                ):
+                    warnings.append("runtime_unverified")
+                if "inventory_gap" in job.get("warnings", []):
+                    warnings.append("inventory_gap")
+        # Route probes report individual boundary outcomes independently of throughput.
+        if topic not in ap.ROUTE_TOPICS and (
             tuple(v["n"] for v in job["boundaries"]) != ap.bounds(topic, job["arm"])
             or any(not v.get("dispatch") or not v.get("complete") for v in job["boundaries"])
         ):
@@ -252,6 +261,12 @@ def compare(a, b, *, session=None):
             continue
         if a.get("runtime", {}).get(k) != b.get("runtime", {}).get(k):
             warnings.append("different_" + k)
+    return warnings
+
+
+def compare(a, b, *, session=None):
+    warnings = comparison_warnings(a, b, session)
+    topic = a["topic"]
     result = {}
     for key in ap.cases(topic, b["arm"]):
         if key not in ap.cases(topic, a["arm"]):
@@ -424,6 +439,10 @@ def summarize(topic, jobs):
                 ]
                 for r in j["boundaries"]
             ]
+    if topic in ap.V5:
+        from . import capacity_report
+
+        return capacity_report.summarize(out, jobs)
     if topic == "routes":
         out.update(route_report.summarize(jobs.get("active", {})))
         return out

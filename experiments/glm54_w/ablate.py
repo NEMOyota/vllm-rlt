@@ -39,7 +39,7 @@ def fetch_products(pins):
     ]
     if missing:
         git("fetch", "--no-tags", "--depth=1", "origin", *missing)
-    v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.V3)}
+    v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.ROUTE_TOPICS)}
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
@@ -174,7 +174,7 @@ def run_session(args, identity, root, job):
             job["hbm"] = v3_memory.summarize(folder, job, layouts=layouts)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as exc:
             job["hbm"] = dict(status="REVIEW", error=type(exc).__name__)
-        print("V4_HBM" if topic == "routes" else "V3_HBM", topic, json.dumps(job["hbm"]))
+        print(ap.TOPICS[topic].group.upper() + "_HBM", topic, json.dumps(job["hbm"]))
     print("END", topic, arm, job.get("status"), "EXIT", rc)
     return job
 
@@ -194,6 +194,23 @@ def feedback_text(result):
         return json.dumps(result, separators=(",", ":"), allow_nan=False)
 
     text = encode()
+    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.V5:
+        result["detail"] = "Switch layouts, histograms and score details remain in summary.json"
+        for arm in result["arms"].values():
+            if "switch" in arm:
+                arm["switch"] = {k: v for k, v in arm["switch"].items() if k != "allowed"}
+            for point in arm.get("cases", {}).values():
+                point.pop("miss", None)
+        for pair in result["pairs"]:
+            for case in pair["cases"].values():
+                case.get("probe", {}).pop("cross", None)
+        text = encode()
+        if len(text) >= host.FEEDBACK_LIMIT:
+            for arm in result["arms"].values():
+                for point in arm.get("cases", {}).values():
+                    for key in ("core1", "itl_ms", "event_gap_ms", "hot"):
+                        point.pop(key, None)
+            text = encode()
     if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") == "routes":
         for case in result["cases"].values():
             case.pop("top_shapes", None)
@@ -237,6 +254,8 @@ def write_feedback(folder, jobs):
     (folder / "feedback.json").write_text(text + "\n")
     if folder.name == "routes":
         print("ROUTES=" + result["status"])
+    if folder.name in ap.V5:
+        print("CAPACITY=" + result["status"])
     print("FEEDBACK=" + str(folder / "feedback.json"))
     return result.get("status") != "REVIEW"
 
@@ -301,6 +320,8 @@ def execute(work, topics, *, isolated=False):
         print(f"V3_DONE ENGINE_LOADS={loads}")
     if topics == ["routes"]:
         print(f"V4_DONE ENGINE_LOADS={loads}")
+    if len(topics) == 1 and topics[0] in ap.V5:
+        print(f"{ap.TOPICS[topics[0]].group.upper()}_DONE ENGINE_LOADS={loads}")
     return 0
 
 

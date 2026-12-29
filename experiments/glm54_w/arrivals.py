@@ -60,7 +60,13 @@ class Cohort:
 
 @asynccontextmanager
 async def arrivals(engine, case):
-    if case not in (*ap.PACKED_PROBES, ap.RAGGED, *ap.ARRIVALS):
+    if case not in (
+        *ap.PACKED_PROBES,
+        ap.RAGGED,
+        *ap.ARRIVALS,
+        *ap.capacity.FILL,
+        *ap.capacity.FOLLOWERS,
+    ):
         yield engine, None
         return
     assert case.requests == case.concurrency

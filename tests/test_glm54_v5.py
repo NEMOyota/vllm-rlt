@@ -1,0 +1,225 @@
+"""CPU end-to-end tests for one-load capacity screening and partial archives."""
+
+import asyncio
+import json
+import sys
+from collections import Counter
+from types import SimpleNamespace as NS
+
+import pytest
+
+from experiments.glm54_w import ablate, capacity_replay, host, measure, plan
+from experiments.glm54_w import ablation_plan as ap
+from experiments.glm54_w import ablation_report as report
+from experiments.glm54_w import ablation_run as run
+from experiments.glm54_w import ablation_worker as worker
+from tests.test_glm54_v2 import FakeEngine
+
+
+def test_v5_capture_inventory_and_comparisons():
+    assert ap.select("v5") == ["capacity"]
+    assert ap.select("v5ref") == ["stock"]
+    for topic in ap.V5:
+        assert ap.sessions(topic) == {"resident": ap.TOPICS[topic].arms}
+        opts = ap.engine_options(topic, "resident")
+        assert opts["gpu_memory_utilization"] == 0.96 and opts["async_scheduling"]
+        assert "num_gpu_blocks_override" not in opts and "kv_cache_memory_bytes" not in opts
+        inventory = ap.layouts(topic, ap.TOPICS[topic].resident_start)
+        assert len(inventory) == len(ap.phase3_layouts()) == 15
+        assert opts["additional_config"].get("rlt_ascend_prefill_row_padding", False) is (
+            topic == "capacity"
+        )
+        for arm in ap.TOPICS[topic].arms:
+            assert set(ap.layouts(topic, arm)) <= set(inventory)
+            assert set(ap.cases(topic, arm)) <= set(ap.CASES)
+    assert ap.layouts("capacity", "mixed") == ap.layouts("capacity", "padded")
+    assert set(ap.layouts("capacity", "mixed")) - set(ap.phase3_layouts()) == set(ap.capacity.HOT)
+    assert list(ap.layouts("stock", "stock")) == ap.phase3_layouts()
+    assert all(c.ignore_eos and c.width is None for c in ap.capacity.FIXED)
+    assert not ap.CASES[ap.W6].ignore_eos
+
+
+def test_replay_does_not_invent_lengths_or_count_other_stages():
+    rows = [
+        [1, 7, 14, 14, "row_split", [2, 1, 1, 1]],
+        [1, 7, 18, 18, "row_split", [0, 1, 1, 1]],
+        [2, 7, 18, 12, "row_split", [1] * 4],
+        [1, 7, 1, 1, "short_query", [1] * 4],
+    ]
+    feedback = dict(cases={ap.W6: dict(top_shapes=rows), "Join": dict(top_shapes=rows)})
+    counts, scope = capacity_replay.histogram(feedback)
+    assert counts == {(ap.W6, 7, 14): 2} and scope == "reported_shapes"
+    info = {
+        "shape/prelude/row_split/7/14/1/-": 2,
+        "shape/core1/row_split/7/14/1/-": 3,
+        "shape/prelude/row_split/7/9,5/2/-": 2,
+        "shape/prelude/continuation/7/14/0/-": 3,
+    }
+    full = dict(active=dict(cases={ap.W6: dict(counts=info)}))
+    assert capacity_replay.histogram(full) == (counts, "local_histogram")
+
+
+def test_row_replay_and_adjacent_core_observer(monkeypatch):
+    module = NS(_direct_group_ineligibility_reason=lambda _: None)
+    monkeypatch.setitem(sys.modules, "vllm_rlt.worker.input_batch", module)
+    counts = Counter()
+    runner = NS(_execute_loop_group=lambda step: 7)
+    worker._observe_groups(runner, "capacity", counts)
+    spans = [NS(prefill=True, token_start=0, token_count=128)] * 3
+    step = NS(
+        is_uniform_decode=False,
+        op=NS(value="prelude"),
+        ordered_spans=None,
+        spans=spans,
+        prefill_bucket=NS(tokens=512, requests=4, decodes=0),
+        cudagraph_manager=NS(),
+    )
+    assert runner._execute_loop_group(step) == 7
+    assert counts["shape/prelude/row_padded/0/128,128,128/3/512x4d0"] == 1
+    step.is_uniform_decode, step.op.value = True, "core"
+    step.prepared_batch = NS(row_keys=(("a", 1, 2, 1, False),))
+    for depth in (0, 1, 1, 0, 1):
+        step.spans = [NS(depth=depth)]
+        if depth == 1 and counts["core1/decode"] == 2:
+            step.prepared_batch = NS(row_keys=tuple(list(step.prepared_batch.row_keys)))
+        runner._execute_loop_group(step)
+    assert [counts["core1/" + k] for k in ("decode", "equal_rows", "reused_keys")] == [3, 2, 1]
+    assert counts["route_gap"] == 0
+
+
+class CapacityEngine(FakeEngine):
+    """Model only the queue API and counters. Actual routing is tested in prefill_cpu.py."""
+
+    async def collective_rpc(self, method, args):
+        rows = await super().collective_rpc(method, args)
+        layouts = ap.layouts(self.topic, self.arm)
+        for row in rows:
+            if method == "w_begin_arm":
+                row["allowed"] = dict(
+                    layouts=[list(r[:3]) for r in layouts],
+                    limits=[r[3] if len(r) > 3 else r[0] - r[2] for r in layouts],
+                    row_padding=self.arm == "padded",
+                )
+            else:
+                row["policy"] = dict(policy="fcfs", prefer_running_core=True)
+                row["layouts"] = [[*r[:3], r[3] if len(r) > 3 else None] for r in layouts]
+        return rows
+
+    def shape(self, target, queries, decodes=0):
+        size, rows, d = target
+        assert d == decodes
+        padding = size - sum(queries) - d
+        visible = {r[:3] for r in ap.layouts(self.topic, self.arm)}
+        dummy = rows > len(queries) + d
+        hit = target in visible and (not dummy or self.arm == "padded")
+        reason = "row_padded" if dummy else ("padded" if padding else "exact")
+        bucket = ap.layout_key(target)
+        for stage in measure.STAGES:
+            suffix = bucket.split("/")[1] if hit else "-"
+            path = reason if hit else "row_split"
+            lengths = ",".join(map(str, queries))
+            self.counts[f"shape/{stage}/{path}/{d}/{lengths}/{len(queries)}/{suffix}"] += 1
+            if hit:
+                self.counts[bucket + "/" + stage] += 1
+        if hit:
+            self.counts[bucket + "/live"] += size - padding
+            self.counts[bucket + "/padding"] += padding
+
+    async def add_request(self, request_id, prompt, params, data_parallel_rank):
+        stream = await super().add_request(request_id, prompt, params, data_parallel_rank)
+        key = next(k for k in ap.cases(self.topic, self.arm) if k in request_id)
+        if len(self.seeds) == 1:
+            self.pending = []
+        self.pending.append(len(prompt["prompt_token_ids"]))
+        case = ap.CASES[key]
+        if len(self.seeds) == case.requests - ap.followers(case):
+            if ap.followers(case):
+                self.shape((sum(self.pending), len(self.pending), 0), self.pending)
+            else:
+                self.shape(ap.target_layout(key), self.pending)
+        return stream
+
+    async def generate(self, prompt, params, request_id, data_parallel_rank):
+        key = next(k for k in ap.cases(self.topic, self.arm) if k in request_id)
+        n = len(prompt["prompt_token_ids"])
+        if ap.followers(ap.CASES[key]):
+            self.shape(ap.target_layout(key), [n], len(self.seeds))
+        else:
+            self.shape((128, 1, 0), [n])
+        async for event in super().generate(prompt, params, request_id, data_parallel_rank):
+            yield event
+
+
+@pytest.mark.parametrize("topic,waves", [("capacity", 1), ("capacity", 3), ("stock", 1)])
+def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
+    monkeypatch.setitem(sys.modules, "vllm", NS(SamplingParams=NS))
+    monkeypatch.setitem(
+        sys.modules, "vllm.sampling_params", NS(RequestOutputKind=NS(DELTA="delta"))
+    )
+
+    async def inventory(*args, utilization=0.96):
+        return dict(
+            sizes=plan.SIZES,
+            utilization=utilization,
+            kv_blocks=1039,
+            kv_tokens=65503,
+            async_scheduling=True,
+        ), [59600] * 8
+
+    monkeypatch.setattr(measure, "inventory", inventory)
+    prompts = {n: [[i] * n for i in range(64)] for n in (128, 1024, 4096)}
+    prompts[None] = prompts[128]
+    dest = tmp_path / topic
+    folder = dest / "resident/run/rlt_tp8"
+    folder.mkdir(parents=True)
+    engine = CapacityEngine(topic, folder)
+    spec = dict(topic=topic, arm="resident", waves=waves, sha=ap.PINS[topic])
+    info = dict(**spec, corpus=dict(rows=256), warnings=[], engine_loads=1, release="PASS", exit=0)
+    asyncio.run(
+        asyncio.wait_for(
+            run.resident_suite(engine, folder, spec, prompts, info, lambda stage: None), timeout=40
+        )
+    )
+    info["status"] = "COLLECTED"
+    jobs = dict(resident=info)
+    ablate.save(dest, jobs)
+    feedback = (dest / "feedback.json").read_bytes()
+    assert len(feedback) < host.FEEDBACK_LIMIT
+    out = json.loads(feedback)
+    assert out["status"] == "COLLECTED", out.get("error", info["warnings"])
+    assert len(out["pairs"]) == len(ap.TOPICS[topic].arms) - 1
+    assert not engine.paused and out["session"]["engine_loads"] == 1
+    if topic == "stock":
+        assert out["pairs"][0]["cases"][ap.W2]["notes"] == ["no_new_replay"]
+        return
+    first, packed, common, mixed, padded = out["pairs"]
+    assert first["cases"][ap.W1]["status"] == "MATCHED"
+    assert common["cases"][ap.W2]["status"] == "DIAGNOSTIC"
+    assert packed["cases"][ap.PACKED[0].key]["probe"]["status"] == "CROSS_DRIFT"
+    for pair, cases in [(mixed, ap.capacity.FOLLOWERS), (padded, ap.capacity.FILL)]:
+        for case in cases:
+            row = pair["cases"][case.key]
+            assert row["status"] == "MATCHED" and row["same_outputs"] is False
+            assert row["probe"]["status"] == "CROSS_DRIFT"
+            if ap.followers(case):
+                assert row["arrival_ratio"] > 0
+    trial = ap.capacity.FOLLOWERS[0].key
+    assert out["arms"]["mixed"]["cases"][trial]["hot"]["31x8d7"] == [waves] * 4
+    # Deliberately force compact mode. Do not drop W2 timing or modify source data.
+    before = info["results"]["mixed"]["switch"]["allowed"]
+    huge = report.summarize(topic, jobs)
+    huge["arms"]["single"]["cases"][ap.W2]["miss"] = {"test": "x" * host.FEEDBACK_LIMIT}
+    compact = json.loads(ablate.feedback_text(huge))
+    assert compact["arms"]["single"]["cases"][ap.W2]["cohorts"]
+    assert info["results"]["mixed"]["switch"]["allowed"] == before
+    arm = info["results"]["mixed"]
+    arm["cases"][ap.W6]["work"][0] = "different"
+    arm["cases"][ap.W7]["counts"]["route_gap"] = 1
+    del arm["cases"][ap.W2]
+    repaired = report.summarize(topic, jobs)
+    assert repaired["status"] == "REVIEW"
+    diag = repaired["pairs"][3]["cases"]
+    assert "unequal_output_work" in diag[ap.W6]["notes"]
+    assert "route_gap" in diag[ap.W7]["notes"]
+    assert diag[ap.W2]["status"] == "REVIEW"
+    assert repaired["pairs"][4]["cases"][ap.capacity.RAGGED.key]["status"] == "MATCHED"
