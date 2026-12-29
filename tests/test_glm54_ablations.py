@@ -42,6 +42,7 @@ def test_groups_pins_and_limits():
             "piecewise": 11,
             "pw_profile": 4,
             "pw_mix": 9,
+            "pw_budget": 5,
         }
         assert len(exp.cases) <= max_cases.get(name, 3)
         for arm in exp.arms:

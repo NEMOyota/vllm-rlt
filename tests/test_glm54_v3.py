@@ -304,7 +304,8 @@ def test_complete_session_and_private_results(monkeypatch, tmp_path, topic, wave
 
 
 @pytest.mark.parametrize(
-    "topic,prefill", [("prompt", 36), ("overlap", 48), ("piecewise", 32), ("pw_mix", 32)]
+    "topic,prefill",
+    [("prompt", 36), ("overlap", 48), ("piecewise", 32), ("pw_mix", 32), ("pw_budget", 32)],
 )
 def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     from experiments.glm54_w import v3_memory as mem

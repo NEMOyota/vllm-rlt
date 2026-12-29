@@ -106,8 +106,8 @@ class CapacityEngine(FakeEngine):
                         piecewise_sizes=list(ap.pw_sizes(self.topic, self.arm)),
                         breaks_segments={k: [2, 3] for k in ap.piecewise_inventory(self.topic)},
                     )
-                    if self.topic == "pw_mix":
-                        row["allowed"]["piecewise_scope"] = self.arm
+                    if self.topic in ("pw_mix", "pw_budget"):
+                        row["allowed"]["piecewise_scope"] = ap.pw_scope(self.topic, self.arm)
                 if self.topic == "pure":
                     row["allowed"]["multi_padding"] = self.arm == "padded"
             else:
@@ -142,13 +142,13 @@ class CapacityEngine(FakeEngine):
             self.counts[bucket + "/live"] += size - padding
             self.counts[bucket + "/padding"] += padding
 
-    def split_prompt(self, length, d):
+    def split_prompt(self, length, d, limit=ap.PW_BUDGET):
         # Synthetic observations only. The product/scheduler test validates the real split.
-        budget = ap.PW_BUDGET - d
+        budget = limit - d
         for offset in range(0, length, budget):
             n = min(budget, length - offset)
             tail = bool(offset and n == 1)
-            width = next((w for w in ap.capture_sizes(self.topic) if w >= n + d), None)
+            width = next((w for w in ap.pw_sizes(self.topic, self.arm) if w >= n + d), None)
             hit = (
                 width is not None
                 and (not d or self.arm != "prefill")

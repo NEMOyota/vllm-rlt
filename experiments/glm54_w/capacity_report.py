@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from itertools import combinations
 from statistics import median
 
 from . import ablation_plan as ap
@@ -203,7 +204,8 @@ def _point(job, key):
                 for reason, v in coverage["reasons"].items()
                 if reason not in ("exact", "padded", "row_padded", "piecewise") and v[0]
             }
-            point["added_hits"] = _hits(counts, job["topic"], arm, ap.CASES[key])
+            if job["topic"] != "pw_budget":
+                point["added_hits"] = _hits(counts, job["topic"], arm, ap.CASES[key])
             if job["topic"] in ap.V5 and arm in ("mixed", "padded"):
                 hot = {}
                 for layout in ap.capacity.HOT:
@@ -215,8 +217,10 @@ def _point(job, key):
                     point["hot"] = hot
             if job["topic"] in ap.SPLIT_TOPICS:
                 _piecewise(point, data, ap.CASES[key], arm, coverage)
-            elif job["topic"] == "pw_mix":
-                pw_mix.describe(point, data, arm, coverage)
+            elif job["topic"] in ("pw_mix", "pw_budget"):
+                pw_mix.describe(point, data, ap.pw_scope(job["topic"], arm), coverage)
+                if job["topic"] == "pw_budget":
+                    pw_mix.describe_budget(point, data, arm, coverage)
             elif job["topic"] == "pure":
                 point["multi"] = _pure_counts(counts, arm, point["issues"])
             else:
@@ -236,7 +240,7 @@ def _point(job, key):
                 point["issues"].append("unexpected_row_padding")
             if any(w.get("dispatch") is None for w in waves):
                 point["issues"].append("missing_wave_evidence")
-            else:
+            elif job["topic"] != "pw_budget":
                 # A delayed request can join existing streams only after Prelude.
                 start = 1 if ap.followers(ap.CASES[key]) else 0
                 point["hit_waves"] = sum(
@@ -263,7 +267,9 @@ def _pair(a, b, key, left, right, warnings):
     if None in ratios.values():
         reasons.append("missing_metric")
     hits = right.get("added_hits")
-    if hits is None:
+    if a["topic"] == "pw_budget":
+        reasons.extend(pw_mix.budget_notes(left, right, b["arm"]))
+    elif hits is None:
         reasons.append("unverified_dispatch")
     elif not any(hits):
         reasons.append("no_new_replay")
@@ -352,11 +358,15 @@ def summarize(out, jobs):
     arms = ap.TOPICS[topic].arms
     if topic in ("pure", *ap.PIECEWISE_TOPICS):
         out.pop("core1_order")
-    if topic == "pw_mix":
+    if topic in ("pw_mix", "pw_budget"):
         out["labels"] = dict(zip("ABC", arms))
         out["pw_sizes"] = list(ap.capture_sizes(topic))
         out["pw_groups_order"] = ["piecewise_hits", "all_groups"]
         out["pw_by_size_order"] = ["stage_hits", "prelude_prefill", "prelude_decode", "prelude_pad"]
+    if topic == "pw_budget":
+        out["budgets"] = ap.budget_plan()
+        out["pw_enabled"] = {arm: ap.pw_sizes(topic, arm) for arm in arms}
+    if topic == "pw_mix":
         out["added_hits_kind"] = (
             "B mixed without tail, C cached tails. Controlled probes count only their target."
         )
@@ -393,7 +403,8 @@ def summarize(out, jobs):
                 points[key] = dict(issues=["missing_point:" + type(e).__name__])
             if points[key]["issues"]:
                 complete = False
-    for a, b in zip(arms, arms[1:]):
+    pairs = combinations(arms, 2) if topic == "pw_budget" else zip(arms, arms[1:])
+    for a, b in pairs:
         cases = {}
         pair = dict(a=a, b=b, cases=cases)
         out["pairs"].append(pair)

@@ -200,7 +200,11 @@ def feedback_text(result):
             if "switch" in arm:
                 arm["switch"] = {k: v for k, v in arm["switch"].items() if k != "allowed"}
             for point in arm.get("cases", {}).values():
-                point.pop("miss", None)
+                if result["topic"] == "pw_budget":
+                    point.pop("cohorts", None)
+                    point.pop("pw_groups", None)
+                else:
+                    point.pop("miss", None)
         for pair in result["pairs"]:
             for case in pair["cases"].values():
                 case.get("probe", {}).pop("cross", None)

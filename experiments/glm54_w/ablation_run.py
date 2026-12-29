@@ -183,7 +183,8 @@ async def point(engine, folder, job, case, batch, mark):
     async with arrivals(engine, case) as (source, before_submit):
         await measure.wave(source, case, batch, 0, prefix=prefix, before_submit=before_submit)
     stream = job["topic"] == "stream"
-    policy = await policy_snapshot(engine, folder) if stream else {}
+    track_policy = stream or job["topic"] == "pw_budget"
+    policy = await policy_snapshot(engine, folder) if track_policy else {}
     before = await observe(engine, job, folder, key + "-before")
     if job["topic"] == "routes" and key == ap.cases("routes", job["arm"])[0]:
         # The first controlled arrival is also an end-to-end probe before W2.
@@ -269,8 +270,8 @@ async def point(engine, folder, job, case, batch, mark):
         else await observe(engine, job, folder, key + "-after")
     )
     counts = delta(before, after)
+    end = await policy_snapshot(engine, folder) if track_policy else {}
     if stream and counts is not None:
-        end = await policy_snapshot(engine, folder)
         for name in ("fused_steps", "budget_hits"):
             if name in end and name in policy and end[name] >= policy[name]:
                 counts[name] = end[name] - policy[name]
@@ -281,6 +282,8 @@ async def point(engine, folder, job, case, batch, mark):
     elif min(counts.get("decode/" + s, 0) for s in measure.STAGES) <= 0:
         issues.append("decode_not_seen")
     summary = report.aggregate(snapshots, job["waves"])
+    if job["topic"] == "pw_budget":
+        summary["scheduler"] = [policy, end]
     if job["topic"] in ap.DETAILED:
         summary.update(
             requests=case.requests * job["waves"],
@@ -453,7 +456,7 @@ async def begin_arm(engine, root, folder, job):
     topic, arm = job["topic"], job["arm"]
     # Prefix caching is disabled. Preserve the KV allocation and static graph bindings.
     await engine.pause_generation(mode="wait", clear_cache=False)
-    if topic in ("fcfs", "stream"):
+    if topic in ("fcfs", "stream", "pw_budget"):
         measure.write(root / "next_policy.json", {"arm": arm})
     rows = await engine.collective_rpc("w_begin_arm", args=(topic, arm))
     measure.write(folder / "switch.json", rows)

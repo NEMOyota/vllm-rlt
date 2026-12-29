@@ -26,20 +26,14 @@ def test_options(topic):
     worker = {"phase3": "Phase3Worker", "pw_profile": "TraceWorker"}.get(topic, "MemoryWorker")
     assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == worker
     assert args.max_num_batched_tokens == 2048
-    assert resolve_obj_by_qualname(opts["scheduler_cls"]) is LoopAsyncScheduler
+    scheduler = resolve_obj_by_qualname(opts["scheduler_cls"])
+    if topic == "pw_budget":
+        assert scheduler.__name__ == "BudgetScheduler" and issubclass(scheduler, LoopAsyncScheduler)
+    else:
+        assert scheduler is LoopAsyncScheduler
 
 
-@pytest.mark.parametrize(
-    "topic,key",
-    [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases]
-    + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16]
-    + [("capacity", k) for k in ap.capacity.TARGETS]
-    + [("pure", k) for k in ap.pure_plan.TARGETS]
-    + [("piecewise", c.key) for c in ap.PIECEWISE_PROBES]
-    + [("pw_profile", c.key) for c in ap.PROFILE_PROBES]
-    + [("pw_mix", c.key) for c in ap.PW_PROBES],
-)
-def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
+def glm_config(topic, scheduler_config_factory, monkeypatch):
     config, kv = scheduler_config_factory(
         architecture="GlmLoopForConditionalGeneration",
         text_config=NS(
@@ -64,6 +58,21 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
     opts = ap.phase3_options() if topic == "phase3" else ap.engine_options(topic, "resident")
     config.additional_config = opts["additional_config"]
     monkeypatch.setattr(current_platform, "device_type", "npu")
+    return config, kv
+
+
+@pytest.mark.parametrize(
+    "topic,key",
+    [(t, k) for t in ap.V3 for k in ap.TOPICS[t].cases]
+    + [("phase3", k) for k, target in ap.TARGETS.items() if target[1] != 16]
+    + [("capacity", k) for k in ap.capacity.TARGETS]
+    + [("pure", k) for k in ap.pure_plan.TARGETS]
+    + [("piecewise", c.key) for c in ap.PIECEWISE_PROBES]
+    + [("pw_profile", c.key) for c in ap.PROFILE_PROBES]
+    + [("pw_mix", c.key) for c in ap.PW_PROBES],
+)
+def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
+    config, kv = glm_config(topic, scheduler_config_factory, monkeypatch)
     scheduler = LoopAsyncScheduler(config, kv, None, 128)
     assert scheduler._core_fcfs
     runner = NS(model_config=config.model_config, block_tables=NS(block_sizes=[128]))
@@ -185,6 +194,16 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert entry["allowed"]["layouts"] == [list(r[:3]) for r in expected]
         assert entry["allowed"]["row_padding"] is ap.row_padding(topic, arm)
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
+        if topic == "pw_budget":
+            assert entry["allowed"]["piecewise_scope"] == "mixed_with_tails"
+            assert graphs.piecewise_sizes == ap.pw_sizes(topic, arm)
+            decode = LoopSpan("d", 32, 1, 0)
+            for size in (1024, 2048):
+                group = (decode, LoopSpan("p", 100, size - 1, 0, True))
+                assert graphs.select_piecewise_prefill(group) == (
+                    size if arm == "wide" or size == 1024 else None
+                )
+            continue
         if topic == "pw_mix":
             assert entry["allowed"]["piecewise_scope"] == arm
             assert graphs.piecewise_sizes == ap.capture_sizes(topic)
@@ -273,3 +292,53 @@ def test_pure_dynamic_capacity_boundaries():
                 assert 2 * (d.requests - rows) <= extra <= 128 * (d.requests - rows)
             else:
                 assert (n - 1) // 128 == (n + extra - 1) // 128
+
+
+@pytest.mark.parametrize("rows,width", [(1, 4096), (16, 128), (8, 256), (16, 4096), (32, 4096)])
+def test_v9_live_budget_on_pinned_scheduler(
+    rows, width, scheduler_config_factory, monkeypatch, tmp_path
+):
+    from vllm.v1.core.sched.interface import PauseState
+
+    from experiments.glm54_w.budget_scheduler import BudgetScheduler
+
+    config, kv = glm_config("pw_budget", scheduler_config_factory, monkeypatch)
+    monkeypatch.setenv("W_RUN", str(tmp_path))
+    scheduler = BudgetScheduler(config, kv, None, 128)
+    assert scheduler._core_fcfs
+    # Reverse back to A to catch a stale per-arm cap or a shrunken queue window.
+    for i, arm in enumerate((*ap.BUDGET_ARMS, "baseline")):
+        limit = 1024 if arm == "chunked" else 2048
+        (tmp_path / arm).mkdir(exist_ok=True)
+        scheduler.set_pause_state(PauseState.PAUSED_NEW)
+        measure.write(tmp_path / "next_policy.json", {"arm": arm})
+        scheduler.set_pause_state(PauseState.UNPAUSED)
+        assert scheduler.max_num_batched_tokens == 2048
+        assert scheduler.max_num_scheduled_tokens == scheduler.prefill_chunk_size == limit
+        assert scheduler.prefill_window == 2 * limit * scheduler.layout.num_loops
+        items = [request(f"{i}-{j}", prompt=[1] * width, max_tokens=3) for j in range(rows)]
+        for item in items:
+            scheduler.add_request(item)
+        with pytest.raises(RuntimeError, match="in-flight"):
+            scheduler._switch("chunked")
+        pending, chunks = [], []
+        for _ in range(4000):
+            if scheduler.has_requests() and scheduler.should_schedule() and len(pending) < 2:
+                step = scheduler.schedule()
+                assert step.total_num_scheduled_tokens <= limit
+                pending.append(step)
+                if step.spans and step.op.value == "prelude":
+                    prompt = sum(s.token_count for s in step.spans if s.prefill)
+                    if prompt:
+                        chunks.append(prompt)
+            if pending and (
+                len(pending) == 2 or not scheduler.should_schedule() or not pending[0].spans
+            ):
+                complete(scheduler, pending.pop(0))
+            if not pending and not scheduler.has_requests():
+                break
+        assert all(r.num_output_tokens == 3 for r in items)
+        assert sum(chunks) == width * rows
+        if rows == 1 or width <= 256:
+            assert chunks == [limit] * (width * rows // limit)
+        assert max(scheduler._widths) == limit

@@ -12,8 +12,10 @@ PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without 
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 V7_PIN = "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9"
+V8_PIN = "e33579631284d512e462ed54391d3a551ac14890"
 PINS = {
-    "pw_mix": "e33579631284d512e462ed54391d3a551ac14890",
+    "pw_budget": V8_PIN,
+    "pw_mix": V8_PIN,
     "piecewise": V7_PIN,
     "pw_profile": V7_PIN,
     "reuse": "02b026ec9c175d472964f48b24db1ebc17f1d39e",
@@ -68,7 +70,7 @@ PIECEWISE_MASKS = {
 }
 PIECEWISE_TRAFFIC = (W2, pure_plan.SHARE[0].key)
 SPLIT_TOPICS = ("piecewise", "pw_profile")
-PIECEWISE_TOPICS = (*SPLIT_TOPICS, "pw_mix")
+PIECEWISE_TOPICS = (*SPLIT_TOPICS, "pw_mix", "pw_budget")
 PW_SCOPES = ("prefill", "mixed", "mixed_with_tails")
 
 
@@ -78,7 +80,15 @@ def capture_sizes(topic):
 
 
 def pw_sizes(topic, arm):
+    if topic == "pw_budget":
+        return tuple(n for n in capture_sizes(topic) if n <= BUDGET_ARMS[arm].max_graph)
     return capture_sizes(topic) if topic == "pw_mix" else PIECEWISE_MASKS[arm]
+
+
+def pw_scope(topic, arm):
+    if topic == "pw_budget":
+        return "mixed_with_tails"
+    return arm if topic == "pw_mix" else "prefill"
 
 
 # V8 varies eligibility, never the captured shapes. Keep continuations
@@ -100,6 +110,25 @@ PW_JOINS = (
 PW_PROBES = (PW_CHUNK, PW_TAIL, *PW_JOINS)
 PW_TRAFFIC = (W2, *(c.key for c in pure_plan.SHARE))
 CASES.update({c.key: c for c in PW_PROBES})
+
+
+@dataclass(frozen=True)
+class BudgetArm:
+    scheduled_tokens: int
+    max_graph: int
+
+
+# Capture the union once. Only the live dispatch mask and admission budget change.
+V8_MAX = max(capture_sizes("pw_mix"))
+BUDGET_ARMS = {
+    "baseline": BudgetArm(PW_BUDGET, V8_MAX),
+    "wide": BudgetArm(PW_BUDGET, PW_BUDGET),
+    "chunked": BudgetArm(V8_MAX, V8_MAX),
+}
+
+
+def budget_plan():
+    return {arm: asdict(spec) for arm, spec in BUDGET_ARMS.items()}
 
 
 def pw_probe_arm(case):
@@ -353,6 +382,9 @@ TOPICS = {
         capacity.ARMS,
         resident_start="padded",
     ),
+    "pw_budget": Experiment(
+        "v9", "P0", (*PW_TRAFFIC, REFILL, W4), tuple(BUDGET_ARMS), resident_start="wide"
+    ),
     "pw_mix": Experiment(
         "v8",
         "P0",
@@ -456,6 +488,7 @@ def describe(topic, isolated=False):
         **asdict(exp),
         pins={a: revision(topic, a) for a in exp.arms},
         sessions=sessions(topic, isolated),
+        **({"budgets": budget_plan()} if topic == "pw_budget" else {}),
     )
 
 
@@ -480,6 +513,8 @@ def engine_options(topic, arm, sizes=None):
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         if topic == "pw_profile":
             opts["worker_extension_cls"] = "experiments.glm54_w.v71_worker.TraceWorker"
+        if topic == "pw_budget":
+            opts["scheduler_cls"] = "experiments.glm54_w.budget_scheduler.BudgetScheduler"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
         if topic in PIECEWISE_TOPICS:
             extra["rlt_ascend_piecewise_sizes"] = list(capture_sizes(topic))
