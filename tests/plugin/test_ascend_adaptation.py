@@ -1523,3 +1523,23 @@ def test_arloop_npu_kv_trace_counts_distinct_layers_once(monkeypatch, arloop_asc
     assert messages == [
         "rlt arloop npu kv physical_layers=2 logical_layers=5 pass0=2 pass1=1 pass2=2"
     ]
+
+
+def test_grouped_forward_delivers_optional_encoder_events_once():
+    from vllm_rlt.core.loop_types import LoopOp, LoopSpan
+    from vllm_rlt.core.output import LoopSchedulerOutput
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    a, b = (LoopSpan(key, 0, 4, 0, prefill=True) for key in ("a", "b"))
+    plan = LoopSchedulerOutput.for_step(LoopOp.PRELUDE, (a, b))
+    events = [object()]
+    if hasattr(plan, "encoder_cache_events"):
+        plan.encoder_cache_events = events
+    first = LoopModelRunner._build_group_scheduler_output(plan, (a,), first=True)
+    second = LoopModelRunner._build_group_scheduler_output(plan, (b,), first=False)
+    if hasattr(plan, "encoder_cache_events"):
+        assert first.encoder_cache_events is plan.encoder_cache_events is events
+        assert second.encoder_cache_events is None
+    else:
+        assert not hasattr(first, "encoder_cache_events")
+        assert not hasattr(second, "encoder_cache_events")
