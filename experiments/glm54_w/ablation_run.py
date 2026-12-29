@@ -180,6 +180,17 @@ async def point(engine, folder, job, case, batch, mark):
     stream = job["topic"] == "stream"
     policy = await policy_snapshot(engine, folder) if stream else {}
     before = await observe(engine, job, folder, key + "-before")
+    if job["topic"] == "routes" and key == ap.cases("routes", job["arm"])[0]:
+        # The first controlled arrival is also an end-to-end probe before W2.
+        warm = (before or {}).get("counts", {})
+        print(
+            "ROUTE_WARMUP",
+            {
+                s: sum(v for k, v in warm.items() if k.startswith(f"shape/{s}/"))
+                for s in measure.STAGES
+            },
+            flush=True,
+        )
     previous = before
     snapshots = []
     work = []
@@ -207,7 +218,7 @@ async def point(engine, folder, job, case, batch, mark):
         outputs.append(data["outputs_hash"])
         first.append(data["first_hash"])
         metrics = report.wave_metrics(data)
-        if ap.TOPICS[job["topic"]].group in ("v2", "v3"):
+        if ap.TOPICS[job["topic"]].group in ("v2", "v3", "v4"):
             metrics["intervals"] = data["intervals"]
             if "arrivals_ms" in data:
                 metrics["arrivals_ms"] = data["arrivals_ms"]
@@ -246,6 +257,16 @@ async def point(engine, folder, job, case, batch, mark):
     elif min(counts.get("decode/" + s, 0) for s in measure.STAGES) <= 0:
         issues.append("decode_not_seen")
     summary = report.aggregate(snapshots, job["waves"])
+    if job["topic"] == "routes":
+        summary.update(
+            requests=case.requests * job["waves"],
+            input_tokens=sum(map(len, batch)) * job["waves"],
+        )
+        if counts is not None and (
+            counts.get("route_gap")
+            or not any(v for k, v in counts.items() if k.startswith("shape/"))
+        ):
+            issues.append("route_gap")
     return dict(
         **summary,
         inputs=digest([case.key, case.cap, case.ignore_eos, batch]),
@@ -320,8 +341,15 @@ async def suite(engine, folder, job, prompts, info, mark):
         except (OSError, ValueError):
             info["warnings"].append("policy_missing")
     initial = await observe(engine, job, folder, "initial")
-    if topic in ap.V3:
+    if topic in ap.ROUTE_TOPICS:
         info["policy"] = (initial or {}).get("policy")
+    if topic == "routes":
+        info["layouts"] = (initial or {}).get("layouts", [])
+        expected = [list(r[:3]) + [r[3] if len(r) > 3 else None] for r in ap.phase3_layouts()]
+        if info["layouts"] != expected:
+            info["warnings"].append("inventory_gap")
+        if info["policy"] != {"policy": "fcfs", "prefer_running_core": True}:
+            info["warnings"].append("policy_gap")
     if topic == "moe":
         info["overlap"] = (initial or {}).get("overlap")
     if topic == "buckets" and arm == "control":

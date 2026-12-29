@@ -10,6 +10,7 @@ BASE = "ff603f6c2123d5387f6e14b6010ab8d30f72731d"
 PREPARED_BASE = "d7dbcb8fdb0a3725629c2bd41457dd19c24541eb"  # promotion without counters
 PREFILL_PIN = "d4d51abacbaaa78a9c157946c9fb8c6a2a4927e5"
 PINS = {
+    "routes": PREFILL_PIN,
     "prompt": PREFILL_PIN,
     "overlap": PREFILL_PIN,
     "batch": "d09b3bb24c143b05eeaff51f1cb43ebec7585610",
@@ -32,6 +33,7 @@ W3 = "W3-C1-N8"
 REFILL = "W3-C16-N32"
 W4 = "W4-C32-N64"
 W5 = "W5-C8-N32"
+W6 = "W6-C8-N64"
 W7 = "W7-C32-N64"
 MIX = plan.Case("Mixed", 4096, 128, 16, 32)
 SINGLE = (plan.Case("Single512", 512, 16, 1, 8), plan.Case("Single1024", 1024, 16, 1, 8))
@@ -50,7 +52,8 @@ CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED
 V2_GRAPH_TOPICS = ("batch", "mixed")
 V2_GRAPH_UTILIZATION = 0.93
 V3 = ("prompt", "overlap")
-GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *V3)
+ROUTE_TOPICS = (*V3, "routes")
+GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *ROUTE_TOPICS)
 MIXED_BASE = (128, 1, 0)
 TARGETS = {
     **{c.key: (c.width, 1, 0) for c in SINGLE},
@@ -200,6 +203,8 @@ TOPICS = {
         resident_start="wide",
     ),
     "overlap": Experiment("v3", "P0", tuple(c.key for c in ARRIVALS), resident_start="active"),
+    # One delayed 128-token prompt joins four streams before the natural W workloads.
+    "routes": Experiment("v4", "P0", ("Overlap-C5-N5", W2, W5, W6, W7), ("active",)),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
 P0 = ("fcfs", "short", "long")
@@ -266,9 +271,9 @@ def engine_options(topic, arm, sizes=None):
     opts = plan.options("rlt_tp8")
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
-    if topic in V3:
+    if topic in ROUTE_TOPICS:
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
-        extra = prefill_config(layouts(topic, arm))
+        extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
     elif topic in V2_GRAPH_TOPICS:
         opts["gpu_memory_utilization"] = V2_GRAPH_UTILIZATION
         if topic == "mixed":

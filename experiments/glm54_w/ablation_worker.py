@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import os
 from collections import Counter
+from functools import wraps
 
 from . import ablation_plan as ap
 from .worker import PerformanceWorker
 
 
-def _prefill_route(step, spans, counts):
+def _prefill_route(step, spans, counts, *, detail=False, blocked=None):
     """Observe actual per-stage splits, including eager fallbacks. No device reads."""
     decodes = sum(not s.prefill for s in spans)
     if decodes == len(spans):
@@ -19,14 +20,66 @@ def _prefill_route(step, spans, counts):
     if stage == "core":
         stage += str(spans[0].depth)
     bucket = step.prefill_bucket
-    if bucket is None:
+    if bucket is not None:
+        reason = "exact" if bucket.tokens == size else "padded"
+    elif blocked:
+        reason = blocked
+    elif step.cudagraph_manager is None:
+        reason = "forced_eager"
+    else:
         manager = step.cudagraph_manager
         planned, reason = manager.prefill_plan.resolve(step.spans, manager.prefill_page_sizes)
         if planned is not None:
             reason = "dispatch"
+    if detail:
+        # Preserve exact CPU query lengths locally, never request IDs or token content.
+        queries = ",".join(str(s.token_count) for s in spans if s.prefill)
+        fresh = sum(s.prefill and s.token_start == 0 for s in spans)
+        layout = f"{bucket.tokens}x{bucket.requests}d{bucket.decodes}" if bucket else "-"
+        counts[f"shape/{stage}/{reason}/{decodes}/{queries}/{fresh}/{layout}"] += 1
     else:
-        reason = "exact" if bucket.tokens == size else "padded"
-    counts[f"route/{stage}/{size}x{len(spans)}d{decodes}/{reason}"] += 1
+        counts[f"route/{stage}/{size}x{len(spans)}d{decodes}/{reason}"] += 1
+
+
+def _prelude_counts(step, spans, counts):
+    prompts = sum(s.prefill for s in spans)
+    if prompts:
+        kind = "mixed" if prompts < len(spans) else ("batch" if prompts > 1 else "single")
+        path = "graph" if step.prefill_bucket is not None else "eager"
+        counts[f"steps/{kind}/{path}"] += 1
+        counts[f"requests/{kind}/{path}"] += prompts
+
+
+def _observe_groups(runner, topic, counts):
+    """Install once after capture. vLLM can bypass nn.Module forward hooks."""
+    from vllm_rlt.worker.input_batch import _direct_group_ineligibility_reason
+
+    execute = runner._execute_loop_group
+
+    @wraps(execute)
+    def observed(step, *args, **kwargs):
+        # Keep all engine errors outside the optional diagnostics handler.
+        result = execute(step, *args, **kwargs)
+        try:
+            if not step.is_uniform_decode:
+                spans = step.ordered_spans or step.spans
+                if any(s.prefill for s in spans):
+                    blocked = None
+                    if step.cudagraph_manager is not None and step.prefill_bucket is None:
+                        blocked = (
+                            _direct_group_ineligibility_reason(step)
+                            if runner._loop_input_builder.tp_graph_padding
+                            else "tp_padding_disabled"
+                        )
+                    _prefill_route(step, spans, counts, detail=topic == "routes", blocked=blocked)
+                    if step.op.value == "prelude":
+                        _prelude_counts(step, spans, counts)
+        except Exception as exc:
+            counts["route_gap"] += 1
+            counts["route_error/" + type(exc).__name__] += 1
+        return result
+
+    runner._execute_loop_group = observed
 
 
 def _observe(topic, counts):
@@ -37,19 +90,8 @@ def _observe(topic, counts):
         step = loop_execution.get()
         if step is None:
             return
-        if topic in ap.V3 and not step.is_uniform_decode:
-            try:
-                _prefill_route(step, step.ordered_spans or step.spans, counts)
-            except (AttributeError, IndexError, TypeError, ValueError):
-                counts["route_gap"] += 1
         if topic in ap.GRAPH_TOPICS and step.op is LoopOp.PRELUDE:
-            spans = step.ordered_spans or step.spans
-            prompts = sum(s.prefill for s in spans)
-            if prompts:
-                kind = "mixed" if prompts < len(spans) else ("batch" if prompts > 1 else "single")
-                path = "graph" if step.prefill_bucket is not None else "eager"
-                counts[f"steps/{kind}/{path}"] += 1
-                counts[f"requests/{kind}/{path}"] += prompts
+            _prelude_counts(step, step.ordered_spans or step.spans, counts)
         if topic == "chunk" and step.op is LoopOp.PRELUDE:
             for span in step.ordered_spans:
                 if span.prefill:
@@ -164,11 +206,9 @@ class AblationWorker(PerformanceWorker):
         try:
             runner = self.model_runner
             manager = runner._loop_cudagraph_manager
-            outer = runner.get_model()
-            model = getattr(outer, "language_model", outer).model
             counters = _graph_counts(manager, topic)
             extra = {}
-            if topic in ap.V3:
+            if topic in ap.ROUTE_TOPICS:
                 from vllm_rlt.core.loop_types import LoopLayout
 
                 layout = LoopLayout.from_model_config(runner.model_config)
@@ -176,14 +216,26 @@ class AblationWorker(PerformanceWorker):
                     "prefer_running_core": layout.prefer_running_core,
                     "policy": str(runner.vllm_config.scheduler_config.policy),
                 }
+                if topic == "routes":
+                    extra["layouts"] = sorted(
+                        [b.tokens, b.requests, b.decodes, b.query_limit]
+                        for b in manager.prefill_buckets
+                    )
+            else:
+                outer = runner.get_model()
+                model = getattr(outer, "language_model", outer).model
             if topic == "prepared" and not control:
                 builder = runner._loop_input_builder
                 for key in ("prepared_builds", "prepared_hits", "prepared_promotions"):
                     counters[key] = getattr(builder, key)
             if topic in ("chunk", "anchors", *ap.GRAPH_TOPICS):
                 if not hasattr(self, "_ablation_counts"):
-                    self._ablation_counts = Counter()
-                    model.register_forward_hook(_observe(topic, self._ablation_counts))
+                    counts = Counter()
+                    if topic in ap.ROUTE_TOPICS:
+                        _observe_groups(runner, topic, counts)
+                    else:
+                        model.register_forward_hook(_observe(topic, counts))
+                    self._ablation_counts = counts
                 counters.update(self._ablation_counts)
             if topic == "moe":
                 extra["overlap"] = model.moe_overlap_report()
@@ -191,5 +243,5 @@ class AblationWorker(PerformanceWorker):
                 report = manager.decode_bucket_report()
                 extra["widths"] = {str(k): v for k, v in report["width_counts"].items()}
             return dict(rank=self.rank, counts=dict(counters), **extra)
-        except (AttributeError, KeyError, IndexError, ValueError, TypeError) as e:
+        except (AttributeError, KeyError, IndexError, ValueError, TypeError, ImportError) as e:
             return dict(rank=self.rank, error=type(e).__name__)

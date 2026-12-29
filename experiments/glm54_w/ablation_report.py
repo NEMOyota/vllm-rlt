@@ -6,7 +6,7 @@ import math
 from statistics import median
 
 from . import ablation_plan as ap
-from . import measure, plan, prefill_probe, report
+from . import measure, plan, prefill_probe, report, route_report
 
 
 def ratios(a, b):
@@ -424,6 +424,9 @@ def summarize(topic, jobs):
                 ]
                 for r in j["boundaries"]
             ]
+    if topic == "routes":
+        out.update(route_report.summarize(jobs.get("active", {})))
+        return out
     if topic == "cdb":
         return out
     arms = [a for a in ap.TOPICS[topic].arms if a != "poison"]

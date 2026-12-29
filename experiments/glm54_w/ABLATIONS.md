@@ -15,6 +15,29 @@
 | pr4 高并发 | moe | 关闭与开启昇腾原生共享专家多流 | W2、W5-C8-N32，物理专家开关确认、吞吐 |
 | pr4 高并发 | cdb | 单卡无权重张量对照，行数组合 1+1、3+5、16+16 | 对比双 Core 结果、7 个锚点、MLP 调用数 56→28 |
 
+## v4 诊断 Prefill 图覆盖率
+
+在空闲节点执行 `bash experiments/glm54_w/ablate.sh v4 "$TARGET_HOST" "$TARGET_IPV4" 1`。
+使用 Phase 3 的同一产品、TP8 + EP8、异步 FCFS、0.96 自动 KV 和 15 种 Prefill 布局。
+只加载一次。先让 4 条流各生成至少 4 个 token，再加入 1 条新请求。
+随后跑 W2-C32-N64、W5-C8-N32、W6-C8-N64 和 W7-C32-N64。每项预热后采集一波。
+全程不开 profiler。插桩会引入少量 CPU 开销，这些计时只用于诊断。
+
+各 rank 在 Worker 完成阶段执行后记录真实 Query 长度与所选图。没有选图时，
+用该批次的共享 spans 和生效的布局重算首个不满足的条件。预热数据通过快照差分扣除。
+只在波次之间通过 RPC 读计数，核对八卡一致性、Prelude 输入总量和逐阶段实际回放数。
+缺项标记 `REVIEW`，保留已有测量并继续后续测点。检查 `ROUTES=COLLECTED`、
+`V4_DONE ENGINE_LOADS=1`、`RELEASE=PASS` 和 `LAUNCHER_EXIT=0`。
+
+回传 `WORK/routes/feedback.json`。各阶段向量依次为 Prelude、Core0、Core1、Coda。
+`coverage` 按含 Prefill 的执行组、新请求和真实 Prefill token 分别统计
+`[命中量, 总量, 百分比]`。混合组里的 Decode token 和补齐量不计入 Prefill token。
+`row_padding_upper_bound` 只检查给现有 `row_split` 批次增加 Prefill 行时，是否有
+Decode 行数相同、总容量和单行上限足够的桶。它没有运行补行，不能用于预测加速。
+各批次的 Query 长度直方图留在内网 `WORK/routes/summary.json`。
+可在宿主机运行 `python3 -IB experiments/glm54_w/ablate.py report v4 --work "$WORK" --output-dir "$WORK/rebuilt"`
+离线重建小报告。
+
 ## v3 GLM 昇腾 Prefill 图与原生 FCFS
 
 在空闲节点执行 `bash experiments/glm54_w/ablate.sh v3 "$TARGET_HOST" "$TARGET_IPV4" 1`。

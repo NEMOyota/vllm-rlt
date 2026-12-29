@@ -150,7 +150,7 @@ def run_session(args, identity, root, job):
     print("BEGIN", topic, arm)
     start = time.monotonic()
     try:
-        sampling = {"sample_s": v3_memory.SAMPLE_S} if topic in ap.V3 else {}
+        sampling = {"sample_s": v3_memory.SAMPLE_S} if topic in ap.ROUTE_TOPICS else {}
         rc, peak = host.supervise(cmd, folder, **sampling)
     finally:
         release, after = host.release(args, identity, before)
@@ -168,12 +168,13 @@ def run_session(args, identity, root, job):
         sampled_peak_mib=peak,
         elapsed_s=round(time.monotonic() - start, 2),
     )
-    if topic in ap.V3:
+    if topic in ap.ROUTE_TOPICS:
         try:
-            job["hbm"] = v3_memory.summarize(folder, job)
+            layouts = ap.phase3_layouts() if topic == "routes" else None
+            job["hbm"] = v3_memory.summarize(folder, job, layouts=layouts)
         except (OSError, ValueError, KeyError, TypeError, AttributeError, ArithmeticError) as exc:
             job["hbm"] = dict(status="REVIEW", error=type(exc).__name__)
-        print("V3_HBM", topic, json.dumps(job["hbm"]))
+        print("V4_HBM" if topic == "routes" else "V3_HBM", topic, json.dumps(job["hbm"]))
     print("END", topic, arm, job.get("status"), "EXIT", rc)
     return job
 
@@ -193,6 +194,11 @@ def feedback_text(result):
         return json.dumps(result, separators=(",", ":"), allow_nan=False)
 
     text = encode()
+    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") == "routes":
+        for case in result["cases"].values():
+            case.pop("top_shapes", None)
+        result["detail"] = "See local summary.json for query lengths"
+        text = encode()
     if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.V3:
         result["detail"] = "Full histograms and intervals are in local summary.json"
         for pair in result["pairs"]:
@@ -224,11 +230,13 @@ def write_feedback(folder, jobs):
     except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as err:
         print("REPORT_REVIEW", folder.name, type(err).__name__, file=sys.stderr)
         result = dict(topic=folder.name, status="REVIEW", error=type(err).__name__)
-        if folder.name in ap.V3:
+        if folder.name in ap.ROUTE_TOPICS:
             result["unpaired"] = ablation_report.unpaired_metrics(folder.name, jobs)
         text = json.dumps(result, separators=(",", ":"))
     folder.mkdir(mode=0o700, parents=True, exist_ok=True)
     (folder / "feedback.json").write_text(text + "\n")
+    if folder.name == "routes":
+        print("ROUTES=" + result["status"])
     print("FEEDBACK=" + str(folder / "feedback.json"))
     return result.get("status") != "REVIEW"
 
@@ -291,6 +299,8 @@ def execute(work, topics, *, isolated=False):
         print(f"V2_DONE ENGINE_LOADS={loads}")
     if tuple(topics) == ap.V3:
         print(f"V3_DONE ENGINE_LOADS={loads}")
+    if topics == ["routes"]:
+        print(f"V4_DONE ENGINE_LOADS={loads}")
     return 0
 
 

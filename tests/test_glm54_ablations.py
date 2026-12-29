@@ -31,7 +31,7 @@ def test_groups_pins_and_limits():
     with pytest.raises(ValueError):
         ap.select("full")
     for name, exp in ap.TOPICS.items():
-        max_cases = {"prompt": 9, "overlap": 8, "batch": 6}
+        max_cases = {"prompt": 9, "overlap": 8, "batch": 6, "routes": 5}
         assert len(exp.cases) <= max_cases.get(name, 3)
         for arm in exp.arms:
             assert len(ap.revision(name, arm)) == 40
