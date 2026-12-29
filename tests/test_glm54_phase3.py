@@ -24,6 +24,7 @@ from tests.test_glm54_profile import Engine
 
 
 def test_phase3_plan():
+    assert plan.PLANS["full"] == (plan.REQUIRED, 1)
     cfg = plan.phase3_options()
     assert cfg["gpu_memory_utilization"] == 0.96
     assert "num_gpu_blocks_override" not in cfg and "kv_cache_memory_bytes" not in cfg
@@ -148,7 +149,9 @@ def simulate(tmp_path, monkeypatch, fail=None):
             if method == "w_profile_begin":
                 label, _ = args
                 assert len(json.loads((folder / "benchmark.json").read_bytes())["cases"]) == 14
-                assert len((folder / "waves.jsonl").read_bytes().splitlines()) == 56
+                assert len((folder / "waves.jsonl").read_bytes().splitlines()) == 14 * (
+                    plan.PLANS["full"][1] + 1
+                )
                 events.append(label)
                 if fail == "profiler":
                     raise RuntimeError("profile session unavailable")
@@ -249,7 +252,9 @@ def test_profile_follows_all_waves(tmp_path, monkeypatch, fail):
         assert len(profile["run"]["refill_diagnostic"]["by_index"]) == 32
     result = json.loads((work / "run/three-way.json").read_bytes())
     assert len(result["replays"]) == 14
-    assert result["replays"]["W1-C1-N8"]["prefill"] == {"prefill/128x1d0": [24] * 4}
+    assert result["replays"]["W1-C1-N8"]["prefill"] == {
+        "prefill/128x1d0": [8 * plan.PLANS["full"][1]] * 4
+    }
     assert result["replays"]["W1-C1-N8"]["piecewise"] == {}
     assert len(result["intervals"]) == 14
     assert result["intervals"]["W1-C1-N8"]["kind"] == "event_gap"
@@ -271,13 +276,18 @@ def test_profile_peak_excludes_benchmark(tmp_path):
 
 def test_offline_three_way(tmp_path, monkeypatch):
     work, _ = simulate(tmp_path, monkeypatch)
-    raw = (work / "run/rlt_tp8/waves.jsonl").read_bytes()
+    archived = tmp_path / "old"
+    archived.mkdir()
+    with monkeypatch.context() as old:
+        old.setitem(plan.PLANS, "full", (plan.REQUIRED, 3))
+        source, _ = simulate(archived, old)
+    raw = (source / "run/rlt_tp8/waves.jsonl").read_bytes()
     for key, ref in historical.REFERENCES.items():
         monkeypatch.delenv(ref.variable, raising=False)
         root = tmp_path / ref.pattern.replace("*", "archive")
         arm = root / "run" / ref.arm
         arm.mkdir(parents=True)
-        summary = json.loads((work / "run/summary.json").read_bytes())
+        summary = json.loads((source / "run/summary.json").read_bytes())
         job = summary["jobs"].pop("rlt_tp8")
         job["arm"] = ref.arm
         summary.update(product_sha=ref.revision, jobs={ref.arm: job})
@@ -293,8 +303,13 @@ def test_offline_three_way(tmp_path, monkeypatch):
     assert historical.build(work)
     result = json.loads((work / "run/three-way.json").read_bytes())
     assert len(result["comparisons"]) == 3
-    for pair in result["comparisons"].values():
-        assert pair["counts"] == {"AT_OR_ABOVE_0.95": 14}
+    assert result["comparisons"]["pr315_vs_native"]["counts"] == {"AT_OR_ABOVE_0.95": 14}
+    for key in ("optimized_vs_native", "optimized_vs_pr315"):
+        pair = result["comparisons"][key]
+        assert pair["counts"] == {"DIAGNOSTIC": 14}
+        row = pair["pairs"]["W2-C32-N64"]
+        assert row["same_work"] and row["gaps"] == ["single_wave"]
+        assert row["ratios"]["tok_s"] > 0
     assert "private_input" not in (work / "run/three-way.md").read_text()
     jobs, _ = historical.load_references(tmp_path)
     jobs["pr315"]["cases"]["W7-C32-N64"]["work_hashes"][0] = "different"

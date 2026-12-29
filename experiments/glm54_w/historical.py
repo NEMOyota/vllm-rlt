@@ -83,6 +83,8 @@ def read_arm(work, arm, revision, digest=None):
         "missing_inventory",
     )
     cases, repeats = plan.PLANS["full"]
+    if digest:
+        repeats = plan.REFERENCE_WAVES
     require(set(job["cases"]) == {c.key for c in cases}, "case_set")
     waves = [json.loads(line) for line in raw.splitlines()]
     require(
@@ -106,6 +108,7 @@ def read_arm(work, arm, revision, digest=None):
         product=revision,
         parent=data["status"],
         harness=data.get("harness"),
+        timed_waves=repeats,
         waves_sha256=sha,
         summary_sha256=hashlib.sha256(summary).hexdigest(),
         inputs=job["corpus"]["inputs_sha256"],
@@ -150,10 +153,13 @@ def compare(jobs):
         if a["corpus"] != b["corpus"]:
             result[key] = dict(status="INPUT_MISMATCH")
             continue
-        comparison = report.compare_pair("full", a, b)
+        repeats = plan.PLANS["full"][1] if candidate == "optimized" else plan.REFERENCE_WAVES
+        comparison = report.compare_pair("full", a, b, repeats=(plan.REFERENCE_WAVES, repeats))
         counts = Counter()
         for case, row in comparison["pairs"].items():
             issues = []
+            if repeats < 3:
+                issues.append("single_wave")
             if not comparison["runtime_matched"]:
                 issues.append("runtime")
             if not comparison["kv_matched"]:
@@ -190,7 +196,7 @@ def compare(jobs):
 def render(data):
     lines = [
         "# GLM-5.4 TP8 + EP8 · full W",
-        "Separate runs. Median of three timed waves per case. Latencies in ms.",
+        "Single timed wave for PR1 A vs three-wave medians for the archives. Latencies in ms.",
         "Ratios favor the candidate above 1. Throughput candidate/base, latency base/candidate.",
         "Screen only. All five ratios must be at least 0.95. No release qualification.",
         "Matching work checks ordered token counts and finish reasons only.",
@@ -257,7 +263,7 @@ def render(data):
         "",
         "## Candidate stream intervals (ms)",
         "",
-        "Median of three wave percentiles. Maximum and counts span all measured waves.",
+        "Single measured wave per case. Warmups excluded.",
         "event_gap indicates coalesced outputs. Token-level latency is unavailable for those rows.",
         "",
         "Case | Kind | P50 | P95 | P99 | Max | >500 ms | >1 s | Coalesced events",

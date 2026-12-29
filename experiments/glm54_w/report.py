@@ -88,8 +88,8 @@ def aggregate(waves: list[dict], repeats: int) -> dict:
     return dict(median=stats, spread=spread, waves=waves)
 
 
-def compare_pair(plan, a, b):
-    cases, repeats = PLANS[plan]
+def compare_pair(plan, a, b, *, repeats):
+    cases, _ = PLANS[plan]
     if not all(j.get("status") == "PASS" and j.get("release") == "PASS" for j in (a, b)):
         return {}
     if not a.get("corpus") or a["corpus"] != b.get("corpus"):
@@ -99,8 +99,8 @@ def compare_pair(plan, a, b):
     pairs = {}
     for case in cases:
         left, right = (j["cases"][case.key] for j in (a, b))
-        for side in (left, right):
-            if len(side["waves"]) != repeats or any(
+        for side, expected in zip((left, right), repeats):
+            if len(side["waves"]) != expected or any(
                 w["completed"] != case.requests for w in side["waves"]
             ):
                 raise ValueError("incomplete_pair")
@@ -108,11 +108,12 @@ def compare_pair(plan, a, b):
         for key in METRICS:
             x, y = left["median"][key], right["median"][key]
             ratios[key] = (y / x if key == "tok_s" else x / y) if x and y else None
-        work = left["work_hashes"] == right["work_hashes"]
+        x_work, y_work = left["work_hashes"], right["work_hashes"]
+        work = x_work == y_work if repeats[0] == repeats[1] else len(set(x_work + y_work)) == 1
         valid = (
             matched
             and kv
-            and repeats >= 3
+            and min(repeats) >= 3
             and not left.get("warnings")
             and not right.get("warnings")
             and all(r is not None for r in ratios.values())

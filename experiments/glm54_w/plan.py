@@ -52,7 +52,8 @@ REQUIRED = (
 )
 
 MAX_MODEL_LEN = max((c.width or 0) + c.cap for c in REQUIRED)
-PLANS = {"full": (REQUIRED, 3)}
+REFERENCE_WAVES = 3
+PLANS = {"full": (REQUIRED, 1)}
 
 
 def phase3_layouts():
@@ -72,7 +73,7 @@ def piecewise_key(width):
 
 
 def phase3_options():
-    """Use the stock async scheduler until the chunk policy is selected."""
+    """Use P10 A with the stock asynchronous scheduler."""
     layouts = phase3_layouts()
     return dict(
         tensor_parallel_size=8,

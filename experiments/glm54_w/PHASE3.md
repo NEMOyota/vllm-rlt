@@ -6,8 +6,8 @@
 
 ## 试验配置
 
-本版暂用上游 `LoopAsyncScheduler`，开启分块，单步预算为 2048 token。
-分块策略等 P10 结果确认。脚本不会根据运行中的数据自动切换策略。
+本版采用上游 `LoopAsyncScheduler`，开启分块，单步预算为 2048 token。
+采用 P10 A 常规分块。脚本不会根据运行中的数据自动切换策略。
 FCFS 复用 `prefer_running_core`。TP8、EP8、DP1，INT8 KV，利用率 0.96，
 由引擎自动分配 KV。记录解析后的调度配置、块数和 token 容量。
 
@@ -25,7 +25,7 @@ FCFS 复用 `prefer_running_core`。TP8、EP8、DP1，INT8 KV，利用率 0.96�
 
 ## 在指定的空闲宿主机执行
 
-在 P10 选定方案后使用对应的脚本版本。宿主机需要 Git、Python 3.9+、已有的
+宿主机需要 Git、Python 3.9+、已有的
 `glm54` 容器和空闲八卡。原始语料默认在
 `/home/extra/glm54_work/data/sharegpt-seed0.json`，可用 `RLT_SHAREGPT_PATH` 指定。
 原始语料和完整日志只保留在内网。
@@ -48,11 +48,10 @@ bash experiments/glm54_w/phase3.sh run "$EXPECTED_HOST" "$EXPECTED_IPV4"
 
 ## 计时和采集
 
-- W1–W7 共 14 个测点，每点先预热 8 个请求，再跑 3 个计时波。56 条记录逐波
+- W1–W7 共 14 个测点，每点先预热 8 个请求，再跑 1 个计时波。28 条记录逐波
   写入 `run/rlt_tp8/waves.jsonl`，语料和生成文本不写入报告。
 - 每个请求从首个非空输出起计算相邻事件间隔。若一个事件含多个 token，
-  将该测点标为 `event_gap`，不估算逐 token 时间。P50、P95、P99 取三波中位数，
-  最大间隔取三波最大值，长间隔次数求和。历史基线不补算 ITL。
+  将该测点标为 `event_gap`，不估算逐 token 时间。P50、P95、P99、最大间隔及长间隔次数均来自本次计时波。历史基线不补算 ITL。
 - 计时后先写 `run/rlt_tp8/benchmark.json`，再用常驻引擎在 rank 0 采集
   W1、W3 各一个 ops 和一个 full 请求，关闭 profiler 后单独观察 W3-C16 排队。
   释放引擎后逐个导出。采集前检查 32 GiB 可用磁盘空间。
@@ -70,7 +69,7 @@ bash experiments/glm54_w/phase3.sh run "$EXPECTED_HOST" "$EXPECTED_IPV4"
 bash experiments/glm54_w/phase3.sh report "$WORK"
 ```
 
-吞吐比为候选除以基准，延迟比反向。五项比值均达到 0.95 才过筛。
+吞吐比为候选除以基准，延迟比反向。PR1 单波与历史三波中位数对比只作诊断。只有两条历史臂之间保留五项比值过筛。
 逐请求输出长度或停止原因不同、运行配置或 KV 容量不同、图证据不全时仅作诊断。
 性能筛选不能证明输出逐 token 一致或 RFC 正式达标。
 
