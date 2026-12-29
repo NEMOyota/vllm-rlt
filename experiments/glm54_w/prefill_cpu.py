@@ -90,7 +90,7 @@ def test_stage_coverage(topic, key, scheduler_config_factory, monkeypatch):
             if topic == "piecewise":
                 from vllm_rlt.worker.ascend_piecewise import prefill_capacity
 
-                hit = not bucket and prefill_capacity(extra[0], step.spans) == ap.PIECEWISE_SIZE
+                hit = not bucket and prefill_capacity(extra[0], step.spans) == case.width
             else:
                 hit = bucket and (bucket.tokens, bucket.requests, bucket.decodes) == target
             if hit:
@@ -164,11 +164,13 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
         assert entry["allowed"]["row_padding"] is ap.row_padding(topic, arm)
         assert all(any(b is old for old in initial) for b in graphs.prefill_buckets)
         if topic == "piecewise":
-            assert graphs.piecewise_sizes == ((128,) if arm == "active" else ())
-            for widths in ap.PIECEWISE_PROBES.values():
+            assert graphs.piecewise_sizes == (ap.PIECEWISE_SIZES if arm == "active" else ())
+            for case, widths in ap.PIECEWISE_PROBES.items():
                 spans = tuple(LoopSpan(str(i), 0, n, 0, prefill=True) for i, n in enumerate(widths))
                 assert graphs.select_prefill_bucket(spans) is None
-                assert graphs.select_piecewise_prefill(spans) == (128 if arm == "active" else None)
+                assert graphs.select_piecewise_prefill(spans) == (
+                    case.width if arm == "active" else None
+                )
             continue
         if topic == "pure":
             assert len(initial) == 8 and not any(b.decodes for b in initial)

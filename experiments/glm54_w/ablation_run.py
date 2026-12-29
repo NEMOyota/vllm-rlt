@@ -78,9 +78,14 @@ async def observe(engine, job, folder, label):
         return None
     if sorted(r.get("rank", -1) for r in rows) != list(range(8)):
         return None
-    common = [{k: v for k, v in r.items() if k != "rank"} for r in rows]
+    # Device free space is rank-local. Keep TP agreement strict for all counters.
+    common = [{k: v for k, v in r.items() if k not in ("rank", "free_mib")} for r in rows]
     if not isinstance(common[0].get("counts"), dict) or any(r != common[0] for r in common):
         return None
+    if job["topic"] == "piecewise":
+        free = [r.get("free_mib") for r in rows]
+        if all(type(n) is int and n >= 0 for n in free):
+            common[0]["min_free_mib"] = min(free)
     return common[0]
 
 
@@ -230,6 +235,8 @@ async def point(engine, folder, job, case, batch, mark):
             # waves is different from a reproducible three-wave result.
             after = await observe(engine, job, folder, label)
             change = delta(previous, after)
+            if job["topic"] == "piecewise":
+                metrics["post_wave_free_mib"] = (after or {}).get("min_free_mib")
             if job["topic"] == "reuse":
                 metrics["dispatch"] = change
             elif job["topic"] in ap.CAPACITY_TOPICS:

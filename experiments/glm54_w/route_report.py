@@ -32,6 +32,7 @@ def _coverage(counts, layouts, requests, tokens):
     shapes = defaultdict(Counter)
     candidates = defaultdict(Counter)
     replay = Counter()
+    pw_requests = Counter()
     for key, n in counts.items():
         if not n or not key.startswith("shape/"):
             continue
@@ -49,6 +50,8 @@ def _coverage(counts, layouts, requests, tokens):
             hits[stage]["pad_tokens"] += n * (width - live)
             replay[f"prefill/{bucket}/{stage}"] += n
             if stage == "prelude":
+                if reason == "piecewise":
+                    pw_requests[width] += units["new_requests"]
                 replay[f"prefill/{bucket}/live"] += n * live
                 replay[f"prefill/{bucket}/padding"] += n * (width - live)
         elif reason == "row_split":
@@ -83,6 +86,7 @@ def _coverage(counts, layouts, requests, tokens):
             for stage, total in totals.items()
         },
         reasons={k: vector(v) for k, v in reasons.items()},
+        **({"pw_requests": dict(pw_requests)} if pw_requests else {}),
         row_padding_upper_bound={k: vector(v) for k, v in candidates.items()},
         top_shapes=[[*key, vector(shapes[key])] for key in ranked[:8]],
         distinct_shapes=len(shapes),

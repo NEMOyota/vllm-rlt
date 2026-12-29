@@ -313,7 +313,14 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     npu.mem_get_info = lambda rank: ((npu.free - rank) * mem.MIB, 60000 * mem.MIB)
     npu.memory_stats = lambda: {"num_alloc_retries": 0, "num_ooms": 0}
 
+    def capture_stages(runner, plan, stages, bucket, hidden, breakable=False):
+        if breakable:
+            npu.free -= 10
+
     def capture(*, profile_only=False):
+        if topic == "piecewise":
+            for width in reversed(ap.PIECEWISE_SIZES):
+                graphs._capture_stages(None, None, None, NS(tokens=width), None, True)
         npu.free = 700
         return 350 * mem.MIB
 
@@ -322,14 +329,21 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
         w.rank = w.device = rank
         graphs = NS(stage_graphs=range(24), prefill_graphs=range(prefill))
         if topic == "piecewise":
-            graphs.piecewise_graphs = range(4)
+            graphs._capture_stages = capture_stages
+            graphs.piecewise_graphs = [
+                (NS(value=op), int(depth), int(width))
+                for op, depth, width in (key.split("/") for key in ap.piecewise_inventory())
+            ]
         w.model_runner = NS(capture_model=capture, _loop_cudagraph_manager=graphs)
         w.init_worker_extension()
+        npu.free = 1800
         w.model_runner.capture_model(profile_only=True)
         npu.free = 1050
         assert w.model_runner.capture_model() == 350 * mem.MIB
         mem.record(w, "replay")
-        assert len(mem.rank_records(tmp_path / f"memory-rank{rank}.jsonl")) == 3
+        assert len(mem.rank_records(tmp_path / f"memory-rank{rank}.jsonl")) == (
+            11 if topic == "piecewise" else 3
+        )
     job = dict(topic=topic, arm="resident", exit=0, release="PASS", sampled_peak_mib=[65000] * 8)
     result = mem.summarize(tmp_path, job)
     assert result["status"] == "NO_OOM_OBSERVED" and result["verified_ranks"] == 8
@@ -337,8 +351,12 @@ def test_capture_evidence_and_pressure(tmp_path, monkeypatch, topic, prefill):
     assert result["sampled_device_min"]["free_mib"] == 693
     assert result["graph_mib"] == [350] * 8
     if topic == "piecewise":
-        assert result["expected_piecewise_stages"] == 4
-        graphs.piecewise_graphs = range(3)
+        assert result["expected_piecewise_stages"] == 16
+        assert graphs._capture_stages is capture_stages
+        assert result["pw_capture_free_mib"]["1024"]["before_min"] == 1043
+        assert result["pw_capture_free_mib"]["128"]["after_min"] == 1003
+        # The same number of entries cannot mask a missing stage or wrong width.
+        graphs.piecewise_graphs[-1] = graphs.piecewise_graphs[0]
         mem.record(w, "captured")
         partial = mem.summarize(tmp_path, job)
         assert partial["status"] == "REVIEW" and partial["verified_ranks"] == 7

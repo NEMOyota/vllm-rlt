@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from contextlib import contextmanager
 from functools import wraps
 from pathlib import Path
 
@@ -34,7 +35,10 @@ def record(worker, phase, *, graph_bytes=None):
             manager = worker.model_runner._loop_cudagraph_manager
             row.update(
                 decode=len(manager.stage_graphs),
-                piecewise=len(getattr(manager, "piecewise_graphs", {})),
+                piecewise_keys=sorted(
+                    f"{op.value}/{depth}/{width}"
+                    for op, depth, width in getattr(manager, "piecewise_graphs", {})
+                ),
                 prefill=len(getattr(manager, "prefill_graphs", {})),
                 unlinked=len(getattr(manager, "unlinked_graphs", None) or {}),
             )
@@ -55,6 +59,35 @@ def record(worker, phase, *, graph_bytes=None):
         return
 
 
+@contextmanager
+def _piecewise_capture(worker, runner):
+    """Sample between completed four-stage recordings, outside device graphs."""
+    manager = getattr(runner, "_loop_cudagraph_manager", None)
+    original = getattr(manager, "_capture_stages", None)
+    if not callable(original) or not hasattr(manager, "piecewise_graphs"):
+        yield
+        return
+
+    @wraps(original)
+    def observed(runner, plan, stages, bucket, hidden, breakable=False):
+        if breakable:
+            record(worker, f"pw_before/{bucket.tokens}")
+        result = original(runner, plan, stages, bucket, hidden, breakable)
+        if breakable:
+            record(worker, f"pw_after/{bucket.tokens}")
+        return result
+
+    local = "_capture_stages" in vars(manager)
+    manager._capture_stages = observed
+    try:
+        yield
+    finally:
+        if local:
+            manager._capture_stages = original
+        else:
+            del manager._capture_stages
+
+
 class CaptureMemory:
     def init_worker_extension(self):
         """Observe the final capture only. Exclude disposable KV profiling graphs."""
@@ -68,7 +101,8 @@ class CaptureMemory:
             if kwargs.get("profile_only", False):
                 return capture(*args, **kwargs)
             record(self, "before")
-            size = capture(*args, **kwargs)
+            with _piecewise_capture(self, runner):
+                size = capture(*args, **kwargs)
             record(self, "captured", graph_bytes=size)
             return size
 
@@ -82,7 +116,18 @@ class CaptureMemory:
 
 
 class MemoryWorker(CaptureMemory, AblationWorker):
-    """V3 switches capture masks between arms within one session."""
+    """Observe memory outside capture and between timed waves."""
+
+    def w_observe(self, topic, control):
+        row = super().w_observe(topic, control)
+        if topic == "piecewise":
+            import torch
+
+            try:
+                row["free_mib"] = int(torch.npu.mem_get_info(self.device)[0]) // MIB
+            except (AttributeError, OSError, RuntimeError, TypeError, ValueError):
+                pass
+        return row
 
 
 def rank_records(path):
@@ -127,10 +172,11 @@ def summarize(folder, job, *, layouts=None):
     expected = [stages * len(plan.SIZES), stages * len(layouts)]
     rows = [rank_records(folder / f"memory-rank{i}.jsonl") for i in ranks]
     captured = [next((r for r in reversed(rs) if r["phase"] == "captured"), {}) for rs in rows]
+    pw_keys = ap.piecewise_inventory() if piecewise else set()
     verified = sum(
         [r.get("decode"), r.get("prefill")] == expected
         and (not paired or r.get("unlinked") == expected[0])
-        and (not piecewise or r.get("piecewise") == stages)
+        and (not piecewise or set(r.get("piecewise_keys", ())) == pw_keys)
         for r in captured
     )
     before = [next((r for r in reversed(rs) if r["phase"] == "before"), {}) for rs in rows]
@@ -168,11 +214,28 @@ def summarize(folder, job, *, layouts=None):
     def mib(value):
         return round(value / MIB, 1) if value is not None else None
 
+    extra = {}
+    if piecewise:
+        extra["expected_piecewise_stages"] = len(pw_keys)
+        # All sizes share a memory pool. Values include earlier captures.
+        margins = extra["pw_capture_free_mib"] = {}
+        for width in ap.PIECEWISE_SIZES:
+            item = margins[str(width)] = {}
+            for phase in ("before", "after"):
+                values = [
+                    next(
+                        (r["free"] for r in reversed(rs) if r["phase"] == f"pw_{phase}/{width}"),
+                        None,
+                    )
+                    for rs in rows
+                ]
+                item[phase] = [mib(v) for v in values]
+                item[phase + "_min"] = mib(min(values)) if None not in values else None
     return dict(
         status=status,
         expected_decode_prefill=expected,
         **({"expected_unlinked": expected[0]} if paired else {}),
-        **({"expected_piecewise_stages": stages} if piecewise else {}),
+        **extra,
         verified_ranks=verified,
         unfinished_capture_ranks=[i for i in ranks if before[i] and not captured[i]],
         graph_mib=[mib(r.get("graph_bytes")) for r in captured],

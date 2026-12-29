@@ -103,12 +103,14 @@ class CapacityEngine(FakeEngine):
                 )
                 if self.topic == "piecewise":
                     row["allowed"].update(
-                        piecewise_sizes=[128] if self.arm == "active" else [],
-                        breaks_segments={s: [2, 3] for s in measure.STAGES},
+                        piecewise_sizes=list(ap.PIECEWISE_SIZES) if self.arm == "active" else [],
+                        breaks_segments={k: [2, 3] for k in ap.piecewise_inventory()},
                     )
                 if self.topic == "pure":
                     row["allowed"]["multi_padding"] = self.arm == "padded"
             else:
+                if self.topic == "piecewise":
+                    row["free_mib"] = 900 - row["rank"]
                 row["policy"] = dict(policy="fcfs", prefer_running_core=True)
                 row["layouts"] = [[*r[:3], r[3] if len(r) > 3 else None] for r in layouts]
         return rows
@@ -124,8 +126,8 @@ class CapacityEngine(FakeEngine):
             hit = False
         reason = "row_padded" if dummy else ("padded" if padding else "exact")
         bucket = ap.layout_key(target)
-        if self.topic == "piecewise" and target == (128, 0, 0):
-            bucket, reason = ap.PIECEWISE_TARGET, "piecewise"
+        if self.topic == "piecewise" and rows == 0:
+            bucket, reason = ap.piecewise_key(size), "piecewise"
             hit = self.arm == "active"
         for stage in measure.STAGES:
             suffix = bucket.split("/")[1] if hit else "-"
@@ -147,7 +149,7 @@ class CapacityEngine(FakeEngine):
         case = ap.CASES[key]
         if len(self.seeds) == case.requests - ap.followers(case):
             if case in ap.PIECEWISE_PROBES:
-                self.shape((128, 0, 0), self.pending)
+                self.shape((case.width, 0, 0), self.pending)
             elif ap.followers(case):
                 self.shape((sum(self.pending), len(self.pending), 0), self.pending)
             else:
@@ -230,12 +232,30 @@ def test_timed_experiment_and_salvage(monkeypatch, tmp_path, topic, waves):
             key = probe.key
             active = out["arms"]["active"]["cases"][key]
             assert active["added_hits"] == [waves] * 4 and not any(active["full_hits"])
-            assert active["pw_live_padding"] == [sum(lengths) * waves, (128 - sum(lengths)) * waves]
+            assert active["pw_live_padding"] == [
+                sum(lengths) * waves,
+                (probe.width - sum(lengths)) * waves,
+            ]
+            buckets = active["pw_by_size"]
+            assert set(buckets) == {"128", "256", "512", "1024"}
+            selected = buckets[str(probe.width)]
+            assert selected["hits"] == [waves] * 4 and selected["group_pct"] == [100] * 4
+            assert selected["request_pct"] == selected["token_pct"] == 100
+            assert selected["post_wave_min_mib"] == 893
+            assert selected["live"] + selected["pad"] == probe.width * waves
+            for size, row in buckets.items():
+                if size != str(probe.width):
+                    assert row["hits"] == [0] * 4 and row["post_wave_min_mib"] is None
             assert active["hit_waves"] == waves
             assert active["replay_pct"] == [100] * 4 and not any(active["eager_groups"])
             assert paired[key]["status"] == "MATCHED" and paired[key]["same_outputs"] is False
             assert paired[key]["probe"]["status"] == "CROSS_DRIFT"
         assert paired[ap.W2]["notes"] == ["no_new_replay"]
+        # A different bucket in a single measured wave must not pass the isolation check.
+        wave = info["results"]["active"]["cases"][ap.SPLIT.key]["waves"][0]
+        wave["dispatch"] = {k.replace("128xPW", "256xPW"): n for k, n in wave["dispatch"].items()}
+        refreshed = report.summarize(topic, jobs)
+        assert "split_not_isolated" in refreshed["pairs"][0]["cases"][ap.SPLIT.key]["notes"]
         info["results"]["active"]["switch"]["allowed"]["piecewise_sizes"] = []
         del info["results"]["active"]["cases"][ap.W2]
         salvaged = report.summarize(topic, jobs)
@@ -311,7 +331,7 @@ def test_piecewise_only_changes_fallback_and_counts_live_rows():
         ap.sessions("piecewise", isolated=True)
     opts = [ap.engine_options("piecewise", a) for a in ("resident", "control", "active")]
     assert opts[0] == opts[1] == opts[2]
-    assert opts[0]["additional_config"]["rlt_ascend_piecewise_sizes"] == [128]
+    assert opts[0]["additional_config"]["rlt_ascend_piecewise_sizes"] == [128, 256, 512, 1024]
     prompts = {128: [[i] * 128 for i in range(3)]}
     assert ap.batch(ap.SPLIT, prompts) == ap.batch(ap.REVERSE_SPLIT, prompts)[::-1]
 
@@ -341,3 +361,31 @@ def test_piecewise_only_changes_fallback_and_counts_live_rows():
     assert result["coverage"]["prelude"]["pad_tokens"] == 12
     counts["prefill/128xPW/core1"] -= 1
     assert "replay_mismatch" in route_report._coverage(counts, [], 2, 116)["issues"]
+
+
+def test_piecewise_partial_coverage_counts_full_and_eager_in_denominator(tmp_path):
+    from experiments.glm54_w import capacity_report
+
+    engine = CapacityEngine("piecewise", tmp_path)
+    engine.arm = "active"
+    engine.shape((128, 0, 0), [43, 73])
+    engine.shape((256, 0, 0), [83, 101])
+    engine.shape((128, 1, 0), [128])  # FULL
+    engine.shape((2048, 16, 0), [128] * 16)  # Eager
+    wave = dict(
+        tokens=64, intervals={}, preemptions=0, dispatch=engine.counts, post_wave_free_mib=810
+    )
+    data = dict(counts=engine.counts, requests=21, input_tokens=2476, median={}, waves=[wave])
+    job = dict(topic=engine.topic, arm=engine.arm, layouts=[], cases={ap.W2: data})
+    point = capacity_report._point(job, ap.W2)
+    assert not point["issues"]
+    assert point["replay_pct"] == [75.0] * 4
+    assert point["full_hits"] == point["eager_groups"] == [1] * 4
+    for width, live in ((128, 116), (256, 184)):
+        bucket = point["pw_by_size"][str(width)]
+        assert bucket["group_pct"] == [25.0] * 4
+        assert bucket["request_pct"] == 9.52
+        assert bucket["token_pct"] == round(100 * live / 2476, 2)
+        assert bucket["pad"] == width - live
+        assert bucket["post_wave_min_mib"] == 810
+    assert point["pw_by_size"]["1024"]["post_wave_min_mib"] is None

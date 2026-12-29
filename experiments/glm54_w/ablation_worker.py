@@ -170,7 +170,7 @@ def _graph_counts(manager, topic):
     if topic == "piecewise":
         for (op, depth, width), entry in manager.piecewise_graphs.items():
             stage = f"core{depth}" if op.value == "core" else op.value
-            key = f"prefill/{width}xPW"
+            key = ap.piecewise_key(width)
             result[f"{key}/{stage}"] += entry.replays
             if stage == "prelude":
                 result[f"{key}/live"] += entry.live_rows

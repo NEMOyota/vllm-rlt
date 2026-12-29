@@ -56,15 +56,33 @@ WIDER = plan.Case("Wider", 256, 32, 5, 5)
 PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
-# One compute width, several live attention layouts. All miss V6 FULL.
-PIECEWISE_SIZE = 128
-PIECEWISE_TARGET = f"prefill/{PIECEWISE_SIZE}xPW"
+# Probe widths are the intended compute capacities. Real dispatch is verified per stage.
+PIECEWISE_SIZES = (128, 256, 512, 1024)
+
+
+def piecewise_key(width):
+    return f"prefill/{width}xPW"
+
+
+def piecewise_inventory():
+    return {
+        f"{op}/{depth}/{width}"
+        for width in PIECEWISE_SIZES
+        for op, depth in (("prelude", 0), ("core", 0), ("core", 1), ("coda", 0))
+    }
+
+
 SPLIT = plan.Case("Split", 128, 16, 2, 2)
 REVERSE_SPLIT = plan.Case("ReverseSplit", 128, 16, 2, 2)
 PIECEWISE_PROBES = {
     SPLIT: (43, 73),
     plan.Case("Resplit", 128, 16, 3, 3): (40, 43, 45),
     REVERSE_SPLIT: (73, 43),
+    # Growing the longest row to 256 would cross its last KV page.
+    plan.Case("Split256", 256, 16, 2, 2): (83, 101),
+    # A query longer than two pages exceeds the FULL multi-row query limit.
+    plan.Case("Split512", 512, 16, 2, 2): (137, 271),
+    plan.Case("Split1024", 1024, 16, 2, 2): (315, 517),
 }
 CASES.update({c.key: c for c in (*capacity.CASES, *pure_plan.CASES, *PIECEWISE_PROBES)})
 V2_GRAPH_TOPICS = ("batch", "mixed")
@@ -375,7 +393,7 @@ def engine_options(topic, arm, sizes=None):
         opts["worker_extension_cls"] = "experiments.glm54_w.v3_memory.MemoryWorker"
         extra = prefill_config(phase3_layouts() if topic == "routes" else layouts(topic, arm))
         if topic == "piecewise":
-            extra["rlt_ascend_piecewise_sizes"] = [PIECEWISE_SIZE]
+            extra["rlt_ascend_piecewise_sizes"] = list(PIECEWISE_SIZES)
         if row_padding(topic, arm):
             extra["rlt_ascend_prefill_row_padding"] = True
     elif topic in V2_GRAPH_TOPICS:
@@ -432,7 +450,8 @@ def batch(case, prompts):
     if case in PIECEWISE_PROBES:
         if case == REVERSE_SPLIT:
             return batch(SPLIT, prompts)[::-1]
-        return [p[:n] for p, n in zip(prompts[128], PIECEWISE_PROBES[case])]
+        source = prompts[128] if case.width == 128 else prompts[1024]
+        return [p[:n] for p, n in zip(source, PIECEWISE_PROBES[case])]
     if case in pure_plan.CASES:
         return pure_plan.batch(case, prompts)
     if case in capacity.CASES:

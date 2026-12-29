@@ -238,11 +238,11 @@ def comparison_warnings(a, b, session):
                 ) != [r[3] if len(r) == 4 else r[0] - r[2] for r in expected]:
                     warnings.append("inventory_gap")
                 if topic == "piecewise":
-                    expected_pw = [ap.PIECEWISE_SIZE] if job["arm"] == "active" else []
+                    expected_pw = list(ap.PIECEWISE_SIZES) if job["arm"] == "active" else []
                     if actual.get("piecewise_sizes") != expected_pw:
                         warnings.append("piecewise_mask")
                     entries = actual.get("breaks_segments", {})
-                    if len(entries) != len(measure.STAGES) or not all(
+                    if set(entries) != ap.piecewise_inventory() or not all(
                         breaks > 0 and segments > 0 for breaks, segments in entries.values()
                     ):
                         warnings.append("unverified_breaks")
