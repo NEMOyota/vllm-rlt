@@ -393,6 +393,10 @@ class LoopInputBuilder:
         self._tp_graph_fallback_causes: set[str] = set()
         self._core_replay: CoreReplayController | None = None
         self.prepared_batch: PreparedBatch | None = None
+        self.promote_lookahead = False
+        self.prepared_hits = 0
+        self.prepared_promotions = 0
+        self.prepared_builds = 0
         self.single_logit_builder: SingleLogitInputBuilder | None = None
 
     def _get_single_logit_builder(self, runner: LoopModelRunner) -> SingleLogitInputBuilder:
@@ -521,12 +525,28 @@ class LoopInputBuilder:
             row_keys = None
         reuse_draft_coda = block_draft_coda or piggyback_coda
         prepared = self.prepared_batch
+        promote_keep_state = (
+            self.promote_lookahead
+            and not self.self_speculation
+            and prepared is not None
+            and not prepared.keep_model_state
+            and keep_model_state
+            and prepared.packed_state is None
+            and step is not None
+            and step.op is LoopOp.CORE
+            and bool(step.spans)
+            and all(span.depth == 0 for span in step.spans)
+        )
         if (
             step is not None
             and row_keys is not None
             and prepared is not None
             and prepared.descriptor == batch_desc
-            and (reuse_draft_coda or prepared.keep_model_state == keep_model_state)
+            and (
+                reuse_draft_coda
+                or prepared.keep_model_state == keep_model_state
+                or promote_keep_state
+            )
             and (not (all_block or piggyback_entry) or step.op is not LoopOp.PRELUDE)
             and (
                 prepared.row_keys == row_keys
@@ -540,6 +560,11 @@ class LoopInputBuilder:
             if reuse_draft_coda:
                 # Publish the target continuation before reading the shallow state.
                 prepared.unpack_state()
+            elif promote_keep_state:
+                # Lookahead already published its activations by span. The
+                # identical MRv2 input rows and metadata can stay resident.
+                prepared.keep_model_state = True
+                self.prepared_promotions += 1
             if prepared.row_keys == row_keys:
                 assert ordered_spans is not None
                 step.ordered_spans = ordered_spans
@@ -549,6 +574,7 @@ class LoopInputBuilder:
                     sorted(step.spans, key=lambda span: order[span.request_id])
                 )
             step.prepared_batch = prepared
+            self.prepared_hits += 1
             return prepared.input_batch
 
         is_single_token_block = (all_block and spans[0].token_count == 1) or (
@@ -623,6 +649,8 @@ class LoopInputBuilder:
             if should_cache_batch and row_keys is not None
             else None
         )
+        if self.prepared_batch is not None:
+            self.prepared_builds += 1
         if step is not None:
             step.prepared_batch = self.prepared_batch
             self._order_spans_and_apply_drafts(

@@ -5,19 +5,17 @@ from __future__ import annotations
 from collections.abc import Iterator
 from contextlib import contextmanager, nullcontext
 from copy import copy
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
 import torch
 from vllm.config import VllmConfig, set_current_vllm_config
 from vllm.config.compilation import CUDAGraphMode
 from vllm_ascend.worker.v2.model_runner import NPUModelRunner
 
+from vllm_rlt.config import LoopRuntimeConfig
 from vllm_rlt.models.glm_loop.config import is_glm_loop_text_config
 from vllm_rlt.worker.model_runner import LoopModelRunner
 from vllm_rlt.worker.npu_graph import LoopAscendGraphManager, _torch_npu
-
-if TYPE_CHECKING:
-    from vllm_rlt.config import LoopRuntimeConfig
 
 
 @contextmanager
@@ -54,6 +52,13 @@ class LoopNPUModelRunner(LoopModelRunner, NPUModelRunner):
     def load_model(self, *args: Any, **kwargs: Any) -> None:
         with self._model_init_config():
             super().load_model(*args, **kwargs)
+        model = getattr(self.vllm_config, "model_config", None)
+        if is_glm_loop_text_config(getattr(model, "hf_text_config", None)):
+            options = LoopRuntimeConfig.from_additional_config(
+                getattr(self.vllm_config, "additional_config", None)
+            )
+            if options.ascend_reuse_inputs:
+                self._loop_input_builder.promote_lookahead = True
 
     def initialize_kv_cache(self, *args: Any, **kwargs: Any) -> None:
         if getattr(self.model_state, "rlt_inference_kv_views", False):

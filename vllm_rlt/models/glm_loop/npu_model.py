@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 import torch
@@ -15,6 +15,7 @@ from vllm_ascend.models.glm54.loop import interleaved_rope
 from vllm_ascend.models.glm54.model import Glm54ForCausalLM, Glm54Model
 from vllm_ascend.models.glm54.multimodal import Glm54ForConditionalGeneration
 
+from vllm_rlt.config import LoopRuntimeConfig
 from vllm_rlt.core.loop_types import LoopOp
 from vllm_rlt.models.glm_loop.config import (
     GlmLoopTopkPlan,
@@ -24,6 +25,7 @@ from vllm_rlt.models.glm_loop.config import (
 )
 from vllm_rlt.models.glm_loop.npu_model_state import LoopGlmAscendModelState
 from vllm_rlt.models.glm_loop.state import (
+    GlmLoopBatchState,
     prepared_for_stage,
     restore_stage,
     save_stage,
@@ -35,12 +37,20 @@ if TYPE_CHECKING:
     from vllm_rlt.models.glm_loop.config import GlmLoopGeometry
 
 
+@dataclass(slots=True)
+class _AnchorStats:
+    saved: int = 0
+    restored: int = 0
+    fallback: int = 0
+
+
 @dataclass(frozen=True, slots=True)
 class _Runtime:
     stages: GlmLoopGeometry
     topk: GlmLoopTopkPlan
     buffers: dict[int, torch.Tensor]
     moe_offsets: tuple[int, ...]
+    anchor_stats: _AnchorStats = field(default_factory=_AnchorStats)
 
 
 def _check_config(config: Any) -> None:
@@ -165,6 +175,7 @@ class LoopGlmModel(Glm54Model):
     """Execute one half-open slot range per forward, retaining the native layers."""
 
     _rlt: _Runtime | None = None
+    reuse_anchors: bool = False
 
     def validate_rlt_runtime(self) -> None:
         if self._rlt is not None:
@@ -187,6 +198,10 @@ class LoopGlmModel(Glm54Model):
         plan = resolve_boundary_topk_anchors(cfg, pattern)
         if set(pattern) - {"F", "S"} or "F" in pattern[cfg.first_loop_end : cfg.first_coda_slot]:
             raise ValueError("Invalid GLM-5.4 indexer pattern for shared Core slots")
+        options = LoopRuntimeConfig.from_additional_config(
+            getattr(self.vllm_config, "additional_config", None)
+        )
+        self.reuse_anchors = options.ascend_reuse_anchors
         self._rlt = _Runtime(
             cfg,
             plan,
@@ -272,10 +287,8 @@ class LoopGlmModel(Glm54Model):
         if len(spans) > 1 and len({(s.request_id, s.token_start) for s in spans}) != len(spans):
             raise ValueError("Duplicate GLM-5.4 stage span")
         rows = positions.shape[-1]
-        if (
-            rows > self.vllm_config.scheduler_config.max_num_batched_tokens
-            or sum(span.token_count for span in spans) > rows
-        ):
+        live_rows = sum(span.token_count for span in spans)
+        if rows > self.vllm_config.scheduler_config.max_num_batched_tokens or live_rows > rows:
             raise ValueError("GLM-5.4 stage row count exceeds input or Top-K capacity")
         prepared = prepared_for_stage(step)
         if step.op is LoopOp.PRELUDE:
@@ -287,28 +300,40 @@ class LoopGlmModel(Glm54Model):
         else:
             raise ValueError(f"Unsupported GLM-5.4 stage {step.op}")
         replay = step.cudagraph_mode_override is CUDAGraphMode.FULL
+        linked = False
         if replay:
             manager = step.cudagraph_manager
             if not isinstance(manager, LoopAscendGraphManager) or not step.is_uniform_decode:
                 raise RuntimeError("Invalid GLM Ascend FULL decode dispatch")
             output = manager.replay_stage(
-                step.op, depth, positions, hidden, get_forward_context().attn_metadata
+                step.op,
+                depth,
+                positions,
+                hidden,
+                get_forward_context().attn_metadata,
+                live_rows=live_rows,
             )
+            linked = manager.links_output(step.op, depth, rows)
         else:
             output = self._run_region(step.op, depth, positions, hidden)
         if step.op is not LoopOp.CODA:
             anchors = runtime.topk.anchors_for_next_stage(step.op, depth, runtime.stages.cycles)
             # SFA may overwrite live Top-K rows even within a retained batch.
+            retain = not anchors or self.reuse_anchors
             save_stage(
                 step,
-                None if anchors else prepared,
+                prepared if retain else None,
                 output.unsqueeze(0),
                 None,
                 runtime.buffers,
                 anchors,
                 source_stage=(step.op.value, depth),
                 from_graph=replay,
+                snapshot_anchors=True,
+                link_graph_output=linked,
             )
+            if anchors and retain and prepared is not None and prepared.packed_state is not None:
+                runtime.anchor_stats.saved += 1
         return output
 
 
@@ -318,6 +343,7 @@ def _restore(
     previous = runtime.stages.cycles if step.op is LoopOp.CODA else depth
     source = (LoopOp.CORE.value, previous - 1) if previous else (LoopOp.PRELUDE.value, 0)
     anchors = runtime.topk.anchors_consumed_by_stage(step.op, depth)
+    pending = prepared.packed_state if anchors and prepared is not None else None
     stack, _ = restore_stage(
         step,
         prepared,
@@ -327,6 +353,11 @@ def _restore(
         expect_beta=False,
         expected_source_stage=source,
     )
+    if anchors:
+        if isinstance(pending, GlmLoopBatchState) and pending.stack is stack:
+            runtime.anchor_stats.restored += 1
+        else:
+            runtime.anchor_stats.fallback += 1
     hidden = stack[0]
     if anchors and is_forward_context_available():
         # CATLASS translation keys use tensor identity. Restoring logical rows

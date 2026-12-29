@@ -6,7 +6,7 @@ import importlib
 import sys
 from dataclasses import replace
 from types import SimpleNamespace as NS
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 import torch
@@ -273,6 +273,129 @@ def chunk(model, store, key, offset, n, stop=2):
     return replace(span, depth=1)
 
 
+def _retained_core(model, spans, positions):
+    model.validate_rlt_runtime()
+    model.reuse_anchors = True
+    store = {}
+    keys = tuple(
+        (s.request_id, slot, s.token_start, s.token_count, s.prefill)
+        for slot, s in enumerate(spans)
+    )
+    batch = PreparedBatch(keys, NS(), NS())
+    for op in (LoopOp.PRELUDE, LoopOp.CORE):
+        out = toy.stage(model, op, spans, store, positions, positions, prepared=batch)
+    pending = batch.packed_state
+    assert not store and pending.snapshot_keys == keys
+    assert set(pending.anchor_buffers) == set(model._rlt.buffers)
+    assert pending.stack.data_ptr() != out.data_ptr()
+    for buf in model._rlt.buffers.values():
+        buf.fill_(toy.POISON)
+    return batch, store, tuple(replace(span, depth=1) for span in spans)
+
+
+@torch.inference_mode()
+@pytest.mark.parametrize("groups", [1, 3, 7])
+def test_retained_indices_skip_split_and_cat_and_survive_poison(adapter, groups):
+    model = toy.build(adapter, groups=groups)
+    spans = (LoopSpan("a", 4, 2, 0, prefill=True), LoopSpan("b", 17, 1, 0))
+    positions = torch.tensor([4, 5, 17, 0])
+    translation = NS(slots=object())
+    ctx = NS(
+        moe_layer_index=0,
+        all_moe_layers=None,
+        attn_metadata={"bank": NS(catlass_qsfa_translation=translation)},
+    )
+    with (
+        patch("torch.Tensor.split", side_effect=AssertionError("split retained rows")),
+        patch("torch.cat", side_effect=AssertionError("repacked retained rows")),
+    ):
+        batch, store, spans = _retained_core(model, spans, positions)
+        pending = batch.packed_state
+        assert len(pending.anchor_ids) == groups
+        assert all(buf.shape[0] == 3 for buf in pending.anchor_buffers.values())
+        toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch, context=ctx)
+    assert translation.slots is None
+    assert torch.equal(model.gates[-1][:3], pending.hidden[:3])
+    assert not model.gates[-1][3].any()
+    for anchor, buf in model._rlt.buffers.items():
+        expected = positions[:3, None].int() * 100 + model.columns + anchor
+        assert torch.equal(buf[:3], expected)
+        assert buf[3, 0] == 0 and (buf[3, 1:] == -1).all()
+    toy.stage(model, LoopOp.CODA, spans, store, None, positions, prepared=batch)
+    assert not store and batch.packed_state is None
+
+
+def test_retained_late_anchor_error_is_atomic_and_retryable(adapter):
+    model = toy.build(adapter)
+    positions = torch.tensor([1, 9, 0])
+    spans = (LoopSpan("a", 1, 1, 0), LoopSpan("b", 9, 1, 0))
+    batch, store, spans = _retained_core(model, spans, positions)
+    pending = batch.packed_state
+    last = pending.anchor_ids[-1]
+    original = pending.anchor_buffers[last]
+    pending.anchor_buffers[last] = original.float()
+    with pytest.raises(ValueError, match=f"anchor {last}"):
+        toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch)
+    assert all((buf == toy.POISON).all() for buf in model._rlt.buffers.values())
+    assert batch.packed_state is pending and not store
+    pending.anchor_buffers[last] = original
+    toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch)
+    assert torch.equal(model._rlt.buffers[last][:2], original)
+
+
+@pytest.mark.parametrize("change", ["order", "slot", "padding", "store"])
+def test_changed_layout_cannot_borrow_retained_indices(adapter, change):
+    model = toy.build(adapter)
+    spans = (LoopSpan("a", 1, 1, 0), LoopSpan("b", 9, 1, 0))
+    positions = torch.tensor([1, 9])
+    batch, store, spans = _retained_core(model, spans, positions)
+    if change == "store":
+        with pytest.raises(KeyError, match="Missing GLM-5.4 stage state"):
+            toy.stage(model, LoopOp.CORE, spans, {}, None, positions, prepared=batch)
+        assert set(store) == {"a", "b"} and batch.packed_state is None
+        return
+    if change == "order":
+        spans, positions = spans[::-1], positions.flip(0)
+    elif change == "slot":
+        batch.row_keys = (("a", 2, 1, 1, False), batch.row_keys[1])
+    else:
+        positions = torch.tensor([1, 9, 0, 0])
+    with patch("torch.cat", wraps=torch.cat) as cat:
+        toy.stage(model, LoopOp.CORE, spans, store, None, positions, prepared=batch)
+    assert cat.called and not store
+    for anchor, buf in model._rlt.buffers.items():
+        assert torch.equal(buf[:2, 0], positions[:2] * 100 + anchor)
+
+
+def test_retained_anchor_eviction_splits_once_and_drops_cancelled_rows(adapter):
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    model = toy.build(adapter)
+    spans = tuple(LoopSpan(k, i, 1, 0) for i, k in enumerate(("a", "b", "cancel", "evict")))
+    batch, store, spans = _retained_core(model, spans, torch.arange(4))
+    pending = batch.packed_state
+    builder = LoopInputBuilder()
+    builder.prepared_batch = batch
+    runner = NS(_loop_states=store, _draft_states={}, _loop_input_builder=builder)
+    LoopModelRunner._update_loop_requests(
+        runner, NS(finished_req_ids={"cancel"}, preempted_req_ids={"evict"}, discarded_states={})
+    )
+    assert builder.prepared_batch is None and batch.packed_state is None
+    assert set(store) == {"a", "b"}
+    for key, start in (("a", 0), ("b", 1)):
+        state = store[key][start]
+        assert state.hidden.data_ptr() == pending.hidden[start].data_ptr()
+        for anchor, rows in pending.anchor_buffers.items():
+            assert state.topk[anchor].data_ptr() == rows[start].data_ptr()
+    positions = torch.tensor([1, 0])
+    toy.stage(model, LoopOp.CORE, (spans[1], spans[0]), store, None, positions)
+    for anchor, buf in model._rlt.buffers.items():
+        assert torch.equal(buf[:2, 0], positions * 100 + anchor)
+    toy.stage(model, LoopOp.CODA, (spans[1], spans[0]), store, None, positions)
+    assert not store
+
+
 @pytest.mark.parametrize("rows", [127, 128, 129, 2047, 2048, 2049])
 def test_reorder_poison_and_padding(adapter, rows):
     model = toy.build(adapter, capacity=rows + 3)
@@ -515,9 +638,12 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
     from vllm_rlt.worker.input_batch import LoopInputBuilder
 
     model, runner, manager, layout = stage_graphs
+    model.validate_rlt_runtime()
+    model.reuse_anchors = True
     runner.uses_inputs_embeds = embeds
     manager.warmup(runner, layout)
     assert len(manager.stage_graphs) == 8
+    before = manager.stage_replay_stats()
     assert len(manager.capture_inventory(layout)) == 2
     runner.parallel_config.tensor_parallel_size = 8
     builder = LoopInputBuilder()
@@ -533,7 +659,8 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
         ids = torch.arange(start, start + padded)
         positions = torch.stack([ids + 1, ids + 2, ids + 3])
         store = {}
-        prepared = PreparedBatch((), NS(), NS())
+        keys = tuple((str(i), i, start, 1, prefill) for i in range(live))
+        prepared = PreparedBatch(keys, NS(), NS())
         with override_forward_context(ctx):
             expected = model(ids, positions)
             model.ranges.clear()
@@ -566,6 +693,7 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
                     prepared.unpack_state()
                     out.fill_(toy.POISON)
                 if op is LoopOp.CORE and depth == 0:
+                    assert not store and prepared.packed_state.snapshot_keys == keys
                     for buf in model._rlt.buffers.values():
                         buf.fill_(toy.POISON)
                     if not prefill:
@@ -578,9 +706,13 @@ def test_graph_stage_replay_with_rebatch_and_poison(stage_graphs, embeds):
             assert not store and prepared.packed_state is None
             assert len(model.ranges) == (4 if prefill else 0)
             torch.testing.assert_close(out[:live], expected[:live], rtol=0, atol=0)
-    assert all(
-        e.replays == (2 if size == 1 else 1) for (_, _, size), e in manager.stage_graphs.items()
-    )
+    assert all(row["replays"] == 0 for row in before)
+    stats = manager.stage_replay_stats()
+    assert len(stats) == len(before) == 8
+    for row in stats:
+        counts = row["replays"], row["live_rows"], row["padding_rows"]
+        assert counts == ((2, 2, 0) if row["size"] == 1 else (1, 3, 1))
+    assert {row["depth"] for row in stats if row["op"] == "core"} == {0, 1}
 
 
 def test_sleep_mode_rejected_before_stage_capture(stage_graphs):
@@ -605,6 +737,7 @@ def test_stage_profile_disposal_and_partial_capture(monkeypatch, stage_graphs):
     assert manager.stage_graphs and not manager.capture_inventory(layout)
     manager.discard_profile_captures()
     assert not manager.stage_graphs and manager.graph_pool is None
+    assert manager.stage_replay_stats() == []
     model.fail_at = model.loop_layout.first_loop_end
     with pytest.raises(RuntimeError, match="synthetic layer failure"):
         manager.warmup(runner, layout)
@@ -772,3 +905,91 @@ def test_shared_glm_plan_and_variable_graph_depth(adapter, monkeypatch):
         (LoopOp.CODA, 0),
     )
     assert graph_stages(layout, 1) == ((LoopOp.PRELUDE, 0), (LoopOp.CORE, 0), (LoopOp.CODA, 0))
+
+
+@pytest.mark.parametrize("evict", [False, True])
+@pytest.mark.parametrize("live", [3, 4])
+def test_linked_stage_outputs_survive_eviction(stage_graphs, evict, live):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+
+    model, runner, manager, layout = stage_graphs
+    model.validate_rlt_runtime()
+    model.reuse_anchors = True
+    model.vllm_config.additional_config = {"rlt_ascend_link_stages": True}
+    manager.warmup(runner, layout)
+    ctx = NS(attn_metadata={}, all_moe_layers=None, moe_layer_index=0)
+    for start in (1, 19, 7):
+        ids = torch.arange(start, start + 4)
+        positions = torch.stack([ids + 1, ids + 2, ids + 3])
+        store = {}
+        keys = tuple((str(i), i, start, 1, False) for i in range(live))
+        prepared = PreparedBatch(keys, NS(), NS())
+        with override_forward_context(ctx):
+            expected = model(ids, positions)
+            for op, depth in toy.STAGES:
+                spans = tuple(LoopSpan(str(i), start, 1, depth) for i in range(live))
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                step.prepared_batch = prepared
+                step.is_uniform_decode = True
+                step.cudagraph_mode_override = CUDAGraphMode.FULL
+                token = loop_execution.set(step)
+                try:
+                    out = model(ids, positions)
+                finally:
+                    loop_execution.reset(token)
+                if op is not LoopOp.CODA:
+                    assert prepared.packed_state.hidden.data_ptr() == out.data_ptr()
+                if op is LoopOp.CORE and depth == 0:
+                    for buf in model._rlt.buffers.values():
+                        buf.fill_(toy.POISON)
+                    if evict:
+                        prepared.unpack_state()
+                        out.fill_(toy.POISON)
+            torch.testing.assert_close(out[:live], expected[:live], rtol=0, atol=0)
+            assert not store and prepared.packed_state is None
+    rows = [r for r in manager.stage_replay_stats() if r["size"] == 4]
+    assert sum(r["feeds_next"] for r in rows) == 3
+    for r in rows:
+        assert r["replays"] == 3
+        if r["op"] == "prelude":
+            continue
+        restored = evict and r["op"] == "core" and r["depth"] == 1
+        assert r["input_copies"] == (3 if restored else 0)
+
+
+def test_paired_graphs_discard_profile_and_keep_distinct_inputs(stage_graphs):
+    from vllm_rlt.worker.graph_utils import graph_stages
+
+    model, runner, manager, layout = stage_graphs
+    model.vllm_config.additional_config = {"rlt_ascend_link_stages": True}
+    manager.unlinked_graphs = {}
+    manager.warmup(runner, layout, profile_only=True)
+    assert manager.stage_graphs.keys() == manager.unlinked_graphs.keys()
+    assert manager.stage_graphs
+    manager.discard_profile_captures()
+    assert manager.stage_graphs == manager.unlinked_graphs == {}
+    manager.warmup(runner, layout)
+    assert manager.stage_graphs.keys() == manager.unlinked_graphs.keys()
+    for size in manager.full_decode_sizes:
+        for graphs, linked in ((manager.unlinked_graphs, False), (manager.stage_graphs, True)):
+            entries = [graphs[op, depth, size] for op, depth in graph_stages(layout)]
+            for producer, consumer in zip(entries, entries[1:], strict=False):
+                assert producer.feeds_next is linked
+                assert (producer.output.data_ptr() == consumer.data.data_ptr()) is linked
+
+
+def test_link_guard_rejects_aliases_and_incompatible_outputs(stage_graphs):
+    from vllm_rlt.config import LoopRuntimeConfig
+    from vllm_rlt.worker.npu_graph import _StageEntry
+
+    buf = torch.ones(3, 4)
+    target = torch.zeros_like(buf)
+    entry = _StageEntry(Mock(), buf.clone(), buf, torch.zeros(3))
+    assert entry.can_feed(target)
+    for alias in (buf.view_as(buf), target, buf.double(), buf.T.contiguous().T, buf[:2]):
+        entry.output = alias
+        assert not entry.can_feed(target)
+    with pytest.raises(ValueError, match="boolean"):
+        LoopRuntimeConfig.from_additional_config({"rlt_ascend_link_stages": 1})
