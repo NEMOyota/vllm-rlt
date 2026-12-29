@@ -74,7 +74,12 @@ def prepare(tokenizer, rows: list[dict], cases) -> tuple[dict, dict]:
                 offset += length
     manifest = hashlib.sha256()
     for case in cases:
-        payload = [case.key, case.cap, case.ignore_eos, prompts[case.width][: case.requests]]
+        payload = [
+            case.key,
+            case.lengths or case.cap,
+            case.ignore_eos,
+            prompts[case.width][: case.requests],
+        ]
         manifest.update(json.dumps(payload, separators=(",", ":")).encode())
     return prompts, dict(
         inputs_sha256=manifest.hexdigest(),
@@ -136,15 +141,18 @@ async def wave(
     from vllm import SamplingParams
     from vllm.sampling_params import RequestOutputKind
 
-    params = SamplingParams(
-        temperature=0,
-        seed=0,
-        max_tokens=case.cap,
-        ignore_eos=case.ignore_eos,
-        output_kind=RequestOutputKind.DELTA,
-        detokenize=False,
-        logprobs=logprobs,
-    )
+    params = {
+        limit: SamplingParams(
+            temperature=0,
+            seed=0,
+            max_tokens=limit,
+            ignore_eos=case.ignore_eos,
+            output_kind=RequestOutputKind.DELTA,
+            detokenize=False,
+            logprobs=logprobs,
+        )
+        for limit in set(case.lengths or (case.cap,))
+    }
     # Both arms use the same admission order with continuous refill.
     slots = asyncio.Semaphore(case.concurrency)
     count = WARMUPS if number == 0 and before_submit is None else case.requests
@@ -156,7 +164,9 @@ async def wave(
         async with slots:
             key = f"{prefix}{case.key}-{number}-{index}"
             rank = None
-            records[index] = await request(engine, prompts[index], params, key, rank)
+            records[index] = await request(
+                engine, prompts[index], params[case.limit(index)], key, rank
+            )
 
     started = time.perf_counter()
     try:

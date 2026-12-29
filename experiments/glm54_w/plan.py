@@ -18,6 +18,11 @@ class Case:
     cap: int
     concurrency: int
     requests: int
+    # Optional fixed per-request lengths for controlled, unequal completion times.
+    lengths: tuple[int, ...] = ()
+
+    def limit(self, index: int) -> int:
+        return self.lengths[index] if self.lengths else self.cap
 
     @property
     def key(self) -> str:

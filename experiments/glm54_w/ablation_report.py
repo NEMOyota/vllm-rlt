@@ -274,7 +274,7 @@ def comparison_warnings(a, b, session):
     if not a.get("runtime") or not b.get("runtime"):
         warnings.append("missing_runtime")
     for k in a.get("runtime", {}).keys() | b.get("runtime", {}).keys():
-        if k == "sizes" and topic == "buckets":
+        if k == "sizes" and topic in ("buckets", "decode"):
             continue
         if a.get("runtime", {}).get(k) != b.get("runtime", {}).get(k):
             warnings.append("different_" + k)
@@ -456,6 +456,10 @@ def summarize(topic, jobs):
                 ]
                 for r in j["boundaries"]
             ]
+    if topic == "decode":
+        from . import decode_report
+
+        return decode_report.summarize(out, jobs, session or {})
     if topic == "reuse":
         from . import reuse_report
 

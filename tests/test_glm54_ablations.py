@@ -43,6 +43,7 @@ def test_groups_pins_and_limits():
             "pw_profile": 4,
             "pw_mix": 9,
             "pw_budget": 5,
+            "decode": 6,
         }
         assert len(exp.cases) <= max_cases.get(name, 3)
         for arm in exp.arms:
@@ -59,7 +60,7 @@ def test_groups_pins_and_limits():
             assert opt["gpu_memory_utilization"] == expected and not opt["enforce_eager"]
             assert "num_gpu_blocks_override" not in opt and "kv_cache_memory_bytes" not in opt
             assert opt["compilation_config"]["decode_cudagraph_capture_request_sizes"] == (
-                sizes or plan.SIZES
+                list(ap.DECODE_POOL) if name == "decode" else sizes or plan.SIZES
             )
             assert opt["compilation_config"]["cudagraph_mode"] == "FULL_DECODE_ONLY"
     assert ap.revision("prepared", "control") == ap.BASE

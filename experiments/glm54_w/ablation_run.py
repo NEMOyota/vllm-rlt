@@ -12,7 +12,7 @@ from collections import defaultdict
 from pathlib import Path
 
 from . import ablation_plan as ap
-from . import measure, plan, prefill_probe, report
+from . import decode_plan, measure, plan, prefill_probe, report
 from .arrivals import arrivals
 from .profile_run import ObservedEngine, cohorts
 
@@ -156,12 +156,12 @@ async def run_wave(engine, case, batch, number, folder, label, *, prefix="", str
 
 def legal(case, rows):
     return len(rows) == case.requests and all(
-        0 < r["output"] <= case.cap
+        0 < r["output"] <= case.limit(i)
         and (
-            (r["finish"] == "length" and r["output"] == case.cap)
+            (r["finish"] == "length" and r["output"] == case.limit(i))
             or (not case.ignore_eos and r["finish"] == "stop")
         )
-        for r in rows
+        for i, r in enumerate(rows)
     )
 
 
@@ -296,7 +296,7 @@ async def point(engine, folder, job, case, batch, mark):
             issues.append("route_gap")
     return dict(
         **summary,
-        inputs=digest([case.key, case.cap, case.ignore_eos, batch]),
+        inputs=digest([case.key, case.lengths or case.cap, case.ignore_eos, batch]),
         work=work,
         outputs=outputs,
         first=first,
@@ -343,6 +343,25 @@ async def calibrate(engine, folder, job, prompts):
     return plan_decode_buckets(plan.SIZES, counts)
 
 
+async def calibrate_decode(engine, folder, job, prompts):
+    """A disjoint training cohort. Neither warmup nor benchmark waves train C."""
+    case = ap.DECODE_CAL
+    batch = prompts["calibration"]
+    before = await observe(engine, job, folder, "train-before")
+    data = await run_wave(engine, case, batch, 1, folder, "train", prefix=job["request_prefix"])
+    after = await observe(engine, job, folder, "train-after")
+    stats = decode_plan.statistics(delta(before, after), plan.SIZES)
+    if not stats or not legal(case, data["requests"]) or not sum(stats["stage_replays"]):
+        return {"status": "MISSING"}
+    # Eager widths may not be eligible for shared TP padding.
+    widths = {k: n - stats["eager_widths"].get(k, 0) for k, n in stats["widths"].items()}
+    return dict(
+        decode_plan.calibrate({k: n for k, n in widths.items() if n}),
+        inputs=digest([case.lengths, batch]),
+        eager=stats["eager"],
+    )
+
+
 def recoverable(error):
     # Phase 3 wraps TaskGroup errors in CheckFailed. Preserve engine failures.
     cause = error.__cause__
@@ -380,6 +399,16 @@ async def suite(engine, folder, job, prompts, info, mark):
             info["warnings"].append("policy_gap")
     if topic == "moe":
         info["overlap"] = (initial or {}).get("overlap")
+    if topic == "decode" and arm == "A":
+        mark("calibration")
+        try:
+            info["calibration"] = await calibrate_decode(engine, folder, job, prompts)
+        except measure.CheckFailed as exc:
+            if not recoverable(exc):
+                raise
+            info["calibration"] = {"status": "MISSING"}
+        if info["calibration"]["status"] == "MISSING":
+            info["warnings"].append("missing_calibration")
     if topic == "buckets" and arm == "control":
         mark("calibration")
         try:
@@ -403,6 +432,9 @@ async def suite(engine, folder, job, prompts, info, mark):
             info["warnings"].append(f"boundary_{i}")
             info["boundaries"].append(dict(n=n, complete=False))
     for key in ap.cases(topic, arm):
+        if topic == "decode" and key == ap.W7 and info["corpus"]["source"] == "synthetic_fixed":
+            info["skipped"] = {key: "no_local_sharegpt"}
+            continue
         case = ap.CASES[key]
         try:
             result = await point(engine, folder, job, case, ap.batch(case, prompts), mark)
@@ -458,7 +490,8 @@ async def begin_arm(engine, root, folder, job):
     await engine.pause_generation(mode="wait", clear_cache=False)
     if topic in ("fcfs", "stream", "pw_budget"):
         measure.write(root / "next_policy.json", {"arm": arm})
-    rows = await engine.collective_rpc("w_begin_arm", args=(topic, arm))
+    args = (topic, arm, job["sizes"]) if topic == "decode" else (topic, arm)
+    rows = await engine.collective_rpc("w_begin_arm", args=args)
     measure.write(folder / "switch.json", rows)
     rows = sorted(rows, key=lambda r: r["rank"])
     if [r["rank"] for r in rows] != list(range(8)) or any(
@@ -466,6 +499,8 @@ async def begin_arm(engine, root, folder, job):
     ):
         # Never enter collective replay with a partial or inconsistent mask.
         raise RuntimeError("inconsistent_tp_switch")
+    if topic == "decode" and rows[0]["allowed"].get("sizes") != job["sizes"]:
+        raise RuntimeError("wrong_decode_mask")
     await engine.resume_generation()
     return dict(
         workers=[r["pid"] for r in rows],
@@ -483,6 +518,10 @@ async def resident_suite(engine, folder, job, prompts, info, mark):
         dest = folder / arm
         dest.mkdir()
         spec = dict(job, arm=arm, request_prefix=f"{topic}-{arm}-")
+        if topic == "decode":
+            calibration = results.get("A", {}).get("calibration", {})
+            spec["sizes"] = decode_plan.mask(arm, calibration)
+            print("DECODE_MASK", arm, spec["sizes"], flush=True)
         row = results[arm] = dict(
             **spec, corpus=info["corpus"], warnings=[], cases={}, boundaries=[], status="RUNNING"
         )
@@ -517,7 +556,7 @@ async def resident_suite(engine, folder, job, prompts, info, mark):
 def prepare_prompts(tokenizer, path, topic):
     # Only fixed shapes are allowed to use a deterministic local substitute.
     # A present corpus must always pass its original digest check.
-    if topic in ("reuse", "pw_profile") and not path.exists():
+    if topic in ("reuse", "pw_profile", "decode") and not path.exists():
         rows = [
             {
                 "conversations": [
@@ -529,17 +568,27 @@ def prepare_prompts(tokenizer, path, topic):
             }
             for i in range(plan.CORPUS_SIZE)
         ]
-        cases = [ap.CASES[key] for key in ap.TOPICS[topic].cases]
+        cases = [ap.CASES[key] for key in ap.TOPICS[topic].cases if key != ap.W7]
         assert all(case.width is not None for case in cases)
         prompts, corpus = measure.prepare(
             tokenizer, rows, plan.REQUIRED if topic == "pw_profile" else cases
         )
         corpus["source"] = "synthetic_fixed"
-        return prompts, corpus
-    data = measure.read_sharegpt(path, plan.DIGEST)
-    prompts, corpus = measure.prepare(tokenizer, data, plan.REQUIRED)
-    if topic in ("reuse", "pw_profile"):
-        corpus["source"] = "sharegpt_fixed"
+    else:
+        data = measure.read_sharegpt(path, plan.DIGEST)
+        cases = (
+            [ap.CASES[k] for k in ap.TOPICS[topic].cases] if topic == "decode" else plan.REQUIRED
+        )
+        prompts, corpus = measure.prepare(tokenizer, data, cases)
+        if topic in ("reuse", "pw_profile", "decode"):
+            corpus["source"] = "sharegpt_fixed"
+    if topic == "decode":
+        prompts["calibration"] = []
+        for i in range(ap.DECODE_CAL.requests):
+            raw = tokenizer.encode(f"Calibration {i}. Describe a tree.", add_special_tokens=False)
+            ids = measure.token_ids(raw)
+            width = ap.DECODE_CAL.width
+            prompts["calibration"].append((ids * (width // len(ids) + 1))[:width])
     return prompts, corpus
 
 

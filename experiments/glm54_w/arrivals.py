@@ -61,6 +61,8 @@ class Cohort:
 @asynccontextmanager
 async def arrivals(engine, case):
     if case not in (
+        ap.DECODE_CAL,
+        *ap.DECODE_PROBES,
         *ap.PACKED_PROBES,
         ap.RAGGED,
         *ap.ARRIVALS,

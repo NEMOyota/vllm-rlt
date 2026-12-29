@@ -14,6 +14,7 @@ CAPACITY_PIN = "fe691523a079801db5e0592e73b0ecb603d86ade"
 V7_PIN = "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9"
 V8_PIN = "e33579631284d512e462ed54391d3a551ac14890"
 PINS = {
+    "decode": "ee5875abcaa01e1397574134bb0a006ec2fb9494",  # #315, no prefill graphs
     "pw_budget": V8_PIN,
     "pw_mix": V8_PIN,
     "piecewise": V7_PIN,
@@ -47,6 +48,13 @@ W4 = "W4-C32-N64"
 W5 = "W5-C8-N32"
 W6 = "W6-C8-N64"
 W7 = "W7-C32-N64"
+DECODE_ARMS = ("A", "B", "C")
+DECODE_WIDE = (1, 2, 4, 8, 12, 16, 24, 32)
+# The C search space is deliberately bounded. All three masks share one graph pool.
+DECODE_POOL = tuple(sorted({*DECODE_WIDE, 6, 10, 20, 28}))
+DECODE_PROBES = tuple(plan.Case("Width", 64, 64, n, n) for n in (12, 24))
+DECODE_CAL = plan.Case("Calibrate", 64, 128, 32, 32, tuple(range(4, 129, 4)))
+DECODE_VAR = plan.Case("Variable", 128, 128, 32, 64, (32, 96, 48, 128, 80, 64, 112, 48) * 8)
 MIX = plan.Case("Mixed", 4096, 128, 16, 32)
 SINGLE = (plan.Case("Single512", 512, 16, 1, 8), plan.Case("Single1024", 1024, 16, 1, 8))
 PACKED = tuple(plan.Case("Packed", 128, 16, n, n) for n in (4, 8))
@@ -61,6 +69,7 @@ WIDER = plan.Case("Wider", 256, 32, 5, 5)
 PAIR = plan.Case("Pair", 128, 32, 6, 6)
 ARRIVALS = (*FOLLOWERS, PADDED, WIDER, PAIR)
 CASES = {c.key: c for c in (*plan.REQUIRED, MIX, *SINGLE, *PACKED_PROBES, RAGGED, *ARRIVALS)}
+CASES.update({c.key: c for c in (*DECODE_PROBES, DECODE_VAR)})
 # Probe widths are the intended compute capacities. Real dispatch is verified per stage.
 PIECEWISE_SIZES = (128, 256, 512, 1024, 2048)
 PIECEWISE_MASKS = {
@@ -181,7 +190,7 @@ V5 = ("capacity", "stock")
 CAPACITY_TOPICS = (*V5, "pure", *PIECEWISE_TOPICS)
 DETAILED = ("routes", *CAPACITY_TOPICS)
 ROUTE_TOPICS = (*V3, *DETAILED)
-MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse")
+MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse", "decode")
 WAVE_COUNTER_TOPICS = (*V3, *CAPACITY_TOPICS, "reuse")
 GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *ROUTE_TOPICS)
 MIXED_BASE = (128, 1, 0)
@@ -415,6 +424,13 @@ TOPICS = {
     ),
     "stock": Experiment("v5ref", "P0", _SHARED, ("single", "stock"), resident_start="stock"),
     "reuse": Experiment("stage", "P1", (W1, W2, "W3-C4-N8"), REUSE_ARMS, resident_start="linked"),
+    "decode": Experiment(
+        "decode_abc",
+        "P0",
+        (W2, *(p.key for p in DECODE_PROBES), DECODE_VAR.key, W5, W7),
+        DECODE_ARMS,
+        resident_start="A",
+    ),
 }
 GROUPS = tuple(dict.fromkeys(v.group for v in TOPICS.values()))
 P0 = ("fcfs", "short", "long")
@@ -472,7 +488,7 @@ def revision(topic, arm):
 def sessions(topic, isolated=False):
     """Map each engine directory to the logical measurements it owns."""
     exp = TOPICS[topic]
-    if topic in ("pure", "reuse", *PIECEWISE_TOPICS) and isolated:
+    if topic in ("pure", "reuse", "decode", *PIECEWISE_TOPICS) and isolated:
         raise ValueError(f"The {topic} comparison requires one shared capture and resident masks")
     if isolated or exp.resident_start is None:
         return {a: (a,) for a in exp.arms}
@@ -488,6 +504,11 @@ def describe(topic, isolated=False):
         **asdict(exp),
         pins={a: revision(topic, a) for a in exp.arms},
         sessions=sessions(topic, isolated),
+        **(
+            {"capture": DECODE_POOL, "A": plan.SIZES, "B": DECODE_WIDE, "C": "calibrated"}
+            if topic == "decode"
+            else {}
+        ),
         **({"budgets": budget_plan()} if topic == "pw_budget" else {}),
     )
 
@@ -506,7 +527,10 @@ def engine_options(topic, arm, sizes=None):
     opts = plan.options("rlt_tp8")
     opts["worker_extension_cls"] = "experiments.glm54_w.ablation_worker.AblationWorker"
     extra = {}
-    if topic == "reuse":
+    if topic == "decode":
+        opts["worker_extension_cls"] = "experiments.glm54_w.decode_worker.DecodeWorker"
+        opts["compilation_config"]["decode_cudagraph_capture_request_sizes"] = list(DECODE_POOL)
+    elif topic == "reuse":
         opts["worker_extension_cls"] = "experiments.glm54_w.reuse_worker.ReuseWorker"
         extra = reuse_flags(arm)
     elif topic in ROUTE_TOPICS:

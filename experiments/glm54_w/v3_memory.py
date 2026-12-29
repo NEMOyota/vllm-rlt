@@ -162,14 +162,15 @@ def summarize(folder, job, *, layouts=None):
     ranks = range(npu_inventory.DEVICE_COUNT)
     paired = job.get("topic") == "reuse"
     piecewise = job.get("topic") in ap.PIECEWISE_TOPICS
-    if paired:
+    decode = job.get("topic") == "decode"
+    if paired or decode:
         layouts = ()
     if layouts is None:
         topic, arm = job["topic"], job["arm"]
         start = ap.TOPICS[topic].resident_start if arm == "resident" else arm
         layouts = ap.layouts(topic, start)
     stages = len(measure.STAGES)
-    expected = [stages * len(plan.SIZES), stages * len(layouts)]
+    expected = [stages * len(ap.DECODE_POOL if decode else plan.SIZES), stages * len(layouts)]
     rows = [rank_records(folder / f"memory-rank{i}.jsonl") for i in ranks]
     captured = [next((r for r in reversed(rs) if r["phase"] == "captured"), {}) for rs in rows]
     pw_keys = ap.piecewise_inventory(job["topic"]) if piecewise else set()

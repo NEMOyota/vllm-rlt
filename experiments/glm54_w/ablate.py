@@ -194,6 +194,18 @@ def feedback_text(result):
         return json.dumps(result, separators=(",", ":"), allow_nan=False)
 
     text = encode()
+    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") == "decode":
+        result["detail"] = "Per-width eager counts and full intervals remain in summary.json"
+        for arm in result["arms"].values():
+            for point in arm.get("cases", {}).values():
+                (point.get("decode") or {}).pop("eager_widths", None)
+                for intervals in point.get("intervals", []):
+                    for metric in ("itl_ms", "event_gap_ms"):
+                        if metric in intervals:
+                            intervals[metric] = {
+                                k: intervals[metric][k] for k in ("p95", "p99", "max")
+                            }
+        text = encode()
     if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.CAPACITY_TOPICS:
         result["detail"] = "Switch layouts, histograms and score details remain in summary.json"
         for arm in result["arms"].values():
@@ -294,7 +306,7 @@ def execute(work, topics, *, isolated=False):
     )
     if topics != ["cdb"]:
         host.check(MOUNT[0] in args.sharegpt.parents, "sharegpt_mount")
-        if topics in (["reuse"], ["pw_profile"]) and not args.sharegpt.exists():
+        if topics in (["reuse"], ["pw_profile"], ["decode"]) and not args.sharegpt.exists():
             print("INPUTS=synthetic_fixed (no local ShareGPT)")
         else:
             host.check(
@@ -344,6 +356,8 @@ def execute(work, topics, *, isolated=False):
         print(f"P0_DONE ENGINE_LOADS={loads}")
     if topics == ["reuse"]:
         print(f"REUSE_DONE ENGINE_LOADS={loads}")
+    if topics == ["decode"]:
+        print(f"DECODE_DONE ENGINE_LOADS={loads}")
     if topics == ap.select("v2"):
         print(f"V2_DONE ENGINE_LOADS={loads}")
     if tuple(topics) == ap.V3:
