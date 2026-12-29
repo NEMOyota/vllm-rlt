@@ -6,6 +6,7 @@ from collections.abc import Callable
 from contextlib import AbstractContextManager
 from copy import copy
 from dataclasses import dataclass
+from enum import Enum
 from functools import partial
 from typing import Any
 
@@ -17,19 +18,48 @@ from vllm_rlt.core.loop_types import LoopOp, LoopSpan
 from vllm_rlt.worker.graph_utils import get_padded_size
 
 
-def prefill_capacity(sizes: tuple[int, ...], spans: tuple[LoopSpan, ...]) -> int | None:
-    """No dummy requests. Only pad compute rows, keeping attention on live tokens."""
+class PiecewiseScope(Enum):
+    """Which direct batches can reuse the same captured compute regions."""
+
+    PREFILL = "prefill"
+    MIXED = "mixed"
+    MIXED_WITH_TAILS = "mixed_with_tails"
+
+
+def prefill_capacity(
+    sizes: tuple[int, ...],
+    spans: tuple[LoopSpan, ...],
+    scope: PiecewiseScope = PiecewiseScope.MIXED_WITH_TAILS,
+) -> int | None:
+    """Select from shared spans. MRv2 owns physical row order and live attention."""
     if not sizes or not spans:
         return None
     seen = set()
     tokens = 0
+    has_prefill = False
     for span in spans:
-        if not span.prefill or span.token_count < 2 or span.request_id in seen:
+        if span.request_id in seen:
+            return None
+        if span.prefill:
+            # A cached final token may look like decode to SFA. Keep the
+            # scheduler's prefill identity for slot writes and sampling.
+            if span.token_count == 1 and (
+                not span.token_start or scope is not PiecewiseScope.MIXED_WITH_TAILS
+            ):
+                return None
+            has_prefill = True
+        elif scope is PiecewiseScope.PREFILL or span.token_count != 1 or not span.token_start:
             return None
         seen.add(span.request_id)
         tokens += span.token_count
+    if not has_prefill:
+        return None
     size = get_padded_size(sizes, tokens)
-    return size if size is not None and size <= 2 * tokens else None
+    # Only a batch of single-token rows containing a real continuation
+    # may use the smallest bucket beyond the usual 2x padding limit.
+    if size is None or (size > 2 * tokens and tokens != len(spans)):
+        return None
+    return size
 
 
 @dataclass(frozen=True, slots=True)

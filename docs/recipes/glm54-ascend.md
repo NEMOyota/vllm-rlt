@@ -134,16 +134,23 @@ the same additional configuration as the FULL layouts. For example,
 {
   "rlt_ascend_prefill_buckets": [64, 128, 256],
   "rlt_ascend_prefill_layouts": [[256, 2, 0]],
-  "rlt_ascend_piecewise_sizes": [128]
+  "rlt_ascend_piecewise_sizes": [128, 256, 512, 1024, 2048]
 }
 ```
 
-A compatible FULL layout always wins. Otherwise, a direct Prefill group
-with distinct requests and at least two tokens per query can use the
-smallest fitting PIECEWISE capacity, including for continuation chunks.
-The capacity may be at most twice the live token count. Mixed batches,
-one-token queries and larger misses retain their previous paths. Omit the
-new key to disable the fallback.
+A compatible FULL layout always wins. For a direct group of distinct
+requests containing Prefill, select the smallest capacity covering all
+live tokens, including one token per ongoing Decode request. This works
+for new prompts and continuation chunks. Pure Decode keeps its own path.
+Omit the PIECEWISE key to disable this fallback.
+
+Normally the capacity cannot exceed twice the live token count. A group
+of single-token rows containing a cached Prefill tail may use the smallest
+bucket even above this ratio. For example, after a 2048-token chunk a
+single remaining token uses 128 compute rows with the settings above.
+It retains its Prefill identity for sampling. Measure this case separately
+because padding can dominate. A single-token prompt with no history is
+ineligible.
 
 This requires Ascend MRv2 with `BreakableACLGraphWrapper` and native eager
 breaks in `mla_forward`. Each width adds four stage recordings, each with

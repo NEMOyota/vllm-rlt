@@ -403,6 +403,41 @@ def test_piecewise_only_pads_compute_rows():
         (prompt(257),),
         (prompt(64), prompt(64, start=64)),
         (prompt(64), prompt(1, "b")),
-        (prompt(64), LoopSpan("d", 8, 1, 0)),
+        (prompt(64), LoopSpan("d", 0, 1, 0)),
+        (prompt(64), LoopSpan("d", 8, 2, 0)),
+        (prompt(64), LoopSpan("p", 64, 1, 0)),
+        (LoopSpan("d", 8, 1, 0),),
     ):
         assert prefill_capacity(sizes, spans) is None
+
+
+def test_piecewise_selects_by_total_tokens_without_reordering_the_batch():
+    from vllm_rlt.worker.ascend_piecewise import PiecewiseScope, prefill_capacity
+
+    sizes = (128, 256, 512, 1024, 2048)
+    decodes = tuple(LoopSpan(str(i), i + 1, 1, 0) for i in range(7))
+    for start in (0, 2048):
+        group = (*decodes, prompt(128, start=start))
+        assert prefill_capacity(sizes, group, PiecewiseScope.PREFILL) is None
+        assert prefill_capacity(sizes, group, PiecewiseScope.MIXED) == 256
+        assert prefill_capacity(sizes, group[::-1]) == 256
+    assert prefill_capacity(sizes, (*decodes, prompt(2041, start=1024))) == 2048
+    assert prefill_capacity(sizes, (*decodes, prompt(2042))) is None
+    assert prefill_capacity(sizes, (*decodes, prompt(56))) is None
+    assert prefill_capacity(sizes, (*decodes, prompt(57))) == 128
+    assert prefill_capacity(sizes, decodes) is None
+
+
+def test_piecewise_one_token_requires_history_and_keeps_prefill_identity():
+    from vllm_rlt.worker.ascend_piecewise import PiecewiseScope, prefill_capacity
+
+    sizes = (128, 256)
+    tail = prompt(1, start=2048)
+    decode = LoopSpan("d", 4, 1, 0)
+    for group in ((tail,), (decode, tail), (tail, prompt(127, "b"))):
+        assert prefill_capacity(sizes, group, PiecewiseScope.MIXED) is None
+        assert prefill_capacity(sizes, group) == 128
+    assert tail.prefill and tail.token_start == 2048
+    assert prefill_capacity(sizes, (prompt(1),)) is None
+    assert prefill_capacity(sizes, (tail, prompt(2, "b"))) is None
+    assert prefill_capacity((), (tail,)) is None

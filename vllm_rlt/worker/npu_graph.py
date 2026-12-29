@@ -21,6 +21,7 @@ from vllm_rlt.core.loop_types import LoopLayout, LoopOp, LoopSpan
 from vllm_rlt.worker.ascend_piecewise import (
     BreakableRegion,
     BreakableStage,
+    PiecewiseScope,
     copy_static,
     prefill_capacity,
 )
@@ -209,6 +210,8 @@ class _StageEntry:
 class LoopAscendGraphManager:
     """Own FULL decode graphs for staged models and Ouro's per-depth KV backfill."""
 
+    piecewise_scope = PiecewiseScope.MIXED_WITH_TAILS
+
     def __init__(self, config: VllmConfig, mode: CUDAGraphMode, update_stream: Any) -> None:
         self.config = config
         self.mode = mode
@@ -246,7 +249,7 @@ class LoopAscendGraphManager:
         return get_padded_size(self.piecewise_sizes, tokens)
 
     def select_piecewise_prefill(self, spans: tuple[LoopSpan, ...]) -> int | None:
-        return prefill_capacity(self.piecewise_sizes, spans)
+        return prefill_capacity(self.piecewise_sizes, spans, self.piecewise_scope)
 
     @property
     def prefill_buckets(self) -> tuple[AscendPrefillBucket, ...]:
@@ -333,6 +336,7 @@ class LoopAscendGraphManager:
                 inventory[CUDAGraphMode.PIECEWISE, size] = (
                     stages,
                     self._stage_signature,
+                    self.piecewise_scope.value,
                     tuple((e.breaks, e.segments) for e in entries),
                 )
         return inventory

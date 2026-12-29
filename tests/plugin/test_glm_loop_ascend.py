@@ -1466,10 +1466,25 @@ def test_breakable_stage_rebinds_live_rows_without_displacing_full(
     builder = LoopInputBuilder()
     builder.tp_graph_padding = True
     seen.clear()
-    for page, widths in enumerate(((43, 73), (40, 43, 45), (43, 73))):
-        n = sum(widths)
+    decodes = tuple(LoopSpan(str(i), 20 + i, 1, 0) for i in range(7))
+    tail = LoopSpan("tail", 2048, 1, 0, prefill=True)
+    fresh_pair = (LoopSpan("a", 0, 43, 0, True), LoopSpan("b", 0, 73, 0, True))
+    batches = (
+        fresh_pair,
+        tuple(LoopSpan(str(i), 0, w, 0, True) for i, w in enumerate((40, 43, 45))),
+        (*decodes, LoopSpan("new", 0, 73, 0, True)),
+        (*decodes, LoopSpan("chunk", 2048, 85, 0, True)),
+        (tail,),
+        (*decodes, tail),
+        fresh_pair,
+    )
+    live = []
+    for page, group in enumerate(batches):
+        n = sum(s.token_count for s in group)
+        live.append(n)
         ids = torch.arange(128) + page
-        pos = torch.cat([torch.arange(w) for w in (*widths, 128 - n)]).expand(3, -1)
+        ranges = [torch.arange(s.token_start, s.token_end) for s in group]
+        pos = torch.cat([*ranges, torch.arange(128 - n)]).expand(3, -1)
         md = NS(num_actual_tokens=n, block_table=torch.tensor([[page]]))
         ctx = NS(
             attn_metadata={"sfa": md},
@@ -1481,20 +1496,19 @@ def test_breakable_stage_rebinds_live_rows_without_displacing_full(
         with override_forward_context(ctx):
             expected = model(ids[:n], pos[:, :n])
             for op, depth in toy.STAGES:
-                spans = tuple(
-                    LoopSpan(str(i), 0, w, depth, prefill=True) for i, w in enumerate(widths)
-                )
+                spans = tuple(replace(s, depth=depth) for s in group)
                 step = LoopExecution(op, spans, store, {}, manager)
                 step.ordered_spans = spans
+                step.explicit_positions = any(s.prefill and s.token_start for s in spans)
                 desc = builder._pad_graph_inputs(
                     runner,
                     step,
-                    NS(num_tokens=n, has_prefill=True),
-                    BatchExecutionDescriptor(Mode.NONE, n, len(widths)),
+                    NS(num_tokens=n, has_prefill=n != len(spans)),
+                    BatchExecutionDescriptor(Mode.NONE, n, len(spans)),
                     spans,
                 )
                 assert (desc.cg_mode, desc.num_tokens, desc.num_reqs) == (Mode.PIECEWISE, 128, None)
-                assert step.prefill_bucket is None
+                assert step.prefill_bucket is None and not step.is_uniform_decode
                 token = loop_execution.set(step)
                 try:
                     out = model(ids, pos)
@@ -1507,10 +1521,10 @@ def test_breakable_stage_rebinds_live_rows_without_displacing_full(
                         buf.fill_(toy.POISON)
             torch.testing.assert_close(out[:n], expected, rtol=0, atol=0)
             assert not store
-    assert seen == [116] * 4 + [128] * 4 + [116] * 4
+    assert seen == [n for n in live for _ in toy.STAGES]
     assert {
         (e.replays, e.live_rows, e.breaks, e.segments) for e in manager.piecewise_graphs.values()
-    } == {(3, 360, 1, 2)}
+    } == {(len(batches), sum(live), 1, 2)}
     fresh = (LoopSpan("x", 0, 128, 0, prefill=True),)
     step = LoopExecution(LoopOp.PRELUDE, fresh, {}, {}, manager)
     desc = builder._pad_graph_inputs(
