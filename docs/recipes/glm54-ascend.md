@@ -3,7 +3,7 @@
 Use this experimental text-only path for a ModelSlim W4A8 checkpoint on one
 node with eight 64 GB Ascend 910B3 devices. It runs TP8 with EP8 and DP1.
 Both Core passes run for every token. Each stage can replay its own ACLGraph
-for uniform decode. Prefill runs eagerly unless you specify prompt layouts.
+for uniform decode. Prefill graphs are opt-in.
 On Ascend, GLM uses the scheduler's existing `prefer_running_core` policy
 under FCFS. Priority scheduling keeps its own ordering.
 
@@ -109,7 +109,8 @@ buckets such as 384 if memory permits. No request rows are invented.
 The native SFA and indexer receive updated query boundaries and sequence
 lengths through stable buffers. Padded rows have disabled slot writes.
 MRv2 keeps its live slot, logit and sampling offsets. Continuations, one-token
-prompts, irregular Core groups and unmatched shapes retain eager prefill.
+prompts, irregular Core groups and unmatched shapes fall back to eager
+execution by default.
 The two Core passes still save and restore their own Top-K state.
 
 Tune a high-concurrency layout such as `[2048,16,0,128]` separately. Count
@@ -123,3 +124,36 @@ for hit counts and compare each subsequent stage separately, since admission
 can change between stages. Verify prompt boundaries and both directions of
 mixed rebatching with real weights. The CPU tests simulate replay using FX
 and cover page safety, metadata reuse and poisoned anchor restoration.
+
+### Stage-local PIECEWISE fallback (experimental)
+
+Keep the engine in `FULL_DECODE_ONLY`. Add `rlt_ascend_piecewise_sizes` to
+the same additional configuration as the FULL layouts. For example,
+
+```json
+{
+  "rlt_ascend_prefill_buckets": [64, 128, 256],
+  "rlt_ascend_prefill_layouts": [[256, 2, 0]],
+  "rlt_ascend_piecewise_sizes": [128]
+}
+```
+
+A compatible FULL layout always wins. Otherwise, a direct Prefill group
+with distinct requests and at least two tokens per query can use the
+smallest fitting PIECEWISE capacity, including for continuation chunks.
+The capacity may be at most twice the live token count. Mixed batches,
+one-token queries and larger misses retain their previous paths. Omit the
+new key to disable the fallback.
+
+This requires Ascend MRv2 with `BreakableACLGraphWrapper` and native eager
+breaks in `mla_forward`. Each width adds four stage recordings, each with
+multiple graph segments. Static computation uses padded width while live
+attention reads the current MRoPE, query splits, KV pages and slot mappings.
+There are no additional KV rows. The seven boundary anchors still follow
+the live request spans. See the Ascend implementations for
+[GLM-5.3 Flash](https://github.com/vllm-project/vllm-ascend/pull/25654)
+and [Inkling](https://github.com/vllm-project/vllm-ascend/pull/26559).
+
+Measure stage-level `piecewise_graphs` replay deltas separately from FULL.
+The eager attention calls cost host time. Check TTFT, output agreement,
+padding and HBM for the intended workload before increasing the inventory.

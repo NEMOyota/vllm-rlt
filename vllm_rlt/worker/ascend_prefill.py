@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 def capture_plan(
     config: Any, runner: Any
-) -> tuple[tuple[AscendPrefillBucket, ...], tuple[int, ...]]:
+) -> tuple[tuple[AscendPrefillBucket, ...], tuple[int, ...], tuple[int, ...]]:
     """Validate the opt-in layouts before the TP plan vote."""
     options = LoopRuntimeConfig.from_additional_config(getattr(config, "additional_config", None))
     buckets: tuple[AscendPrefillBucket, ...]
@@ -30,7 +30,8 @@ def capture_plan(
         layouts = list(options.ascend_prefill_layouts)
         layouts.extend(AscendPrefillBucket(n) for n in options.ascend_prefill_buckets)
         buckets = tuple(sorted(layouts))
-    for bucket in buckets:
+    sizes = options.ascend_piecewise_sizes
+    for bucket in (*buckets, *(AscendPrefillBucket(size) for size in sizes)):
         scheduler = config.scheduler_config
         if (
             bucket.max_query_len > runner.model_config.max_model_len
@@ -45,7 +46,7 @@ def capture_plan(
         pages = tuple(sorted(set(runner.block_tables.block_sizes)))
         if not pages or pages[0] < 1:
             raise ValueError("Expected positive KV page sizes")
-    return buckets, pages
+    return buckets, pages, sizes
 
 
 class PrefillPlan:

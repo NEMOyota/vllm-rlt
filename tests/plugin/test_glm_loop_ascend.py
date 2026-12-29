@@ -495,7 +495,12 @@ def stage_graphs(adapter, monkeypatch):
 
     def context(metadata, *args, **kwargs):
         return override_forward_context(
-            NS(attn_metadata=metadata, all_moe_layers=None, moe_layer_index=0)
+            NS(
+                attn_metadata=metadata,
+                all_moe_layers=None,
+                moe_layer_index=0,
+                cudagraph_runtime_mode=kwargs["cudagraph_runtime_mode"],
+            )
         )
 
     npu = Mock()
@@ -1399,3 +1404,135 @@ def test_ragged_prefill_and_mixed_replay_across_rebinding(stage_graphs, monkeypa
         (2, 2, 1),
     }
     assert not any(r["replays"] for r in manager.stage_replay_stats())
+
+
+@pytest.fixture
+def cpu_breakable(monkeypatch):
+    """Exercise vLLM's real capture, eager-break and replay protocol on CPU."""
+    from contextlib import nullcontext
+
+    import vllm.compilation.breakable_cudagraph as bc
+
+    monkeypatch.setitem(
+        sys.modules,
+        "vllm_ascend.compilation.breakable_aclgraph",
+        NS(BreakableACLGraphWrapper=bc.BreakableCUDAGraphWrapper),
+    )
+    monkeypatch.setattr(bc.current_platform, "get_global_graph_pool", lambda: None)
+    monkeypatch.setattr(bc, "capture_pool", lambda pool, config: nullcontext(pool))
+    monkeypatch.setattr(bc, "weak_ref_tensor", lambda x: x)
+    monkeypatch.setattr(bc, "weak_ref_tensors", lambda x: x)
+    monkeypatch.setattr(bc, "get_offloader", Mock())
+    monkeypatch.setattr(bc, "gc", NS(isenabled=lambda: False))
+    monkeypatch.setattr(torch.cuda, "CUDAGraph", Mock)
+    return bc
+
+
+def test_breakable_stage_rebinds_live_rows_without_displacing_full(
+    prefill_graphs, cpu_breakable, monkeypatch
+):
+    from vllm.config import CUDAGraphMode as Mode
+    from vllm.forward_context import get_forward_context, override_forward_context
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    model, runner, manager, layout, _ = prefill_graphs
+    model.vllm_config.additional_config["rlt_ascend_piecewise_sizes"] = [128]
+    compute = model._compute_region
+    seen = []
+
+    # CPU graph segments have no device work. Replay the toy math through a
+    # real in-place eager break so stale addresses or metadata affect results.
+    @cpu_breakable.eager_break_during_capture
+    def apply(op, depth, pos, data, output):
+        seen.append(get_forward_context().attn_metadata["sfa"].num_actual_tokens)
+        output.copy_(compute(op, depth, pos, data))
+
+    def into(op, depth, pos, data):
+        if get_forward_context().cudagraph_runtime_mode is not Mode.PIECEWISE:
+            return compute(op, depth, pos, data)
+        out = torch.empty((pos.shape[-1], model.hidden_size))
+        apply(op, depth, pos, data, out)
+        return out
+
+    monkeypatch.setattr(model, "_compute_region", into)
+    monkeypatch.setattr(model, "_attention_count", lambda *_: 1)
+    manager.warmup(runner, layout)
+    assert (Mode.PIECEWISE, 128) in manager.capture_inventory(layout)
+    assert len(manager.piecewise_graphs) == 4
+    assert len(manager.stage_graphs) == 8 and len(manager.prefill_graphs) == 4
+    runner.parallel_config.tensor_parallel_size = 8
+    builder = LoopInputBuilder()
+    builder.tp_graph_padding = True
+    seen.clear()
+    for page, widths in enumerate(((43, 73), (40, 43, 45), (43, 73))):
+        n = sum(widths)
+        ids = torch.arange(128) + page
+        pos = torch.cat([torch.arange(w) for w in (*widths, 128 - n)]).expand(3, -1)
+        md = NS(num_actual_tokens=n, block_table=torch.tensor([[page]]))
+        ctx = NS(
+            attn_metadata={"sfa": md},
+            all_moe_layers=None,
+            moe_layer_index=0,
+            cudagraph_runtime_mode=Mode.NONE,
+        )
+        store = {}
+        with override_forward_context(ctx):
+            expected = model(ids[:n], pos[:, :n])
+            for op, depth in toy.STAGES:
+                spans = tuple(
+                    LoopSpan(str(i), 0, w, depth, prefill=True) for i, w in enumerate(widths)
+                )
+                step = LoopExecution(op, spans, store, {}, manager)
+                step.ordered_spans = spans
+                desc = builder._pad_graph_inputs(
+                    runner,
+                    step,
+                    NS(num_tokens=n, has_prefill=True),
+                    BatchExecutionDescriptor(Mode.NONE, n, len(widths)),
+                    spans,
+                )
+                assert (desc.cg_mode, desc.num_tokens, desc.num_reqs) == (Mode.PIECEWISE, 128, None)
+                assert step.prefill_bucket is None
+                token = loop_execution.set(step)
+                try:
+                    out = model(ids, pos)
+                finally:
+                    loop_execution.reset(token)
+                assert get_forward_context() is ctx and ctx.cudagraph_runtime_mode == Mode.NONE
+                assert all(i.position_rope is None for i in model.attention_impls)
+                if op is LoopOp.CORE and depth == 0:
+                    for buf in model._rlt.buffers.values():
+                        buf.fill_(toy.POISON)
+            torch.testing.assert_close(out[:n], expected, rtol=0, atol=0)
+            assert not store
+    assert seen == [116] * 4 + [128] * 4 + [116] * 4
+    assert {
+        (e.replays, e.live_rows, e.breaks, e.segments) for e in manager.piecewise_graphs.values()
+    } == {(3, 360, 1, 2)}
+    fresh = (LoopSpan("x", 0, 128, 0, prefill=True),)
+    step = LoopExecution(LoopOp.PRELUDE, fresh, {}, {}, manager)
+    desc = builder._pad_graph_inputs(
+        runner,
+        step,
+        NS(num_tokens=128, has_prefill=True),
+        BatchExecutionDescriptor(Mode.NONE, 128, 1),
+        fresh,
+    )
+    assert desc.cg_mode is Mode.FULL
+    entry = manager.piecewise_graphs.pop((LoopOp.CORE, 1, 128))
+    assert (Mode.PIECEWISE, 128) not in manager.capture_inventory(layout)
+    entry.wrapper.entries.clear()
+    with pytest.raises(RuntimeError, match="lost its capture"):
+        entry.replay(pos, entry.data, n)
+    manager.discard_profile_captures()
+    assert not manager.piecewise_sizes and not manager.piecewise_graphs
+
+
+def test_breakable_rejects_a_silent_full_capture(prefill_graphs, cpu_breakable):
+    model, runner, manager, layout, _ = prefill_graphs
+    model.vllm_config.additional_config["rlt_ascend_piecewise_sizes"] = [128]
+    with pytest.raises(RuntimeError, match="Missing live attention breaks"):
+        manager.warmup(runner, layout)
+    assert not manager.piecewise_graphs and not manager.capture_inventory(layout)

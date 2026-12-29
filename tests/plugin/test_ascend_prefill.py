@@ -341,7 +341,7 @@ def test_capture_plan_rejects_overcommit_before_capture():
         with pytest.raises(ValueError, match="limit|chunked"):
             capture_plan(config, runner)
     config.scheduler_config.enable_chunked_prefill = True
-    assert capture_plan(config, runner) == ((Bucket(128, 3, 1),), (128,))
+    assert capture_plan(config, runner) == ((Bucket(128, 3, 1),), (128,), ())
 
 
 def test_tp_disagrees_on_one_mixed_layout_only(monkeypatch):
@@ -382,3 +382,27 @@ def test_tp_disagrees_on_one_mixed_layout_only(monkeypatch):
     op, depth = graph_stages(layout)[0]
     del manager.prefill_graphs[op, depth, pure]
     assert not manager.capture_inventory(layout)
+
+
+def test_piecewise_only_pads_compute_rows():
+    from vllm_rlt.worker.ascend_piecewise import prefill_capacity
+
+    key = "rlt_ascend_piecewise_sizes"
+    config = LoopRuntimeConfig.from_additional_config
+    assert config({}).ascend_piecewise_sizes == ()
+    sizes = config({key: [256, 128, 128]}).ascend_piecewise_sizes
+    assert sizes == (128, 256)
+    for invalid in (None, [], 128, [True], [1], [128.0]):
+        with pytest.raises(ValueError, match=key):
+            config({key: invalid})
+    assert prefill_capacity(sizes, (prompt(43), prompt(73, "b"))) == 128
+    assert prefill_capacity(sizes, (prompt(129, start=256),)) == 256
+    for spans in (
+        (),
+        (prompt(63),),
+        (prompt(257),),
+        (prompt(64), prompt(64, start=64)),
+        (prompt(64), prompt(1, "b")),
+        (prompt(64), LoopSpan("d", 8, 1, 0)),
+    ):
+        assert prefill_capacity(sizes, spans) is None
