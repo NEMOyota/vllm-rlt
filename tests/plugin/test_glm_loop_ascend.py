@@ -1553,3 +1553,34 @@ def test_breakable_rejects_a_silent_full_capture(prefill_graphs, cpu_breakable):
     with pytest.raises(RuntimeError, match="Missing live attention breaks"):
         manager.warmup(runner, layout)
     assert not manager.piecewise_graphs and not manager.capture_inventory(layout)
+
+
+def test_capture_moe_selection_is_stable_after_forward_context_changes(stage_graphs, monkeypatch):
+    from vllm_rlt.worker import npu_graph
+
+    _, runner, manager, layout = stage_graphs
+    context = NS(capturing=False, moe_comm_type=NS(name="FUSED_MC2"), use_mega_moe=True)
+    monkeypatch.setattr(npu_graph, "_EXTRA_CTX", context)
+    manager.warmup(runner, layout)
+    context.moe_comm_type.name = "ALLGATHER"
+    context.use_mega_moe = False
+    stats = manager.stage_replay_stats()
+    assert len(stats) == 8
+    assert all(row["moe_comm_type"] == "FUSED_MC2" and row["use_mega_moe"] is True for row in stats)
+
+
+def test_ascend_moe_compatibility():
+    from vllm_rlt.worker.ascend_moe import CapturedMoE, moe_capture_signature
+
+    record = CapturedMoE()
+    record.record(NS())
+    assert record.stats() == {}
+    record.record(NS(moe_comm_type="FUSED_MC2"))
+    assert record.stats() == {"moe_comm_type": "FUSED_MC2"}
+    record.record(NS(moe_comm_type="FUSED_MC2", use_mega_moe=False))
+    assert record.stats()["use_mega_moe"] is False
+
+    normal = NS(enable_fused_mc2=1, _megamoe_supported=False)
+    mega = NS(enable_fused_mc2=1, _megamoe_supported=True)
+    assert moe_capture_signature(normal) != moe_capture_signature(mega)
+    assert moe_capture_signature(NS()) != moe_capture_signature(NS(enable_shared_expert_dp=True))

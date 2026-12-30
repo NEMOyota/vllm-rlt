@@ -30,6 +30,7 @@ from vllm_rlt.models.glm_loop.state import (
     restore_stage,
     save_stage,
 )
+from vllm_rlt.worker.ascend_moe import moe_capture_signature
 from vllm_rlt.worker.ascend_piecewise import BreakableRegion
 from vllm_rlt.worker.loop_execution import LoopExecution, PreparedBatch, loop_execution
 from vllm_rlt.worker.npu_graph import AscendStagePlan, LoopAscendGraphManager
@@ -203,7 +204,12 @@ class LoopGlmModel(Glm54Model):
         return AscendStagePlan(
             self.hidden_size,
             self._run_region,
-            (self._rlt.stages, self._rlt.topk.cycle0_anchors, self._rlt.moe_offsets),
+            (
+                self._rlt.stages,
+                self._rlt.topk.cycle0_anchors,
+                self._rlt.moe_offsets,
+                moe_capture_signature(get_ascend_config()),
+            ),
             piecewise=BreakableRegion(
                 self._bind_region, self._attention_count, self._compute_region
             ),
