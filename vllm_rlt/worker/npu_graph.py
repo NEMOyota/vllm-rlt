@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from contextlib import nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING, Any, cast
 
@@ -18,6 +18,7 @@ from vllm.v1.worker.gpu.cudagraph_utils import build_slot_mappings_by_layer
 
 from vllm_rlt.config import AscendPrefillBucket
 from vllm_rlt.core.loop_types import LoopLayout, LoopOp, LoopSpan
+from vllm_rlt.worker.ascend_moe import CapturedMoE
 from vllm_rlt.worker.ascend_piecewise import (
     BreakableRegion,
     BreakableStage,
@@ -204,6 +205,7 @@ class _StageEntry:
     replays: int = 0
     live_rows: int = 0
     bindings: tuple[PrefillBinding, ...] = ()
+    moe: CapturedMoE = field(default_factory=CapturedMoE)
 
 
 class LoopAscendGraphManager:
@@ -448,10 +450,13 @@ class LoopAscendGraphManager:
                         is_padding=batch.is_padding,
                     ),
                 ):
-                    self.piecewise_graphs[op, depth, size] = BreakableStage.capture(
+                    piece = BreakableStage.capture(
                         self.config, plan.piecewise, op, depth, positions, data, self.graph_pool
                     )
+                    piece.moe.record(_EXTRA_CTX)
+                    self.piecewise_graphs[op, depth, size] = piece
                 continue
+            route = CapturedMoE()
             graph, output = self._capture_graph(
                 forward,
                 size,
@@ -460,8 +465,9 @@ class LoopAscendGraphManager:
                 refresh=prepare,
                 is_padding=batch.is_padding,
                 collective_stream=_torch_npu().current_stream(),
+                moe=route,
             )
-            entry = _StageEntry(graph, output, data, positions)
+            entry = _StageEntry(graph, output, data, positions, moe=route)
             if bucket is None:
                 self.stage_graphs[op, depth, size] = entry
             else:
@@ -479,6 +485,7 @@ class LoopAscendGraphManager:
             "replays": entry.replays,
             "live_rows": entry.live_rows,
             "padding_rows": size * entry.replays - entry.live_rows,
+            **entry.moe.stats(),
         }
 
     def piecewise_replay_stats(self) -> list[dict[str, str | int]]:
@@ -699,6 +706,7 @@ class LoopAscendGraphManager:
         refresh: Callable[[], dict[str, Any]] | None = None,
         is_padding: torch.Tensor | None = None,
         collective_stream: Any = None,
+        moe: CapturedMoE | None = None,
     ) -> tuple[Any, torch.Tensor]:
         self._warm_graph(forward, batch_size, attn_metadata, slot_mappings_by_layer, is_padding)
         # SFA translations created by warmup must not be captured as constants.
@@ -722,6 +730,8 @@ class LoopAscendGraphManager:
         ):
             _EXTRA_CTX.capturing = True
             try:
+                if moe is not None:
+                    moe.record(_EXTRA_CTX)
                 output = forward()
             finally:
                 _EXTRA_CTX.capturing = False

@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from contextlib import AbstractContextManager
 from copy import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import partial
 from typing import Any
 
@@ -14,6 +14,7 @@ from vllm.config import CUDAGraphMode, VllmConfig
 from vllm.forward_context import BatchDescriptor, get_forward_context, override_forward_context
 
 from vllm_rlt.core.loop_types import LoopOp, LoopSpan
+from vllm_rlt.worker.ascend_moe import CapturedMoE
 from vllm_rlt.worker.graph_utils import get_padded_size
 
 
@@ -79,6 +80,7 @@ class BreakableStage:
     segments: int
     replays: int = 0
     live_rows: int = 0
+    moe: CapturedMoE = field(default_factory=CapturedMoE)
 
     @classmethod
     def capture(
