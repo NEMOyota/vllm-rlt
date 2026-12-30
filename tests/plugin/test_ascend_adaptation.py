@@ -1555,3 +1555,23 @@ def test_grouped_forward_delivers_optional_encoder_events_once():
     else:
         assert not hasattr(first, "encoder_cache_events")
         assert not hasattr(second, "encoder_cache_events")
+
+
+def test_ascend_veto_one_token_prefill_before_dp_dispatch(ascend_worker_classes, monkeypatch):
+    from collections import namedtuple
+
+    from vllm_rlt.worker.model_runner import LoopModelRunner
+
+    _, runner_cls, _ = ascend_worker_classes
+    runner = object.__new__(runner_cls)
+    batch_cls = namedtuple("Batch", "has_prefill decode_graph_eligible")
+    for dp, prefill in [(1, True), (2, True), (2, False)]:
+        runner.parallel_config = SimpleNamespace(data_parallel_size=dp)
+        batch = batch_cls(prefill, True)
+        monkeypatch.setattr(
+            LoopModelRunner, "_base_gather_batch_req_state", lambda *a, b=batch: (b, 1)
+        )
+        state, uniform = runner._base_gather_batch_req_state(None, False)
+        veto = dp > 1 and prefill
+        assert uniform == (None if veto else 1)
+        assert state.decode_graph_eligible is not veto

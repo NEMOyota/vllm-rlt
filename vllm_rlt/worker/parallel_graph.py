@@ -7,17 +7,18 @@ from typing import TYPE_CHECKING, Any, cast
 
 import torch
 from vllm.config.compilation import CUDAGraphMode
-from vllm.distributed import get_dp_group, get_tp_group
+from vllm.distributed import get_dp_group, get_ep_group, get_tp_group
 from vllm.forward_context import BatchDescriptor, set_forward_context
 from vllm.logger import init_logger
 from vllm.v1.worker.gpu.attn_utils import build_slot_mappings_by_layer
 from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
 
 from vllm_rlt.config import LoopRuntimeConfig
+from vllm_rlt.parallel import uses_ascend_ep
 from vllm_rlt.worker.loop_execution import loop_execution
 
 if TYPE_CHECKING:
-    from vllm.config import VllmConfig
+    from vllm.config import ParallelConfig, VllmConfig
 
     from vllm_rlt.core.loop_types import LoopLayout
     from vllm_rlt.worker.cuda_graph import LoopCudaGraphManager
@@ -89,7 +90,7 @@ def _supports_dp_graphs(runner: LoopModelRunner, layout: LoopLayout) -> bool:
     return (
         layout.supports_dp_stage_lockstep
         and parallel.data_parallel_size > 1
-        and parallel.tensor_parallel_size == 1
+        and (parallel.tensor_parallel_size == 1 or uses_ascend_ep(parallel))
         and parallel.pipeline_parallel_size == 1
         and config.kv_transfer_config is None
         and _graph_ineligibility_reason(runner) is None
@@ -188,6 +189,15 @@ def coordinate_tp_graphs(
     return enabled
 
 
+def ascend_ep_group(parallel: ParallelConfig) -> Any:
+    """The DP group of a single TP lane cannot see vetoes on other lanes."""
+    group = get_ep_group()
+    expected = parallel.tensor_parallel_size * parallel.data_parallel_size
+    if group.world_size != expected:
+        raise ValueError(f"Expected one Ascend expert group of {expected}, got {group.world_size}")
+    return group
+
+
 def coordinate_dp_graphs(
     runner: LoopModelRunner, graphs: LoopCudaGraphManager, layout: LoopLayout
 ) -> bool:
@@ -195,8 +205,15 @@ def coordinate_dp_graphs(
     dp = runner.parallel_config.data_parallel_size
     if dp <= 1:
         return False
+    parallel = runner.parallel_config
+    hybrid = uses_ascend_ep(parallel)
+    group = ascend_ep_group(parallel) if hybrid else get_dp_group()
     inventories = _coordinate_graphs(
-        graphs, layout, get_dp_group(), _supports_dp_graphs(runner, layout), world_size=dp
+        graphs,
+        layout,
+        group,
+        _supports_dp_graphs(runner, layout),
+        world_size=group.world_size if hybrid else dp,
     )
     if all(inventory is None for inventory in inventories):
         return False

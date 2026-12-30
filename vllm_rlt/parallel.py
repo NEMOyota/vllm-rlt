@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import torch
 
+from vllm_rlt.config import NPU_LOOP_WORKER
 from vllm_rlt.core.loop_types import LoopLayout, LoopOp
 
 if TYPE_CHECKING:
@@ -16,6 +17,15 @@ if TYPE_CHECKING:
 _LOOP_OPS: tuple[LoopOp, LoopOp, LoopOp] = (LoopOp.PRELUDE, LoopOp.CORE, LoopOp.CODA)
 _OP_INDEX: dict[LoopOp, int] = {op: idx for idx, op in enumerate(_LOOP_OPS)}
 _UNNEGOTIATED = object()
+
+
+def uses_ascend_ep(parallel: ParallelConfig) -> bool:
+    """One engine vote per TP replica, one expert group across all replicas."""
+    return (
+        parallel.data_parallel_size > 1
+        and getattr(parallel, "worker_cls", None) == NPU_LOOP_WORKER
+        and parallel.enable_expert_parallel
+    )
 
 
 def validate_parallel_config(parallel: ParallelConfig, layout: LoopLayout) -> None:
@@ -30,7 +40,12 @@ def validate_parallel_config(parallel: ParallelConfig, layout: LoopLayout) -> No
     unsupported: list[str] = []
     if not layout.supports_dp_stage_lockstep:
         unsupported.append("this model layout")
-    if parallel.tensor_parallel_size != 1:
+    if getattr(parallel, "worker_cls", None) == NPU_LOOP_WORKER:
+        if not parallel.enable_expert_parallel:
+            unsupported.append("Ascend DP requires expert parallelism")
+        if parallel.world_size != parallel.tensor_parallel_size:
+            unsupported.append("an Ascend DP replica must be a single TP group")
+    elif parallel.tensor_parallel_size != 1:
         unsupported.append(f"tensor_parallel_size={parallel.tensor_parallel_size} (requires 1)")
     if parallel.enable_fault_tolerance:
         unsupported.append("enable_fault_tolerance")

@@ -11,6 +11,7 @@ from vllm_rlt.core.loop_types import LoopLayout
 
 ASYNC_LOOP_SCHEDULER = "vllm_rlt.core.async_scheduler.LoopAsyncScheduler"
 GPU_LOOP_WORKER = "vllm_rlt.worker.gpu_worker.LoopWorker"
+NPU_LOOP_WORKER = "vllm_rlt.worker.npu_worker.LoopNPUWorker"
 
 POLICY_ORDERS = ("policy_a", "policy_b", "policy_c", "policy_d")
 

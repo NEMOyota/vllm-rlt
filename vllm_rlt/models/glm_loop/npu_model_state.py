@@ -168,6 +168,19 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
         outer = runner.get_model()
         return getattr(outer, "language_model", outer).model.decode_graph_plan()
 
+    def dummy_inputs_embeds(
+        self, num_tokens: int, input_ids: torch.Tensor | None = None
+    ) -> torch.Tensor:
+        embeds = super().dummy_inputs_embeds(num_tokens, input_ids)
+        step = loop_execution.get()
+        if step is not None and step.is_dp_dummy and step.op is LoopOp.PRELUDE:
+            # MRv2 skips prepare_inputs_embeds on idle replicas. Its staging
+            # buffer can still contain the previous request's embeddings.
+            embeds.zero_()
+            if step.dp_full_state is not None:
+                step.dp_full_state.extra_inputs = {"inputs_embeds": embeds}
+        return embeds
+
     def prepare_inputs_embeds(
         self,
         scheduled_encoder_inputs: dict[str, list[int]],
@@ -177,4 +190,18 @@ class LoopGlmAscendModelState(LoopAscendModelStateMixin, AscendModelState):
         step = loop_execution.get()
         if step is not None and step.op is not LoopOp.PRELUDE:
             return self.dummy_inputs_embeds(input_batch.num_tokens_after_padding)
-        return super().prepare_inputs_embeds(scheduled_encoder_inputs, input_batch, req_states)
+        embeds = super().prepare_inputs_embeds(scheduled_encoder_inputs, input_batch, req_states)
+        if step is not None and step.dp_full_state is not None:
+            step.dp_full_state.extra_inputs = {"inputs_embeds": embeds}
+        return embeds
+
+    def prepare_inputs(
+        self, input_batch: AscendInputBatch, req_states: RequestState
+    ) -> dict[str, Any]:
+        inputs = super().prepare_inputs(input_batch, req_states)
+        step = loop_execution.get()
+        if step is not None and step.dp_full_state is not None:
+            # MRv2 supplies MRoPE positions separately from the embeddings.
+            state = step.dp_full_state
+            state.extra_inputs = {**(state.extra_inputs or {}), **inputs}
+        return inputs

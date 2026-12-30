@@ -54,7 +54,7 @@ class NativeState:
     def prepare_inputs_embeds(self, *args):
         return args
 
-    def dummy_inputs_embeds(self, rows):
+    def dummy_inputs_embeds(self, rows, input_ids=None):
         return rows
 
     def prepare_attn(self, batch, mode, tables, mappings, groups, config, **kwargs):
@@ -1560,3 +1560,184 @@ def test_breakable_rejects_a_silent_full_capture(prefill_graphs, cpu_breakable):
     with pytest.raises(RuntimeError, match="Missing live attention breaks"):
         manager.warmup(runner, layout)
     assert not manager.piecewise_graphs and not manager.capture_inventory(layout)
+
+
+def _hybrid(config, tp=8, dp=2):
+    from vllm.config import ParallelConfig
+
+    from vllm_rlt.config import NPU_LOOP_WORKER
+
+    config.additional_config = {}
+    config.parallel_config = ParallelConfig(
+        tensor_parallel_size=tp,
+        data_parallel_size=dp,
+        enable_expert_parallel=True,
+        worker_cls=NPU_LOOP_WORKER,
+        distributed_executor_backend="mp",
+    )
+    return config.parallel_config
+
+
+@pytest.mark.parametrize("tp,dp", [(8, 2), (4, 4), (2, 4), (1, 8)])
+def test_hybrid_admission_is_specific_to_ascend_ep(adapter, tp, dp):
+    from vllm_rlt.config import GPU_LOOP_WORKER
+    from vllm_rlt.core.loop_types import LoopLayout
+    from vllm_rlt.parallel import validate_parallel_config
+
+    model = toy.build(adapter)
+    config = model.vllm_config
+    parallel = _hybrid(config, tp, dp)
+    layout = LoopLayout(2, True, True, False, supports_dp_stage_lockstep=True)
+    validate_parallel_config(parallel, layout)
+    model.validate_rlt_runtime()
+    with pytest.raises(ValueError, match="model layout"):
+        validate_parallel_config(parallel, replace(layout, supports_dp_stage_lockstep=False))
+    for key, value in [
+        ("rlt_ascend_prefill_tokens", 128),
+        ("rlt_ascend_prefill_buckets", [128]),
+        ("rlt_ascend_prefill_layouts", [[256, 2, 0]]),
+        ("rlt_ascend_piecewise_sizes", [256]),
+    ]:
+        config.additional_config = {key: value}
+        with pytest.raises(ValueError, match="DP=1"):
+            adapter._check_config(config)
+    config.additional_config = {}
+    parallel.enable_expert_parallel = False
+    with pytest.raises(ValueError, match="expert parallelism"):
+        adapter._check_config(config)
+    with pytest.raises(ValueError, match="expert parallelism"):
+        validate_parallel_config(parallel, layout)
+    if tp > 1:
+        parallel.enable_expert_parallel = True
+        parallel.worker_cls = GPU_LOOP_WORKER
+        with pytest.raises(ValueError, match="tensor_parallel_size"):
+            validate_parallel_config(parallel, layout)
+
+
+def test_hybrid_idle_core_joins_same_experts_and_preserves_live_state(adapter):
+    from vllm.forward_context import override_forward_context
+
+    model = toy.build(adapter)
+    _hybrid(model.vllm_config)
+    ctx = NS(
+        moe_layer_index=0,
+        all_moe_layers=model.compilation_config.static_all_moe_layers,
+        attn_metadata={},
+    )
+    store = {}
+    ids = torch.arange(3)
+    with override_forward_context(ctx):
+        reference = model(ids, ids)
+        for op, depth in toy.STAGES:
+            model.moe_calls.clear()
+            output = toy.stage(model, op, (LoopSpan("live", 0, 3, depth),), store, ids, ids)
+            calls = list(model.moe_calls)
+            model.moe_calls.clear()
+            if op is LoopOp.CORE:
+                for buf in model._rlt.buffers.values():
+                    buf.fill_(toy.POISON)
+            dummy = LoopExecution(op, (), store, {})
+            dummy.is_dp_dummy = True
+            token = loop_execution.set(dummy)
+            try:
+                model(ids, ids)
+            finally:
+                loop_execution.reset(token)
+            assert model.moe_calls == calls
+            if op is LoopOp.CORE:
+                for buf in model._rlt.buffers.values():
+                    assert (buf[:3, 0] == 0).all() and (buf[:3, 1:] == -1).all()
+    torch.testing.assert_close(output, reference)
+    assert not store
+
+
+def test_hybrid_capture_and_replay_use_the_entire_expert_group(stage_graphs, monkeypatch):
+    from vllm.config import CUDAGraphMode
+    from vllm.forward_context import override_forward_context
+    from vllm.v1.worker.gpu.cudagraph_utils import BatchExecutionDescriptor
+
+    from vllm_rlt.worker import npu_graph, parallel_graph
+    from vllm_rlt.worker.input_batch import LoopInputBuilder
+
+    model, runner, manager, layout = stage_graphs
+    config = runner.vllm_config = model.vllm_config
+    config.kv_transfer_config = config.lora_config = config.speculative_config = None
+    runner.parallel_config = _hybrid(config)
+    runner.dp_size = 2
+    runner.fast_prefill = None
+    runner._supports_input_layout = lambda spans: True
+    layout = replace(layout, supports_dp_stage_lockstep=True)
+    ep = NS(world_size=8, cpu_group="ep")
+    monkeypatch.setattr(parallel_graph, "get_ep_group", lambda: ep)
+    with pytest.raises(ValueError, match="expert group of 16"):
+        npu_graph._agree_stage_capture(runner, ())
+    ep.world_size = 16
+
+    def gather(peers, local, *, group):
+        assert len(peers) == 16 and group == "ep"
+        peers[:] = [local] * len(peers)
+        if local == (8, 2, ()):
+            peers[-1] = None
+        elif len(local) == 2:
+            # Only the last TP lane on the remote replica lost its size-1 bucket.
+            peers[-1] = local[0], {(CUDAGraphMode.FULL, 4): local[1][CUDAGraphMode.FULL, 4]}
+
+    monkeypatch.setattr(torch.distributed, "all_gather_object", gather)
+    with pytest.raises(RuntimeError, match=r"EP ranks \[15\]"):
+        npu_graph._agree_stage_capture(runner, ())
+    context = npu_graph.set_forward_context
+
+    def check_widths(*args, **kwargs):
+        assert kwargs["num_tokens_across_dp"].tolist() == [kwargs["num_tokens"]] * 2
+        return context(*args, **kwargs)
+
+    monkeypatch.setattr(npu_graph, "set_forward_context", check_widths)
+    manager.warmup(runner, layout)
+    builder = LoopInputBuilder()
+    builder.dp_graph_padding = parallel_graph.coordinate_dp_graphs(runner, manager, layout)
+    assert builder.dp_graph_padding and manager.full_decode_sizes == (4,)
+    step = LoopExecution(LoopOp.CORE, (LoopSpan("r", 0, 1, 0),), {}, {}, manager)
+    desc = BatchExecutionDescriptor(CUDAGraphMode.FULL, 4, 4)
+    assert builder._pad_graph_inputs(runner, step, NS(), desc) is desc
+    assert step.is_uniform_decode and step.num_tokens_after_padding == 4
+
+    dummy = LoopExecution(LoopOp.CORE, (), {}, {}, manager)
+    dummy.is_dp_dummy = True
+    dummy.apply_dp_graph_mode(desc.cg_mode, desc.num_tokens)
+    token = loop_execution.set(dummy)
+    try:
+        with override_forward_context(NS(attn_metadata={})):
+            model(None, torch.zeros(3, 4, dtype=torch.long))
+    finally:
+        loop_execution.reset(token)
+    entry = manager.stage_graphs[LoopOp.CORE, 1, 4]
+    assert entry.replays == entry.dummy_replays == 1 and entry.live_rows == 0
+
+
+@pytest.mark.parametrize("idle", [False, True])
+def test_hybrid_full_preserves_mrope_and_embeddings(adapter, monkeypatch, idle):
+    from vllm_rlt.worker.loop_execution import DPFullStepState
+
+    embeds = torch.ones(4, 3)
+    axes = torch.arange(12).view(3, 4)
+    monkeypatch.setattr(NativeState, "dummy_inputs_embeds", lambda *a: embeds)
+    monkeypatch.setattr(NativeState, "prepare_inputs_embeds", lambda *a: embeds)
+    monkeypatch.setattr(
+        NativeState, "prepare_inputs", lambda *a: {"positions": axes}, raising=False
+    )
+    state = adapter.LoopGlmAscendModelState()
+    step = LoopExecution(LoopOp.PRELUDE, (), {}, {})
+    step.dp_full_state = DPFullStepState(NS(), {}, torch.empty(0))
+    step.is_dp_dummy = idle
+    token = loop_execution.set(step)
+    try:
+        if idle:
+            state.dummy_inputs_embeds(4)
+        else:
+            state.prepare_inputs_embeds({}, NS(), NS())
+        state.prepare_inputs(NS(), NS())
+        extra = step.dp_full_state.extra_inputs
+        assert extra["positions"] is axes and extra["inputs_embeds"] is embeds
+        assert embeds.eq(0 if idle else 1).all()
+    finally:
+        loop_execution.reset(token)

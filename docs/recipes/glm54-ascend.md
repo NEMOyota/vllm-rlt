@@ -1,7 +1,7 @@
 # GLM-5.4 on Ascend
 
-Use this experimental text-only path for a ModelSlim W4A8 checkpoint on one
-node with eight 64 GB Ascend 910B3 devices. It runs TP8 with EP8 and DP1.
+The reference text-only run uses a ModelSlim W4A8 checkpoint on one
+node with eight 64 GB Ascend 910B3 devices (TP8, EP8, DP1).
 Both Core passes run for every token. Each stage can replay its own ACLGraph
 for uniform decode. Prefill graphs are opt-in.
 On Ascend, GLM uses the scheduler's existing `prefer_running_core` policy
@@ -66,11 +66,43 @@ Memory utilization of 0.96 is specific to the reference setup.
    steps should replay each stage 15 times.
 
 Keep the hybrid KV cache manager enabled. This recipe excludes multimodal
-inputs, prefix caching, DP or PP above one, context parallelism, speculative
+inputs, prefix caching, PP above one, context parallelism, speculative
 decoding, LoRA, KV transfer and variable depth. Numerical parity, full
 workload qualification and service-level recovery remain separate checks.
 
-## Opt-in Ascend prefill graphs
+## Experimental TP × DP with shared experts
+
+Use one TP group per replica and internal DP load balancing. For example,
+on two eight-device nodes, keep the TP8 flags above and append these
+arguments. Both nodes need the same local checkpoint, image, plugin
+revision and graph settings. Set `VLLM_HOST_IP` to each node's own
+routable address and configure HCCL and Gloo on the inter-node fabric.
+
+| Node | Extra arguments |
+| --- | --- |
+| First | `--data-parallel-size 2 --data-parallel-size-local 1 --data-parallel-address "$HEAD_IP" --data-parallel-rpc-port 18233` |
+| Second | Same arguments plus `--headless --data-parallel-start-rank 1` |
+
+Start both commands together. Omit the start rank on the first node so
+vLLM keeps internal load balancing. This gives two TP8 replicas and an
+EP16 group. On one node, TP2 with DP4 and four local replicas gives EP8.
+Check the per-replica KV capacity reported by each engine.
+
+The scheduler votes once per replica. Both Core passes use the same
+physical experts. An idle replica executes the agreed operation with PAD
+slots and no request state, using the final cycle for a Core vote.
+Capture plans and completed buckets must agree across the whole EP group.
+MRv2 synchronizes decode width and graph mode across replicas. A prefill
+on either side, including a one-token tail, keeps the group eager.
+Omit the prefill graph options below for DP above one. Independent local
+layout selection could otherwise issue different HCCL calls. Fine-grained
+LM head TP, DBO, EPLB and external or hybrid load balancing are unsupported.
+
+Verify both traffic directions with just one replica active, then send
+unequal prompt lengths concurrently. Count idle Core replays separately
+from live work. The two-node configuration needs hardware verification.
+
+## Opt-in Ascend prefill graphs (DP1)
 
 Keep the engine in `FULL_DECODE_ONLY`. To enable prefill replay inside
 each stage, append the following flag to the example above.

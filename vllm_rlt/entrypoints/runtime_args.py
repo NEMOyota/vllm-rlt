@@ -2,7 +2,12 @@
 
 from argparse import ArgumentParser, BooleanOptionalAction, Namespace
 
-from vllm_rlt.config import ASYNC_LOOP_SCHEDULER, GPU_LOOP_WORKER, LoopRuntimeConfig
+from vllm_rlt.config import (
+    ASYNC_LOOP_SCHEDULER,
+    GPU_LOOP_WORKER,
+    NPU_LOOP_WORKER,
+    LoopRuntimeConfig,
+)
 
 _BOOL_OPTIONS = {
     "trace-steps": "Log loop steps and Ouro's committed depths.",
@@ -26,7 +31,7 @@ def _default_worker_cls() -> str:
     from vllm.platforms import current_platform
 
     if current_platform.device_type == "npu":
-        return "vllm_rlt.worker.npu_worker.LoopNPUWorker"
+        return NPU_LOOP_WORKER
     return GPU_LOOP_WORKER
 
 

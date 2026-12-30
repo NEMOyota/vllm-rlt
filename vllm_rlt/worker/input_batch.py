@@ -867,7 +867,7 @@ class LoopInputBuilder:
         dp_size = runner.dp_size
         tp = runner.parallel_config.tensor_parallel_size > 1
         shared = transfer or tp
-        if dp_size > 1 and not shared:
+        if dp_size > 1 and not transfer and (not tp or self.dp_graph_padding):
             # Native dispatch has already synchronized DP counts and mode across ranks.
             if self.dp_graph_padding:
                 step.apply_dp_graph_mode(batch_desc.cg_mode, batch_desc.num_tokens)

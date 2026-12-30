@@ -17,6 +17,7 @@ from vllm_ascend.models.glm54.loop import interleaved_rope
 from vllm_ascend.models.glm54.model import Glm54ForCausalLM, Glm54Model
 from vllm_ascend.models.glm54.multimodal import Glm54ForConditionalGeneration
 
+from vllm_rlt.config import LoopRuntimeConfig
 from vllm_rlt.core.loop_types import LoopOp
 from vllm_rlt.models.glm_loop.config import (
     GlmLoopTopkPlan,
@@ -26,10 +27,12 @@ from vllm_rlt.models.glm_loop.config import (
 )
 from vllm_rlt.models.glm_loop.npu_model_state import LoopGlmAscendModelState
 from vllm_rlt.models.glm_loop.state import (
+    fill_empty_topk,
     prepared_for_stage,
     restore_stage,
     save_stage,
 )
+from vllm_rlt.parallel import uses_ascend_ep
 from vllm_rlt.worker.ascend_piecewise import BreakableRegion
 from vllm_rlt.worker.loop_execution import LoopExecution, PreparedBatch, loop_execution
 from vllm_rlt.worker.npu_graph import AscendStagePlan, LoopAscendGraphManager
@@ -51,8 +54,23 @@ def _check_config(config: Any) -> None:
     if not config.model_config.enforce_eager and mode is not CUDAGraphMode.FULL_DECODE_ONLY:
         raise ValueError("GLM-5.4 on RLT Ascend requires --enforce-eager or FULL_DECODE_ONLY")
     parallel = config.parallel_config
+    if parallel.data_parallel_size > 1:
+        if not uses_ascend_ep(parallel):
+            raise ValueError("Ascend GLM DP requires the loop NPU worker and expert parallelism")
+        options = LoopRuntimeConfig.from_additional_config(config.additional_config)
+        # Local layout selection cannot decide whether another replica can
+        # replay the same HCCL collectives. Only decode has a global descriptor.
+        if (
+            options.ascend_prefill_tokens is not None
+            or options.ascend_prefill_buckets
+            or options.ascend_prefill_layouts
+            or options.ascend_piecewise_sizes
+        ):
+            raise ValueError("Ascend GLM prefill graphs currently require DP=1")
+        fine_tp = getattr(get_ascend_config(), "finegrained_tp_config", None)
+        if getattr(fine_tp, "lmhead_tensor_parallel_size", 1) > 1:
+            raise ValueError("Staged DP cannot join fine-grained LM head TP outside Coda")
     for name in (
-        "data_parallel_size",
         "pipeline_parallel_size",
         "prefill_context_parallel_size",
         "decode_context_parallel_size",
@@ -289,9 +307,16 @@ class LoopGlmModel(Glm54Model):
         runtime = self._rlt
         assert runtime is not None
         spans = step.ordered_spans
-        if not spans:
+        if step.is_dp_dummy:
+            if spans or step.spans or self.vllm_config.parallel_config.data_parallel_size <= 1:
+                raise ValueError("Expected an empty Ascend DP dummy")
+            # Like the CUDA adapter, join Core on its last cycle. Both
+            # cycles invoke the same physical experts in the same order.
+            depth = runtime.stages.cycles - 1 if step.op is LoopOp.CORE else 0
+        elif spans:
+            depth = spans[0].depth if step.op is LoopOp.CORE else 0
+        else:
             raise ValueError("GLM-5.4 Ascend requires live ordered spans")
-        depth = spans[0].depth if step.op is LoopOp.CORE else 0
         if step.op is LoopOp.CORE and (
             not 0 <= depth < runtime.stages.cycles or any(s.depth != depth for s in spans)
         ):
@@ -302,11 +327,21 @@ class LoopGlmModel(Glm54Model):
         live_rows = sum(span.token_count for span in spans)
         if rows > self.vllm_config.scheduler_config.max_num_batched_tokens or live_rows > rows:
             raise ValueError("GLM-5.4 stage row count exceeds input or Top-K capacity")
-        prepared = prepared_for_stage(step)
+        prepared = None if step.is_dp_dummy else prepared_for_stage(step)
         if step.op is LoopOp.PRELUDE:
             hidden = input_ids if inputs_embeds is None else inputs_embeds
             if hidden is None:
                 raise ValueError("GLM-5.4 Prelude needs token IDs or embeddings")
+        elif step.is_dp_dummy:
+            # MRv2 owns the PAD slots. Never pop live state or feed stale
+            # Top-K rows into SFA while another replica is doing real work.
+            for anchor in runtime.topk.anchors_consumed_by_stage(step.op, depth):
+                fill_empty_topk(runtime.buffers[anchor], 0, rows)
+            hidden = torch.zeros(
+                (rows, self.hidden_size),
+                device=positions.device,
+                dtype=self.vllm_config.model_config.dtype,
+            )
         elif step.op in (LoopOp.CORE, LoopOp.CODA):
             hidden = _restore(step, prepared, depth, rows, runtime)
         else:
@@ -339,7 +374,7 @@ class LoopGlmModel(Glm54Model):
             replay = True
         else:
             output = self._run_region(step.op, depth, positions, hidden)
-        if step.op is not LoopOp.CODA:
+        if step.op is not LoopOp.CODA and not step.is_dp_dummy:
             anchors = runtime.topk.anchors_for_next_stage(step.op, depth, runtime.stages.cycles)
             # SFA may overwrite live Top-K rows even within a retained batch.
             save_stage(

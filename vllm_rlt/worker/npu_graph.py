@@ -33,6 +33,7 @@ from vllm_rlt.worker.ascend_prefill import (
 )
 from vllm_rlt.worker.graph_utils import get_full_decode_sizes, get_padded_size, graph_stages
 from vllm_rlt.worker.loop_execution import loop_execution, prepare_cached_attn_metadata
+from vllm_rlt.worker.parallel_graph import ascend_ep_group
 
 if TYPE_CHECKING:
     from vllm.v1.kv_cache_interface import KVCacheConfig
@@ -171,18 +172,30 @@ class AscendStagePlan:
 
 def _agree_stage_capture(runner: Any, local: tuple[Any, ...] | None) -> None:
     """Rendezvous once before HCCL. A failed rank votes None, then re-raises locally."""
-    tp = runner.parallel_config.tensor_parallel_size
-    if tp == 1:
+    parallel = runner.parallel_config
+    tp = parallel.tensor_parallel_size
+    dp = getattr(parallel, "data_parallel_size", 1)
+    if tp * dp == 1:
         return
-    plans: list[tuple[Any, ...] | None] = [None] * tp
-    torch.distributed.all_gather_object(plans, local, group=get_tp_group().cpu_group)
+    group = ascend_ep_group(parallel) if dp > 1 else get_tp_group()
+    if dp > 1 and local is not None:
+        local = (tp, dp, local)
+    plans: list[tuple[Any, ...] | None] = [None] * (tp * dp)
+    torch.distributed.all_gather_object(plans, local, group=group.cpu_group)
     if local is None:
         return
     failed = [rank for rank, plan in enumerate(plans) if plan is None]
+    scope = "EP" if dp > 1 else "TP"
     if failed:
-        raise RuntimeError(f"Ascend stage capture plans failed on TP ranks {failed}")
+        raise RuntimeError(f"Ascend stage capture plans failed on {scope} ranks {failed}")
     if any(plan != local for plan in plans):
-        raise RuntimeError("Inconsistent Ascend stage capture plans across TP ranks")
+        raise RuntimeError(f"Inconsistent Ascend stage capture plans across {scope} ranks")
+
+
+def _capture_widths(config: VllmConfig, size: int) -> torch.Tensor | None:
+    """Supply FULL's uniform widths without launching a DP collective inside capture."""
+    dp = getattr(getattr(config, "parallel_config", None), "data_parallel_size", 1)
+    return torch.full((dp,), size, dtype=torch.int32, device="cpu") if dp > 1 else None
 
 
 @dataclass(slots=True)
@@ -203,6 +216,7 @@ class _StageEntry:
     positions: torch.Tensor
     replays: int = 0
     live_rows: int = 0
+    dummy_replays: int = 0
     bindings: tuple[PrefillBinding, ...] = ()
 
 
@@ -381,7 +395,9 @@ class LoopAscendGraphManager:
         except Exception as exc:
             self._reset_stage_captures()
             parallel = runner.parallel_config
-            if parallel.tensor_parallel_size > 1 and parallel.distributed_executor_backend == "mp":
+            if (
+                parallel.tensor_parallel_size > 1 or getattr(parallel, "data_parallel_size", 1) > 1
+            ) and parallel.distributed_executor_backend == "mp":
                 # Peers may already be inside HCCL. An RPC reply can sit behind
                 # a blocked rank. Notify the worker monitor without a new barrier.
                 logger.exception("Ascend TP stage capture failed after collective admission")
@@ -550,6 +566,8 @@ class LoopAscendGraphManager:
         self._replay_updatable(entry, attn_metadata)
         entry.replays += 1
         entry.live_rows += live_rows
+        if live_rows == 0:
+            entry.dummy_replays += 1
         return entry.output
 
     def _allocate_static_buffers(
@@ -680,6 +698,7 @@ class LoopAscendGraphManager:
                 attn_metadata,
                 self.config,
                 num_tokens=batch_size,
+                num_tokens_across_dp=_capture_widths(self.config, batch_size),
                 cudagraph_runtime_mode=CUDAGraphMode.NONE,
                 slot_mapping=slot_mappings_by_layer,
                 is_padding=is_padding,
@@ -714,6 +733,7 @@ class LoopAscendGraphManager:
                 attn_metadata,
                 self.config,
                 num_tokens=batch_size,
+                num_tokens_across_dp=_capture_widths(self.config, batch_size),
                 cudagraph_runtime_mode=CUDAGraphMode.FULL,
                 slot_mapping=slot_mappings_by_layer,
                 is_padding=is_padding,
