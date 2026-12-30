@@ -7,7 +7,7 @@ import json
 import subprocess
 from pathlib import Path
 
-from . import ablate, host, measure, moe_report, moe_run, p12_report, v3_memory
+from . import ablate, host, measure, moe_collectives, moe_report, moe_run, p12_report, v3_memory
 from . import ablation_plan as ap
 
 DEFAULT = ("AIV", 1024)
@@ -192,5 +192,13 @@ def execute(work, args, identity, *, topic="p13", joint=None):
         traces["status"] = "EXPORTED" if exported == len(arms) else "REVIEW"
         measure.write(folder / "profile.json", traces)
         print("PROFILES=" + traces["status"], f"ARMS={exported}/{len(arms)}")
+        if topic == "p15":
+            # Optional CANN tables must not change the benchmark or trace verdict.
+            try:
+                stats = moe_collectives.summarize(folder, traces)
+                measure.write(folder / "collectives.json", stats)
+                print("COLLECTIVES=" + str(folder / "collectives.json"))
+            except p12_report.ERRORS as exc:
+                print("COLLECTIVES_REVIEW", type(exc).__name__)
     print(folder.name.upper() + "_DONE", f"ENGINE_LOADS={loads}")
     return 0

@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import subprocess
 import sys
 from types import SimpleNamespace as NS
 
@@ -12,6 +13,7 @@ from experiments.glm54_w import (
     ablate,
     host,
     measure,
+    moe_collectives,
     moe_host,
     moe_report,
     moe_run,
@@ -145,6 +147,71 @@ def test_expert_skew_per_layer_and_split_cohorts():
         moe_report.loads(rows, 16)
 
 
+def collective(wait):
+    return {
+        "Communication Time Info": {
+            "Wait Time(ms)": wait,
+            "Transit Time(ms)": 1.25,
+            "Synchronization Time(ms)": "0.25",
+        },
+        "Communication Bandwidth Info": {
+            "SDMA": {"Transit Size(MB)": 1},
+            "RDMA": {"Transit Size(MB)": 2.5},
+        },
+    }
+
+
+def test_collective_totals_are_not_launch_or_link_counts():
+    data = {
+        "step0": {
+            "collective": {
+                "hcom_allReduce__0@private": collective(2),
+                "Total Op Info": collective(2),
+            },
+            "p2p": {"hcom_send__0": collective(3)},
+        },
+        "step1": {
+            "collective": {
+                "HcomAllReduce_1": collective(None),
+                "Reduce_Scatter_0": collective("0"),
+                "hcom_allGather_1": {},
+            }
+        },
+    }
+    assert moe_collectives.rank_stats(data) == {
+        "allreduce": [2, 7, 2.5, None, 0.5, None],
+        "reducescatter": [1, 3.5, 1.25, 0, 0.25, 0],
+        "allgather": [1, None, None, None, None, None],
+    }
+
+
+def test_collective_pairs_require_same_work_and_complete_rank_data(tmp_path):
+    profile = dict(product=ap.P15_PIN, rank_order=list(range(8)), arms={})
+    for arm in ap.P15_ARMS:
+        dec = dict(status="EXPORTED", shape="different" if arm == "B" else "same")
+        profile["arms"][arm] = dict(windows=dict(decode=dec))
+        traces = tmp_path / arm / "run/rlt_tp8/traces"
+        for rank in range(8):
+            path = traces / f"decode_r{rank}_ops/r_ascend_pt/ASCEND_PROFILER_OUTPUT"
+            path.mkdir(parents=True)
+            file = path / "communication.json"
+            if arm == "D" and rank == 3:
+                file.write_text("{")
+                continue
+            ops = {"Hcom_AllReduce_1": collective(rank)}
+            if arm == "C" and rank == 2:
+                ops["Hcom_AllReduce_2"] = collective(0)
+            file.write_text(json.dumps({"step": {"collective": ops}}))
+    data = moe_collectives.summarize(tmp_path, profile)["windows"]
+    decode = data["decode"]
+    assert decode["pairs"]["AB"]["gap"] == "different_shape"
+    assert decode["arms"]["C"]["gaps"] == ["rank_counts"]
+    assert decode["arms"]["D"]["issues"] == {3: "JSONDecodeError"}
+    assert decode["arms"]["D"]["by_rank"]["allreduce"][3] is None
+    assert decode["pairs"]["AD"]["gap"] == "incomplete_window"
+    assert data["prefill"]["arms"]["A"]["issues"][7] == "missing"
+
+
 class JointEngine(Engine):
     """CPU fake only at the vLLM and trace-writing boundary."""
 
@@ -172,6 +239,13 @@ class JointEngine(Engine):
                 (output / "kernel_details.csv").write_text(
                     "Type,Start Time(us),Duration(us)\nHcomAllGather,0,80\n"
                     "GroupedMatMul,30,110\nSharedExpert,110,80\n"
+                )
+                wait = i + int(self.arm in ("B", "D"))
+                ops = {"hcom_allGather__0@local": collective(wait if mode == "ops" else 99)}
+                if self.arm == "D":
+                    ops["hcom_allGather__1@local"] = collective(wait)
+                (output / "communication.json").write_text(
+                    json.dumps({"step": {"collective": ops}})
                 )
             args = (label.removesuffix("_full"), *args[1:])
         return await super().collective_rpc(method, args)
@@ -255,3 +329,16 @@ def test_complete_host_loop_survives_rank_gap(tmp_path, monkeypatch):
         assert result["decode_assignments"]["prelude"]["per_rank"] == [1] * 8
     assert (root / "feedback.json").stat().st_size < host.FEEDBACK_LIMIT
     assert (root / "profile.json").stat().st_size < 50_000
+    # A's rank 7 must be dropped both before and after JSON converts keys to strings.
+    output = (root / "collectives.json").read_bytes()
+    assert len(output) < 50_000 and b"@local" not in output
+    windows = json.loads(output)["windows"]
+    assert windows["decode"]["arms"]["A"]["issues"] == {"7": "rank_export"}
+    assert windows["decode"]["pairs"]["AB"]["gap"] == "incomplete_window"
+    assert windows["prefill"]["pairs"]["AB"]["delta_median"]["allgather"] == [0, 0, 0, 1, 0, 1]
+    delta = windows["decode"]["pairs"]["CD"]["delta_median"]["allgather"]
+    assert delta == [1, 3.5, 1.25, 5.5, 0.25, 1]
+    offline = subprocess.check_output(
+        [sys.executable, "-m", "experiments.glm54_w.moe_collectives", str(tmp_path)]
+    )
+    assert json.loads(offline) == json.loads(output)

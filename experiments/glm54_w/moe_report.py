@@ -245,12 +245,7 @@ def summarize(jobs):
     topic = next(iter(jobs.values())).get("topic", "p13") if jobs else "p13"
     joint = any(j.get("joint") for j in jobs.values())
     expected = ("control", "candidate") if joint else ap.TOPICS[topic].arms
-    # Compare each factor at both levels of the other, then the joint effect.
-    contrasts = (
-        (("A", "B"), ("C", "D"), ("A", "C"), ("B", "D"), ("A", "D"))
-        if topic == "p15"
-        else [("control", name) for name in expected[1:]]
-    )
+    contrasts = ap.P15_PAIRS if topic == "p15" else [("control", name) for name in expected[1:]]
     for a, b in contrasts:
         if jobs.get(a, {}).get("cases") and jobs.get(b, {}).get("cases"):
             pairs.append(compare(jobs[a], jobs[b], arms))

@@ -33,6 +33,8 @@ P15_ARMS = {
     "C": MoEArm("control", ("AIV", 512)),
     "D": MoEArm("shared", ("AIV", 512)),
 }
+# Each factor at both levels of the other, then the combined change.
+P15_PAIRS = (("A", "B"), ("C", "D"), ("A", "C"), ("B", "D"), ("A", "D"))
 PINS = {
     "p15": P15_PIN,
     "p13": P13_PIN,
