@@ -1,12 +1,32 @@
 """P16 host contracts. Never contact real endpoints or load NPU modules here."""
 
 import json
+import subprocess
 import sys
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
 from . import fabric, host, node, p16, pd_probe
+
+
+def test_standalone_probe(tmp_path):
+    source = Path(__file__).resolve().parent
+    archive = source.parents[1] / "P16.pyz"
+    with ZipFile(archive) as package:
+        for name in (
+            "__init__",
+            "p16",
+            "host",
+            "fabric",
+            "npu_inventory",
+            "node",
+            "link",
+            "pd_probe",
+        ):
+            assert package.read(f"glm54_hybrid/{name}.py") == (source / f"{name}.py").read_bytes()
+    subprocess.run([sys.executable, "-I", str(archive), "--help"], cwd=tmp_path, check=True)
 
 
 def raw_card(index):

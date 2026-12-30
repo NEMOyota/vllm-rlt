@@ -7,7 +7,8 @@ import os
 import tempfile
 from pathlib import Path
 
-if __package__:
+# Python 3.9 zipimport fills __package__ only after executing the module.
+if "." in __name__:
     from . import fabric, host
 else:
     import fabric

@@ -2,6 +2,11 @@
 
 ## P16 network and connector probe
 
+For a single-file deployment, copy `P16.pyz` from the repository root to both
+hosts and run `python3 -B P16.pyz "$HEAD_IP" "$PEER_IP"` with Python 3.9 or
+newer. Use the same revision on both hosts. The archive contains the probe
+sources and needs only the standard library on the host.
+
 For a local inventory, run `python3 -B experiments/glm54_hybrid/p16.py` from
 a writable directory on each host. With no arguments this only queries local
 HCCN state and NPU topology and saves private reports in a new directory. Read

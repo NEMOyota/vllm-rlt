@@ -12,7 +12,8 @@ import tempfile
 import time
 from pathlib import Path
 
-if __package__:
+# The Python 3.9 zipapp loader sets __package__ after module initialization.
+if "." in __name__:
     from . import fabric
     from .npu_inventory import idle_error, parse_inventory
 else:
