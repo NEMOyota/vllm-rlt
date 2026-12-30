@@ -82,16 +82,22 @@ class BudgetScheduler(LoopAsyncScheduler):
 
 
 class WindowScheduler(BudgetScheduler):
-    """P11 holds the in-flight Core window constant across drained arm switches."""
+    """Hold the in-flight Core window constant across drained arm switches."""
+
+    arms = ap.P11_ARMS
 
     def _configure(self, arm):
-        limit = ap.P11_ARMS[arm].scheduled_tokens
+        limit = self.arms[arm].scheduled_tokens
         if not 0 < limit <= self._startup_limit or self._adaptive_prefill:
-            raise ValueError("P11 requires fixed chunks within the engine ceiling")
+            raise ValueError("Expected fixed chunks within the engine ceiling")
         if ap.P11_WINDOW < limit * self.layout.num_loops:
             raise ValueError("In-flight window too small for the selected chunk")
         self.max_num_scheduled_tokens = self.prefill_chunk_size = limit
         self.prefill_window = ap.P11_WINDOW
+
+
+class ProfileWindowScheduler(WindowScheduler):
+    arms = ap.P12_ARMS
 
 
 # Reuse the occupancy policy from b60b246 without importing its older GLM backend.

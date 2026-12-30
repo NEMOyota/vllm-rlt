@@ -212,7 +212,7 @@ def feedback_text(result):
             for case in pair["cases"].values():
                 case.get("probe", {}).pop("cross", None)
         text = encode()
-        if len(text) >= host.FEEDBACK_LIMIT and result["topic"] == "p11":
+        if len(text) >= host.FEEDBACK_LIMIT and result["topic"] in ap.WINDOW_TOPICS:
             # Preserve ITL, scheduler proof and observed padding in all 25 rows.
             for arm in result["arms"].values():
                 for point in arm.get("cases", {}).values():
@@ -226,7 +226,7 @@ def feedback_text(result):
         if len(text) >= host.FEEDBACK_LIMIT:
             optional = (
                 ("pw_by_size", "max_live", "miss")
-                if result["topic"] in ("adaptive", "p11")
+                if result["topic"] in ("adaptive", *ap.WINDOW_TOPICS)
                 else ("core1", "itl_ms", "event_gap_ms", "hot")
             )
             for arm in result["arms"].values():
@@ -313,7 +313,7 @@ def execute(work, topics, *, isolated=False):
     )
     if topics != ["cdb"]:
         host.check(MOUNT[0] in args.sharegpt.parents, "sharegpt_mount")
-        if topics in (["reuse"], ["pw_profile"]) and not args.sharegpt.exists():
+        if topics in (["reuse"], ["pw_profile"], ["p12"]) and not args.sharegpt.exists():
             print("INPUTS=synthetic_fixed (no local ShareGPT)")
         else:
             host.check(
@@ -342,15 +342,18 @@ def execute(work, topics, *, isolated=False):
             loads += job.get("engine_loads", 0)
             if job["release"] != "PASS" or job["exit"]:
                 return job["exit"] or 1
-            if topic == "pw_profile":
-                from experiments.glm54_w import v71_report
+            if topic in ("pw_profile", "p12"):
+                if topic == "p12":
+                    from experiments.glm54_w import p12_report as exporter
+                else:
+                    from experiments.glm54_w import v71_report as exporter
 
                 # The normal benchmark and its handoff are already durable.
                 before, _ = host.idle(identity[0])
                 host.check(before and host.container(args) == identity, "busy_or_changed")
                 try:
-                    status = v71_report.export(identity[0], root, job)
-                except v71_report.ERRORS as exc:
+                    status = exporter.export(identity[0], root, job)
+                except exporter.ERRORS as exc:
                     status = "REVIEW"
                     print("EXPORT_REVIEW", type(exc).__name__)
                 finally:
@@ -392,6 +395,8 @@ def main():
     if not args.work or not args.target:
         parser.error("specify target and --work")
     topics = ap.select(args.target)
+    if topics == ["p12"] and args.waves != 1:
+        parser.error("P12 compares one timed wave per point")
     work = args.work.resolve()
     if args.action == "report":
         return rebuild(work, topics, args.output_dir or work)

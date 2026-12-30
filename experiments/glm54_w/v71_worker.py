@@ -68,14 +68,20 @@ class TraceWorker(MemoryWorker, ProfileWorker):
             torch.npu.synchronize()
         finally:
             self.w_profile_end()
-        rows = []
-        for stage, host_ms, pair in self._trace_events:
-            stream_ms = None
-            if pair is not None:
-                try:
-                    stream_ms = round(pair[0].elapsed_time(pair[1]), 3)
-                except (AttributeError, RuntimeError, TypeError):
-                    pass
-            rows.append(dict(stage=stage, host_ms=round(host_ms, 3), stream_ms=stream_ms))
+        rows = event_rows(self._trace_events)
         del self._trace_events
         return dict(rank=0, stages=rows)
+
+
+def event_rows(events):
+    """Read per-group durations after a single drain at the end of the window."""
+    rows = []
+    for stage, host_ms, pair in events:
+        stream_ms = None
+        if pair is not None:
+            try:
+                stream_ms = round(pair[0].elapsed_time(pair[1]), 3)
+            except (AttributeError, RuntimeError, TypeError):
+                pass
+        rows.append(dict(stage=stage, host_ms=round(host_ms, 3), stream_ms=stream_ms))
+    return rows

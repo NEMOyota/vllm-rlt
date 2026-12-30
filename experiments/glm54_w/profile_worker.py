@@ -1,4 +1,4 @@
-"""Fresh rank-zero sessions in the actual worker. Export later outside daemon workers."""
+"""Fresh profiler sessions in the actual worker. Export later outside daemon workers."""
 
 from __future__ import annotations
 
@@ -12,13 +12,13 @@ from .worker import PerformanceWorker
 MODES = ("ops", "full")
 
 
-def make_profiler(folder: Path, mode: str):
+def make_profiler(folder: Path, mode: str, *, rank: int = 0):
     import torch_npu.profiler as npu
 
     if mode not in MODES:
         raise ValueError(mode)
     folder.mkdir(parents=True, exist_ok=False)
-    handler = npu.tensorboard_trace_handler(str(folder), worker_name="r0", analyse_flag=False)
+    handler = npu.tensorboard_trace_handler(str(folder), worker_name=f"r{rank}", analyse_flag=False)
     if not callable(handler):
         raise RuntimeError("trace_handler_unavailable")
     full = mode == "full"

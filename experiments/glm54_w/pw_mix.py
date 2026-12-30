@@ -73,9 +73,10 @@ def describe(point, data, arm, coverage):
     point["post_wave_min_mib"] = min(free) if free and None not in free else None
 
 
-def describe_budget(point, data, arm, coverage, *, adaptive=False, fixed_window=False):
+def describe_budget(point, data, arm, coverage, *, adaptive=False, window_arms=None):
     """Check actual scheduler output and worker group sizes independently."""
-    specs = ap.P11_ARMS if fixed_window else ap.BUDGET_ARMS
+    fixed_window = window_arms is not None
+    specs = window_arms or ap.BUDGET_ARMS
     budget = ap.PW_BUDGET if adaptive else specs[arm].scheduled_tokens
     totals = coverage["coverage"]
     point["prefill_replay_pct"] = totals["prelude"]["prefill_tokens"][2]
@@ -165,9 +166,10 @@ def budget_notes(left, right, arm):
     return []
 
 
-def window_notes(left, right, first, second):
+def window_notes(left, right, first, second, topic="p11"):
     """Report exposure to a changed mask or budget, independently of performance."""
-    a, b = ap.P11_ARMS[first], ap.P11_ARMS[second]
+    specs = ap.WINDOW_ARMS[topic]
+    a, b = specs[first], specs[second]
     notes = []
     if (
         a.scheduled_tokens > b.scheduled_tokens

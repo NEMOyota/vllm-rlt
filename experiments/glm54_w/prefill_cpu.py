@@ -23,14 +23,20 @@ def test_options(topic, tmp_path):
     assert args.async_scheduling and args.tensor_parallel_size == 8
     assert args.gpu_memory_utilization == 0.96
     assert args.num_gpu_blocks_override is None and args.kv_cache_memory_bytes is None
-    worker = {"phase3": "Phase3Worker", "pw_profile": "TraceWorker"}.get(topic, "MemoryWorker")
+    worker = {
+        "phase3": "Phase3Worker",
+        "pw_profile": "TraceWorker",
+        "p12": "WindowTraceWorker",
+    }.get(topic, "MemoryWorker")
     assert resolve_obj_by_qualname(opts["worker_extension_cls"]).__name__ == worker
     assert args.max_num_batched_tokens == 2048
     scheduler = resolve_obj_by_qualname(opts["scheduler_cls"])
     if topic in ap.BUDGET_TOPICS:
-        expected = {"adaptive": "AdaptiveScheduler", "p11": "WindowScheduler"}.get(
-            topic, "BudgetScheduler"
-        )
+        expected = {
+            "adaptive": "AdaptiveScheduler",
+            "p11": "WindowScheduler",
+            "p12": "ProfileWindowScheduler",
+        }.get(topic, "BudgetScheduler")
         assert scheduler.__name__ == expected and issubclass(scheduler, LoopAsyncScheduler)
     else:
         assert scheduler is LoopAsyncScheduler
@@ -202,7 +208,7 @@ def test_switch_on_product_plan_keeps_capture_keys(monkeypatch, topic):
             assert entry["allowed"]["piecewise_scope"] == "mixed_with_tails"
             assert graphs.piecewise_sizes == ap.pw_sizes(topic, arm)
             decode = LoopSpan("d", 32, 1, 0)
-            if topic == "p11":
+            if topic in ap.WINDOW_TOPICS:
                 assert set(graphs.sizes) == set(ap.plan.SIZES) | set(ap.pw_sizes(topic, arm))
                 for size in (642, 896, 897, 1024, 1025, 1536, 1537, 2048):
                     group = (decode, LoopSpan("p", 100, size - 1, 0, True))
@@ -306,21 +312,25 @@ def test_pure_dynamic_capacity_boundaries():
 
 
 @pytest.mark.parametrize("rows,width", [(1, 4096), (16, 128), (8, 256), (16, 4096), (32, 4096)])
-@pytest.mark.parametrize("topic", ["pw_budget", "p11"])
+@pytest.mark.parametrize("topic", ["pw_budget", "p11", "p12"])
 def test_live_budget_on_pinned_scheduler(
     rows, width, topic, scheduler_config_factory, monkeypatch, tmp_path
 ):
     from vllm.v1.core.sched.interface import PauseState
 
-    from experiments.glm54_w.budget_scheduler import BudgetScheduler, WindowScheduler
+    from experiments.glm54_w.budget_scheduler import (
+        BudgetScheduler,
+        ProfileWindowScheduler,
+        WindowScheduler,
+    )
 
     config, kv = glm_config(topic, scheduler_config_factory, monkeypatch)
     monkeypatch.setenv("W_RUN", str(tmp_path))
-    cls = WindowScheduler if topic == "p11" else BudgetScheduler
+    cls = {"p11": WindowScheduler, "p12": ProfileWindowScheduler}.get(topic, BudgetScheduler)
     scheduler = cls(config, kv, None, 128)
     assert scheduler._core_fcfs
     # Reverse back to A to catch a stale per-arm cap or a shrunken queue window.
-    specs = ap.P11_ARMS if topic == "p11" else ap.BUDGET_ARMS
+    specs = ap.WINDOW_ARMS.get(topic, ap.BUDGET_ARMS)
     for i, arm in enumerate((*specs, "baseline")):
         limit = specs[arm].scheduled_tokens
         (tmp_path / arm).mkdir(exist_ok=True)
@@ -330,7 +340,7 @@ def test_live_budget_on_pinned_scheduler(
         assert scheduler.max_num_batched_tokens == 2048
         assert scheduler.max_num_scheduled_tokens == scheduler.prefill_chunk_size == limit
         assert scheduler.prefill_window == (
-            8192 if topic == "p11" else 2 * limit * scheduler.layout.num_loops
+            8192 if topic in ap.WINDOW_TOPICS else 2 * limit * scheduler.layout.num_loops
         )
         items = [request(f"{i}-{j}", prompt=[1] * width, max_tokens=3) for j in range(rows)]
         for item in items:
@@ -446,3 +456,52 @@ def test_p10_upstream_caps_and_decode_admission(scheduler_config_factory, monkey
     assert all(s.num_output_tokens == 16 for s in streams)
     switch("baseline")
     assert scheduler._prefill_capacity() == ap.P10_WINDOW // scheduler.layout.num_loops
+
+
+@pytest.mark.parametrize("key", ap.TOPICS["p12"].cases)
+@pytest.mark.parametrize("arm", ["wide", "mid_graph"])
+def test_p12_trace_span_survives_async_scheduling(
+    key, arm, scheduler_config_factory, monkeypatch, tmp_path
+):
+    """Validate the trigger and its termination on real scheduled spans, without a device."""
+    from experiments.glm54_w.budget_scheduler import ProfileWindowScheduler
+    from experiments.glm54_w.p12_worker import MAX_GROUPS, shape
+
+    config, kv = glm_config("p12", scheduler_config_factory, monkeypatch)
+    monkeypatch.setenv("W_RUN", str(tmp_path))
+    scheduler = ProfileWindowScheduler(config, kv, None, 128)
+    scheduler._switch(arm)
+    case = ap.CASES[key]
+    size = ap.P12_ARMS[arm].scheduled_tokens
+    split = case == ap.SPLIT_MAX
+    widths = (128,) * (size // 128) if split else (size,)
+    signature = (0, widths, 0 if key == ap.W4 else len(widths))
+    for i in range(case.concurrency):
+        scheduler.add_request(
+            request(str(i), prompt=[1] * (128 if split else 4096), max_tokens=1 if split else 8)
+        )
+    pending, stages, target, seen = [], [], None, 0
+    while scheduler.has_requests() or pending:
+        if scheduler.has_requests() and scheduler.should_schedule() and len(pending) < 2:
+            step = scheduler.schedule()
+            pending.append(step)
+            if step.spans:
+                if not target and step.op.value == "prelude" and shape(step.spans) == signature:
+                    s = next(s for s in step.spans if s.prefill)
+                    target = (s.request_id, s.token_start)
+                if target and "coda" not in stages:
+                    seen += 1
+                    for s in step.spans:
+                        if (s.request_id, s.token_start) == target:
+                            stages.append(
+                                "core" + str(s.depth) if step.op.value == "core" else step.op.value
+                            )
+                            break
+        if pending and (
+            len(pending) == 2 or not scheduler.should_schedule() or not pending[0].spans
+        ):
+            complete(scheduler, pending.pop(0))
+        elif not pending:
+            break
+    assert stages == list(measure.STAGES)
+    assert seen <= MAX_GROUPS

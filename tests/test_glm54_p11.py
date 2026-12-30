@@ -22,7 +22,7 @@ class WindowEngine(BudgetEngine):
         if path.is_file():
             assert json.loads(path.read_bytes()) == {"arm": self.arm}
             path.unlink()
-            self.limit = ap.P11_ARMS[self.arm].scheduled_tokens
+            self.limit = ap.WINDOW_ARMS[self.topic][self.arm].scheduled_tokens
             self.widths = Counter()
         await FakeEngine.resume_generation(self)
 

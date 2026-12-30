@@ -517,7 +517,7 @@ async def resident_suite(engine, folder, job, prompts, info, mark):
 def prepare_prompts(tokenizer, path, topic):
     # Only fixed shapes are allowed to use a deterministic local substitute.
     # A present corpus must always pass its original digest check.
-    if topic in ("reuse", "pw_profile") and not path.exists():
+    if topic in ("reuse", "pw_profile", "p12") and not path.exists():
         rows = [
             {
                 "conversations": [
@@ -532,13 +532,13 @@ def prepare_prompts(tokenizer, path, topic):
         cases = [ap.CASES[key] for key in ap.TOPICS[topic].cases]
         assert all(case.width is not None for case in cases)
         prompts, corpus = measure.prepare(
-            tokenizer, rows, plan.REQUIRED if topic == "pw_profile" else cases
+            tokenizer, rows, cases if topic == "reuse" else plan.REQUIRED
         )
         corpus["source"] = "synthetic_fixed"
         return prompts, corpus
     data = measure.read_sharegpt(path, plan.DIGEST)
     prompts, corpus = measure.prepare(tokenizer, data, plan.REQUIRED)
-    if topic in ("reuse", "pw_profile"):
+    if topic in ("reuse", "pw_profile", "p12"):
         corpus["source"] = "sharegpt_fixed"
     return prompts, corpus
 
@@ -565,17 +565,20 @@ async def run(folder, job, info, mark):
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(model=model, **options))
     try:
         info.update(engine_loads=1, load_s=round(time.monotonic() - started, 2))
-        if job["topic"] == "p11":
+        if job["topic"] in ap.WINDOW_TOPICS:
             from .v3_memory import capture_headroom
 
             info["capture_headroom"] = capture_headroom(folder)
-            print("P11_HEADROOM", info["capture_headroom"], flush=True)
+            print(job["topic"].upper() + "_HEADROOM", info["capture_headroom"], flush=True)
         run_suite = resident_suite if job["arm"] == "resident" else suite
         await run_suite(engine, folder, job, prompts, info, mark)
-        if job["topic"] == "pw_profile":
-            from .v71_run import profile_suite
+        if job["topic"] in ("pw_profile", "p12"):
+            if job["topic"] == "p12":
+                from .p12_run import profile_suite
+            else:
+                from .v71_run import profile_suite
 
-            # Freeze both timed arms before any tracing. The host excludes
+            # Freeze all timed arms before any tracing. The host excludes
             # subsequent samples from benchmark HBM and reads profile progress separately.
             measure.write(folder / "benchmark.json", info)
             await profile_suite(engine, folder, job, prompts)

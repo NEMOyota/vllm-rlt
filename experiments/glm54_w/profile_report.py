@@ -20,7 +20,7 @@ def rows(path):
             yield from csv.DictReader(f)
 
 
-def check_trace(folder: Path) -> dict:
+def check_trace(folder: Path, *, rank: int = 0) -> dict:
     """torch_npu may warn and return normally on error. Require positive evidence."""
     (raw,) = folder.glob("*_ascend_pt")
     (info,) = raw.glob("profiler_info*.json")
@@ -43,7 +43,7 @@ def check_trace(folder: Path) -> dict:
         gaps.append("level")
     if {v.split(".")[-1] for v in config.get("activities", [])} != {"CPU", "NPU"}:
         gaps.append("activities")
-    if str(meta.get("rank_id", 0)) != "0":
+    if str(meta.get("rank_id", None if folder.name.startswith("p12_") else 0)) != str(rank):
         gaps.append("rank")
     export = raw / "ASCEND_PROFILER_OUTPUT"
     trace = export / "trace_view.json"
@@ -107,7 +107,8 @@ def export(folder: Path):
 
     started = time.monotonic()
     analyse(str(folder), max_process_number=1)
-    result = check_trace(folder)
+    match = re.fullmatch(r"p12_\w+_r([0-7])_ops", folder.name)
+    result = check_trace(folder, rank=int(match[1]) if match else 0)
     result["export_s"] = round(time.monotonic() - started, 2)
     print("EXPORT_JSON=" + json.dumps(result), flush=True)
 

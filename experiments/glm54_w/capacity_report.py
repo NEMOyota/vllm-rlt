@@ -183,7 +183,7 @@ def _point(job, key):
     )
     try:
         adaptive = job["topic"] == "adaptive"
-        fixed_window = job["topic"] == "p11"
+        fixed_window = job["topic"] in ap.WINDOW_TOPICS
         detailed = adaptive or fixed_window
         point.update(_intervals(waves, detailed=detailed))
         if detailed and "itl_ms" not in point:
@@ -248,7 +248,12 @@ def _point(job, key):
                 pw_mix.describe(point, data, ap.pw_scope(job["topic"], arm), coverage)
                 if job["topic"] in ap.BUDGET_TOPICS:
                     pw_mix.describe_budget(
-                        point, data, arm, coverage, adaptive=adaptive, fixed_window=fixed_window
+                        point,
+                        data,
+                        arm,
+                        coverage,
+                        adaptive=adaptive,
+                        window_arms=ap.WINDOW_ARMS.get(job["topic"]),
                     )
             elif job["topic"] == "pure":
                 point["multi"] = _pure_counts(counts, arm, point["issues"])
@@ -300,8 +305,8 @@ def _pair(a, b, key, left, right, warnings):
         for job, point in ((a, left), (b, right)):
             if job["arm"] != "baseline" and point.get("scheduler", {}).get("at_limit") == 0:
                 reasons.append(job["arm"] + "_cap_not_reached")
-    elif a["topic"] == "p11":
-        reasons.extend(pw_mix.window_notes(left, right, a["arm"], b["arm"]))
+    elif a["topic"] in ap.WINDOW_TOPICS:
+        reasons.extend(pw_mix.window_notes(left, right, a["arm"], b["arm"], a["topic"]))
         if any(v for p in (left, right) for v in p.get("preemptions", [])):
             reasons.append("preemptions")
     elif a["topic"] == "pw_budget":
@@ -402,12 +407,12 @@ def summarize(out, jobs):
         out["pw_by_size_order"] = ["stage_hits", "prelude_prefill", "prelude_decode", "prelude_pad"]
     if topic == "adaptive":
         out["policies"] = ap.policy_plan()
-    if topic == "p11":
-        out["budgets"] = ap.window_plan()
+    if topic in ap.WINDOW_TOPICS:
+        out["budgets"] = ap.window_plan(topic)
         out["coverage_basis"] = (
             "physical prelude prefill tokens; input discrepancies are diagnostic"
         )
-    if topic in ("adaptive", "p11"):
+    if topic in ("adaptive", *ap.WINDOW_TOPICS):
         out["gap_order"] = ["p50", "p95", "p99", "max"]
         out["gaps_order"] = ["count", "coalesced_events", "over_500_ms", "over_1000_ms"]
     if topic == "pw_budget":
@@ -454,6 +459,8 @@ def summarize(out, jobs):
     if topic == "p11":
         # All vs A, plus the only pair isolating 1536 graph dispatch.
         pairs = [(arms[0], arm) for arm in arms[1:]] + [("mid", "mid_graph")]
+    elif topic == "p12":
+        pairs = ap.P12_PAIRS
     for a, b in pairs:
         cases = {}
         pair = dict(a=a, b=b, cases=cases)

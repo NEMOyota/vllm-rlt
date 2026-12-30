@@ -31,7 +31,7 @@ def family(kind, name):
         return "collective"
     if "indexer" in text or "topk" in text:
         return "indexer_topk"
-    if "attention" in text or "sfa" in text:
+    if "attention" in text or "sfa" in text or "flashmla" in text or "mlaprolog" in text:
         return "attention"
     if "moe" in text or "groupedmatmul" in text:
         return "moe_gmm"

@@ -205,7 +205,7 @@ def side(job, key):
     )
 
 
-def comparison_warnings(a, b, session):
+def comparison_warnings(a, b, session, *, before_release=False):
     topic = a["topic"]
     if b["topic"] != topic or topic == "cdb":
         raise ValueError("different topics or tensor-only case")
@@ -222,7 +222,7 @@ def comparison_warnings(a, b, session):
         if job.get("sha") != ap.revision(topic, job["arm"]):
             warnings.append("revision")
         process = session if session is not None else job
-        if process.get("release") != "PASS" or process.get("exit") != 0:
+        if not before_release and (process.get("release") != "PASS" or process.get("exit") != 0):
             warnings.append("arm_incomplete")
         if job.get("runtime", {}).get("sizes") != (job.get("sizes") or plan.SIZES):
             warnings.append("unexpected_decode_sizes")

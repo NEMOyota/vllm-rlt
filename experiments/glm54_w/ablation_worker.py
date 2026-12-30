@@ -223,7 +223,7 @@ class AblationWorker(PerformanceWorker):
                 self._w_layouts = graphs.prefill_buckets
             if topic in ap.PIECEWISE_TOPICS:
                 # Preserve the coordinated FULL inventory, page policy and graph pool.
-                if topic == "p11":
+                if topic in ap.WINDOW_TOPICS:
                     # PR1 has native mixed/tail support. It no longer has a scope toggle.
                     allowed["piecewise_scope"] = "mixed_with_tails"
                 elif topic in ap.MIXED_PW_TOPICS or hasattr(graphs, "piecewise_scope"):
@@ -236,9 +236,9 @@ class AblationWorker(PerformanceWorker):
                 graphs.piecewise_sizes = tuple(
                     n for n in self._w_pw_sizes if n in ap.pw_sizes(topic, arm)
                 )
-                if topic == "p11":
+                if topic in ap.WINDOW_TOPICS:
                     if graphs.piecewise_sizes != ap.pw_sizes(topic, arm):
-                        raise RuntimeError("P11 capture missing a requested width")
+                        raise RuntimeError("Capture missing a requested width")
                     graphs.sizes = frozenset((*graphs.full_decode_sizes, *graphs.piecewise_sizes))
                 allowed["piecewise_sizes"] = list(graphs.piecewise_sizes)
                 allowed["breaks_segments"] = {
@@ -247,7 +247,7 @@ class AblationWorker(PerformanceWorker):
                 }
                 allowed["limits"] = [b.max_query_len for b in graphs.prefill_buckets]
                 allowed["row_padding"] = (
-                    topic == "p11" or graphs.prefill_plan.allow_multi_padding
+                    topic in ap.WINDOW_TOPICS or graphs.prefill_plan.allow_multi_padding
                 ) and any(b.pad_rows for b in graphs.prefill_buckets)
             elif topic in (*ap.V3, *ap.CAPACITY_TOPICS):
                 # Rebuild the index only after drain. Never widen the TP intersection.

@@ -35,6 +35,9 @@ echo "$pid" > "$work/pid"
 echo "PID=$pid"
 if [[ $topic == v4 ]]; then
     echo "FEEDBACK=$work/routes/feedback.json"
+elif [[ $topic == p12 ]]; then
+    echo "FEEDBACK=$work/p12/feedback.json"
+    echo "PROFILE=$work/p12/profile.json"
 elif [[ $topic == v71 ]]; then
     echo "FEEDBACK=$work/pw_profile/feedback.json"
     echo "PROFILE=$work/pw_profile/profile.json"
