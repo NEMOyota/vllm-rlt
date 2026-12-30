@@ -68,7 +68,7 @@ def export_ranks(cid, root, label, item):
         if (root.parents[1] / "STOP").exists():
             return None
         rank = source["rank"]
-        name = f"{label}_r{rank}_ops"
+        name = f"{label}_r{rank}_{item.get('mode', 'ops')}"
         try:
             row = v71_report.export_window(
                 cid,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from collections import Counter
 from contextlib import ExitStack
 from unittest.mock import patch
@@ -52,6 +53,7 @@ def resolved(runner):
             if block is not None:
                 shared[id(block)] = getattr(block, "multistream_overlap", None)
     info.update(
+        hccl_env=[os.getenv("HCCL_OP_EXPANSION_MODE"), os.getenv("HCCL_BUFFSIZE")],
         shared_modules=len(shared),
         multistream_modules=sum(x is True for x in shared.values()),
         policy=str(runner.vllm_config.scheduler_config.policy),
@@ -61,18 +63,35 @@ def resolved(runner):
 
 
 class LoadProbe:
-    """Collect routing IDs from one eager prefill. No in-model collective or CPU sync."""
+    """Sample real IDs in an untimed eager pass, with no in-model CPU sync."""
 
-    def __init__(self):
+    def __init__(self, decode_start=None):
         self.stack = ExitStack()
+        self.decode_start = decode_start
         self.stage = None
+        self.width = None
+        self.layer_index = 0
         self.rows = []
         self.gaps = []
 
     def install(self, runner):
         execute = runner._execute_loop_group
+        if self.decode_start is not None:
+            from vllm.config import CUDAGraphMode
 
         def observe(step, *args, **kwargs):
+            if self.decode_start is not None:
+                # ACLGraph replay does not call the Python router. This last,
+                # separate wave observes the first decode position only. Never
+                # patch graph contents or attribute these IDs to a timed replay.
+                if not step.spans or not all(
+                    not s.prefill and s.token_count == 1 and s.token_start == self.decode_start
+                    for s in step.spans
+                ):
+                    return execute(step, *args, **kwargs)
+                step.cudagraph_mode_override = CUDAGraphMode.NONE
+            self.width = sum(s.token_count for s in step.spans)
+            self.layer_index = 0
             self.stage = step.op.value
             if self.stage == "core":
                 self.stage += str(step.spans[0].depth)
@@ -100,7 +119,8 @@ class LoadProbe:
                 try:
                     mapping = kwargs["layer"].ascend_expert_map
                     ids = kwargs["topk_ids"].detach().clone()
-                    self.rows.append((self.stage, mapping, ids))
+                    self.rows.append((self.stage, self.layer_index, self.width, mapping, ids))
+                    self.layer_index += 1
                 except OPTIONAL as exc:
                     self.gaps.append(type(exc).__name__)
             return apply(*args, **kwargs)
@@ -111,7 +131,7 @@ class LoadProbe:
         """Restore first, then materialize only histograms and ownership on CPU."""
         self.stack.close()
         layers = []
-        for stage, mapping, ids in self.rows:
+        for stage, index, width, mapping, ids in self.rows:
             owner = mapping.detach().cpu().flatten()
             choices = ids.cpu().long()
             if (
@@ -126,6 +146,8 @@ class LoadProbe:
             layers.append(
                 dict(
                     stage=stage,
+                    layer=index,
+                    tokens=width,
                     shape=list(ids.shape),
                     bins=bins,
                     owned=(owner >= 0).nonzero().flatten().tolist(),
@@ -137,11 +159,10 @@ class LoadProbe:
 class MoEWindow(TraceWindow):
     def matches(self, step):
         if self.signature[0]:
-            # Take the first pure decode cohort. Never label a mixed step as decode.
-            return (
-                step.is_uniform_decode
-                and len(step.spans) >= self.signature[0]
-                and not any(s.prefill for s in step.spans)
+            # InputBatch sets is_uniform_decode *inside* execute(). Match the
+            # scheduler's spans on entry, then verify actual dispatch on return.
+            return len(step.spans) >= self.signature[0] and all(
+                not s.prefill and s.token_count == 1 and s.token_start > 0 for s in step.spans
             )
         return super().matches(step)
 
@@ -161,14 +182,14 @@ class MoEWorker(WindowTraceWorker):
             row["moe"] = dict(gap=type(exc).__name__)
         return row
 
-    def w_load_start(self):
-        probe = self._p13_probe = LoadProbe()
+    def w_load_start(self, decode_start=None):
+        probe = self._p13_probe = LoadProbe(decode_start)
         try:
             probe.install(self.model_runner)
         except OPTIONAL as exc:
             probe.stack.close()
             probe.gaps.append(type(exc).__name__)
-        return self.rank
+        return self.rank if not probe.gaps else -1
 
     def w_load_end(self):
         probe = self._p13_probe

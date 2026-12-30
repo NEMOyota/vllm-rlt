@@ -24,6 +24,7 @@ from experiments.glm54_w.profile_host import IMAGE, MOUNT
 ROOT = Path(__file__).resolve().parents[2]
 CORE_TREE = "ddf7c60b5b368da2b49600c75cbd539dd411e0af"
 P10_CORE_TREE = "b16413570cb76ad9b03016a3108eb89e2dd3a9af"  # upstream #285 (df36e14)
+P15_CORE_TREE = "ffdcb9f7062bc9f6e4a71d90214b1d1c15ba3d64"  # #325 at 00acbe9
 V2_CORE_TREE = "0f63e9f666cb29cdd8b13ea3f60eae0243f8d185"  # #315 at ee5875a
 
 
@@ -45,6 +46,8 @@ def fetch_products(pins):
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
         if pin in (ap.P10_PIN, ap.P11_PIN, ap.P13_PIN):
             expected = P10_CORE_TREE
+        if pin == ap.P15_PIN:
+            expected = P15_CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
 
 
@@ -197,6 +200,12 @@ def feedback_text(result):
         return json.dumps(result, separators=(",", ":"), allow_nan=False)
 
     text = encode()
+    if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.MOE_TOPICS:
+        result["detail"] = "Per-bucket MoE routes remain in summary.json"
+        for arm in result["arms"].values():
+            for case in arm["cases"].values():
+                case.pop("hits", None)
+        text = encode()
     if len(text) >= host.FEEDBACK_LIMIT and result.get("topic") in ap.CAPACITY_TOPICS:
         result["detail"] = "Switch layouts, histograms and score details remain in summary.json"
         for arm in result["arms"].values():
@@ -318,17 +327,20 @@ def execute(work, topics, *, isolated=False):
     )
     if topics != ["cdb"]:
         host.check(MOUNT[0] in args.sharegpt.parents, "sharegpt_mount")
-        if topics in (["reuse"], ["pw_profile"], ["p12"], ["p13"]) and not args.sharegpt.exists():
+        if (
+            topics in (["reuse"], ["pw_profile"], ["p12"], ["p13"], ["p15"])
+            and not args.sharegpt.exists()
+        ):
             print("INPUTS=synthetic_fixed (no local ShareGPT)")
         else:
             host.check(
                 len(host.read_sharegpt(args.sharegpt, plan.DIGEST)) == plan.CORPUS_SIZE, "sharegpt"
             )
     identity = host.container(args)
-    if topics == ["p13"]:
+    if len(topics) == 1 and topics[0] in ap.MOE_TOPICS:
         from experiments.glm54_w import moe_host
 
-        return moe_host.execute(work, args, identity)
+        return moe_host.execute(work, args, identity, topic=topics[0])
     loads = 0
     for topic in topics:
         jobs = {}
@@ -404,8 +416,8 @@ def main():
     if not args.work or not args.target:
         parser.error("specify target and --work")
     topics = ap.select(args.target)
-    if topics == ["p13"] and args.waves != 1:
-        parser.error("P13 compares one timed wave per point")
+    if any(t in ap.MOE_TOPICS for t in topics) and args.waves != 1:
+        parser.error("MoE experiments compare one timed wave per point")
     if topics == ["p12"] and args.waves != 1:
         parser.error("P12 compares one timed wave per point")
     work = args.work.resolve()

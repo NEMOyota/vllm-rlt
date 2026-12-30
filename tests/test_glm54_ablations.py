@@ -46,6 +46,7 @@ def test_groups_pins_and_limits():
             "adaptive": 5,
             "p11": 5,
             "p13": 4,
+            "p15": 5,
         }
         assert len(exp.cases) <= max_cases.get(name, 3)
         for arm in exp.arms:

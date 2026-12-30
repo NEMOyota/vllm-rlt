@@ -20,7 +20,7 @@ def rows(path):
             yield from csv.DictReader(f)
 
 
-def check_trace(folder: Path, *, rank: int = 0) -> dict:
+def check_trace(folder: Path, *, rank: int | None = None) -> dict:
     """torch_npu may warn and return normally on error. Require positive evidence."""
     (raw,) = folder.glob("*_ascend_pt")
     (info,) = raw.glob("profiler_info*.json")
@@ -43,7 +43,13 @@ def check_trace(folder: Path, *, rank: int = 0) -> dict:
         gaps.append("level")
     if {v.split(".")[-1] for v in config.get("activities", [])} != {"CPU", "NPU"}:
         gaps.append("activities")
-    if str(meta.get("rank_id", None if folder.name.startswith("p12_") else 0)) != str(rank):
+    # P12, MoE, and future per-rank windows share a suffix. Only old
+    # single-worker traces may omit the rank. Validate, never infer from metadata.
+    match = re.search(r"_r([0-9]+)_(?:ops|full)$", folder.name)
+    expected = int(match[1]) if match else 0
+    if rank is not None and match and expected != rank:
+        gaps.append("label_rank")
+    if str(meta.get("rank_id", None if match else 0)) != str(expected if rank is None else rank):
         gaps.append("rank")
     export = raw / "ASCEND_PROFILER_OUTPUT"
     trace = export / "trace_view.json"
@@ -107,8 +113,7 @@ def export(folder: Path):
 
     started = time.monotonic()
     analyse(str(folder), max_process_number=1)
-    match = re.fullmatch(r"p12_\w+_r([0-7])_ops", folder.name)
-    result = check_trace(folder, rank=int(match[1]) if match else 0)
+    result = check_trace(folder)
     result["export_s"] = round(time.monotonic() - started, 2)
     print("EXPORT_JSON=" + json.dumps(result), flush=True)
 

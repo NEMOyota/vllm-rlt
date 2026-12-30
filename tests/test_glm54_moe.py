@@ -117,7 +117,8 @@ def test_probe_restores_router_and_records_both_depths():
     probe = moe_worker.LoadProbe()
     probe.install(runner)
     for d in (0, 1):
-        assert runner._execute_loop_group(NS(op=NS(value="core"), spans=[NS(depth=d)]))[1] is ids
+        step = NS(op=NS(value="core"), spans=[NS(depth=d, token_count=len(ids))])
+        assert runner._execute_loop_group(step)[1] is ids
     ids.zero_()
     result = probe.finish()
     assert model.quant_method.apply is original

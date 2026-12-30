@@ -59,8 +59,8 @@ class Cohort:
 
 
 @asynccontextmanager
-async def arrivals(engine, case):
-    if case not in (
+async def arrivals(engine, case, *, whole_batch=False):
+    if not whole_batch and case not in (
         *ap.PACKED_PROBES,
         ap.RAGGED,
         *ap.ARRIVALS,
@@ -73,7 +73,7 @@ async def arrivals(engine, case):
         yield engine, None
         return
     assert case.requests == case.concurrency
-    starters = case.requests - ap.followers(case)
+    starters = case.requests if whole_batch else case.requests - ap.followers(case)
     cohort = Cohort(engine, starters)
     await engine.pause_generation(mode="keep", clear_cache=False)
     try:

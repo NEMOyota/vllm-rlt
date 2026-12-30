@@ -8,7 +8,7 @@ if [[ ${1:-list} == list ]]; then exec python3 -I -B "$src" list "${@:2}"; fi
 [[ $# -ge 3 && $# -le 5 ]] || die "usage: bash $0 TOPIC HOST IPV4 [1|3] [--isolated]"
 topic=$1
 case "$topic" in
-    p14|p15|pr2-moe) src="$(dirname "$src")/comm_host.py" ;;
+    p14|p15-pair|pr2-moe) src="$(dirname "$src")/comm_host.py" ;;
 esac
 waves=${4:-1}
 [[ $waves == 1 || $waves == 3 ]] || die invalid_waves
@@ -40,6 +40,9 @@ if [[ $topic == pr2-moe || $topic == p13 ]]; then
     echo "FEEDBACK=$work/p13/feedback.json"
     echo "PROFILE=$work/p13/profile.json"
     if [[ $topic == pr2-moe ]]; then echo "HCCL=$work/p14/feedback.json"; fi
+elif [[ $topic == p15 ]]; then
+    echo "FEEDBACK=$work/p15/feedback.json"
+    echo "PROFILE=$work/p15/profile.json"
 elif [[ $topic == v4 ]]; then
     echo "FEEDBACK=$work/routes/feedback.json"
 elif [[ $topic == p12 ]]; then

@@ -12,7 +12,7 @@ RANKS = list(range(npu_inventory.DEVICE_COUNT))
 STAGES = measure.STAGES
 
 
-def layer_load(rows, tokens):
+def _histogram(rows, tokens):
     """Reconstruct a single global histogram for replicated or TP-sharded routing."""
     shapes = [r["shape"] for r in rows]
     hist = [r["bins"] for r in rows]
@@ -36,28 +36,67 @@ def layer_load(rows, tokens):
         raise ValueError("padded_or_missing_rows")
     if sorted(i for row in rows for i in row["owned"]) != list(range(size)):
         raise ValueError("expert_ownership")
-    return [sum(total[i] for i in row["owned"]) for row in rows], max(total)
+    return total
 
 
 def loads(rows, tokens):
+    """Merge TP shards once, then merge split cohorts for each logical layer.
+
+    Indices are zero-based within a stage. Keep the full histograms in load.json;
+    report per-rank counts and the most skewed layers, including both Core passes.
+    """
     rows = sorted(rows, key=lambda r: r["rank"])
     if [r["rank"] for r in rows] != RANKS or any(r["gaps"] for r in rows):
         raise ValueError("incomplete_rank_probe")
     calls = len(rows[0]["layers"])
-    if not calls or any(
-        len(r["layers"]) != calls or r.get("expected_calls") not in (None, calls) for r in rows
-    ):
+    if not calls or any(len(r["layers"]) != calls for r in rows):
+        raise ValueError("incomplete_layers")
+    layers = {}
+    indices = defaultdict(int)
+    for group in zip(*(r["layers"] for r in rows)):
+        first = group[0]
+        stage = first["stage"]
+        if stage not in STAGES or any(
+            (g["stage"], g.get("layer"), g.get("tokens"))
+            != (stage, first.get("layer"), first.get("tokens"))
+            for g in group
+        ):
+            raise ValueError("inconsistent_stages")
+        index = first.get("layer", indices[stage])
+        indices[stage] += 1
+        width = first.get("tokens", tokens)
+        counts = _histogram(group, width)
+        ownership = [g["owned"] for g in group]
+        key = stage, index
+        n, bins, owners = layers.get(key, (0, [0] * len(counts), ownership))
+        if owners != ownership or len(bins) != len(counts):
+            raise ValueError("ownership_changed")
+        layers[key] = n + width, list(map(sum, zip(bins, counts))), owners
+    if any(r.get("expected_calls") not in (None, len(layers)) for r in rows):
         raise ValueError("incomplete_layers")
     result = {}
-    for group in zip(*(r["layers"] for r in rows)):
-        stage = group[0]["stage"]
-        if stage not in STAGES or any(g["stage"] != stage for g in group):
-            raise ValueError("inconsistent_stages")
-        load, hottest = layer_load(group, tokens)
+    for (stage, index), (n, bins, owners) in layers.items():
+        if n != tokens:
+            raise ValueError("incomplete_cohort")
+        load = [sum(bins[i] for i in owned) for owned in owners]
+        peak = max(bins)
         dest = result.setdefault(stage, dict(calls=0, per_rank=[0] * len(RANKS), peak_expert=0))
         dest["calls"] += 1
         dest["per_rank"] = list(map(sum, zip(dest["per_rank"], load)))
-        dest["peak_expert"] = max(dest["peak_expert"], hottest)
+        if peak > dest["peak_expert"]:
+            dest.update(
+                peak_expert=peak,
+                hottest_layer=index,
+                hottest_expert=bins.index(peak),
+                expert_max_over_mean=round(len(bins) * peak / sum(bins), 4),
+            )
+        ratio = len(load) * max(load) / sum(load)
+        if ratio > dest.get("worst_rank_ratio", 0):
+            dest.update(
+                worst_rank_ratio=round(ratio, 4),
+                worst_layer=index,
+                worst_rank=load.index(max(load)),
+            )
     if set(result) != set(STAGES):
         raise ValueError("missing_stage")
     for stage in result.values():
@@ -79,6 +118,12 @@ def activation(job, routes):
     """Never promote a request for mode 2 or normalized mode 1 to a MegaMoE hit."""
     cfg = job.get("moe") or {}
     arm = job.get("treatment", job["arm"])
+    if job.get("topic") == "p15":
+        spec = ap.P15_ARMS[job["arm"]]
+        if arm != spec.treatment or tuple(job.get("hccl", ())) != spec.hccl:
+            return "treatment_mismatch"
+        if cfg.get("hccl_env") != list(map(str, spec.hccl)):
+            return "hccl_unverified"
     if cfg.get("policy") != "fcfs" or cfg.get("prefer_running_core") is not True:
         return "policy_unverified"
     overlap = cfg.get("multistream_overlap_shared_expert")
@@ -162,9 +207,10 @@ def compact(job):
 
 
 def compare(left, right, arms):
-    warnings = ar.comparison_warnings(
-        *(dict(j, arm=j.get("treatment", j["arm"])) for j in (left, right)), session=None
-    )
+    def revision_job(job):
+        return dict(job, arm=job["treatment"]) if job.get("joint") else job
+
+    warnings = ar.comparison_warnings(revision_job(left), revision_job(right), session=None)
     for job in (left, right):
         if job.get("hbm", {}).get("status") != "NO_OOM_OBSERVED":
             warnings.append("hbm")
@@ -196,25 +242,29 @@ def compare(left, right, arms):
 def summarize(jobs):
     arms = {a: compact(j) for a, j in jobs.items()}
     pairs = []
-    baseline = jobs.get("control", {})
-    for name, job in jobs.items():
-        if name != "control" and baseline.get("cases") and job.get("cases"):
-            pairs.append(compare(baseline, job, arms))
-    expected = (
-        ("control", "candidate")
-        if any(j.get("joint") for j in jobs.values())
-        else ap.TOPICS["p13"].arms
+    topic = next(iter(jobs.values())).get("topic", "p13") if jobs else "p13"
+    joint = any(j.get("joint") for j in jobs.values())
+    expected = ("control", "candidate") if joint else ap.TOPICS[topic].arms
+    # Compare each factor at both levels of the other, then the joint effect.
+    contrasts = (
+        (("A", "B"), ("C", "D"), ("A", "C"), ("B", "D"), ("A", "D"))
+        if topic == "p15"
+        else [("control", name) for name in expected[1:]]
     )
+    for a, b in contrasts:
+        if jobs.get(a, {}).get("cases") and jobs.get(b, {}).get("cases"):
+            pairs.append(compare(jobs[a], jobs[b], arms))
     complete = set(jobs) == set(expected) and all(
         j["status"] == "COLLECTED"
         and j["release"] == "PASS"
         and j["loads"] == 1
         and j["exit"] == 0
-        and len(j["cases"]) == len(ap.TOPICS["p13"].cases)
+        and set(j["cases"]) == set(ap.TOPICS[topic].cases)
+        and all(c["activation"] == "verified" for c in j["cases"].values())
         for j in arms.values()
     )
     return dict(
-        topic="p15" if "candidate" in expected else "p13",
+        topic="p15" if joint else topic,
         engine_loads=sum(a["loads"] for a in arms.values()),
         verified_cases={
             a: sum(c["activation"] == "verified" for c in arm["cases"].values())
@@ -222,7 +272,7 @@ def summarize(jobs):
         },
         scope="exploratory",
         status="COLLECTED" if complete else "REVIEW",
-        product=ap.P13_PIN,
+        product=ap.PINS[topic],
         stage_order=STAGES,
         metric_order=report.METRICS,
         arms=arms,

@@ -217,11 +217,11 @@ def p15(work, args, identity):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("list", "run"))
-    parser.add_argument("target", choices=("p14", "p15", "pr2-moe"))
+    parser.add_argument("target", choices=("p14", "p15-pair", "pr2-moe"))
     parser.add_argument("--waves", type=int, choices=(1,), default=1)
     parser.add_argument("--work", type=Path)
     cli = parser.parse_args()
-    if cli.target == "p15":
+    if cli.target == "p15-pair":
         host.check(
             all(os.getenv(k) for k in ("P13_WORK", "P13_ARM", "P14_CASE")),
             "p15_sources_and_candidate",
@@ -246,7 +246,7 @@ def main():
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         identity = host.container(args)
-        if cli.target == "p15":
+        if cli.target == "p15-pair":
             return p15(work, args, identity)
         if cli.target == "pr2-moe":
             ablate.prepare(work, ["p13"], 1)

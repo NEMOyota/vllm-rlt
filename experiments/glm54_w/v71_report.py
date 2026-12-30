@@ -6,7 +6,7 @@ import csv
 import math
 import re
 import shutil
-from collections import Counter
+from collections import Counter, defaultdict
 
 from . import ablation_plan as ap
 from . import host, measure, profile_host, profile_report
@@ -26,8 +26,8 @@ def union_us(intervals):
 
 
 def family(kind, name):
-    text = (kind + " " + name).lower()
-    if re.search("hccl|hcom|all_?(reduce|gather|toall)|reduce_?scatter", text):
+    text = re.sub(r"[ _-]", "", (kind + " " + name).lower())
+    if re.search("hccl|hcom|all(reduce|gather|toall)|reducescatter", text):
         return "collective"
     if "indexer" in text or "topk" in text:
         return "indexer_topk"
@@ -45,6 +45,8 @@ def kernels(path):
     csv.field_size_limit(64 * 1024**2)
     names, groups = Counter(), Counter()
     comm, other, gmm = [], [], []
+    operations = defaultdict(list)
+    shared, routed = [], []
     rows = missing = mega = 0
     for r in profile_report.rows(path):
         us = float(r.get("Duration(us)") or r.get("Task Duration(us)") or 0)
@@ -65,12 +67,24 @@ def kernels(path):
         if not math.isfinite(ts):
             missing += 1
             continue
-        bucket = comm if group == "collective" else other
-        bucket.append((ts, ts + us))
-        if group != "collective" and re.search(
-            r"grouped[_ -]?mat[_ -]?mul", kind + " " + name, re.I
-        ):
-            gmm.append((ts, ts + us))
+        interval = ts, ts + us
+        text = re.sub(r"[ _-]", "", (kind + " " + name).lower())
+        if group == "collective":
+            comm.append(interval)
+            match = re.search("allreduce|allgather|alltoall|reducescatter", text)
+            operations[match[0] if match else "other_hccl"].append(interval)
+        else:
+            other.append(interval)
+            if "groupedmatmul" in text:
+                gmm.append(interval)
+            if "sharedexpert" in text:
+                shared.append(interval)
+            elif "groupedmatmul" in text:
+                routed.append(interval)
+            # These can be fused kernels. Do not add them to HCCL union time.
+            for op in ("dispatch", "combine"):
+                if op in text and "moe" in text:
+                    operations[op].append(interval)
 
     def ms(us):
         return round(us / 1000, 3)
@@ -85,12 +99,21 @@ def kernels(path):
         collective_overlap_ms=None,
         gmm_union_ms=None,
         gmm_collective_overlap_ms=None,
+        named_union_ms={},
+        shared_union_ms=None,
+        shared_gmm_overlap_ms=None,
     )
     if rows and not missing:
         spans = comm + other
         busy = union_us(spans)
         span = max(b for _, b in spans) - min(a for a, _ in spans)
         result.update(span_ms=ms(span), busy_ms=ms(busy), gap_ms=ms(max(0, span - busy)))
+        result["named_union_ms"] = {k: ms(union_us(v)) for k, v in operations.items()}
+        if shared:
+            result["shared_union_ms"] = ms(union_us(shared))
+            if routed:
+                overlap = union_us(shared) + union_us(routed) - union_us(shared + routed)
+                result["shared_gmm_overlap_ms"] = ms(max(0, overlap))
         if gmm:
             result["gmm_union_ms"] = ms(union_us(gmm))
             if comm:

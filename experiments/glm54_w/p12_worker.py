@@ -7,7 +7,7 @@ from pathlib import Path
 
 from .ablation_worker import _piecewise
 from .measure import STAGES
-from .profile_worker import make_profiler
+from .profile_worker import MODES, make_profiler
 from .v3_memory import MemoryWorker
 from .v71_worker import event_rows, timed_groups
 
@@ -31,7 +31,9 @@ def route(step):
         return f"{step.num_tokens_after_padding or live}xPW"
     if step.prefill_bucket is not None:
         return "full"
-    return "decode" if step.is_uniform_decode else "eager"
+    # Uniform rows can still fall back to eager when no graph is available.
+    mode = getattr(step.cudagraph_mode_override, "name", None)
+    return "decode" if step.is_uniform_decode and mode == "FULL" else "eager"
 
 
 class TraceWindow:
@@ -41,11 +43,12 @@ class TraceWindow:
     Its selection uses CPU metadata. A profiler fault never skips a model call.
     """
 
-    def __init__(self, execute, npu, rank, label, signature):
+    def __init__(self, execute, npu, rank, label, signature, mode="ops"):
         self.execute = execute
         self.npu = npu
         self.rank = rank
-        self.label = f"{label}_r{rank}_ops"
+        self.mode = mode
+        self.label = f"{label}_r{rank}_{mode}"
         self.signature = signature
         self.events = []
         self.groups = []
@@ -63,7 +66,7 @@ class TraceWindow:
         try:
             self.npu.synchronize()
             path = Path(os.environ["W_RUN"]) / "traces" / self.label
-            self.session = make_profiler(path, "ops", rank=self.rank)
+            self.session = make_profiler(path, self.mode, rank=self.rank)
             self.session.start()
         except Exception as exc:
             self.gaps.append("start_" + type(exc).__name__)
@@ -118,15 +121,19 @@ class TraceWindow:
 class WindowTraceWorker(MemoryWorker):
     window_cls = TraceWindow
 
-    def w_p12_arm(self, label, signature):
+    def w_p12_arm(self, label, signature, mode="ops"):
         import torch
 
-        if not label.isidentifier() or getattr(self, "_p12_window", None) is not None:
+        if (
+            mode not in MODES
+            or not label.isidentifier()
+            or getattr(self, "_p12_window", None) is not None
+        ):
             raise ValueError("invalid_trace_window")
         runner = self.model_runner
         d, q, fresh = signature
         window = self.window_cls(
-            runner._execute_loop_group, torch.npu, self.rank, label, (d, tuple(q), fresh)
+            runner._execute_loop_group, torch.npu, self.rank, label, (d, tuple(q), fresh), mode
         )
         self._p12_window = window
         runner._execute_loop_group = window
