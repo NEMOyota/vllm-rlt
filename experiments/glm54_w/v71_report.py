@@ -44,15 +44,18 @@ def kernels(path):
     """Kernel work can overlap. Only report unions with complete start timestamps."""
     csv.field_size_limit(64 * 1024**2)
     names, groups = Counter(), Counter()
-    comm, other = [], []
-    rows = missing = 0
+    comm, other, gmm = [], [], []
+    rows = missing = mega = 0
     for r in profile_report.rows(path):
         us = float(r.get("Duration(us)") or r.get("Task Duration(us)") or 0)
         if us <= 0 or not math.isfinite(us):
             continue
         rows += 1
         kind = r.get("Type") or r.get("OP Type") or "unknown"
-        group = family(kind, r.get("Name") or r.get("Op Name") or "")
+        name = r.get("Name") or r.get("Op Name") or ""
+        if re.search(r"mega[_ -]?moe", kind + " " + name, re.I):
+            mega += 1
+        group = family(kind, name)
         groups[group] += us
         names[kind if re.fullmatch(r"[a-zA-Z0-9_:.+-]{1,64}", kind) else "other"] += us
         try:
@@ -64,23 +67,37 @@ def kernels(path):
             continue
         bucket = comm if group == "collective" else other
         bucket.append((ts, ts + us))
+        if group != "collective" and re.search(
+            r"grouped[_ -]?mat[_ -]?mul", kind + " " + name, re.I
+        ):
+            gmm.append((ts, ts + us))
 
     def ms(us):
         return round(us / 1000, 3)
 
     result = dict(
         rows=rows,
+        mega_named_rows=mega,
         missing_start=missing,
         work_ms={k: ms(v) for k, v in groups.items()},
         top_ms={k: ms(v) for k, v in names.most_common(10)},
         collective_union_ms=None,
         collective_overlap_ms=None,
+        gmm_union_ms=None,
+        gmm_collective_overlap_ms=None,
     )
     if rows and not missing:
         spans = comm + other
         busy = union_us(spans)
         span = max(b for _, b in spans) - min(a for a, _ in spans)
         result.update(span_ms=ms(span), busy_ms=ms(busy), gap_ms=ms(max(0, span - busy)))
+        if gmm:
+            result["gmm_union_ms"] = ms(union_us(gmm))
+            if comm:
+                # Only separately visible grouped matmuls qualify. A fused kernel
+                # does not expose the duration of its internal communication.
+                overlap = union_us(comm) + union_us(gmm) - union_us(comm + gmm)
+                result["gmm_collective_overlap_ms"] = ms(max(0, overlap))
         if comm:
             result["collective_union_ms"] = ms(union_us(comm))
             result["collective_overlap_ms"] = ms(max(0, union_us(comm) + union_us(other) - busy))

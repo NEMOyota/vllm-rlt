@@ -43,7 +43,7 @@ def fetch_products(pins):
     v2 = {ap.PINS[t] for t in (*ap.select("v2"), *ap.MEMORY_TOPICS)}
     for pin in pins:
         expected = V2_CORE_TREE if pin in v2 else CORE_TREE
-        if pin in (ap.P10_PIN, ap.P11_PIN):
+        if pin in (ap.P10_PIN, ap.P11_PIN, ap.P13_PIN):
             expected = P10_CORE_TREE
         host.check(git("rev-parse", pin + ":vllm_rlt/core") == expected, "unexpected_core_tree")
 
@@ -265,7 +265,12 @@ def save(folder, jobs):
 def write_feedback(folder, jobs):
     """Rebuild the small handoff without writing the source summary."""
     try:
-        result = ablation_report.summarize(folder.name, jobs)
+        if folder.name in ("p13", "p15"):
+            from experiments.glm54_w import moe_report
+
+            result = moe_report.summarize(jobs)
+        else:
+            result = ablation_report.summarize(folder.name, jobs)
         text = feedback_text(result)
     except (KeyError, TypeError, ValueError, IndexError, AttributeError, ArithmeticError) as err:
         print("REPORT_REVIEW", folder.name, type(err).__name__, file=sys.stderr)
@@ -313,13 +318,17 @@ def execute(work, topics, *, isolated=False):
     )
     if topics != ["cdb"]:
         host.check(MOUNT[0] in args.sharegpt.parents, "sharegpt_mount")
-        if topics in (["reuse"], ["pw_profile"], ["p12"]) and not args.sharegpt.exists():
+        if topics in (["reuse"], ["pw_profile"], ["p12"], ["p13"]) and not args.sharegpt.exists():
             print("INPUTS=synthetic_fixed (no local ShareGPT)")
         else:
             host.check(
                 len(host.read_sharegpt(args.sharegpt, plan.DIGEST)) == plan.CORPUS_SIZE, "sharegpt"
             )
     identity = host.container(args)
+    if topics == ["p13"]:
+        from experiments.glm54_w import moe_host
+
+        return moe_host.execute(work, args, identity)
     loads = 0
     for topic in topics:
         jobs = {}
@@ -395,6 +404,8 @@ def main():
     if not args.work or not args.target:
         parser.error("specify target and --work")
     topics = ap.select(args.target)
+    if topics == ["p13"] and args.waves != 1:
+        parser.error("P13 compares one timed wave per point")
     if topics == ["p12"] and args.waves != 1:
         parser.error("P12 compares one timed wave per point")
     work = args.work.resolve()

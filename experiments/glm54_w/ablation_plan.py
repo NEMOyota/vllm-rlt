@@ -15,7 +15,9 @@ V7_PIN = "7d593debd5ec60c11b1b6e350e1b8f07e9601fc9"
 V8_PIN = "e33579631284d512e462ed54391d3a551ac14890"
 P10_PIN = "114bbcb6d3e6c308d9e8e41aa71187a642129b5b"
 P11_PIN = "2bbb58310fc8a9d37903711d7f3384216979d20b"  # PR1 A, shared with 113
+P13_PIN = "8370189ed6d143ac2cf9977283e7f6b33a754049"
 PINS = {
+    "p13": P13_PIN,
     "p12": P11_PIN,
     "p11": P11_PIN,
     "adaptive": P10_PIN,
@@ -86,7 +88,7 @@ def capture_sizes(topic):
     """The captured inventory is fixed before the first resident arm."""
     if topic in WINDOW_TOPICS:
         return tuple(sorted({n for spec in WINDOW_ARMS[topic].values() for n in spec.widths}))
-    return PIECEWISE_MASKS["active"] if topic in ("pw_mix", "adaptive") else PIECEWISE_SIZES
+    return PIECEWISE_MASKS["active"] if topic in ("pw_mix", "adaptive", "p13") else PIECEWISE_SIZES
 
 
 def pw_sizes(topic, arm):
@@ -250,7 +252,7 @@ V5 = ("capacity", "stock")
 CAPACITY_TOPICS = (*V5, "pure", *PIECEWISE_TOPICS)
 DETAILED = ("routes", *CAPACITY_TOPICS)
 ROUTE_TOPICS = (*V3, *DETAILED)
-MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse")
+MEMORY_TOPICS = (*ROUTE_TOPICS, "reuse", "p13")
 WAVE_COUNTER_TOPICS = (*V3, *CAPACITY_TOPICS, "reuse")
 GRAPH_TOPICS = (*V2_GRAPH_TOPICS, *ROUTE_TOPICS)
 MIXED_BASE = (128, 1, 0)
@@ -282,7 +284,7 @@ def target_layout(key):
 
 def layouts(topic, arm):
     """Bound the captured inventory. Only one candidate adds a 16-way graph."""
-    if topic in PIECEWISE_TOPICS:
+    if topic in (*PIECEWISE_TOPICS, "p13"):
         return pure_plan.CAPTURES
     if topic == "pure":
         return pure_plan.layouts(arm)
@@ -451,6 +453,7 @@ TOPICS = {
         capacity.ARMS,
         resident_start="padded",
     ),
+    "p13": Experiment("p13", "P0", (W1, W2, W5, REFILL), ("control", "shared", "mega")),
     "p12": Experiment(
         "p12", "P0", (SPLIT_MAX.key, REFILL, W4), tuple(P12_ARMS), resident_start="baseline"
     ),
@@ -642,6 +645,16 @@ def engine_options(topic, arm, sizes=None):
             extra["rlt_ascend_prefill_chunks"] = [[2048, 2048]]
     elif topic == "hidden" and active:
         extra["rlt_ascend_link_stages"] = True
+    elif topic == "p13":
+        # Native operators, streams and quantized weight views are bound at init.
+        opts["worker_extension_cls"] = "experiments.glm54_w.moe_worker.MoEWorker"
+        extra = prefill_config(layouts(topic, arm))
+        extra.update(
+            rlt_ascend_prefill_row_padding=True,
+            rlt_ascend_piecewise_sizes=list(capture_sizes(topic)),
+            multistream_overlap_shared_expert=arm == "shared",
+            enable_fused_mc2=2 if arm == "mega" else 0,
+        )
     elif topic == "moe":
         extra["multistream_overlap_shared_expert"] = active
     if topic == "buckets" and active:

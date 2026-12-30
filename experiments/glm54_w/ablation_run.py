@@ -378,6 +378,8 @@ async def suite(engine, folder, job, prompts, info, mark):
             info["warnings"].append("inventory_gap")
         if info["policy"] != {"policy": "fcfs", "prefer_running_core": True}:
             info["warnings"].append("policy_gap")
+    if topic == "p13":
+        info["moe"] = (initial or {}).get("moe")
     if topic == "moe":
         info["overlap"] = (initial or {}).get("overlap")
     if topic == "buckets" and arm == "control":
@@ -416,8 +418,8 @@ async def suite(engine, folder, job, prompts, info, mark):
         mark(key + "-done")
     if topic in (*ap.V3, *ap.CAPACITY_TOPICS):
         await prefill_probe.collect(engine, folder, job, prompts, info, mark, observe, delta)
-    if topic == "reuse":
-        await repeat_decode(engine, folder, job, prompts, info, mark)
+    if topic in ("reuse", "p13"):
+        await repeat_decode(engine, folder, {"request_prefix": "", **job}, prompts, info, mark)
     try:
         _, info["peaks"] = await measure.inventory(engine, "rlt_tp8", folder, "end", **options)
     except measure.CheckFailed:
@@ -517,7 +519,7 @@ async def resident_suite(engine, folder, job, prompts, info, mark):
 def prepare_prompts(tokenizer, path, topic):
     # Only fixed shapes are allowed to use a deterministic local substitute.
     # A present corpus must always pass its original digest check.
-    if topic in ("reuse", "pw_profile", "p12") and not path.exists():
+    if topic in ("reuse", "pw_profile", "p12", "p13") and not path.exists():
         rows = [
             {
                 "conversations": [
@@ -532,13 +534,13 @@ def prepare_prompts(tokenizer, path, topic):
         cases = [ap.CASES[key] for key in ap.TOPICS[topic].cases]
         assert all(case.width is not None for case in cases)
         prompts, corpus = measure.prepare(
-            tokenizer, rows, cases if topic == "reuse" else plan.REQUIRED
+            tokenizer, rows, cases if topic in ("reuse", "p13") else plan.REQUIRED
         )
         corpus["source"] = "synthetic_fixed"
         return prompts, corpus
     data = measure.read_sharegpt(path, plan.DIGEST)
     prompts, corpus = measure.prepare(tokenizer, data, plan.REQUIRED)
-    if topic in ("reuse", "pw_profile", "p12"):
+    if topic in ("reuse", "pw_profile", "p12", "p13"):
         corpus["source"] = "sharegpt_fixed"
     return prompts, corpus
 
@@ -558,7 +560,7 @@ async def run(folder, job, info, mark):
         Path(os.environ["RLT_SHAREGPT_PATH"]),
         job["topic"],
     )
-    options = ap.engine_options(job["topic"], job["arm"], job.get("sizes"))
+    options = ap.engine_options(job["topic"], job.get("treatment", job["arm"]), job.get("sizes"))
     measure.write(folder / "options.json", options)
     mark("load")
     started = time.monotonic()
@@ -572,8 +574,10 @@ async def run(folder, job, info, mark):
             print(job["topic"].upper() + "_HEADROOM", info["capture_headroom"], flush=True)
         run_suite = resident_suite if job["arm"] == "resident" else suite
         await run_suite(engine, folder, job, prompts, info, mark)
-        if job["topic"] in ("pw_profile", "p12"):
-            if job["topic"] == "p12":
+        if job["topic"] in ("pw_profile", "p12", "p13") and not job.get("joint"):
+            if job["topic"] == "p13":
+                from .moe_run import profile_suite
+            elif job["topic"] == "p12":
                 from .p12_run import profile_suite
             else:
                 from .v71_run import profile_suite

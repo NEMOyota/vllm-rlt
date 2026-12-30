@@ -54,8 +54,11 @@ class TraceWindow:
         self.target = None
         self.timed = timed_groups(execute, self.events, npu)
 
+    def matches(self, step):
+        return shape(step.spans) == self.signature
+
     def _start(self, spans):
-        first = next(s for s in spans if s.prefill)
+        first = next((s for s in spans if s.prefill), spans[0])
         self.target = (first.request_id, first.token_start)
         try:
             self.npu.synchronize()
@@ -79,7 +82,7 @@ class TraceWindow:
 
     def __call__(self, step, *args, **kwargs):
         spans = step.spans
-        if self.target is None and step.op.value == "prelude" and shape(spans) == self.signature:
+        if self.target is None and step.op.value == "prelude" and self.matches(step):
             self._start(spans)
         if self.session is None:
             return self.execute(step, *args, **kwargs)
@@ -113,6 +116,8 @@ class TraceWindow:
 
 
 class WindowTraceWorker(MemoryWorker):
+    window_cls = TraceWindow
+
     def w_p12_arm(self, label, signature):
         import torch
 
@@ -120,7 +125,7 @@ class WindowTraceWorker(MemoryWorker):
             raise ValueError("invalid_trace_window")
         runner = self.model_runner
         d, q, fresh = signature
-        window = TraceWindow(
+        window = self.window_cls(
             runner._execute_loop_group, torch.npu, self.rank, label, (d, tuple(q), fresh)
         )
         self._p12_window = window

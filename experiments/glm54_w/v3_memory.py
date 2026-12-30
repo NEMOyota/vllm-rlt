@@ -193,7 +193,7 @@ def summarize(folder, job, *, layouts=None):
     """Keep device free bytes separate from board HBM and allocator peaks."""
     ranks = range(npu_inventory.DEVICE_COUNT)
     paired = job.get("topic") == "reuse"
-    piecewise = job.get("topic") in ap.PIECEWISE_TOPICS
+    piecewise = job.get("topic") in (*ap.PIECEWISE_TOPICS, "p13")
     if paired:
         layouts = ()
     if layouts is None:

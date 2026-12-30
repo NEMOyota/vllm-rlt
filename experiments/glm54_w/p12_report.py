@@ -61,6 +61,29 @@ def shape_key(window):
     return [(s["stage"], s["target"], s["spans"]) for s in window["ranks"][0]["stages"]]
 
 
+def export_ranks(cid, root, label, item):
+    folder = root / "run/rlt_tp8"
+    rows = {}
+    for source in item["ranks"]:
+        if (root.parents[1] / "STOP").exists():
+            return None
+        rank = source["rank"]
+        name = f"{label}_r{rank}_ops"
+        try:
+            row = v71_report.export_window(
+                cid,
+                folder,
+                name,
+                dict(source, route_verified=item.get("route_verified", False)),
+            )
+        except ERRORS as exc:
+            row = dict(source, status="REVIEW", gaps=[*source["gaps"], type(exc).__name__])
+        rows[rank] = row
+        measure.write(folder / "profile" / (name + ".json"), row)
+        print("TRACE", name, row["status"], flush=True)
+    return rows
+
+
 def export(cid, root, job):
     folder = root / "run/rlt_tp8"
     progress = host.progress(folder / "profile")
@@ -93,24 +116,9 @@ def export(cid, root, job):
         and all(g["status"] in ("TRIGGERED", "NOT_REPRODUCED") for g in gates)
     )
     for label, item in windows.items():
-        rows = {}
-        for source in item["ranks"]:
-            if (root.parents[1] / "STOP").exists():
-                return "STOPPED"
-            rank = source["rank"]
-            name = f"{label}_r{rank}_ops"
-            try:
-                row = v71_report.export_window(
-                    cid,
-                    folder,
-                    name,
-                    dict(source, route_verified=item.get("route_verified", False)),
-                )
-            except ERRORS as exc:
-                row = dict(source, status="REVIEW", gaps=[*source["gaps"], type(exc).__name__])
-            rows[rank] = row
-            measure.write(folder / "profile" / (name + ".json"), row)
-            print("TRACE", name, row["status"], flush=True)
+        rows = export_ranks(cid, root, label, item)
+        if rows is None:
+            return "STOPPED"
         summary = result["windows"][label] = summarize(item, rows)
         complete &= summary["status"] == "EXPORTED"
         save()

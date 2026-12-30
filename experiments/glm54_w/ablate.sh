@@ -7,6 +7,9 @@ src=$(cd "$(dirname "$0")" && pwd -P)/ablate.py
 if [[ ${1:-list} == list ]]; then exec python3 -I -B "$src" list "${@:2}"; fi
 [[ $# -ge 3 && $# -le 5 ]] || die "usage: bash $0 TOPIC HOST IPV4 [1|3] [--isolated]"
 topic=$1
+case "$topic" in
+    p14|p15|pr2-moe) src="$(dirname "$src")/comm_host.py" ;;
+esac
 waves=${4:-1}
 [[ $waves == 1 || $waves == 3 ]] || die invalid_waves
 [[ $# -lt 5 || $5 == --isolated ]] || die invalid_mode
@@ -33,7 +36,11 @@ echo "LOG=$work/console.log"
 pid=$!
 echo "$pid" > "$work/pid"
 echo "PID=$pid"
-if [[ $topic == v4 ]]; then
+if [[ $topic == pr2-moe || $topic == p13 ]]; then
+    echo "FEEDBACK=$work/p13/feedback.json"
+    echo "PROFILE=$work/p13/profile.json"
+    if [[ $topic == pr2-moe ]]; then echo "HCCL=$work/p14/feedback.json"; fi
+elif [[ $topic == v4 ]]; then
     echo "FEEDBACK=$work/routes/feedback.json"
 elif [[ $topic == p12 ]]; then
     echo "FEEDBACK=$work/p12/feedback.json"
