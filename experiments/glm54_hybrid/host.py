@@ -13,8 +13,10 @@ import time
 from pathlib import Path
 
 if __package__:
+    from . import fabric
     from .npu_inventory import idle_error, parse_inventory
 else:
+    import fabric
     from npu_inventory import idle_error, parse_inventory
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -56,10 +58,12 @@ def devices():
     return used, idle_error(inventory)
 
 
-def preflight():
-    if git("rev-parse", "HEAD:vllm_rlt") != PRODUCT_TREE:
+def preflight(probe_only=False):
+    if not probe_only and git("rev-parse", "HEAD:vllm_rlt") != PRODUCT_TREE:
         raise RuntimeError("unexpected product tree")
-    if git("status", "--porcelain", "--", "vllm_rlt", "experiments/glm54_hybrid", "pyproject.toml"):
+    if not probe_only and git(
+        "status", "--porcelain", "--", "vllm_rlt", "experiments/glm54_hybrid", "pyproject.toml"
+    ):
         raise RuntimeError("modified product or launcher")
     (info,) = json.loads(read("docker", "inspect", CONTAINER))
     if not info["State"]["Running"] or info["HostConfig"]["NetworkMode"] != "host":
@@ -69,7 +73,8 @@ def preflight():
         for m in info["Mounts"]
     ):
         raise RuntimeError("expected /home/extra mounted read-write at /models")
-    for port in (8078, 18123, 18231, 18232, 18233):
+    ports = (8078, 18123, 18231, 18232)
+    for port in ports if probe_only else (*ports, 18233):
         if read("ss", "-H", "-ltn", f"sport = :{port}"):
             raise RuntimeError(f"busy port {port}")
     before, error = devices()
@@ -80,9 +85,11 @@ def preflight():
 
 def run(nodes, mode):
     rank, iface = local_network(nodes)
-    cid, image, before = preflight()
-    folder = Path(tempfile.mkdtemp(prefix="pr3.", dir=WORK))
+    probe = mode == "p16"
+    cid, image, before = preflight(probe)
+    folder = Path(tempfile.mkdtemp(prefix="p16." if probe else "pr3.", dir=WORK))
     print(f"WORK={folder} NODE={rank} MODE={mode} HBM={before}", flush=True)
+    revision = fabric.prepare(folder) if probe else git("rev-parse", "HEAD")
     env = dict(
         VLLM_HOST_IP=nodes[rank],
         GLOO_SOCKET_IFNAME=iface,
@@ -95,7 +102,7 @@ def run(nodes, mode):
         HCCL_EXEC_TIMEOUT="600",
         VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS="1800",
         VLLM_ENABLE_V1_MULTIPROCESSING="1",
-        VLLM_PLUGINS=PLUGINS,
+        VLLM_PLUGINS="ascend,ascend_kv_connector" if probe else PLUGINS,
         VLLM_ENABLE_STARTUP_PLAN="0",
         VLLM_WORKER_MULTIPROC_METHOD="spawn",
         VLLM_NO_USAGE_STATS="1",
@@ -106,12 +113,12 @@ def run(nodes, mode):
         PYTHONDONTWRITEBYTECODE="1",
         PYTHONUNBUFFERED="1",
         OMP_PROC_BIND="false",
-        OMP_NUM_THREADS="128",
+        OMP_NUM_THREADS="1" if probe else "128",
         ASCEND_RT_VISIBLE_DEVICES="0,1,2,3,4,5,6,7",
         ASCEND_PROCESS_LOG_PATH=inside(folder / "ascend"),
         PYTORCH_NPU_ALLOC_CONF="expandable_segments:True",
         PR3_IMAGE=image,
-        PR3_SHA=git("rev-parse", "HEAD"),
+        PR3_SHA=revision,
     )
     cmd = ["docker", "exec", "-w", inside(folder)]
     for key, value in env.items():
@@ -119,7 +126,7 @@ def run(nodes, mode):
     cmd += [
         cid,
         "python3",
-        inside(Path(__file__).resolve().with_name("node.py")),
+        inside(folder / "node.py" if probe else Path(__file__).resolve().with_name("node.py")),
         nodes[0],
         str(rank),
         mode,
@@ -143,19 +150,25 @@ def run(nodes, mode):
     )
     code = rc or int(bool(error))
     (folder / "host.json").write_text(json.dumps(result) + "\n")
+    if probe and not fabric.report(folder, result, revision):
+        code = code or 2
     (folder / "exit.code").write_text(f"{code}\n")
     print(f"RELEASE={release} HBM={after}")
     if code == 0:
-        print(f"PR3_DONE mode={mode} node={rank}")
+        print(
+            f"P16_DONE ENGINE_LOADS=0 node={rank}" if probe else f"PR3_DONE mode={mode} node={rank}"
+        )
     return code
 
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("nodes", nargs=2, type=ipaddress.IPv4Address)
-    parser.add_argument("mode", choices=("link", "smoke"), default="smoke", nargs="?")
-    args = parser.parse_args()
+    parser.add_argument("mode", choices=("link", "smoke", "p16"), default="smoke", nargs="?")
+    args = parser.parse_args(argv)
     os.umask(0o077)
+    if args.mode == "p16":
+        WORK.mkdir(exist_ok=True)
     with (WORK / ".glm54-315-phase3.lock").open("a") as lock:
         directory = os.open(WORK, os.O_RDONLY)
         try:

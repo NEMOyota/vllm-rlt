@@ -1,5 +1,41 @@
 # Two-node GLM-5.4 smoke test
 
+## P16 network and connector probe
+
+For a local inventory, run `python3 -B experiments/glm54_hybrid/p16.py` from
+a writable directory on each host. With no arguments this only queries local
+HCCN state and NPU topology and saves private reports in a new directory. Read
+the LLDP neighbor, chassis and remote port fields in `fabric.local.json` on
+site. Absent LLDP details leave the physical topology unresolved. Confirm any
+suspected switch with the local network team or a switch port map.
+
+For the active P16 test, use the same two trusted, idle hosts and host-network
+containers as below. The model and the product checkout are not needed. The
+probe compares its own scripts and the container image ID. Start on both hosts
+within five minutes in the same head/peer order.
+
+```bash
+python3 -B experiments/glm54_hybrid/p16.py "$HEAD_IP" "$PEER_IP"
+```
+
+The launcher uses 18231 and 18232 plus dynamic runtime ports. TCPStore is
+for a trusted private fabric only. It exchanges the two nodes' parsed HCCN
+inventories. Each host queries only the other node's reported NPU addresses.
+The eight rows in `fabric.ping_to_peer` are local card IDs 0–7. Columns are
+the peer's cards 0–7. Read `+` as no loss, `~` as partial loss, `-` as total
+loss and `?` as unverified. Neither full nor diagonal-only reachability
+identifies the wiring. A switched network can have isolated planes.
+
+Check both `feedback.json` files for 8 local HCCL and Gloo passes each, plus
+`RELEASE=PASS`, `P16_DONE ENGINE_LOADS=0` and `LAUNCHER_EXIT=0` on both hosts.
+An optional plugin import or LLDP gap is recorded separately. HCCL checks
+AllReduce and two AllToAll payloads. It does not measure bandwidth, prove a
+particular transport, or transfer model KV. The PD report only resolves
+connector classes and attempts engine imports. Keep all `*.local.json`,
+console logs, addresses and identifiers on site.
+
+## Hybrid model run
+
 This experiment exercises the GLM Ascend backend at TP8 × DP2 × EP16. It
 starts one internal DP frontend, one headless peer and no HTTP server.
 The checkout embeds the product revision. A shallow clone is sufficient.

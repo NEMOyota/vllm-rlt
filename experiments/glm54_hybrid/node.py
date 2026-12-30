@@ -8,7 +8,6 @@ import signal
 import subprocess
 import sys
 import time
-import tomllib
 from datetime import timedelta
 from pathlib import Path
 
@@ -34,6 +33,8 @@ def identity(mode, model=MODEL):
 
 
 def expose_plugins():
+    import tomllib
+
     # Follow the existing offline harness. Workers inherit this checkout's entry points.
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     plugins = Path.cwd() / "plugins"
@@ -93,12 +94,27 @@ def phase(store, rank, name, command, budget):
 def main(head, rank, mode):
     from torch.distributed import TCPStore
 
+    if mode == "p16":
+        # Keep optional plugin imports and any NPU state outside the HCCL workers.
+        try:
+            subprocess.run(
+                [sys.executable, str(Path(__file__).with_name("pd_probe.py"))],
+                timeout=90,
+                check=True,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            print("PD_REVIEW", type(exc).__name__)
+            Path("pd.json").write_text(json.dumps(dict(error=type(exc).__name__)))
+        os.environ["P16_CHECK"] = "1"
     manifest = identity(mode)
     Path("identity.json").write_text(manifest + "\n")
     store = TCPStore(head, CONTROL, 2, rank == 0, timeout=timedelta(minutes=5))
     store.set(f"manifest/{rank}", manifest)
     if store.get(f"manifest/{1 - rank}").decode() != manifest:
         raise RuntimeError("node manifests differ, compare identity.json")
+    if mode == "p16":
+        store.set(f"cards/{rank}", Path("cards.local.json").read_bytes())
+        Path("peer.local.json").write_bytes(store.get(f"cards/{1 - rank}"))
     command = [
         sys.executable,
         "-m",
@@ -127,7 +143,7 @@ def main(head, rank, mode):
         store.get("peer_finished")
     else:
         store.set("peer_finished", "ok")
-    print("PR3_DONE", mode)
+    print("P16_WORKERS_DONE" if mode == "p16" else "PR3_DONE", mode)
 
 
 if __name__ == "__main__":
