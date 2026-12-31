@@ -136,6 +136,21 @@ consecutive FULL decode passes, even on one GPU or with native MP.
 Each pass still uses its own KV. Changes to request order, token
 positions or KV blocks bring back regular input preparation.
 
+### Inkling JIT warmup
+
+When vLLM enables `kernel_config.enable_jit_warmup`, the CUDA worker
+registers BF16 Triton attention, merge, gating and Short Conv metadata
+kernels after binding the local KV cache. Workers with loop graphs also
+register the input copy kernel. Registration uses each rank's head layout,
+cache strides, serving limits and configured graph sizes. It does not add
+graph buckets or run a model forward.
+
+To measure startup cost, compare fresh processes with separate empty JIT
+caches and the same capture grid. Record time to readiness, first-request
+TTFT and the kernels compiled after capture. Set
+`--kernel-config '{"enable_jit_warmup":false}'` to disable vLLM JIT warmup
+for the whole engine.
+
 ## Async TP execution
 
 When vLLM selects local multiprocessing for async TP on CUDA,

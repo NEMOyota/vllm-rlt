@@ -150,6 +150,7 @@ def create_loop_model_runner(
 class LoopModelRunner(GPUModelRunner):
     """Coordinate loop operations and submit their physical MRv2 forwards."""
 
+    _warm_loop_kernels: bool = False
     _piggyback_draft_coda: bool = False
     _cross_depth_decode: bool = True
     _packed_cross_depth_decode: bool = True
@@ -165,6 +166,9 @@ class LoopModelRunner(GPUModelRunner):
             super().__init__(vllm_config, device)
         options = LoopRuntimeConfig.from_additional_config(
             cast(Mapping[str, object], vllm_config.additional_config)
+        )
+        self._warm_loop_kernels = (
+            device.type == "cuda" and vllm_config.kernel_config.enable_jit_warmup
         )
         self._loop_cudagraph_manager = self._make_loop_graph_manager(vllm_config, graph_mode)
         self._loop_states: LoopStateStore = {}
@@ -301,6 +305,8 @@ class LoopModelRunner(GPUModelRunner):
     def initialize_kv_cache(self, *args: Any, **kwargs: Any) -> None:
         with _loop_uva_defaults(self._uva_capacity):
             super().initialize_kv_cache(*args, **kwargs)
+        if self._warm_loop_kernels and hasattr(self.model_state, "register_loop_warmup"):
+            self.model_state.register_loop_warmup(self)
         self._packed_cross_depth_decode = (
             self._cross_depth_decode
             and supports_packed_cross_depth_decode(

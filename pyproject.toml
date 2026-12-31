@@ -78,6 +78,7 @@ files = [
     "vllm_rlt/models/arloop/packed.py",
     "vllm_rlt/models/dory/layout.py",
     "vllm_rlt/models/glm_loop",
+    "vllm_rlt/models/inkling2/attention_warmup.py",
     "vllm_rlt/models/inkling2/layout.py",
     "vllm_rlt/models/inkling2/metadata.py",
     "vllm_rlt/models/inkling2/pd.py",

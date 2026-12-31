@@ -98,8 +98,11 @@ def _copy_field(dst, src, index, n, tile: tl.constexpr):
     tl.store(dst + offset, data, offset < n)
 
 
+GRAPH_COPY_TILE = 1024
+
+
 @triton.jit
-def _copy_graph_inputs(DstA, SrcA, DstB, SrcB, DstC, SrcC, a, b, c, tile: tl.constexpr):
+def copy_graph_inputs(DstA, SrcA, DstB, SrcB, DstC, SrcC, a, b, c, tile: tl.constexpr):
     block = tl.program_id(0)
     end_a = tl.cdiv(a, tile)
     end_b = end_a + tl.cdiv(b, tile)
@@ -937,14 +940,14 @@ class _GraphEntry:
         if 2 <= len(copies) <= 3 and all(
             dst.is_cuda and dst.is_contiguous() and src.is_contiguous() for dst, src in copies
         ):
-            tile = 1024
+            tile = GRAPH_COPY_TILE
             lengths = [dst.numel() for dst, _ in copies]
             grid = sum(cdiv(n, tile) for n in lengths)
             if len(copies) == 2:
                 copies.append(copies[0])
                 lengths.append(0)
             tensors = [tensor for pair in copies for tensor in pair]
-            _copy_graph_inputs[(grid,)](*tensors, *lengths, tile)
+            copy_graph_inputs[(grid,)](*tensors, *lengths, tile)
         else:
             for target, source in copies:
                 target.copy_(source)
