@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import ipaddress
 import json
 import os
@@ -11,8 +12,9 @@ import subprocess as sp
 import tempfile
 import time
 from pathlib import Path
+from zipfile import ZipFile
 
-if __package__:
+if "." in __name__:
     from .npu_inventory import idle_error, parse_inventory
 else:
     from npu_inventory import idle_error, parse_inventory
@@ -56,10 +58,12 @@ def devices():
     return used, idle_error(inventory)
 
 
-def preflight():
-    if git("rev-parse", "HEAD:vllm_rlt") != PRODUCT_TREE:
+def preflight(bundle=None):
+    if bundle is None and git("rev-parse", "HEAD:vllm_rlt") != PRODUCT_TREE:
         raise RuntimeError("unexpected product tree")
-    if git("status", "--porcelain", "--", "vllm_rlt", "experiments/glm54_hybrid", "pyproject.toml"):
+    if bundle is None and git(
+        "status", "--porcelain", "--", "vllm_rlt", "experiments/glm54_hybrid", "pyproject.toml"
+    ):
         raise RuntimeError("modified product or launcher")
     (info,) = json.loads(read("docker", "inspect", CONTAINER))
     if not info["State"]["Running"] or info["HostConfig"]["NetworkMode"] != "host":
@@ -78,11 +82,23 @@ def preflight():
     return info["Id"], info["Image"], before
 
 
-def run(nodes, mode):
+def stage(folder, bundle):
+    if bundle is None:
+        return ROOT, git("rev-parse", "HEAD")
+    source = folder / "source"
+    with ZipFile(bundle) as archive:
+        if archive.read("PRODUCT_TREE").decode() != PRODUCT_TREE:
+            raise RuntimeError("unexpected product tree")
+        archive.extractall(source)
+    return source, hashlib.sha256(bundle.read_bytes()).hexdigest()
+
+
+def run(nodes, mode, bundle=None):
     rank, iface = local_network(nodes)
-    cid, image, before = preflight()
-    folder = Path(tempfile.mkdtemp(prefix="pr3.", dir=WORK))
+    cid, image, before = preflight(bundle)
+    folder = Path(tempfile.mkdtemp(prefix="p17.", dir=WORK))
     print(f"WORK={folder} NODE={rank} MODE={mode} HBM={before}", flush=True)
+    root, revision = stage(folder, bundle)
     env = dict(
         VLLM_HOST_IP=nodes[rank],
         GLOO_SOCKET_IFNAME=iface,
@@ -94,6 +110,7 @@ def run(nodes, mode):
         HCCL_CONNECT_TIMEOUT="1200",
         HCCL_EXEC_TIMEOUT="600",
         VLLM_EXECUTE_MODEL_TIMEOUT_SECONDS="1800",
+        VLLM_ENGINE_READY_TIMEOUT_S="1800",
         VLLM_ENABLE_V1_MULTIPROCESSING="1",
         VLLM_PLUGINS=PLUGINS,
         VLLM_ENABLE_STARTUP_PLAN="0",
@@ -111,7 +128,7 @@ def run(nodes, mode):
         ASCEND_PROCESS_LOG_PATH=inside(folder / "ascend"),
         PYTORCH_NPU_ALLOC_CONF="expandable_segments:True",
         PR3_IMAGE=image,
-        PR3_SHA=git("rev-parse", "HEAD"),
+        PR3_SHA=revision,
     )
     cmd = ["docker", "exec", "-w", inside(folder)]
     for key, value in env.items():
@@ -119,18 +136,34 @@ def run(nodes, mode):
     cmd += [
         cid,
         "python3",
-        inside(Path(__file__).resolve().with_name("node.py")),
+        inside(root / "experiments/glm54_hybrid/node.py"),
         nodes[0],
         str(rank),
         mode,
     ]
     with (folder / "console.log").open("w") as log:
-        rc = sp.call(cmd, stdout=log, stderr=sp.STDOUT)
+        child = sp.Popen(cmd, stdout=log, stderr=sp.STDOUT, start_new_session=True)
+        start = time.monotonic()
+        while True:
+            try:
+                rc = child.wait(timeout=30)
+                break
+            except KeyboardInterrupt:
+                (folder / "STOP").touch()
+                print("Stopping this run", flush=True)
+            except sp.TimeoutExpired:
+                progress = folder / "progress.json"
+                phase = progress.read_text().strip() if progress.exists() else "rendezvous"
+                print("P17_HEARTBEAT", round(time.monotonic() - start), phase, flush=True)
     deadline = time.monotonic() + 120
-    after, error = devices()
-    while error and time.monotonic() < deadline:
+    while True:
+        try:
+            after, error = devices()
+        except (OSError, sp.SubprocessError, ValueError):
+            after, error = [], "inventory_unavailable"
+        if not error or time.monotonic() >= deadline:
+            break
         time.sleep(3)
-        after, error = devices()
     release = "FAIL" if error else "PASS"
     result = dict(
         node=rank,
@@ -140,37 +173,57 @@ def run(nodes, mode):
         release=release,
         release_error=error,
         child_exit=rc,
+        revision=revision,
+        product_tree=PRODUCT_TREE,
     )
-    code = rc or int(bool(error))
+    for name in ("phase", "progress"):
+        file = folder / f"{name}.json"
+        if file.exists():
+            result[name] = json.loads(file.read_bytes())
     (folder / "host.json").write_text(json.dumps(result) + "\n")
-    (folder / "exit.code").write_text(f"{code}\n")
+    code = rc or int(bool(error))
     print(f"RELEASE={release} HBM={after}")
-    if code == 0:
-        print(f"PR3_DONE mode={mode} node={rank}")
+    if mode == "smoke":
+        feedback = folder / "feedback.json"
+        data = json.loads(feedback.read_bytes()) if feedback.exists() else {}
+        status = data.get("status", "INCOMPLETE")
+        data.update(host=result, status=status)
+        feedback.write_text(json.dumps(data, separators=(",", ":")) + "\n")
+        print("MEASUREMENTS=" + status, "TEARDOWN=" + ("PASS" if rc == 0 else "REVIEW"))
+        if status != "COLLECTED":
+            code = code or 2
+        if code == 0:
+            print(f"P17_DONE node={rank} SESSION_LOADS=1")
+    (folder / "exit.code").write_text(f"{code}\n")
     return code
 
 
-def main():
+def main(bundle=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("nodes", nargs=2, type=ipaddress.IPv4Address)
     parser.add_argument("mode", choices=("link", "smoke"), default="smoke", nargs="?")
     args = parser.parse_args()
     os.umask(0o077)
+    WORK.mkdir(exist_ok=True)
     with (WORK / ".glm54-315-phase3.lock").open("a") as lock:
         directory = os.open(WORK, os.O_RDONLY)
         try:
             for fd in (lock, directory):
                 fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            return run(list(map(str, args.nodes)), args.mode)
+            return run(list(map(str, args.nodes)), args.mode, bundle)
         finally:
             os.close(directory)
 
 
-if __name__ == "__main__":
+def cli(bundle=None):
     try:
-        status = main()
+        status = main(bundle)
     except Exception as exc:
         print("BLOCKED", type(exc).__name__, str(exc))
         status = 1
     print(f"LAUNCHER_EXIT={status}")
     raise SystemExit(status)
+
+
+if __name__ == "__main__":
+    cli()

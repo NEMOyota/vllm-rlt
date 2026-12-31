@@ -37,6 +37,8 @@ def inventory():
             kv_blocks=320,
             kv_tokens=10240,
             peak_mib=51200,
+            tail_seen=0,
+            tail_graphed=0,
             counts={s: [0, 0, 0] for s in engine.STAGES},
         )
         for r in range(16)
@@ -135,7 +137,7 @@ def test_both_idle_roles_and_drift_reporting(tmp_path, monkeypatch):
 
     async def generate(session, request, dp, length, budget):
         assert session is stub
-        if request.startswith(("solo", "reverse")):
+        if request.startswith(("solo", "reverse", "repeat")):
             for row in stub.rows:
                 for key, count in row["counts"].items():
                     if dp == row["dp"]:
@@ -145,11 +147,14 @@ def test_both_idle_roles_and_drift_reporting(tmp_path, monkeypatch):
                         inc = 14 if key == "core1" else 7
                         count[0] += inc
                         count[1] += inc
-        elif request in ("skew-0", "tail-0"):
+        elif request in ("balanced-0", "skew-0", "tail-0"):
             for row in stub.rows:
                 for count in row["counts"].values():
                     count[0] += 1
                     count[2] += 1
+        if request == "tail-1":
+            for row in stub.rows[8:]:
+                row["tail_seen"] += 1
         return {"digest": str(dp)}
 
     monkeypatch.chdir(tmp_path)
@@ -159,7 +164,9 @@ def test_both_idle_roles_and_drift_reporting(tmp_path, monkeypatch):
     asyncio.run(engine.measure(engine.options("192.0.2.2", 0)))
     result = json.loads((tmp_path / "feedback.json").read_text())
     assert result["status"] == "COLLECTED" and not result["same_solo_output"] and stub.closed
-    assert list(result["cases"]) == ["solo", "skew", "tail", "reverse"]
+    assert list(result["cases"]) == ["solo", "balanced", "skew", "tail", "reverse", "repeat"]
+    assert result["same_dp0_repeat"] and not result["same_balanced"]
+    assert result["cases"]["tail"]["tail_ranks"] == list(range(8, 16))
     rows = inventory()
     assert engine.deltas(rows, rows, 0)["issues"]
     after = deepcopy(rows)
@@ -167,3 +174,53 @@ def test_both_idle_roles_and_drift_reporting(tmp_path, monkeypatch):
         row["counts"]["core0"][0] += 1
     issues = engine.deltas(rows, after, None)["issues"]
     assert "ep_replay_disagreement" in issues and "no_live_decode_on_replica" in issues
+
+
+def test_tail_probe_distinguishes_decode_and_prefill():
+    from types import SimpleNamespace
+
+    from vllm_rlt.core.loop_types import LoopOp, LoopSpan
+    from vllm_rlt.worker.loop_execution import loop_execution
+
+    probe = engine.TailProbe()
+    step = SimpleNamespace(
+        op=LoopOp.PRELUDE,
+        is_dp_dummy=False,
+        cudagraph_mode_override=None,
+        ordered_spans=[LoopSpan("decode", engine.CHUNK, 1, 0)],
+    )
+    handle = loop_execution.set(step)
+    try:
+        probe(None, ())
+        assert probe.seen == 0
+        step.ordered_spans = [LoopSpan("tail", engine.CHUNK, 1, 0, prefill=True)]
+        probe(None, ())
+        assert (probe.seen, probe.graphed) == (1, 0)
+        step.cudagraph_mode_override = SimpleNamespace(name="FULL")
+        probe(None, ())
+        assert (probe.seen, probe.graphed) == (2, 1)
+    finally:
+        loop_execution.reset(handle)
+
+
+def test_bundle_stages_standalone(tmp_path):
+    from .build_p17 import build
+
+    bundle = tmp_path / "P17.pyz"
+    build(bundle)
+    root, revision = host.stage(tmp_path, bundle)
+    assert len(revision) == 64
+    assert (root / "vllm_rlt/worker/npu_graph.py").is_file()
+    assert (root / "experiments/glm54_hybrid/engine.py").is_file()
+    assert not (root / ".git").exists()
+    assert not (root / "feedback.json").exists()
+
+
+def test_failed_peer_does_not_count_as_planned_stop(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    store = HashStore()
+    with pytest.raises(RuntimeError, match="child exited 1"):
+        node.phase(store, 1, "smoke", [sys.executable, "-c", "raise SystemExit(1)"], 10)
+    assert store.get("smoke/1") == b"failed"
+    state = json.loads((tmp_path / "phase.json").read_text())
+    assert not state["passed"] and not state["planned_stop"]

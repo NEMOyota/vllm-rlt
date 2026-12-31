@@ -7,6 +7,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 import tomllib
 from datetime import timedelta
@@ -49,6 +50,13 @@ def expose_plugins():
     os.environ["PYTHONPATH"] = os.pathsep.join(filter(None, paths))
 
 
+def save(name, payload):
+    out = Path(name)
+    tmp = out.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
+    tmp.write_text(json.dumps(payload, separators=(",", ":")) + "\n")
+    tmp.replace(out)
+
+
 def stop(child):
     if child.poll() is None:
         child.terminate()
@@ -58,6 +66,8 @@ def stop(child):
             os.killpg(child.pid, signal.SIGKILL)
             child.wait()
             raise RuntimeError("child group needed forced cleanup") from None
+        return True
+    return False
 
 
 def phase(store, rank, name, command, budget):
@@ -65,28 +75,39 @@ def phase(store, rank, name, command, budget):
     mine, peer = f"{name}/{rank}", f"{name}/{1 - rank}"
     follower = name == "smoke" and rank == 1
     deadline = time.monotonic() + budget
+    requested = False
+    passed = False
     child = subprocess.Popen(command, start_new_session=True)
     try:
         while child.poll() is None:
-            if Path("STOP").exists() or time.monotonic() > deadline:
-                raise RuntimeError(f"timeout or STOP during {name}")
+            if Path("STOP").exists():
+                raise RuntimeError(f"stop requested during {name}")
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"timeout during {name}")
             if store.check([peer]):
                 if store.get(peer) != b"ok":
                     raise RuntimeError(f"peer failed during {name}")
                 if follower:
-                    stop(child)
+                    requested = stop(child)
                     break
             time.sleep(1)
-        if child.returncode:
+        if child.returncode and not (requested and child.returncode == -signal.SIGTERM):
             raise RuntimeError(f"{name} child exited {child.returncode}")
         store.set(mine, "ok")
         if store.get(peer) != b"ok":
             raise RuntimeError(f"peer failed during {name}")
+        passed = True
     except BaseException:
         store.set(mine, "failed")
         raise
     finally:
-        stop(child)
+        try:
+            stop(child)
+        finally:
+            save(
+                "phase.json",
+                dict(name=name, planned_stop=requested, exit=child.returncode, passed=passed),
+            )
     print(f"{name.upper()}_PASS node={rank}")
 
 
@@ -99,35 +120,43 @@ def main(head, rank, mode):
     store.set(f"manifest/{rank}", manifest)
     if store.get(f"manifest/{1 - rank}").decode() != manifest:
         raise RuntimeError("node manifests differ, compare identity.json")
-    command = [
-        sys.executable,
-        "-m",
-        "torch.distributed.run",
-        "--nnodes=2",
-        "--nproc-per-node=8",
-        f"--node-rank={rank}",
-        f"--master-addr={head}",
-        f"--master-port={HCCL}",
-        "--max-restarts=0",
-        str(Path(__file__).with_name("link.py")),
-    ]
-    os.environ["OMP_NUM_THREADS"] = "1"
-    phase(store, rank, "link", command, 420)
+    # P16/P16.5 are independent. A model run must not relaunch the elastic agent.
+    if mode == "link":
+        command = [
+            sys.executable,
+            "-m",
+            "torch.distributed.run",
+            "--nnodes=2",
+            "--nproc-per-node=8",
+            f"--node-rank={rank}",
+            f"--master-addr={head}",
+            f"--master-port={HCCL}",
+            "--max-restarts=0",
+            str(Path(__file__).with_name("link.py")),
+        ]
+        os.environ["OMP_NUM_THREADS"] = "1"
+        phase(store, rank, "link", command, 420)
     if mode == "smoke":
         expose_plugins()
+        save("progress.json", {"phase": "launch", "node": rank})
         os.environ["OMP_NUM_THREADS"] = "128"
         phase(
             store,
             rank,
             "smoke",
             [sys.executable, "-m", "experiments.glm54_hybrid.engine", head, str(rank)],
-            2400,
+            3600,
         )
+        # One shared result, independent local health and exit reports.
+        if rank == 0:
+            store.set("summary", Path("feedback.json").read_bytes())
+        else:
+            save("feedback.json", json.loads(store.get("summary")))
     if rank == 0:
         store.get("peer_finished")
     else:
         store.set("peer_finished", "ok")
-    print("PR3_DONE", mode)
+    print("SESSION_CLOSED", mode)
 
 
 if __name__ == "__main__":

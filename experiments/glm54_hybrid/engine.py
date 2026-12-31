@@ -7,15 +7,26 @@ import hashlib
 import json
 import os
 import sys
+import time
 from argparse import Namespace
 from pathlib import Path
 
-from .node import MODEL, ROOT, RPC
+from .node import MODEL, ROOT, RPC, save
 
 TP, DP = 8, 2
 SIZES = (1, 2, 4, 8, 16, 32)
 STAGES = ("prelude", "core0", "core1", "coda")
 SOLO = 8
+CHUNK = 2048
+# Request tuples are (DP rank, input tokens, new tokens).
+CASES = (
+    ("solo", 0, [(0, 25, SOLO)]),
+    ("balanced", None, [(0, 128, SOLO), (1, 128, SOLO)]),
+    ("skew", None, [(0, 127, 5), (0, 128, 7), (0, 129, 9), (1, 33, 12)]),
+    ("tail", None, [(0, 25, SOLO), (1, CHUNK + 1, 5)]),
+    ("reverse", 1, [(1, 25, SOLO)]),
+    ("repeat", 0, [(0, 25, SOLO)]),
+)
 
 
 def options(head, node):
@@ -41,7 +52,7 @@ def options(head, node):
         kv_cache_dtype="int8",
         block_size=128,
         gpu_memory_utilization=0.96,
-        max_num_batched_tokens=2048,
+        max_num_batched_tokens=CHUNK,
         max_num_seqs=max(SIZES),
         max_model_len=4224,
         enable_chunked_prefill=True,
@@ -57,6 +68,27 @@ def options(head, node):
         # Setting this even to zero on the leader opts into external load balancing.
         config["data_parallel_start_rank"] = node
     return config
+
+
+class TailProbe:
+    """Observe live Prelude spans without reading tensors or changing dispatch."""
+
+    def __init__(self):
+        self.seen = self.graphed = 0
+
+    def __call__(self, _model, _inputs):
+        from vllm_rlt.worker.loop_execution import loop_execution
+
+        step = loop_execution.get()
+        if step is None or step.op.value != "prelude" or step.is_dp_dummy:
+            return
+        for span in step.ordered_spans:
+            if span.prefill and span.token_start == CHUNK and span.token_count == 1:
+                self.seen += 1
+                self.graphed += getattr(step.cudagraph_mode_override, "name", None) in (
+                    "FULL",
+                    "PIECEWISE",
+                )
 
 
 class Probe:
@@ -81,6 +113,9 @@ class Probe:
             .is_relative_to(ROOT / "vllm_rlt")
         ):
             raise RuntimeError("wrong model source")
+        if not hasattr(self, "_p17_tail"):
+            self._p17_tail = TailProbe()
+            model.register_forward_pre_hook(self._p17_tail)
         counts = {stage: [0, 0, 0] for stage in STAGES}
         for (op, depth, _), entry in manager.stage_graphs.items():
             key = f"core{depth}" if op.value == "core" else op.value
@@ -110,6 +145,8 @@ class Probe:
             and getattr(cfg.cache_config, "kv_cache_memory_bytes", None) is None,
             peak_mib=int(torch.npu.max_memory_allocated() // 2**20),
             counts=counts,
+            tail_seen=self._p17_tail.seen,
+            tail_graphed=self._p17_tail.graphed,
         )
 
 
@@ -144,7 +181,7 @@ async def snapshot(engine, name):
         "collective_rpc", "pr3_snapshot", 120, (), {}
     )
     rows = sorted((r for replica in replies for r in replica), key=lambda r: r["rank"])
-    Path(f"{name}.json").write_text(json.dumps(rows))
+    save(f"{name}.json", rows)
     validate(rows)
     return rows
 
@@ -190,11 +227,16 @@ async def generate(engine, request, dp, length, budget):
     seed = engine.get_tokenizer().encode(
         "Explain why ice floats on water. ", add_special_tokens=False
     )
+    seed = getattr(seed, "ids", seed)
     ids = (list(seed) * (length // len(seed) + 1))[:length]
     params = SamplingParams(temperature=0, seed=0, ignore_eos=True, max_tokens=budget)
+    start = time.monotonic()
+    first_ms = None
     async for out in engine.generate(
         {"prompt_token_ids": ids}, params, request_id=request, data_parallel_rank=dp
     ):
+        if first_ms is None and out.outputs and len(out.outputs[0].token_ids):
+            first_ms = round((time.monotonic() - start) * 1000, 2)
         if out.finished:
             result = list(out.outputs[0].token_ids)
             if len(result) != budget:
@@ -203,6 +245,8 @@ async def generate(engine, request, dp, length, budget):
                 dp=dp,
                 prompt=length,
                 tokens=len(result),
+                first_ms=first_ms,
+                elapsed_ms=round((time.monotonic() - start) * 1000, 2),
                 digest=hashlib.sha256(json.dumps(result).encode()).hexdigest(),
             )
     raise RuntimeError(f"missing final response: {request}")
@@ -213,42 +257,70 @@ async def measure(config):
     from vllm.v1.engine.async_llm import AsyncLLM
 
     report = dict(status="INCOMPLETE", revision=os.environ["PR3_SHA"], cases={})
-    feedback = Path("feedback.json")
+    start = time.monotonic()
+    save("feedback.json", report)
+    save("progress.json", {"phase": "load"})
+
     engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**config))
     try:
+        save("progress.json", {"phase": "inventory"})
         old = await snapshot(engine, "initial")
         report.update(
+            load_s=round(time.monotonic() - start, 2),
             ranks=len(old),
+            kv_dtype=old[0]["kv_dtype"],
+            utilization=old[0]["utilization"],
+            automatic=old[0]["automatic"],
             topology=old[0]["topology"],
             graphs_per_rank=old[0]["graphs"],
             kv_blocks=[r["kv_blocks"] for r in old],
             kv_tokens=[r["kv_tokens"] for r in old],
         )
-        # Reverse idle roles after skew. Include a final one-token chunk.
-        cases = [
-            ("solo", 0, [(0, 25, SOLO)]),
-            ("skew", None, [(0, 127, 5), (0, 128, 7), (0, 129, 9), (1, 33, 12)]),
-            ("tail", None, [(0, 25, 8), (1, 2049, 5)]),
-            ("reverse", 1, [(1, 25, SOLO)]),
-        ]
-        for name, active, requests in cases:
+        save("feedback.json", report)
+        for name, active, requests in CASES:
+            save("progress.json", {"phase": "measure", "case": name})
             print("BEGIN", name, flush=True)
             outputs = await asyncio.gather(
                 *(generate(engine, f"{name}-{i}", *req) for i, req in enumerate(requests))
             )
             new = await snapshot(engine, name)
-            report["cases"][name] = dict(outputs=outputs, **deltas(old, new, active))
+            case = dict(outputs=outputs, **deltas(old, new, active))
+            if name == "tail":
+                observed = [
+                    b["rank"]
+                    for a, b in zip(old, new, strict=True)
+                    if b["tail_seen"] - a["tail_seen"] == 1
+                ]
+                case["tail_ranks"] = observed
+                if observed != [r["rank"] for r in new if r["dp"] == 1]:
+                    case["issues"].append("tail_not_observed_on_dp1")
+                if any(
+                    a["tail_graphed"] != b["tail_graphed"] for a, b in zip(old, new, strict=True)
+                ):
+                    case["issues"].append("prefill_tail_used_graph")
+            report["cases"][name] = case
             old = new
-            feedback.write_text(json.dumps(report))
-        first, last = [report["cases"][k]["outputs"][0]["digest"] for k in ("solo", "reverse")]
-        report["same_solo_output"] = first == last
+            save("feedback.json", report)
+            print("END", name, "issues", case["issues"], flush=True)
+
+        def digest(name, index=0):
+            return report["cases"][name]["outputs"][index]["digest"]
+
+        # Greedy drift is diagnostic. Always finish the remaining cases.
+        report["same_solo_output"] = digest("solo") == digest("reverse")
+        report["same_dp0_repeat"] = digest("solo") == digest("repeat")
+        report["same_balanced"] = digest("balanced") == digest("balanced", 1)
         report["peak_allocated_mib"] = [r["peak_mib"] for r in old]
         report["status"] = (
             "REVIEW" if any(c["issues"] for c in report["cases"].values()) else "COLLECTED"
         )
     finally:
-        feedback.write_text(json.dumps(report) + "\n")
-        engine.shutdown()
+        try:
+            save("feedback.json", report)
+            save("progress.json", {"phase": "shutdown", "completed": len(report["cases"])})
+        finally:
+            engine.shutdown()
+        save("progress.json", {"phase": "closed", "completed": len(report["cases"])})
     print("HYBRID=" + report["status"], "RANKS=16 SESSION_LOADS=1")
 
 
@@ -258,6 +330,7 @@ def main(head, node):
     if node:
         from vllm.entrypoints.cli.serve import run_headless
 
+        save("progress.json", {"phase": "headless", "node": node})
         run_headless(
             Namespace(
                 **config,
