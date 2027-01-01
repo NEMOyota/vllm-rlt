@@ -29,13 +29,10 @@ CASES = (
 )
 
 
-def options(head, node):
-    from vllm_rlt.config import ASYNC_LOOP_SCHEDULER, NPU_LOOP_WORKER
-
+def options(head, node, *, arm="C"):
+    """One configuration for smoke and snapshot. Never import the plugin in Native."""
     config = dict(
         model=str(MODEL),
-        worker_cls=NPU_LOOP_WORKER,
-        scheduler_cls=ASYNC_LOOP_SCHEDULER,
         worker_extension_cls="experiments.glm54_hybrid.engine.Probe",
         tensor_parallel_size=TP,
         data_parallel_size=DP,
@@ -64,7 +61,15 @@ def options(head, node):
             cudagraph_mode="FULL_DECODE_ONLY", decode_cudagraph_capture_request_sizes=list(SIZES)
         ),
     )
-    if node:
+    if arm != "N":
+        from vllm_rlt.config import ASYNC_LOOP_SCHEDULER, NPU_LOOP_WORKER
+
+        config.update(worker_cls=NPU_LOOP_WORKER, scheduler_cls=ASYNC_LOOP_SCHEDULER)
+    if arm == "B":
+        config.update(data_parallel_size=1)
+        for name in ("data_parallel_address", "data_parallel_rpc_port", "data_parallel_size_local"):
+            del config[name]
+    elif node:
         # Setting this even to zero on the leader opts into external load balancing.
         config["data_parallel_start_rank"] = node
     return config
@@ -324,21 +329,25 @@ async def measure(config):
     print("HYBRID=" + report["status"], "RANKS=16 SESSION_LOADS=1")
 
 
+def serve_peer(config, node):
+    from vllm.entrypoints.cli.serve import run_headless
+
+    save("progress.json", {"phase": "headless", "node": node})
+    run_headless(
+        Namespace(
+            **config,
+            api_server_count=0,
+            reasoning_parser_plugin=None,
+            headless_client_handshake_address=None,
+        )
+    )
+
+
 def main(head, node):
     os.environ["PR3_NODE"] = str(node)
     config = options(head, node)
     if node:
-        from vllm.entrypoints.cli.serve import run_headless
-
-        save("progress.json", {"phase": "headless", "node": node})
-        run_headless(
-            Namespace(
-                **config,
-                api_server_count=0,
-                reasoning_parser_plugin=None,
-                headless_client_handshake_address=None,
-            )
-        )
+        serve_peer(config, node)
     else:
         asyncio.run(measure(config))
 

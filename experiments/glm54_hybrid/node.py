@@ -20,9 +20,14 @@ CONTROL, HCCL, RPC = 18231, 18232, 18233
 
 def identity(mode, model=MODEL):
     meta = dict(mode=mode, revision=os.environ["PR3_SHA"], image=os.environ["PR3_IMAGE"])
-    if mode == "smoke":
+    if mode in ("smoke", "snapshot"):
         for name in ("config.json", "model.safetensors.index.json", "quant_model_description.json"):
             meta[name] = hashlib.sha256((model / name).read_bytes()).hexdigest()
+        if mode == "snapshot":
+            meta.update(arm=os.environ["P18_ARM"], profile=os.environ["P18_PROFILE"])
+            for name in ("tokenizer.json", "tokenizer_config.json"):
+                if (model / name).is_file():
+                    meta[name] = hashlib.sha256((model / name).read_bytes()).hexdigest()
         index = json.loads((model / "model.safetensors.index.json").read_text())
         sizes = [
             (name, (model / name).stat().st_size)
@@ -136,16 +141,35 @@ def main(head, rank, mode):
         ]
         os.environ["OMP_NUM_THREADS"] = "1"
         phase(store, rank, "link", command, 420)
-    if mode == "smoke":
-        expose_plugins()
+    if mode in ("smoke", "snapshot"):
+        independent = os.getenv("P18_ARM") == "B"
+        if mode == "snapshot":
+            if __package__:
+                from .workload import corpus_ready
+            else:
+                from workload import corpus_ready
+
+            local = corpus_ready(os.getenv("P18_CORPUS"))
+            store.set(f"corpus/{rank}", str(local))
+            other = store.get(f"corpus/{1 - rank}") == b"True"
+            if not (local and other):
+                os.environ.pop("P18_CORPUS", None)
+            store.set_timeout(timedelta(minutes=30))
+        if os.getenv("P18_ARM") == "N":
+            os.environ["PYTHONPATH"] = os.pathsep.join(
+                filter(None, (str(ROOT), os.getenv("PYTHONPATH")))
+            )
+        else:
+            expose_plugins()
         save("progress.json", {"phase": "launch", "node": rank})
         os.environ["OMP_NUM_THREADS"] = "128"
+        module = "snapshot" if mode == "snapshot" else "engine"
         phase(
             store,
             rank,
-            "smoke",
-            [sys.executable, "-m", "experiments.glm54_hybrid.engine", head, str(rank)],
-            3600,
+            "independent" if independent else "smoke",
+            [sys.executable, "-m", f"experiments.glm54_hybrid.{module}", head, str(rank)],
+            10800 if mode == "snapshot" else 3600,
         )
         # One shared result, independent local health and exit reports.
         if rank == 0:

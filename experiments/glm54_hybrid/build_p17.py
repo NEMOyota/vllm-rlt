@@ -13,7 +13,7 @@ cli(Path(sys.argv[0]).resolve())
 """
 
 
-def build(dest):
+def build(dest, *, harness=HARNESS, boot=BOOT):
     tree = subprocess.check_output(
         ["git", "rev-parse", "HEAD:vllm_rlt"], cwd=ROOT, text=True
     ).strip()
@@ -22,9 +22,9 @@ def build(dest):
     ).splitlines()
     subprocess.run(["git", "diff", "--exit-code", "HEAD", "--", "vllm_rlt"], cwd=ROOT, check=True)
     files = ["pyproject.toml", "LICENSE", "NOTICE", "experiments/__init__.py", *sources]
-    files.extend(f"experiments/glm54_hybrid/{name}.py" for name in HARNESS)
+    files.extend(f"experiments/glm54_hybrid/{name}.py" for name in harness)
     with ZipFile(dest, "w") as z:
-        z.writestr(ZipInfo("__main__.py"), BOOT)
+        z.writestr(ZipInfo("__main__.py"), boot)
         z.writestr(ZipInfo("PRODUCT_TREE"), tree)
         for name in sorted(files):
             z.writestr(ZipInfo(name), (ROOT / name).read_bytes(), ZIP_DEFLATED)
